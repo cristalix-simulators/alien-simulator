@@ -1,0 +1,26 @@
+pluginManagement {
+    fun getValue(key: String): String {
+        return providers.gradleProperty(key)
+            .map { it.split(",") }.get()
+            .firstNotNullOfOrNull {
+                    key -> System.getenv(key) ?: settings.extra[key] as? String
+            } ?: throw IllegalArgumentException("Value not found for keys: keys")
+    }
+
+    repositories {
+        mavenLocal()
+        gradlePluginPortal()
+        maven {
+            url = uri("https://repo.c7x.dev/repository/maven-public/")
+            credentials {
+                username = getValue("REPO_USERNAME")
+                password = getValue("REPO_PASSWORD")
+            }
+        }
+    }
+}
+
+rootProject.name = "alien-simulator"
+listOf("plugin", "mod", "commons")
+    .filter { file(it).isDirectory }
+    .forEach { include(it) }

@@ -1,0 +1,29 @@
+services:
+  game-server:
+    container_name: alien-dev-game
+    ports:
+      - "50100:50100"
+    networks:
+      - alien-simulator-dev-network
+    environment:
+      SERVER_PORT: 50100
+      REALM_TYPE: ASIM
+      REALM_ID: 1
+      CONFIG_GIT_URL: https://gitlab.com/Cristalix/butowka/matswuuu/simulators/configs.git
+      CONFIG_GIT_BRANCH: dev
+      MONGO_PLAYER_COLLECTION: alien-players-dev
+      PROFILE: dev
+      JVM_OPTS: >
+        -Xms1G
+        -Xmx1G
+    volumes:
+      - ./game-server/plugins:/server/plugins
+      - ./game-server/mods:/server/mods
+    deploy:
+      resources:
+        limits:
+          memory: 1280M
+
+networks:
+  alien-simulator-dev-network:
+    driver: bridge

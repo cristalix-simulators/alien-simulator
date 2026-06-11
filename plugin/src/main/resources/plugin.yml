@@ -1,0 +1,8 @@
+name: AlienSimulator
+main: dev.matswuuu.simulator.alien.AlienSimulatorPlugin
+version: 1.0.0
+api-version: 1.12.2
+load: POSTWORLD
+author: matswuuu
+depend:
+  - CoreAPI
