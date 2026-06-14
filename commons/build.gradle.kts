@@ -5,3 +5,7 @@ java {
         languageVersion = JavaLanguageVersion.of(8)
     }
 }
+
+dependencies {
+    implementation("dev.matswuuu.simulator:commons:1.0.0-SNAPSHOT")
+}

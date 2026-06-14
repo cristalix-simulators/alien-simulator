@@ -26,6 +26,8 @@ bundle {
 dependencies {
     implementation(project(":commons"))
     implementation("dev.matswuuu.simulator:mod:1.0.0-SNAPSHOT")
+    implementation("dev.matswuuu.simulator:pet-mod:1.0.0-SNAPSHOT")
+    implementation("dev.matswuuu.simulator:aura-mod:1.0.0-SNAPSHOT")
 }
 
 tasks {

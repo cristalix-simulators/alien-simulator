@@ -20,6 +20,8 @@ dependencies {
     implementation("dev.matswuuu.simulator:plugin:1.0.0-SNAPSHOT") {
         exclude(group = "ru.cristalix.core", module = "custom-blocks")
     }
+    implementation("dev.matswuuu.simulator:pet-plugin:1.0.0-SNAPSHOT")
+    implementation("dev.matswuuu.simulator:aura-plugin:1.0.0-SNAPSHOT")
 }
 
 tasks {

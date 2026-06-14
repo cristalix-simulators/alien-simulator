@@ -1,0 +1,103 @@
+package dev.matswuuu.simulator.alien.visual.donate;
+
+import dev.matswuuu.simulator.alien.world.DonateButtonData;
+import dev.matswuuu.simulator.util.MessageUtils;
+import dev.matswuuu.simulator.visual.VisualObject;
+import dev.xdark.clientapi.render.font.Font;
+import gg.cristalix.enginex.color.palette.ButtonColor;
+import gg.cristalix.enginex.color.palette.Palette;
+import gg.cristalix.enginex.element.AbstractElement;
+import gg.cristalix.enginex.element.Text;
+import gg.cristalix.enginex.element.button.Button;
+import gg.cristalix.enginex.element.layout.type.VerticalLayout;
+import gg.cristalix.enginex.math.Relative;
+import gg.cristalix.enginex.math.V3;
+
+import java.util.UUID;
+
+public class DonateButton extends Button implements VisualObject {
+
+    private final UUID objectId;
+    private AbstractElement<?> discountElement;
+
+    public DonateButton(UUID objectId) {
+        this.objectId = objectId;
+
+        setButtonColor(ButtonColor.PURPLE);
+        setCarveSize(1);
+        setOutline(4);
+        setRotation(new V3(0, 180, 0));
+        setOrigin(new V3(0.5, 0.5, 0.5));
+
+        getTextElement()
+                .setFont(Font.MINECRAFT_TEN_V2)
+                .setLineHeight(14)
+                .setScale(0.16 * 2.4)
+                .setPos(new V3(1, 1, -0.02));
+    }
+
+    @Override
+    public UUID getObjectId() {
+        return objectId;
+    }
+
+    private VerticalLayout discountElement(double discount) {
+        String text = (int) (discount * 100) + "%";
+        Text discountText = new Text(text)
+                .setFont(Font.MINECRAFT_TEN_V2)
+                .setLineHeight(14)
+                .setScale(0.16 * 2)
+                .setPos(new V3(0.5, 0.5, -0.02));
+        return new VerticalLayout()
+                .setInset(1.2)
+                .setScale(0.8)
+                .setColor(Palette.RED)
+                .setCarveSize(1)
+                .setOutline(4)
+                .setPos(new V3(4, -1, -0.02))
+                .setOriginAndAlign(Relative.TOP_RIGHT)
+                .addChild(discountText);
+    }
+
+    @Override
+    public Button setSize(V3 size) {
+        V3 scaledSize = size.multiply(16);
+        setRenderSize(new V3(scaledSize.getX(), scaledSize.getY(), scaledSize.getX()));
+        return super.setSize(scaledSize);
+    }
+
+    public void applyData(DonateButtonData visualData) {
+        setSize(MessageUtils.from(visualData.getSize()));
+        setPos(MessageUtils.from(visualData.getPos()));
+        setRotation(MessageUtils.from(visualData.getRotation()));
+
+        if (visualData.isPurchased()) {
+            setActiveInstant(false);
+            setText("КУПЛЕНО");
+        } else {
+            setActiveInstant(true);
+
+            int price = visualData.getPrice();
+            double discount = visualData.getDiscount();
+            setDiscount(discount);
+
+            if (discount > 0) {
+                int discountPrice = price - (int) (price * discount);
+                setText(String.format("КУПИТЬ\n§7§m%s§r %s\uE03A", price, discountPrice));
+            } else {
+                setText(String.format("КУПИТЬ\n%s\uE03A", price));
+            }
+        }
+    }
+
+    public void setDiscount(double discount) {
+        if (discountElement != null) {
+            removeChild(discountElement);
+        }
+        if (discount > 0) {
+            discountElement = discountElement(discount);
+            addChild(discountElement);
+        }
+    }
+
+}
