@@ -1,6 +1,8 @@
 package dev.matswuuu.simulator.alien.shop;
 
 import dev.matswuuu.message.MessageService;
+import dev.matswuuu.simulator.alien.AlienChannel;
+import dev.matswuuu.simulator.alien.shop.payload.BuyShopProductPayload;
 import dev.matswuuu.simulator.game.resource.GameResource;
 import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.button.Button;
@@ -12,17 +14,20 @@ import java.util.Collection;
 
 public abstract class ShopInfoElement extends Container {
 
-    private final Button buyButton;
-    private ShopProduct selectedProduct;
+    protected final Button buyButton;
+    protected ShopProduct selectedProduct;
 
-    public ShopInfoElement(ShopDefinition shopDefinition) {
+    public ShopInfoElement(Shop shop) {
         this.buyButton = new Button()
                 .setSize(new V3(372, 38))
                 .setOriginAndAlign(Relative.BOTTOM);
         buyButton.registerEvent(ButtonLeftActionEvent.class, event -> {
-//            buyButton.setActiveInstant(false);
-//            BuyShopProductPayload payload = new BuyShopProductPayload(shopDefinition.getId(), selectedProduct.getId());
-//            MessageService.get().sendJson(ClashMineChannel.BUY_SHOP_PRODUCT, payload);
+            buyButton.setActiveInstant(false);
+            BuyShopProductPayload payload = new BuyShopProductPayload(
+                    shop.getId(),
+                    selectedProduct.getGameObject().getName()
+            );
+            MessageService.get().sendJson(AlienChannel.BUY_SHOP_PRODUCT, payload);
         });
 
         setSize(new V3(372, 578));

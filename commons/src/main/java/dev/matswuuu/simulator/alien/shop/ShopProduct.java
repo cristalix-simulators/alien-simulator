@@ -12,23 +12,21 @@ import java.util.Set;
 @Data
 public class ShopProduct {
 
-    private String name;
-    private Map<String, Long> price;
-
     private GameObject gameObject;
     private Set<GameResource> resourcePrice;
+
     @SuppressWarnings("unchecked")
     public <T extends GameObject> T getGameObject() {
         return (T) gameObject;
     }
 
     public boolean canBuy(Collection<GameResource> resources) {
-        for (Map.Entry<String, Long> entry : price.entrySet()) {
+        for (GameResource priceResource : getResourcePrice()) {
             GameResource gameResource = resources.stream()
-                    .filter(resource -> Objects.equals(resource.getName(), entry.getKey()))
+                    .filter(resource -> Objects.equals(resource.getName(), priceResource.getName()))
                     .findFirst()
                     .orElse(null);
-            if (gameResource == null || gameResource.getValue() < entry.getValue()) return false;
+            if (gameResource == null || gameResource.getValue() < priceResource.getValue()) return false;
         }
 
         return true;

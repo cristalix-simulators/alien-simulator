@@ -1,50 +1,95 @@
 package dev.matswuuu.simulator.alien.shop;
 
 import dev.matswuuu.config.ConfigSupplier;
+import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
+import dev.matswuuu.simulator.alien.shop.config.ShopCategoryDefinition;
+import dev.matswuuu.simulator.alien.shop.config.ShopConfig;
+import dev.matswuuu.simulator.alien.shop.config.ShopDefinition;
+import dev.matswuuu.simulator.alien.shop.config.ShopProductDefinition;
+import dev.matswuuu.simulator.alien.shop.handler.ShopHandler;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.GameObjectService;
 import dev.matswuuu.simulator.game.resource.GameResource;
+import dev.matswuuu.simulator.game.resource.GameResourceService;
 
-import java.util.Optional;
-import java.util.Set;
+import java.util.*;
+import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 
 public class ShopService {
 
+    private final Map<String, Shop> shops = new HashMap<>();
     private final GameObjectService gameObjectService;
-    private final ConfigSupplier<ShopConfig> shopConfig;
+    private final GameResourceService resourceService;
+    private final Set<ShopHandler> shopHandlers;
 
     public ShopService(GameObjectService gameObjectService,
+                       GameResourceService resourceService,
+                       Set<ShopHandler> shopHandlers,
                        ConfigSupplier<ShopConfig> shopConfig) {
         this.gameObjectService = gameObjectService;
-        this.shopConfig = shopConfig;
+        this.resourceService = resourceService;
+        this.shopHandlers = shopHandlers;
         init(shopConfig.get());
-        shopConfig.onReload(this::init);
+        shopConfig.onReload(_ -> shops.clear(), this::init);
     }
 
     private void init(ShopConfig shopConfig) {
-        for (ShopDefinition shop : shopConfig.getShops()) {
-            for (ShopCategory category : shop.getCategories()) {
-                for (ShopProduct product : category.getProducts()) {
-                    GameObject gameObject = gameObjectService.create(product.getName());
-                    product.setGameObject(gameObject);
-                    Set<GameResource> resourcePrice = product.getPrice().entrySet().stream()
+        for (ShopDefinition shopDefinition : shopConfig.getShops()) {
+            Shop shop = new Shop();
+            shop.setId(shopDefinition.getId());
+            shop.setDisplayName(shopDefinition.getDisplayName());
+            List<ShopCategory> categories = new ArrayList<>();
+            shop.setCategories(categories);
+
+            shops.put(shop.getId(), shop);
+
+            for (ShopCategoryDefinition categoryDefinition : shopDefinition.getCategories()) {
+                ShopCategory shopCategory = new ShopCategory();
+                categories.add(shopCategory);
+
+                shopCategory.setDisplayName(categoryDefinition.getDisplayName());
+                List<ShopProduct> products = new ArrayList<>();
+                shopCategory.setProducts(products);
+
+                for (ShopProductDefinition productDefinition : categoryDefinition.getProducts()) {
+                    ShopProduct shopProduct = new ShopProduct();
+                    products.add(shopProduct);
+
+                    GameObject gameObject = gameObjectService.create(productDefinition.getName());
+                    shopProduct.setGameObject(gameObject);
+                    Set<GameResource> resourcePrice = productDefinition.getPrice().entrySet().stream()
                             .map(e -> {
                                 GameResource resource = gameObjectService.create(e.getKey());
                                 resource.setValue(e.getValue());
                                 return resource;
                             })
                             .collect(Collectors.toSet());
-                    product.setResourcePrice(resourcePrice);
+                    shopProduct.setResourcePrice(resourcePrice);
                 }
             }
         }
     }
 
-    public Optional<ShopDefinition> getShopDefinition(String shopId) {
-        return shopConfig.get().getShops().stream()
-                .filter(shopDefinition -> shopDefinition.getId().equals(shopId))
-                .findFirst();
+    public Optional<Shop> getShop(String shopId) {
+        return Optional.ofNullable(shops.get(shopId));
+    }
+
+    public CompletableFuture<String> buy(AlienSimulatorPlayer simulatorPlayer,
+                                         ShopProduct product) {
+        if (!resourceService.hasEnoughResources(simulatorPlayer, product.getResourcePrice())) {
+            CompletableFuture.completedFuture("Недостаточно ресурсов");
+        }
+
+        for (ShopHandler handler : shopHandlers) {
+            boolean succeed = handler.proceedPurchase(simulatorPlayer, product);
+            if (succeed) {
+                resourceService.takeResources(simulatorPlayer, product.getResourcePrice());
+                return CompletableFuture.completedFuture("");
+            }
+        }
+
+        throw new IllegalStateException("No shop handler proceed purchase");
     }
 
 }

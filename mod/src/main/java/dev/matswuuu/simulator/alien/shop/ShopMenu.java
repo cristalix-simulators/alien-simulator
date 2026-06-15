@@ -1,7 +1,6 @@
 package dev.matswuuu.simulator.alien.shop;
 
 import dev.matswuuu.simulator.element.Wrapper;
-import dev.matswuuu.simulator.element.error.ErrorModal;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.element.resource.ResourceElement;
 import dev.matswuuu.simulator.game.resource.GameResource;
@@ -23,7 +22,7 @@ import java.util.stream.Collectors;
 
 public class ShopMenu extends AbstractMenu {
 
-    private final ShopDefinition shopDefinition;
+    private final Shop shop;
 
     private Switcher categorySwitcher;
     private VerticalScrollView<GridLayout> productScroll;
@@ -34,8 +33,8 @@ public class ShopMenu extends AbstractMenu {
     private Collection<GameResource> playerResources = Collections.emptyList();
     private ShopProductElement selectedElement;
 
-    public ShopMenu(ShopDefinition shopDefinition) {
-        this.shopDefinition = shopDefinition;
+    public ShopMenu(Shop shop) {
+        this.shop = shop;
 
         this.rightBlock = rightBlock();
         VerticalLayout leftBlock = leftBlock();
@@ -50,7 +49,7 @@ public class ShopMenu extends AbstractMenu {
 
         getRootElement()
                 .addChild(layout);
-        setHeader(shopDefinition.getDisplayName());
+        setHeader(shop.getDisplayName());
 
         this.balanceLayout = new HorizontalLayout()
                 .setSpacing(8)
@@ -61,7 +60,7 @@ public class ShopMenu extends AbstractMenu {
     }
 
     private VerticalLayout leftBlock() {
-        List<String> categories = shopDefinition.getCategories().stream()
+        List<String> categories = shop.getCategories().stream()
                 .map(ShopCategory::getDisplayName)
                 .collect(Collectors.toList());
         categorySwitcher = new Switcher(categories)
@@ -82,7 +81,7 @@ public class ShopMenu extends AbstractMenu {
 
         categorySwitcher.registerEvent(SwitcherUpdateEvent.class, event -> {
             productScroll.clearChildren();
-            ShopCategory category = shopDefinition.getCategories().get(event.getIndex());
+            ShopCategory category = shop.getCategories().get(event.getIndex());
             for (ShopProduct product : category.getProducts()) {
                 productScroll.addChild(createProductElement(product));
             }
@@ -98,7 +97,7 @@ public class ShopMenu extends AbstractMenu {
     }
 
     private ShopInfoElement rightBlock() {
-        return new EggInfoElement(shopDefinition);
+        return new EggInfoElement(shop);
     }
 
     private ShopProductElement createProductElement(ShopProduct product) {

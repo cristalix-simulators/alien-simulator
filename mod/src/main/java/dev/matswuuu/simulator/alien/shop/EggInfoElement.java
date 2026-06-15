@@ -7,8 +7,8 @@ public class EggInfoElement extends ShopInfoElement {
 
     private final Text descriptionText;
 
-    public EggInfoElement(ShopDefinition shopDefinition) {
-        super(shopDefinition);
+    public EggInfoElement(Shop shop) {
+        super(shop);
         this.descriptionText = new Text();
         addChild(descriptionText);
     }

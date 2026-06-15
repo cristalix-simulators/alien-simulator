@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.alien;
 
 import dev.matswuuu.simulator.SimulatorMod;
+import dev.matswuuu.simulator.alien.egg.GameEgg;
 import dev.matswuuu.simulator.alien.shop.*;
 import dev.matswuuu.simulator.alien.visual.donate.DonateButtonManager;
 import dev.matswuuu.simulator.alien.visual.incubator.IncubatorSlotManager;
@@ -51,6 +52,7 @@ public class AlienSimulatorMod extends SimulatorMod {
         GameObject.REGISTRY.registerSubtype(GameResource.TYPE, GameResource.class);
         GameObject.REGISTRY.registerSubtype(Aura.TYPE, Aura.class);
         GameObject.REGISTRY.registerSubtype(Pet.TYPE, Pet.class);
+        GameObject.REGISTRY.registerSubtype(GameEgg.TYPE, GameEgg.class);
         MessageUtils.registerDeserializer(GameObject.REGISTRY);
 
         VisualObjectService visualObjectService = getBean(VisualObjectService.class);

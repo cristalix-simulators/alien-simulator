@@ -1,7 +1,9 @@
 package dev.matswuuu.simulator.alien.player;
 
+import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.simulator.game.GameObjectService;
 import dev.matswuuu.simulator.game.aura.AuraService;
+import dev.matswuuu.simulator.game.resource.config.GameResourceConfig;
 import dev.matswuuu.simulator.player.SimulatorPlayerInitializer;
 import dev.matswuuu.simulator.resourcepack.ResourcePackService;
 import dev.matswuuu.simulator.visual.VisualObjectService;
@@ -15,8 +17,16 @@ public class AlienSimulatorPlayerInitializer extends SimulatorPlayerInitializer<
                                            ResourcePackService resourcePackService,
                                            GameObjectService gameObjectService,
                                            AuraService auraService,
-                                           VisualObjectService visualObjectService) {
-        super(worldService, resourcePackService, gameObjectService, auraService, visualObjectService);
+                                           VisualObjectService visualObjectService,
+                                           ConfigSupplier<GameResourceConfig> resourceConfig) {
+        super(
+                worldService,
+                resourcePackService,
+                gameObjectService,
+                auraService,
+                visualObjectService,
+                resourceConfig
+        );
     }
 
     @Override

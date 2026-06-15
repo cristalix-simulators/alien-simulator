@@ -10,6 +10,7 @@ import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayerFactory;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayerInitializer;
 import dev.matswuuu.simulator.alien.shop.ShopMenu;
 import dev.matswuuu.simulator.alien.shop.ShopService;
+import dev.matswuuu.simulator.alien.shop.handler.EggShopHandler;
 import dev.matswuuu.simulator.alien.shop.listener.PlayerFlexibleNpcInteractShopEventListener;
 import dev.matswuuu.simulator.alien.visual.donate.DonateButtonManager;
 import dev.matswuuu.simulator.alien.visual.text.VisualTextManager;
@@ -38,7 +39,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
     }
 
     @Override
-    protected SimulatorPlayerFactory getPlayerFactory() {
+    protected SimulatorPlayerFactory<?> getPlayerFactory() {
         return new AlienSimulatorPlayerFactory();
     }
 
@@ -49,7 +50,8 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
                 resourcePackService,
                 gameObjectService,
                 auraService,
-                visualObjectService
+                visualObjectService,
+                configModule.getGameResourceConfig()
         );
     }
 
@@ -58,12 +60,18 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         gameObjectService.registerConfig(configModule.getEggConfig());
         gameObjectService.registerFactory(new GameEggFactory());
 
-        this.shopService = new ShopService(gameObjectService, configModule.getShopConfig());
+        EggShopHandler eggShopHandler = new EggShopHandler();
+        this.shopService = new ShopService(
+                gameObjectService,
+                resourceService,
+                Set.of(eggShopHandler),
+                configModule.getShopConfig()
+        );
         this.incubatorService = new IncubatorService(visualObjectService, worldService, configModule.getIncubatorSlotConfig());
         this.donateButtonManager = new DonateButtonManager(visualObjectService, worldService, configModule.getDonateButtonConfig());
         this.visualTextManager = new VisualTextManager(visualObjectService, worldService, configModule.getVisualTextConfig());
 
-        this.shopMenu = new ShopMenu(messageService, shopService);
+        this.shopMenu = new ShopMenu(shopService, menuService, messageService);
     }
 
     @Override

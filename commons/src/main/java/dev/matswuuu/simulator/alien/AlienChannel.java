@@ -14,6 +14,7 @@ public class AlienChannel {
 
 
     public final String OPEN_SHOP_MENU = register("o-shop-menu");
+    public final String BUY_SHOP_PRODUCT = register("buy-shop-p");
 
 
     private String register(String name) {

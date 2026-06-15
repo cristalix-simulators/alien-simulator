@@ -4,7 +4,7 @@ import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.config.ConfigurationService;
 import dev.matswuuu.simulator.alien.egg.GameEggConfig;
 import dev.matswuuu.simulator.alien.incubator.IncubatorConfig;
-import dev.matswuuu.simulator.alien.shop.ShopConfig;
+import dev.matswuuu.simulator.alien.shop.config.ShopConfig;
 import dev.matswuuu.simulator.alien.visual.donate.DonateButtonConfig;
 import dev.matswuuu.simulator.alien.visual.text.VisualTextConfig;
 import dev.matswuuu.simulator.config.ConfigModule;

@@ -2,7 +2,6 @@ package dev.matswuuu.simulator.alien.egg;
 
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.visual.ModelDisplay;
-import dev.matswuuu.simulator.visual.TextureDisplay;
 import lombok.Data;
 
 @Data
