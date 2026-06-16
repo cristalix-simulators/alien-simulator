@@ -25,30 +25,10 @@ public class IncubatorSlotManager implements VisualManager<IncubatorSlotModelDat
 
     @Override
     public void init() {
-        CarvedRectangle carvedRectangle = new CarvedRectangle()
-                .setColor(Palette.WORLD_GRAY)
-                .setSize(new V3(1.5, 2).multiply(16))
-                .setOrigin(new V3(0.5, 1, 0.5));
-        carvedRectangle.registerEvent(PreTransformEvent.class, event -> {
-            Entity renderViewEntity = Enginex.getMinecraft().getRenderViewEntity();
-            MutableV3 rotation = new MutableV3(
-                    -renderViewEntity.getPrevRotationPitch(),
-                    renderViewEntity.getPrevRotationYaw()
-            );
-
-            if (Enginex.getGameSettings().isPlayerInThirdPersonView()) {
-                rotation.add(0, 180, 0).multiply(-1, 1, 1);
-            }
-
-            carvedRectangle.setRotation(new V3(rotation));
-        });
-        WorldContext.add(carvedRectangle);
-
         Enginex.registerEvent(GameTickPre.class, event -> {
             IncubatorSlot hoveredSlot = (IncubatorSlot) BoundingBoxUtil.getClosestVisibleElement(slots.values());
-            carvedRectangle.setEnabled(hoveredSlot != null);
-            if (hoveredSlot != null) {
-                carvedRectangle.setPos(hoveredSlot.getPos().add(0, 1, 0));
+            for (IncubatorSlot slot : slots.values()) {
+                slot.setPlayerHovered(slot == hoveredSlot);
             }
         });
     }

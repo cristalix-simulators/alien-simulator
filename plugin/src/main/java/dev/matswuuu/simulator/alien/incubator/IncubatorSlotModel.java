@@ -51,7 +51,7 @@ public class IncubatorSlotModel extends WorldVisualObject {
     }
 
     public void setModelDisplay(ModelDisplay modelDisplay) {
-        data.setModelDisplay(modelDisplay);
+        data.setSlotModelDisplay(modelDisplay);
     }
 
 }

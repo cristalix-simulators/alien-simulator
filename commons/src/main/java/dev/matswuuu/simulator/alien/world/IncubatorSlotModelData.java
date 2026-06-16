@@ -12,9 +12,12 @@ public class IncubatorSlotModelData implements VisualObjectData {
     public static final String TYPE = "incubator";
 
     private UUID id;
-    private ModelDisplay modelDisplay;
+    private ModelDisplay slotModelDisplay;
     private double[] pos;
     private double[] rotation;
+
+    private UUID occupantId;
+    private ModelDisplay occupantModelDisplay;
 
     @Override
     public UUID getId() {

@@ -1,8 +1,10 @@
 package dev.matswuuu.simulator.alien;
 
-import com.mojang.authlib.GameProfile;
 import dev.matswuuu.simulator.SimulatorMod;
+import dev.matswuuu.simulator.alien.alien.Alien;
 import dev.matswuuu.simulator.alien.egg.GameEgg;
+import dev.matswuuu.simulator.alien.player.inventory.AlienPage;
+import dev.matswuuu.simulator.alien.player.inventory.OtherItemsPage;
 import dev.matswuuu.simulator.alien.shop.*;
 import dev.matswuuu.simulator.alien.visual.donate.DonateButtonManager;
 import dev.matswuuu.simulator.alien.visual.incubator.IncubatorSlotManager;
@@ -20,10 +22,8 @@ import dev.matswuuu.simulator.pet.PetPage;
 import dev.matswuuu.simulator.player.InventoryMenu;
 import dev.matswuuu.simulator.player.InventoryMenuManager;
 import dev.matswuuu.simulator.player.hud.ValueElement;
-import dev.matswuuu.simulator.stat.Stat;
-import dev.matswuuu.simulator.util.MessageUtils;
+import dev.matswuuu.simulator.player.notification.NotificationHistoryPage;
 import dev.matswuuu.simulator.visual.VisualObjectService;
-import gg.cristalix.enginex.Enginex;
 
 public class AlienSimulatorMod extends SimulatorMod {
 
@@ -59,6 +59,7 @@ public class AlienSimulatorMod extends SimulatorMod {
         GameObject.REGISTRY.registerSubtype(Aura.TYPE, Aura.class);
         GameObject.REGISTRY.registerSubtype(Pet.TYPE, Pet.class);
         GameObject.REGISTRY.registerSubtype(GameEgg.TYPE, GameEgg.class);
+        GameObject.REGISTRY.registerSubtype(Alien.TYPE, GameEgg.class);
 
         VisualObjectService visualObjectService = getBean(VisualObjectService.class);
         visualObjectService.registerVisualType(DonateButtonData.TYPE, DonateButtonData.class);
@@ -69,8 +70,11 @@ public class AlienSimulatorMod extends SimulatorMod {
         visualObjectService.registerManager(getBean(IncubatorSlotManager.class));
 
         InventoryMenu inventoryMenu = getBean(InventoryMenuManager.class).getInventoryMenu();
+        inventoryMenu.addPage(new AlienPage(inventoryMenu));
         inventoryMenu.addPage(new PetPage(inventoryMenu));
         inventoryMenu.addPage(new AuraPage(inventoryMenu));
+        inventoryMenu.addPage(new OtherItemsPage(inventoryMenu));
+        inventoryMenu.addPage(new NotificationHistoryPage(inventoryMenu));
 
         HudService hudService = getBean(HudService.class);
         hudService.getMainHud()

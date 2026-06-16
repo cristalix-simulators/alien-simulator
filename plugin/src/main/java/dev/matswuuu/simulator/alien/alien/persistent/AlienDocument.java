@@ -1,5 +1,33 @@
 package dev.matswuuu.simulator.alien.alien.persistent;
 
-public class AlienDocument {
+import dev.matswuuu.simulator.alien.alien.Alien;
+import dev.matswuuu.simulator.game.persistent.IdentifiableGameObjectDocument;
+import dev.matswuuu.simulator.stat.persistent.StatDocument;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+
+import java.util.Set;
+import java.util.UUID;
+import java.util.stream.Collectors;
+
+@EqualsAndHashCode(callSuper = true)
+@Data
+public class AlienDocument extends IdentifiableGameObjectDocument<Alien> {
+
+    private Set<StatDocument<?>> stats;
+
+    @Override
+    protected Alien read() {
+        return new Alien();
+    }
+
+    @Override
+    protected void bind(Alien object) {
+        object.setId(getId());
+        object.setName(getName());
+        object.setStats(getStats().stream()
+                .map(StatDocument::to)
+                .collect(Collectors.toSet()));
+    }
 
 }

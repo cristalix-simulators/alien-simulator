@@ -7,6 +7,7 @@ import dev.matswuuu.simulator.alien.egg.GameEgg;
 import dev.matswuuu.simulator.alien.incubator.config.IncubatorConfig;
 import dev.matswuuu.simulator.alien.incubator.config.IncubatorSlotDefinition;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
+import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.util.TableUtils;
 import dev.matswuuu.simulator.visual.VisualObjectService;
 import dev.matswuuu.simulator.world.SimulatorWorld;
@@ -68,19 +69,8 @@ public class IncubatorService {
         TableUtils.listAdd(slots, worldId, id, new SlotData(id, worldId, location));
     }
 
-    private List<IncubatorSlot> createPlayerSlots(Collection<SlotData> slots) {
-        return slots.stream()
-                .map(slotData -> {
-                    String id = slotData.id();
-                    String worldId = slotData.worldId();
-                    int index = this.slots.get(worldId, id).indexOf(slotData);
-                    return new IncubatorSlot(id, worldId, index);
-                })
-                .toList();
-    }
-
     public void initializeInitialSlots(AlienSimulatorPlayer simulatorPlayer) {
-        List<SlotData> initialSlots = new ArrayList<>();
+        List<IncubatorSlot> initialSlots = new ArrayList<>();
 
         incubatorConfig.get().getInitialSlots().forEach((worldId, slotCounts) -> {
             slotCounts.forEach((slotId, count) -> {
@@ -97,12 +87,12 @@ public class IncubatorService {
 
                 for (int index = 0; index < count; index++) {
                     if (!hasPlayerSlot(simulatorPlayer, worldId, slotId, index)) {
-                        initialSlots.add(availableSlots.get(index));
+                        initialSlots.add(new IncubatorSlot(slotId, worldId, index));
                     }
                 }
             });
         });
-        simulatorPlayer.getIncubatorSlots().addAll(createPlayerSlots(initialSlots));
+        simulatorPlayer.getIncubatorSlots().addAll(initialSlots);
     }
 
     private boolean hasPlayerSlot(AlienSimulatorPlayer simulatorPlayer,
@@ -134,13 +124,10 @@ public class IncubatorService {
         }
 
         visualObjectService.addVisualObjects(models);
-//
-//        if (!playerSlot.isFree()) {
-//            initializeEgg();
-//        }
     }
 
-    private void initializeEgg() {
+    private void initializeSlotOccupants(SimulatorPlayer simulatorPlayer,
+                                         Collection<IncubatorSlot> playerSlots) {
 
     }
 
@@ -157,7 +144,7 @@ public class IncubatorService {
 
         freeSlot.setEgg(egg);
         freeSlot.setStartTime(System.currentTimeMillis());
-        initializeEgg();
+        initializeSlotOccupants(simulatorPlayer, Set.of(freeSlot));
 
         return true;
     }

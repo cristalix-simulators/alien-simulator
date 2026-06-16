@@ -1,7 +1,10 @@
 package dev.matswuuu.simulator.alien.incubator;
 
+import dev.matswuuu.simulator.alien.alien.Alien;
 import dev.matswuuu.simulator.alien.egg.GameEgg;
 import lombok.Data;
+
+import java.util.Objects;
 
 @Data
 public class IncubatorSlot {
@@ -10,10 +13,10 @@ public class IncubatorSlot {
     private final String worldId;
     private final int index;
 
-    private long startTime;
     private GameEgg egg;
+    private long startTime;
 
-    // TODO: Add current alien
+    private Alien alien;
 
     public IncubatorSlot(String id,
                          String worldId,
@@ -23,8 +26,12 @@ public class IncubatorSlot {
         this.index = index;
     }
 
+    public static int getSlotId(String worldId, String id, int index) {
+        return Objects.hash(worldId, id, index);
+    }
+
     public boolean isFree() {
-        return egg == null;
+        return egg == null && alien == null;
     }
 
 }

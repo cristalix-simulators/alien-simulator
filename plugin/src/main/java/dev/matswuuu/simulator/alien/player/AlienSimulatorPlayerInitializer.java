@@ -37,6 +37,8 @@ public class AlienSimulatorPlayerInitializer extends SimulatorPlayerInitializer<
     @Override
     public void initializeData(AlienSimulatorPlayer simulatorPlayer) {
         super.initializeData(simulatorPlayer);
+        gameObjectService.normalize(simulatorPlayer.getAliens());
+        gameObjectService.normalize(simulatorPlayer.getItems());
         incubatorService.initializeInitialSlots(simulatorPlayer);
     }
 

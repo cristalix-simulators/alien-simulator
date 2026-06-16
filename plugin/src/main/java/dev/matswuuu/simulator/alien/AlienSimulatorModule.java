@@ -1,11 +1,20 @@
 package dev.matswuuu.simulator.alien;
 
+import dev.matswuuu.message.MessageService;
 import dev.matswuuu.message.queue.DeferredMessageHandler;
 import dev.matswuuu.message.queue.QueueInfo;
 import dev.matswuuu.simulator.SimulatorModule;
+import dev.matswuuu.simulator.alien.alien.Alien;
 import dev.matswuuu.simulator.alien.alien.AlienEvolutionFactory;
+import dev.matswuuu.simulator.alien.alien.AlienFactory;
+import dev.matswuuu.simulator.alien.alien.AlienService;
+import dev.matswuuu.simulator.alien.alien.listener.DeleteItemsUpdatePayloadAlienListener;
+import dev.matswuuu.simulator.alien.alien.persistent.AlienDocument;
 import dev.matswuuu.simulator.alien.config.AlienConfigModule;
+import dev.matswuuu.simulator.alien.egg.GameEgg;
 import dev.matswuuu.simulator.alien.egg.GameEggFactory;
+import dev.matswuuu.simulator.alien.egg.persistent.GameEggDocument;
+import dev.matswuuu.simulator.alien.game.listener.RequestLoadItemsOtherPayloadListener;
 import dev.matswuuu.simulator.alien.incubator.IncubatorService;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayerFactory;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayerInitializer;
@@ -15,7 +24,12 @@ import dev.matswuuu.simulator.alien.shop.handler.EggShopHandler;
 import dev.matswuuu.simulator.alien.shop.listener.PlayerFlexibleNpcInteractShopEventListener;
 import dev.matswuuu.simulator.alien.visual.donate.DonateButtonManager;
 import dev.matswuuu.simulator.alien.visual.text.VisualTextManager;
+import dev.matswuuu.simulator.aura.Aura;
+import dev.matswuuu.simulator.game.GameObject;
+import dev.matswuuu.simulator.game.persistent.GameObjectDocument;
+import dev.matswuuu.simulator.game.resource.GameResource;
 import dev.matswuuu.simulator.game.resource.GameResourceFactory;
+import dev.matswuuu.simulator.pet.Pet;
 import dev.matswuuu.simulator.player.SimulatorPlayerFactory;
 import dev.matswuuu.simulator.player.SimulatorPlayerInitializer;
 import org.bukkit.plugin.Plugin;
@@ -26,6 +40,7 @@ import java.util.Set;
 
 public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
 
+    private AlienService alienService;
     private ShopService shopService;
     private IncubatorService incubatorService;
     private DonateButtonManager donateButtonManager;
@@ -59,13 +74,22 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
 
     @Override
     protected void registerBeans() {
+        GameObject.REGISTRY.registerSubtype(GameEgg.TYPE, GameEgg.class);
+        GameObject.REGISTRY.registerSubtype(Alien.TYPE, GameEgg.class);
+
+        GameObjectDocument.REGISTRY.registerSubtype(GameEgg.TYPE, GameEggDocument.class);
+        GameObjectDocument.REGISTRY.registerSubtype(Alien.TYPE, AlienDocument.class);
+
+        gameObjectService.registerConfig(configModule.getAlienConfig());
         gameObjectService.registerConfig(configModule.getEggConfig());
+        gameObjectService.registerFactory(new AlienFactory());
         gameObjectService.registerFactory(new AlienEvolutionFactory());
         gameObjectService.registerFactory(new GameEggFactory(gameObjectService));
 
+        this.alienService = new AlienService();
         this.incubatorService = new IncubatorService(visualObjectService, worldService, configModule.getIncubatorSlotConfig());
 
-        EggShopHandler eggShopHandler = new EggShopHandler(incubatorService);
+        EggShopHandler eggShopHandler = new EggShopHandler();
         this.shopService = new ShopService(
                 gameObjectService,
                 resourceService,
@@ -82,6 +106,13 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
     protected void registerEventListeners(PluginManager pluginManager) {
         super.registerEventListeners(pluginManager);
         pluginManager.registerEvents(new PlayerFlexibleNpcInteractShopEventListener(shopMenu), plugin);
+    }
+
+    @Override
+    protected void registerMessageListeners(MessageService messageService) {
+        super.registerMessageListeners(messageService);
+        messageService.registerListener(new DeleteItemsUpdatePayloadAlienListener(alienService));
+        messageService.registerListener(new RequestLoadItemsOtherPayloadListener(messageService));
     }
 
 }

@@ -1,0 +1,48 @@
+package dev.matswuuu.simulator.alien.alien;
+
+import dev.matswuuu.simulator.game.IdentifiableGameObject;
+import dev.matswuuu.simulator.rare.HasRarity;
+import dev.matswuuu.simulator.rare.Rarity;
+import dev.matswuuu.simulator.stat.Stat;
+import lombok.Data;
+
+import java.util.Set;
+import java.util.UUID;
+
+@Data
+public class Alien implements IdentifiableGameObject, HasRarity {
+
+    public static final String TYPE = "alien";
+
+    private UUID id;
+    private String name;
+    private String displayName;
+    private Rarity rarity;
+    private Set<Stat> stats;
+
+    @Override
+    public UUID getId() {
+        return id;
+    }
+
+    @Override
+    public String getName() {
+        return name;
+    }
+
+    @Override
+    public String getDisplayName() {
+        return displayName;
+    }
+
+    @Override
+    public String getDescription() {
+        return "";
+    }
+
+    @Override
+    public Rarity getRarity() {
+        return rarity;
+    }
+
+}

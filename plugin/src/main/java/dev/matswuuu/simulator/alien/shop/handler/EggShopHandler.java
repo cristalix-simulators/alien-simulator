@@ -7,16 +7,13 @@ import dev.matswuuu.simulator.alien.shop.ShopProduct;
 
 public class EggShopHandler implements ShopHandler {
 
-    private final IncubatorService incubatorService;
-
-    public EggShopHandler(IncubatorService incubatorService) {
-        this.incubatorService = incubatorService;
+    public EggShopHandler() {
     }
 
     @Override
     public boolean proceedPurchase(AlienSimulatorPlayer simulatorPlayer, ShopProduct product) {
         if (!(product.getGameObject() instanceof GameEgg egg)) return false;
-
+        simulatorPlayer.addItem(egg);
         return true;
     }
 

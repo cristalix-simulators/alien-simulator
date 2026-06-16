@@ -1,0 +1,39 @@
+package dev.matswuuu.simulator.alien.player.inventory;
+
+import dev.matswuuu.simulator.alien.alien.Alien;
+import dev.matswuuu.simulator.game.GameObject;
+import dev.matswuuu.simulator.player.InventoryMenu;
+import dev.matswuuu.simulator.player.SelectablePage;
+import gg.cristalix.enginex.math.V3;
+
+import java.util.Collection;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.List;
+import java.util.stream.Collectors;
+
+public class OtherItemsPage extends SelectablePage<GameObject> {
+
+    private static final String PAGE_ID = "other";
+
+    public OtherItemsPage(InventoryMenu menu) {
+        super(menu, PAGE_ID);
+        iconElement.getDisplay()
+                .setTexture("")
+                .setSize(new V3(48, 48));
+        iconElement.setTooltip("Прочее");
+        emptyTextElement.setValue("Здесь будут остальные Ваши предметы");
+
+        setSelectionEnabled(false);
+        setDeletionEnabled(false);
+        setLockEnabled(false);
+    }
+
+    @Override
+    protected List<GameObject> sort(Collection<GameObject> items) {
+        return items.stream()
+                .sorted(Comparator.comparing(o -> o.getClass().getName()))
+                .collect(Collectors.toList());
+    }
+
+}

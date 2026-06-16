@@ -1,6 +1,11 @@
 package dev.matswuuu.simulator.alien.player.persistence;
 
+import dev.matswuuu.simulator.alien.alien.Alien;
+import dev.matswuuu.simulator.alien.alien.persistent.AlienDocument;
+import dev.matswuuu.simulator.alien.incubator.persistent.IncubatorSlotDocument;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
+import dev.matswuuu.simulator.game.GameObject;
+import dev.matswuuu.simulator.game.persistent.GameObjectDocument;
 import dev.matswuuu.simulator.player.persistence.SimulatorPlayerDocument;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -8,10 +13,15 @@ import lombok.EqualsAndHashCode;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Data
 @EqualsAndHashCode(callSuper = true)
 public class AlienSimulatorPlayerDocument extends SimulatorPlayerDocument<AlienSimulatorPlayer> {
+
+    private List<IncubatorSlotDocument> incubatorSlots = new ArrayList<>();
+    private List<AlienDocument> aliens = new ArrayList<>();
+    private List<GameObjectDocument<GameObject>> items = new ArrayList<>();
 
     @Override
     protected AlienSimulatorPlayer createPlayer(UUID playerId) {
@@ -21,11 +31,29 @@ public class AlienSimulatorPlayerDocument extends SimulatorPlayerDocument<AlienS
     @Override
     public void write(AlienSimulatorPlayer player) {
         super.write(player);
+        setIncubatorSlots(player.getIncubatorSlots().stream()
+                .map(IncubatorSlotDocument::from)
+                .toList());
+        setAliens(player.getAliens().stream()
+                .map(GameObjectDocument::<Alien, AlienDocument>from)
+                .toList());
+        setItems(player.getItems().stream()
+                .map(GameObjectDocument::<GameObject, GameObjectDocument<GameObject>>from)
+                .toList());
     }
 
     @Override
     public AlienSimulatorPlayer read() {
         AlienSimulatorPlayer player = super.read();
+        player.setIncubatorSlots(getIncubatorSlots().stream()
+                .map(IncubatorSlotDocument::to)
+                .collect(Collectors.toList()));
+        player.setAliens(getAliens().stream()
+                .map(AlienDocument::to)
+                .collect(Collectors.toList()));
+        player.setItems(getItems().stream()
+                .map(GameObjectDocument::to)
+                .collect(Collectors.toList()));
         return player;
     }
 
