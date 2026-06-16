@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.alien.player;
 
 import dev.matswuuu.config.ConfigSupplier;
+import dev.matswuuu.simulator.alien.incubator.IncubatorService;
 import dev.matswuuu.simulator.game.GameObjectService;
 import dev.matswuuu.simulator.game.aura.AuraService;
 import dev.matswuuu.simulator.game.resource.config.GameResourceConfig;
@@ -13,12 +14,15 @@ import ru.cristalix.core.statistic.IPlayerStatisticService;
 
 public class AlienSimulatorPlayerInitializer extends SimulatorPlayerInitializer<AlienSimulatorPlayer> {
 
+    private final IncubatorService incubatorService;
+
     public AlienSimulatorPlayerInitializer(SimulatorWorldService worldService,
                                            ResourcePackService resourcePackService,
                                            GameObjectService gameObjectService,
                                            AuraService auraService,
                                            VisualObjectService visualObjectService,
-                                           ConfigSupplier<GameResourceConfig> resourceConfig) {
+                                           ConfigSupplier<GameResourceConfig> resourceConfig,
+                                           IncubatorService incubatorService) {
         super(
                 worldService,
                 resourcePackService,
@@ -27,16 +31,19 @@ public class AlienSimulatorPlayerInitializer extends SimulatorPlayerInitializer<
                 visualObjectService,
                 resourceConfig
         );
+        this.incubatorService = incubatorService;
     }
 
     @Override
     public void initializeData(AlienSimulatorPlayer simulatorPlayer) {
         super.initializeData(simulatorPlayer);
+        incubatorService.initializeInitialSlots(simulatorPlayer);
     }
 
     @Override
     public void initializePlayer(AlienSimulatorPlayer simulatorPlayer) {
         super.initializePlayer(simulatorPlayer);
+        incubatorService.initializeSlots(simulatorPlayer, simulatorPlayer.getIncubatorSlots());
     }
 
     @Override

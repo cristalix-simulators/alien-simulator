@@ -78,7 +78,7 @@ public class ShopService {
     public CompletableFuture<String> buy(AlienSimulatorPlayer simulatorPlayer,
                                          ShopProduct product) {
         if (!resourceService.hasEnoughResources(simulatorPlayer, product.getResourcePrice())) {
-            CompletableFuture.completedFuture("Недостаточно ресурсов");
+            return CompletableFuture.completedFuture("Недостаточно ресурсов");
         }
 
         for (ShopHandler handler : shopHandlers) {

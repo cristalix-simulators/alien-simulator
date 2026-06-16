@@ -1,16 +1,23 @@
-package dev.matswuuu.simulator.alien.egg;
+package dev.matswuuu.simulator.alien.egg.config;
 
-import dev.matswuuu.simulator.aura.Aura;
+import dev.matswuuu.simulator.alien.egg.GameEgg;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.GameObjectDefinition;
+import dev.matswuuu.simulator.rare.HasRarityDefinition;
+import dev.matswuuu.simulator.rare.Rarity;
+import dev.matswuuu.simulator.stat.range.StatRangeSet;
 import dev.matswuuu.simulator.visual.ModelDisplay;
-import dev.matswuuu.simulator.visual.TextureDisplay;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
+import org.hibernate.validator.constraints.time.DurationMin;
+
+import java.time.Duration;
+import java.util.Collections;
+import java.util.Set;
 
 @Data
-public class GameEggDefinition implements GameObjectDefinition<GameEgg> {
+public class GameEggDefinition implements GameObjectDefinition<GameEgg>, HasRarityDefinition {
 
     @NotBlank
     private String name;
@@ -20,6 +27,14 @@ public class GameEggDefinition implements GameObjectDefinition<GameEgg> {
     private String description;
     @NotNull
     private ModelDisplay modelDisplay;
+    @NotNull
+    private Rarity rarity;
+    @DurationMin
+    private Duration growDuration;
+    @NotNull
+    private StatRangeSet statsRange;
+    @NotNull
+    private Set<String> evolutions = Collections.emptySet();
 
     @Override
     public String getName() {
@@ -34,6 +49,11 @@ public class GameEggDefinition implements GameObjectDefinition<GameEgg> {
     @Override
     public String getDescription() {
         return description;
+    }
+
+    @Override
+    public Rarity getRarity() {
+        return rarity;
     }
 
     @Override

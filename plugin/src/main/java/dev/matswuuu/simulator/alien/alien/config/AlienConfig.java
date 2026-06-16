@@ -1,4 +1,4 @@
-package dev.matswuuu.simulator.alien.egg;
+package dev.matswuuu.simulator.alien.alien.config;
 
 import dev.matswuuu.simulator.game.GameObjectConfig;
 import dev.matswuuu.simulator.game.GameObjectDefinition;
@@ -6,18 +6,17 @@ import jakarta.validation.constraints.NotEmpty;
 import lombok.Data;
 
 import java.util.Collection;
-import java.util.List;
 import java.util.Set;
 
 @Data
-public class GameEggConfig implements GameObjectConfig {
+public class AlienConfig implements GameObjectConfig {
 
     @NotEmpty
-    private Set<GameEggDefinition> eggs;
+    private Set<AlienEvolutionDefinition> evolutions;
 
     @Override
     public Collection<? extends GameObjectDefinition<?>> getDefinitions() {
-        return eggs;
+        return evolutions;
     }
 
 }

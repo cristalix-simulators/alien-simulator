@@ -7,7 +7,7 @@ import lombok.Data;
 import java.util.UUID;
 
 @Data
-public class IncubatorSlotData implements VisualObjectData {
+public class IncubatorSlotModelData implements VisualObjectData {
 
     public static final String TYPE = "incubator";
 

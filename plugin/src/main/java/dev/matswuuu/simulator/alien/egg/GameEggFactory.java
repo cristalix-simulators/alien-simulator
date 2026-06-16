@@ -1,8 +1,18 @@
 package dev.matswuuu.simulator.alien.egg;
 
+import dev.matswuuu.simulator.alien.egg.config.GameEggDefinition;
 import dev.matswuuu.simulator.game.GameObjectFactory;
+import dev.matswuuu.simulator.game.GameObjectService;
+
+import java.util.UUID;
 
 public class GameEggFactory implements GameObjectFactory<GameEggDefinition, GameEgg> {
+
+    private final GameObjectService gameObjectService;
+
+    public GameEggFactory(GameObjectService gameObjectService) {
+        this.gameObjectService = gameObjectService;
+    }
 
     @Override
     public Class<?> getDefinitionType() {
@@ -12,10 +22,14 @@ public class GameEggFactory implements GameObjectFactory<GameEggDefinition, Game
     @Override
     public GameEgg create(GameEggDefinition definition) {
         GameEgg gameEgg = new GameEgg();
+        gameEgg.setId(UUID.randomUUID());
         gameEgg.setName(definition.getName());
         gameEgg.setDisplayName(definition.getDisplayName());
         gameEgg.setDescription(definition.getDescription());
         gameEgg.setModelDisplay(definition.getModelDisplay());
+        gameEgg.setRarity(definition.getRarity());
+        gameEgg.setGrowDuration(definition.getGrowDuration());
+        gameEgg.setStats(definition.getStatsRange().random());
         return gameEgg;
     }
 
@@ -25,6 +39,9 @@ public class GameEggFactory implements GameObjectFactory<GameEggDefinition, Game
             gameEgg.setDisplayName(definition.getDisplayName());
             gameEgg.setDescription(definition.getDescription());
             gameEgg.setModelDisplay(definition.getModelDisplay());
+            gameEgg.setRarity(definition.getRarity());
+            definition.getStatsRange().normalize(gameEgg.getStats());
+            gameObjectService.normalize(gameEgg.getEvolutions());
         }
     }
 

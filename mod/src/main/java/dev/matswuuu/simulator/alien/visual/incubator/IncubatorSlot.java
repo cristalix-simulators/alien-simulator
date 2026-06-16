@@ -1,6 +1,6 @@
 package dev.matswuuu.simulator.alien.visual.incubator;
 
-import dev.matswuuu.simulator.alien.world.IncubatorSlotData;
+import dev.matswuuu.simulator.alien.world.IncubatorSlotModelData;
 import dev.matswuuu.simulator.util.MessageUtils;
 import dev.matswuuu.simulator.visual.ModelDisplay;
 import dev.matswuuu.simulator.visual.VisualObject;
@@ -13,7 +13,7 @@ public class IncubatorSlot extends WorldBedrockModel implements VisualObject {
 
     private final UUID objectId;
 
-    public IncubatorSlot(IncubatorSlotData data) {
+    public IncubatorSlot(IncubatorSlotModelData data) {
         super(data.getModelDisplay().getPath());
         this.objectId = data.getId();
     }
@@ -23,7 +23,7 @@ public class IncubatorSlot extends WorldBedrockModel implements VisualObject {
         return objectId;
     }
 
-    public void applyData(IncubatorSlotData data) {
+    public void applyData(IncubatorSlotModelData data) {
         ModelDisplay modelDisplay = data.getModelDisplay();
         setModelPath(modelDisplay.getPath());
 
@@ -51,7 +51,10 @@ public class IncubatorSlot extends WorldBedrockModel implements VisualObject {
     }
 
     private V3 add(V3 base, double[] values) {
-        return base.add(values[0], values[1], values[2]);
+        base = values.length > 0 ? base.addX(values[0]) : base;
+        base = values.length > 1 ? base.addY(values[1]) : base;
+        base = values.length > 2 ? base.addZ(values[2]) : base;
+        return base;
     }
 
 }

@@ -1,57 +1,30 @@
 package dev.matswuuu.simulator.alien.incubator;
 
-import dev.matswuuu.simulator.alien.world.IncubatorSlotData;
-import dev.matswuuu.simulator.util.MessageUtils;
-import dev.matswuuu.simulator.visual.ModelDisplay;
-import dev.matswuuu.simulator.visual.VisualObjectData;
-import dev.matswuuu.simulator.visual.WorldVisualObject;
-import org.bukkit.Location;
+import dev.matswuuu.simulator.alien.egg.GameEgg;
+import lombok.Data;
 
-public class IncubatorSlot extends WorldVisualObject {
+@Data
+public class IncubatorSlot {
 
-    private final IncubatorSlotData data;
+    private final String id;
+    private final String worldId;
+    private final int index;
 
-    public IncubatorSlot(Location location) {
-        this.data = new IncubatorSlotData();
-        super(location);
-        data.setId(getId());
+    private long startTime;
+    private GameEgg egg;
+
+    // TODO: Add current alien
+
+    public IncubatorSlot(String id,
+                         String worldId,
+                         int index) {
+        this.id = id;
+        this.worldId = worldId;
+        this.index = index;
     }
 
-    @Override
-    public VisualObjectData serialize() {
-        return data;
-    }
-
-    @Override
-    public void setLocation(Location location) {
-        super.setLocation(location);
-        data.setPos(MessageUtils.toArray(location));
-    }
-
-    public void setLocationAndRotation(Location location) {
-        setLocation(location);
-        setRotation(location.getYaw(), location.getPitch());
-    }
-
-    public void setRotation(double[] rotation) {
-        data.setRotation(rotation);
-    }
-
-    public void setRotation(float yaw, float pitch) {
-        setRotation(new double[] {
-                normalizeRotation(pitch),
-                normalizeRotation(yaw),
-                0
-        });
-    }
-
-    private double normalizeRotation(float rotation) {
-        double normalized = rotation % 360;
-        return normalized < 0 ? normalized + 360 : normalized;
-    }
-
-    public void setModelDisplay(ModelDisplay modelDisplay) {
-        data.setModelDisplay(modelDisplay);
+    public boolean isFree() {
+        return egg == null;
     }
 
 }

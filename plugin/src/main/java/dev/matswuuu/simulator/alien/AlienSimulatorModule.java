@@ -3,6 +3,7 @@ package dev.matswuuu.simulator.alien;
 import dev.matswuuu.message.queue.DeferredMessageHandler;
 import dev.matswuuu.message.queue.QueueInfo;
 import dev.matswuuu.simulator.SimulatorModule;
+import dev.matswuuu.simulator.alien.alien.AlienEvolutionFactory;
 import dev.matswuuu.simulator.alien.config.AlienConfigModule;
 import dev.matswuuu.simulator.alien.egg.GameEggFactory;
 import dev.matswuuu.simulator.alien.incubator.IncubatorService;
@@ -51,23 +52,26 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
                 gameObjectService,
                 auraService,
                 visualObjectService,
-                configModule.getGameResourceConfig()
+                configModule.getGameResourceConfig(),
+                incubatorService
         );
     }
 
     @Override
     protected void registerBeans() {
         gameObjectService.registerConfig(configModule.getEggConfig());
-        gameObjectService.registerFactory(new GameEggFactory());
+        gameObjectService.registerFactory(new AlienEvolutionFactory());
+        gameObjectService.registerFactory(new GameEggFactory(gameObjectService));
 
-        EggShopHandler eggShopHandler = new EggShopHandler();
+        this.incubatorService = new IncubatorService(visualObjectService, worldService, configModule.getIncubatorSlotConfig());
+
+        EggShopHandler eggShopHandler = new EggShopHandler(incubatorService);
         this.shopService = new ShopService(
                 gameObjectService,
                 resourceService,
                 Set.of(eggShopHandler),
                 configModule.getShopConfig()
         );
-        this.incubatorService = new IncubatorService(visualObjectService, worldService, configModule.getIncubatorSlotConfig());
         this.donateButtonManager = new DonateButtonManager(visualObjectService, worldService, configModule.getDonateButtonConfig());
         this.visualTextManager = new VisualTextManager(visualObjectService, worldService, configModule.getVisualTextConfig());
 
