@@ -30,6 +30,10 @@ public class IncubatorSlot {
         return Objects.hash(worldId, id, index);
     }
 
+    public int getSlotId() {
+        return getSlotId(worldId, id, index);
+    }
+
     public boolean isFree() {
         return egg == null && alien == null;
     }

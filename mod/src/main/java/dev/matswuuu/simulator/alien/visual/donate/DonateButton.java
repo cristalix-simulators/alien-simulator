@@ -26,7 +26,6 @@ public class DonateButton extends Button implements VisualObject {
         setButtonColor(ButtonColor.PURPLE);
         setCarveSize(1);
         setOutline(4);
-        setRotation(new V3(0, 180, 0));
         setOrigin(new V3(0.5, 0.5, 0.5));
 
         getTextElement()

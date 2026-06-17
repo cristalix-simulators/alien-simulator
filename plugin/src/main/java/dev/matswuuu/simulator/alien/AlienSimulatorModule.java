@@ -16,6 +16,10 @@ import dev.matswuuu.simulator.alien.egg.GameEggFactory;
 import dev.matswuuu.simulator.alien.egg.persistent.GameEggDocument;
 import dev.matswuuu.simulator.alien.game.listener.RequestLoadItemsOtherPayloadListener;
 import dev.matswuuu.simulator.alien.incubator.IncubatorService;
+import dev.matswuuu.simulator.alien.incubator.IncubatorSlotMenu;
+import dev.matswuuu.simulator.alien.incubator.listener.InteractIncubatorSlotPayloadListener;
+import dev.matswuuu.simulator.alien.incubator.listener.PlaceSlotOccupantPayloadListener;
+import dev.matswuuu.simulator.alien.incubator.listener.RequestIncubatorSlotItemsMenuPayloadListener;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayerFactory;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayerInitializer;
 import dev.matswuuu.simulator.alien.shop.ShopMenu;
@@ -23,6 +27,7 @@ import dev.matswuuu.simulator.alien.shop.ShopService;
 import dev.matswuuu.simulator.alien.shop.handler.EggShopHandler;
 import dev.matswuuu.simulator.alien.shop.listener.PlayerFlexibleNpcInteractShopEventListener;
 import dev.matswuuu.simulator.alien.visual.donate.DonateButtonManager;
+import dev.matswuuu.simulator.alien.visual.tutorial.TutorialButtonManager;
 import dev.matswuuu.simulator.alien.visual.text.VisualTextManager;
 import dev.matswuuu.simulator.aura.Aura;
 import dev.matswuuu.simulator.game.GameObject;
@@ -44,9 +49,11 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
     private ShopService shopService;
     private IncubatorService incubatorService;
     private DonateButtonManager donateButtonManager;
+    private TutorialButtonManager tutorialButtonManager;
     private VisualTextManager visualTextManager;
 
     private ShopMenu shopMenu;
+    private IncubatorSlotMenu incubatorSlotMenu;
 
     public AlienSimulatorModule(Plugin plugin,
                                 ObjectMapper objectMapper,
@@ -97,9 +104,11 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
                 configModule.getShopConfig()
         );
         this.donateButtonManager = new DonateButtonManager(visualObjectService, worldService, configModule.getDonateButtonConfig());
+        this.tutorialButtonManager = new TutorialButtonManager(visualObjectService, worldService, configModule.getTutorialButtonConfig());
         this.visualTextManager = new VisualTextManager(visualObjectService, worldService, configModule.getVisualTextConfig());
 
         this.shopMenu = new ShopMenu(shopService, menuService, messageService);
+        this.incubatorSlotMenu = new IncubatorSlotMenu(worldService, messageService);
     }
 
     @Override
@@ -113,6 +122,9 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         super.registerMessageListeners(messageService);
         messageService.registerListener(new DeleteItemsUpdatePayloadAlienListener(alienService));
         messageService.registerListener(new RequestLoadItemsOtherPayloadListener(messageService));
+        messageService.registerListener(new InteractIncubatorSlotPayloadListener(incubatorSlotMenu));
+        messageService.registerListener(new RequestIncubatorSlotItemsMenuPayloadListener(messageService));
+        messageService.registerListener(new PlaceSlotOccupantPayloadListener(incubatorService));
     }
 
 }

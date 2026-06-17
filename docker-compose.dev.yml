@@ -14,15 +14,15 @@ services:
       MONGO_PLAYER_COLLECTION: alien-players-dev
       PROFILE: dev
       JVM_OPTS: >
-        -Xms1G
-        -Xmx1G
+        -Xms2048M
+        -Xmx2048M
     volumes:
       - ./game-server/plugins:/server/plugins
       - ./game-server/mods:/server/mods
     deploy:
       resources:
         limits:
-          memory: 1280M
+          memory: 2560M
 
 networks:
   alien-simulator-dev-network:

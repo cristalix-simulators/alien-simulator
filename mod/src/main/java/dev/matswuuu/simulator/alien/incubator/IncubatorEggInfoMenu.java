@@ -1,0 +1,167 @@
+package dev.matswuuu.simulator.alien.incubator;
+
+import dev.matswuuu.simulator.alien.alien.AlienEvolution;
+import dev.matswuuu.simulator.alien.egg.GameEgg;
+import dev.matswuuu.simulator.element.CompoundDisplay;
+import dev.matswuuu.simulator.element.menu.AbstractMenu;
+import dev.matswuuu.simulator.element.tooltip.Tooltip;
+import dev.matswuuu.simulator.random.IntRange;
+import dev.matswuuu.simulator.stat.range.StatRange;
+import dev.matswuuu.simulator.stat.range.StatRangeSet;
+import dev.xdark.clientapi.render.font.Font;
+import gg.cristalix.enginex.color.palette.Palette;
+import gg.cristalix.enginex.element.AbstractElement;
+import gg.cristalix.enginex.element.Container;
+import gg.cristalix.enginex.element.Rectangle;
+import gg.cristalix.enginex.element.Text;
+import gg.cristalix.enginex.element.carved.CarvedRectangle;
+import gg.cristalix.enginex.element.carved.ProgressBar;
+import gg.cristalix.enginex.element.layout.LayoutPriority;
+import gg.cristalix.enginex.element.layout.type.Flex;
+import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
+import gg.cristalix.enginex.element.layout.type.VerticalLayout;
+import gg.cristalix.enginex.element.mask.Mask;
+import gg.cristalix.enginex.math.Relative;
+import gg.cristalix.enginex.math.V3;
+
+public class IncubatorEggInfoMenu extends AbstractMenu {
+
+    private static final double X = 500;
+
+    private CompoundDisplay display;
+    private Text nameText;
+    private Text descriptionText;
+    private CarvedRectangle descriptionCarved;
+    private ProgressBar growBar;
+    private Text growProgressText;
+    private Text statsTitleText;
+    private VerticalLayout statsLayout;
+    private Flex evolutionLayout;
+
+    public IncubatorEggInfoMenu() {
+        HorizontalLayout topLayout = topLayout();
+        CarvedRectangle descriptionBlock = descriptionBlock(X);
+        Container growProgressBlock = growProgressBlock(X);
+        VerticalLayout statsBlock = statsBlock(X);
+        VerticalLayout evolutionBlock = evolutionsBlock(X);
+
+        VerticalLayout layout = new VerticalLayout()
+                .setInset(14)
+                .setSpacing(14)
+                .setColor(AbstractMenu.BACKGROUND_COLOR)
+                .addChild(topLayout, descriptionBlock, growProgressBlock, statsBlock, evolutionBlock);
+
+        getRootElement()
+                .addChild(layout);
+    }
+
+    private VerticalLayout block(double x,
+                                 String title,
+                                 AbstractElement<?> element) {
+        Text titleText = new Text(title)
+                .setId("title_text");
+        Rectangle line = new Rectangle()
+                .setColor(Palette.GRAY_62)
+                .setSize(new V3(x, 4));
+        return new VerticalLayout()
+                .setSpacing(8)
+                .addChild(titleText, line, element);
+    }
+
+    private HorizontalLayout topLayout() {
+        this.display = new CompoundDisplay()
+                .setSize(new V3(128, 128));
+        this.nameText = new Text()
+                .setFont(Font.MINECRAFT_FIVE)
+                .setAutoSkip(300)
+                .setScale(2);
+        return new HorizontalLayout()
+                .setSpacing(28)
+                .addChild(display, nameText);
+    }
+
+    private CarvedRectangle descriptionBlock(double x) {
+        this.descriptionText = new Text()
+                .setAutoSkip(x - 28)
+                .setPos(new V3(14, 14));
+        this.descriptionCarved = new CarvedRectangle()
+                .setSize(new V3(x, 0))
+                .setColor(AbstractMenu.BACKGROUND_COLOR)
+                .addChild(descriptionText);
+        return descriptionCarved;
+    }
+
+    private Container growProgressBlock(double x) {
+        Text progressTitleText = new Text("Рост")
+                .setOriginAndAlign(Relative.TOP_LEFT);
+        this.growProgressText = new Text()
+                .setOriginAndAlign(Relative.TOP_RIGHT);
+        this.growBar = new ProgressBar()
+                .setSize(new V3(x, 24))
+                .setOriginAndAlign(Relative.BOTTOM_LEFT);
+        growBar.setProgressInstant(0.2);
+        return new Container()
+                .setSize(new V3(x, 16 + 8 + 24))
+                .addChild(progressTitleText, growProgressText, growBar);
+    }
+
+    private VerticalLayout statsBlock(double x) {
+        this.statsLayout = new VerticalLayout();
+        Mask statsMask = new Mask()
+                .setSize(statsLayout.getSize())
+                .setOutlineColor(Palette.getOutlineColor(AbstractMenu.BACKGROUND_COLOR))
+                .addChild(statsLayout);
+        VerticalLayout statsBlock = block(x, "", statsMask);
+        this.statsTitleText = statsBlock.getElementById("title_text", Text.class);
+        return statsBlock;
+    }
+
+    private VerticalLayout evolutionsBlock(double x) {
+        this.evolutionLayout = new Flex(LayoutPriority.HORIZONTAL, x)
+                .setSpacing(10);
+        return block(x, "Возможные эволюции", evolutionLayout);
+    }
+
+    public void setEgg(String worldName, int slotIndex, GameEgg egg) {
+        display.apply(egg);
+        nameText.setValue(egg.getDisplayName());
+        descriptionText.setValue(egg.getDescription());
+        descriptionCarved.setSizeY(14 + (16 + 8) * descriptionText.getLines().length + 14);
+
+
+//        growBar.setProgressInstant();
+//        growProgressText.setValue();
+
+        StatRangeSet statRangeSet = egg.getStats();
+        IntRange statCount = statRangeSet.getCount();
+        statsTitleText.setValue(String.format("Статы (от %s до %s)", statCount.getMin(), statCount.getMax()));
+        int i = 0;
+        for (StatRange<?> statRange : statRangeSet.getStats()) {
+            Text keyText = new Text(statRange.getName())
+                    .setPos(new V3(8, 0))
+                    .setOriginAndAlign(Relative.LEFT);
+            Text valueText = new Text(statRange.getDisplayValue())
+                    .setPos(new V3(-8, 0))
+                    .setOriginAndAlign(Relative.RIGHT);
+            Rectangle container = new Rectangle()
+                    .setSize(new V3(X, 32))
+                    .setColor(i++ % 2 == 0 ? Palette.GRAY_DARK_62 : Palette.GRAY_62)
+                    .addChild(keyText, valueText);
+            statsLayout.addChild(container);
+        }
+
+        for (AlienEvolution evolution : egg.getEvolutions()) {
+            Text evolutionText = new Text(evolution.getDisplayName());
+            VerticalLayout evolutionLayout = new VerticalLayout()
+                    .setInset(6)
+                    .setCarveSize(2)
+                    .setColor(Palette.RED)
+                    .addChild(evolutionText);
+            Tooltip.add(evolutionLayout, () -> Tooltip.update(evolution));
+            evolutionLayout.addChild(evolutionLayout);
+        }
+
+        setHeader(worldName + ", Слот #" + (slotIndex + 1));
+    }
+
+}

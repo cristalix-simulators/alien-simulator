@@ -1,6 +1,6 @@
 package dev.matswuuu.simulator.alien.incubator;
 
-import dev.matswuuu.simulator.alien.world.IncubatorSlotModelData;
+import dev.matswuuu.simulator.alien.world.IncubatorSlotData;
 import dev.matswuuu.simulator.util.MessageUtils;
 import dev.matswuuu.simulator.visual.ModelDisplay;
 import dev.matswuuu.simulator.visual.VisualObjectData;
@@ -9,10 +9,10 @@ import org.bukkit.Location;
 
 public class IncubatorSlotModel extends WorldVisualObject {
 
-    private final IncubatorSlotModelData data;
+    private final IncubatorSlotData data;
 
     public IncubatorSlotModel(Location location) {
-        this.data = new IncubatorSlotModelData();
+        this.data = new IncubatorSlotData();
         super(location);
         data.setId(getId());
     }
@@ -52,6 +52,10 @@ public class IncubatorSlotModel extends WorldVisualObject {
 
     public void setModelDisplay(ModelDisplay modelDisplay) {
         data.setSlotModelDisplay(modelDisplay);
+    }
+
+    public void setSlotId(int slotId) {
+        data.setSlotId(slotId);
     }
 
 }

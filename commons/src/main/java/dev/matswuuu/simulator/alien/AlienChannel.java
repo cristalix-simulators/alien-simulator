@@ -16,6 +16,13 @@ public class AlienChannel {
     public final String OPEN_SHOP_MENU = register("o-shop-menu");
     public final String BUY_SHOP_PRODUCT = register("buy-shop-p");
 
+    public final String OPEN_INCUBATOR_SLOT_PLACE_MENU = register("op-inc-p-slot");
+    public final String REQUEST_INCUBATOR_SLOT_ITEMS_MENU = register("req-op-inc-p-sl");
+    public final String RESPONSE_INCUBATOR_SLOT_ITEMS_MENU = register("res-op-inc-p-sl");
+    public final String OPEN_INCUBATOR_SLOT_INFO_MENU = register("op-inc-slot");
+    public final String INTERACT_INCUBATOR_SLOT = register("intr-inc-slot");
+    public final String PLACE_SLOT_OCCUPANT = register("place-inc-occ");
+
 
     private String register(String name) {
         String channel = PREFIX + name;

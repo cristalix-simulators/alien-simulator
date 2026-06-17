@@ -1,0 +1,41 @@
+package dev.matswuuu.simulator.alien.incubator.listener;
+
+import dev.matswuuu.message.PayloadListener;
+import dev.matswuuu.simulator.alien.AlienChannel;
+import dev.matswuuu.simulator.alien.incubator.IncubatorSlot;
+import dev.matswuuu.simulator.alien.incubator.IncubatorSlotMenu;
+import dev.matswuuu.simulator.alien.incubator.InteractIncubatorSlotPayload;
+import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
+import org.bukkit.entity.Player;
+import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NonNull;
+
+public class InteractIncubatorSlotPayloadListener
+        implements PayloadListener<InteractIncubatorSlotPayload> {
+
+    private final IncubatorSlotMenu incubatorSlotMenu;
+
+    public InteractIncubatorSlotPayloadListener(IncubatorSlotMenu incubatorSlotMenu) {
+        this.incubatorSlotMenu = incubatorSlotMenu;
+    }
+
+    @Override
+    public @NotNull String getChannel() {
+        return AlienChannel.INTERACT_INCUBATOR_SLOT;
+    }
+
+    @Override
+    public void onMessage(@NotNull Player player, @NonNull InteractIncubatorSlotPayload payload) {
+        AlienSimulatorPlayer simulatorPlayer = player.getBungeePlayer();
+        IncubatorSlot incubatorSlot = simulatorPlayer.getIncubatorSlot(payload.getSlotId())
+                .orElseThrow(() -> new IllegalStateException("Unknow slot"));
+        if (incubatorSlot.getEgg() != null) {
+            incubatorSlotMenu.openEggInfo(simulatorPlayer, incubatorSlot);
+        } else if (incubatorSlot.getAlien() != null) {
+
+        } else {
+            incubatorSlotMenu.openPlace(simulatorPlayer, incubatorSlot);
+        }
+    }
+
+}

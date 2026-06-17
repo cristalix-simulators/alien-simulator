@@ -3,14 +3,19 @@ package dev.matswuuu.simulator.alien;
 import dev.matswuuu.simulator.SimulatorMod;
 import dev.matswuuu.simulator.alien.alien.Alien;
 import dev.matswuuu.simulator.alien.egg.GameEgg;
+import dev.matswuuu.simulator.alien.incubator.AutoGrowerMenu;
+import dev.matswuuu.simulator.alien.incubator.IncubatorEggInfoMenu;
+import dev.matswuuu.simulator.alien.incubator.IncubatorSlotPlaceMenu;
 import dev.matswuuu.simulator.alien.player.inventory.AlienPage;
 import dev.matswuuu.simulator.alien.player.inventory.OtherItemsPage;
 import dev.matswuuu.simulator.alien.shop.*;
+import dev.matswuuu.simulator.alien.visual.tutorial.TutorialButtonManager;
 import dev.matswuuu.simulator.alien.visual.donate.DonateButtonManager;
 import dev.matswuuu.simulator.alien.visual.incubator.IncubatorSlotManager;
 import dev.matswuuu.simulator.alien.visual.text.WorldTextManager;
 import dev.matswuuu.simulator.alien.world.DonateButtonData;
-import dev.matswuuu.simulator.alien.world.IncubatorSlotModelData;
+import dev.matswuuu.simulator.alien.world.IncubatorSlotData;
+import dev.matswuuu.simulator.alien.world.TutorialButtonData;
 import dev.matswuuu.simulator.alien.world.WorldTextData;
 import dev.matswuuu.simulator.aura.Aura;
 import dev.matswuuu.simulator.aura.AuraPage;
@@ -24,6 +29,8 @@ import dev.matswuuu.simulator.player.InventoryMenuManager;
 import dev.matswuuu.simulator.player.hud.ValueElement;
 import dev.matswuuu.simulator.player.notification.NotificationHistoryPage;
 import dev.matswuuu.simulator.visual.VisualObjectService;
+import dev.xdark.clientapi.event.chat.ChatSend;
+import gg.cristalix.enginex.Enginex;
 
 public class AlienSimulatorMod extends SimulatorMod {
 
@@ -38,6 +45,7 @@ public class AlienSimulatorMod extends SimulatorMod {
         registerBean(new ShopMenuManager());
         registerBean(new DonateButtonManager());
         registerBean(new WorldTextManager());
+        registerBean(new TutorialButtonManager());
         registerBean(new IncubatorSlotManager());
     }
 
@@ -49,6 +57,13 @@ public class AlienSimulatorMod extends SimulatorMod {
     @Override
     public void onLoad() {
         super.onLoad();
+
+        Enginex.registerEvent(ChatSend.class, event -> {
+            if (event.getMessage().equals("1")) {
+            } else if (event.getMessage().equals("2")) {
+                new AutoGrowerMenu().open();
+            }
+        });
     }
 
     @Override
@@ -64,9 +79,11 @@ public class AlienSimulatorMod extends SimulatorMod {
         VisualObjectService visualObjectService = getBean(VisualObjectService.class);
         visualObjectService.registerVisualType(DonateButtonData.TYPE, DonateButtonData.class);
         visualObjectService.registerVisualType(WorldTextData.TYPE, WorldTextData.class);
-        visualObjectService.registerVisualType(IncubatorSlotModelData.TYPE, IncubatorSlotModelData.class);
+        visualObjectService.registerVisualType(TutorialButtonData.TYPE, TutorialButtonData.class);
+        visualObjectService.registerVisualType(IncubatorSlotData.TYPE, IncubatorSlotData.class);
         visualObjectService.registerManager(getBean(DonateButtonManager.class));
         visualObjectService.registerManager(getBean(WorldTextManager.class));
+        visualObjectService.registerManager(getBean(TutorialButtonManager.class));
         visualObjectService.registerManager(getBean(IncubatorSlotManager.class));
 
         InventoryMenu inventoryMenu = getBean(InventoryMenuManager.class).getInventoryMenu();

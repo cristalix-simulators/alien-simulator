@@ -46,7 +46,7 @@ public abstract class ShopInfoElement extends Container {
 
     public void updateState(Collection<GameResource> playerResources, ShopProduct product) {
         ShopProductState state = getState(playerResources, product);
-        buyButton.setButtonColor(state.getButtonColor());
+        buyButton.setButtonColorInstant(state.getButtonColor());
         buyButton.setText(state.getText());
         buyButton.setActiveInstant(state.isActive());
     }

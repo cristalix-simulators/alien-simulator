@@ -4,6 +4,7 @@ import dev.matswuuu.simulator.alien.alien.Alien;
 import dev.matswuuu.simulator.alien.incubator.IncubatorSlot;
 import dev.matswuuu.simulator.alien.player.persistence.AlienSimulatorPlayerDocument;
 import dev.matswuuu.simulator.game.GameObject;
+import dev.matswuuu.simulator.game.IdentifiableGameObject;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.player.persistence.SimulatorPlayerDocument;
 import lombok.Data;
@@ -32,6 +33,31 @@ public class AlienSimulatorPlayer extends SimulatorPlayer {
 
     public void addItem(GameObject item) {
         items.add(item);
+    }
+
+    public void removeItem(GameObject item) {
+        items.remove(item);
+    }
+
+    @SuppressWarnings("unchecked")
+    public <T extends GameObject> Optional<T> getItem(UUID itemId) {
+        return items.stream()
+                .filter(item -> item instanceof IdentifiableGameObject identifiable &&
+                        identifiable.getId().equals(itemId))
+                .findFirst()
+                .map(item -> (T) item);
+    }
+
+    public Optional<Alien> getAlien(UUID alienId) {
+        return aliens.stream()
+                .filter(alien -> alien.getId().equals(alienId))
+                .findFirst();
+    }
+
+    public Optional<IncubatorSlot> getIncubatorSlot(int slotId) {
+        return incubatorSlots.stream()
+                .filter(i -> i.getSlotId() == slotId)
+                .findFirst();
     }
 
 }

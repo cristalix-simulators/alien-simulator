@@ -17,16 +17,12 @@ public class GameEggDocument extends IdentifiableGameObjectDocument<GameEgg> {
 
     private UUID id;
     private String name;
-    private Set<StatDocument<?>> stats;
     private Set<AlienEvolutionDocument> evolutions;
 
     public static GameEggDocument from(GameEgg egg) {
         GameEggDocument document = new GameEggDocument();
         document.setId(egg.getId());
         document.setName(egg.getName());
-        document.setStats(egg.getStats().stream()
-                .map(StatDocument::from)
-                .collect(Collectors.toSet()));
         document.setEvolutions(egg.getEvolutions().stream()
                 .map(AlienEvolutionDocument::from)
                 .collect(Collectors.toSet()));
@@ -37,9 +33,6 @@ public class GameEggDocument extends IdentifiableGameObjectDocument<GameEgg> {
         GameEgg egg = new GameEgg();
         egg.setId(document.getId());
         egg.setName(document.getName());
-        egg.setStats(document.getStats().stream()
-                .map(StatDocument::to)
-                .collect(Collectors.toSet()));
         egg.setEvolutions(document.getEvolutions().stream()
                 .map(AlienEvolutionDocument::to)
                 .toList());
@@ -54,9 +47,6 @@ public class GameEggDocument extends IdentifiableGameObjectDocument<GameEgg> {
     @Override
     protected void write(GameEgg object) {
         super.write(object);
-        setStats(object.getStats().stream()
-                .map(StatDocument::from)
-                .collect(Collectors.toSet()));
         setEvolutions(object.getEvolutions().stream()
                 .map(AlienEvolutionDocument::from)
                 .collect(Collectors.toSet()));
@@ -66,9 +56,6 @@ public class GameEggDocument extends IdentifiableGameObjectDocument<GameEgg> {
     protected void bind(GameEgg egg) {
         egg.setId(getId());
         egg.setName(getName());
-        egg.setStats(getStats().stream()
-                .map(StatDocument::to)
-                .collect(Collectors.toSet()));
         egg.setEvolutions(getEvolutions().stream()
                 .map(AlienEvolutionDocument::to)
                 .toList());

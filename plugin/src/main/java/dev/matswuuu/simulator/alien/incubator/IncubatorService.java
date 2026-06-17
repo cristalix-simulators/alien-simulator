@@ -120,6 +120,7 @@ public class IncubatorService {
             incubatorSlot.setWhoCanView(Set.of(simulatorPlayer.getId()));
             incubatorSlot.setLocationAndRotation(location);
             incubatorSlot.setModelDisplay(slotDefinition.getModelDisplay());
+            incubatorSlot.setSlotId(playerSlot.getSlotId());
             models.add(incubatorSlot);
         }
 
@@ -131,22 +132,17 @@ public class IncubatorService {
 
     }
 
-    public boolean placeEgg(AlienSimulatorPlayer simulatorPlayer, GameEgg egg) {
-        String worldId = simulatorPlayer.getCurrentWorld().getId();
-        IncubatorSlot freeSlot = simulatorPlayer.getIncubatorSlots().stream()
-                .filter(IncubatorSlot::isFree)
-                .filter(incubatorSlot -> incubatorSlot.getWorldId().equals(worldId))
-                .findFirst()
-                .orElse(null);
-        if (freeSlot == null) {
-            return false;
+    public void placeEgg(AlienSimulatorPlayer simulatorPlayer,
+                         GameEgg egg,
+                         IncubatorSlot incubatorSlot) {
+        if (incubatorSlot.getEgg() != null) {
+            throw new IllegalStateException("Slot is already occupied");
         }
 
-        freeSlot.setEgg(egg);
-        freeSlot.setStartTime(System.currentTimeMillis());
-        initializeSlotOccupants(simulatorPlayer, Set.of(freeSlot));
-
-        return true;
+        simulatorPlayer.removeItem(egg);
+        incubatorSlot.setEgg(egg);
+        incubatorSlot.setStartTime(System.currentTimeMillis());
+        initializeSlotOccupants(simulatorPlayer, Set.of(incubatorSlot));
     }
 
     private record SlotData(String id, String worldId, Location location) {

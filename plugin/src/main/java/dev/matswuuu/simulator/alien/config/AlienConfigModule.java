@@ -7,6 +7,7 @@ import dev.matswuuu.simulator.alien.egg.config.GameEggConfig;
 import dev.matswuuu.simulator.alien.incubator.config.IncubatorConfig;
 import dev.matswuuu.simulator.alien.shop.config.ShopConfig;
 import dev.matswuuu.simulator.alien.visual.donate.DonateButtonConfig;
+import dev.matswuuu.simulator.alien.visual.tutorial.TutorialButtonConfig;
 import dev.matswuuu.simulator.alien.visual.text.VisualTextConfig;
 import dev.matswuuu.simulator.config.ConfigModule;
 import lombok.Getter;
@@ -19,6 +20,7 @@ public class AlienConfigModule extends ConfigModule {
     private ConfigSupplier<ShopConfig> shopConfig;
     private ConfigSupplier<AlienConfig> alienConfig;
     private ConfigSupplier<DonateButtonConfig> donateButtonConfig;
+    private ConfigSupplier<TutorialButtonConfig> tutorialButtonConfig;
     private ConfigSupplier<VisualTextConfig> visualTextConfig;
     private ConfigSupplier<IncubatorConfig> incubatorSlotConfig;
 
@@ -34,6 +36,7 @@ public class AlienConfigModule extends ConfigModule {
         this.alienConfig = service.registerConfig(AlienConfig.class, "simulator.alien");
         this.incubatorSlotConfig = service.registerConfig(IncubatorConfig.class, "simulator.incubator");
         this.donateButtonConfig = service.registerConfig(DonateButtonConfig.class, "simulator.visual.donateButton");
+        this.tutorialButtonConfig = service.registerConfig(TutorialButtonConfig.class, "simulator.visual.tutorialButton");
         this.visualTextConfig = service.registerConfig(VisualTextConfig.class, "simulator.visual.text");
     }
 

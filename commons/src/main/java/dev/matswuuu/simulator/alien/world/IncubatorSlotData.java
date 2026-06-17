@@ -7,16 +7,16 @@ import lombok.Data;
 import java.util.UUID;
 
 @Data
-public class IncubatorSlotModelData implements VisualObjectData {
+public class IncubatorSlotData implements VisualObjectData {
 
     public static final String TYPE = "incubator";
 
     private UUID id;
+    private int slotId;
     private ModelDisplay slotModelDisplay;
     private double[] pos;
     private double[] rotation;
 
-    private UUID occupantId;
     private ModelDisplay occupantModelDisplay;
 
     @Override

@@ -1,41 +1,82 @@
 package dev.matswuuu.simulator.alien.visual.incubator;
 
-import dev.matswuuu.simulator.alien.world.IncubatorSlotModelData;
+import dev.matswuuu.message.MessageService;
+import dev.matswuuu.simulator.alien.AlienChannel;
+import dev.matswuuu.simulator.alien.egg.GameEgg;
+import dev.matswuuu.simulator.alien.incubator.*;
+import dev.matswuuu.simulator.alien.world.IncubatorSlotData;
 import dev.matswuuu.simulator.visual.VisualManager;
-import dev.xdark.clientapi.entity.Entity;
+import dev.xdark.clientapi.event.input.MousePress;
 import dev.xdark.clientapi.event.lifecycle.GameTickPre;
 import gg.cristalix.enginex.Enginex;
-import gg.cristalix.enginex.color.palette.Palette;
-import gg.cristalix.enginex.element.carved.CarvedRectangle;
-import gg.cristalix.enginex.event.tick.PreTransformEvent;
-import gg.cristalix.enginex.math.MutableV3;
-import gg.cristalix.enginex.math.V3;
 import gg.cristalix.enginex.math.boundingbox.util.BoundingBoxUtil;
-import gg.cristalix.enginex.render.context.type.Overlay;
 import gg.cristalix.enginex.render.context.type.WorldContext;
-import lombok.val;
+import org.lwjgl.input.Keyboard;
 
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
-public class IncubatorSlotManager implements VisualManager<IncubatorSlotModelData, IncubatorSlot> {
+public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, IncubatorSlot> {
 
     private final Map<UUID, IncubatorSlot> slots = new HashMap<>();
+
+    private IncubatorSlot getHoveredSlot() {
+        return (IncubatorSlot) BoundingBoxUtil.getClosestVisibleElement(slots.values());
+    }
 
     @Override
     public void init() {
         Enginex.registerEvent(GameTickPre.class, event -> {
-            IncubatorSlot hoveredSlot = (IncubatorSlot) BoundingBoxUtil.getClosestVisibleElement(slots.values());
+            IncubatorSlot hoveredSlot = getHoveredSlot();
             for (IncubatorSlot slot : slots.values()) {
                 slot.setPlayerHovered(slot == hoveredSlot);
             }
         });
+        Enginex.registerEvent(MousePress.class, event -> {
+            if (event.getState()) return;
+            if (event.getButton() != 1) return;
+
+            IncubatorSlot hoveredSlot = getHoveredSlot();
+            if (hoveredSlot == null) return;
+
+            IncubatorSlotData data = hoveredSlot.getData();
+            InteractIncubatorSlotPayload payload = new InteractIncubatorSlotPayload(
+                    data.getSlotId(),
+                    Keyboard.isKeyDown(Keyboard.KEY_LSHIFT)
+            );
+            MessageService.get().sendJson(AlienChannel.INTERACT_INCUBATOR_SLOT, payload);
+        });
+
+        IncubatorSlotPlaceMenu placeMenu = new IncubatorSlotPlaceMenu();
+        IncubatorEggInfoMenu eggInfoMenu = new IncubatorEggInfoMenu();
+
+        MessageService.registerListener(
+                OpenSlotPlaceMenuPayload.class, AlienChannel.OPEN_INCUBATOR_SLOT_PLACE_MENU,
+                payload -> {
+                    String worldName = payload.getWorldName();
+                    int slotIndex = payload.getSlotIndex();
+                    int slotId = payload.getSlotId();
+                    placeMenu.open(worldName, slotIndex, slotId);
+                }
+        );
+        MessageService.registerListener(
+                OpenSlotInfoMenuPayload.class, AlienChannel.OPEN_INCUBATOR_SLOT_INFO_MENU,
+                payload -> {
+                    String worldName = payload.getWorldName();
+                    int slotIndex = payload.getSlotIndex();
+                    GameEgg egg =  payload.getEgg();
+                    if (egg != null) {
+                        eggInfoMenu.setEgg(worldName, slotIndex, egg);
+                        eggInfoMenu.open();
+                    }
+                }
+        );
     }
 
     @Override
     public String getType() {
-        return IncubatorSlotModelData.TYPE;
+        return IncubatorSlotData.TYPE;
     }
 
     @Override
@@ -44,7 +85,7 @@ public class IncubatorSlotManager implements VisualManager<IncubatorSlotModelDat
     }
 
     @Override
-    public void add(IncubatorSlotModelData visualData) {
+    public void add(IncubatorSlotData visualData) {
         IncubatorSlot incubatorSlot = new IncubatorSlot(visualData);
         update(incubatorSlot, visualData);
 
@@ -59,7 +100,7 @@ public class IncubatorSlotManager implements VisualManager<IncubatorSlotModelDat
     }
 
     @Override
-    public void update(IncubatorSlot visualObject, IncubatorSlotModelData visualData) {
+    public void update(IncubatorSlot visualObject, IncubatorSlotData visualData) {
         visualObject.applyData(visualData);
     }
 

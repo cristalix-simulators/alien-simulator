@@ -1,33 +1,39 @@
 package dev.matswuuu.simulator.alien.visual.incubator;
 
-import dev.matswuuu.simulator.alien.world.IncubatorSlotModelData;
+import dev.matswuuu.simulator.alien.util.VisualUtils;
+import dev.matswuuu.simulator.alien.world.IncubatorSlotData;
 import dev.matswuuu.simulator.util.MessageUtils;
 import dev.matswuuu.simulator.visual.ModelDisplay;
 import dev.matswuuu.simulator.visual.VisualObject;
-import dev.xdark.clientapi.entity.Entity;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.Container;
-import gg.cristalix.enginex.element.carved.CarvedRectangle;
+import gg.cristalix.enginex.element.Text;
+import gg.cristalix.enginex.element.carved.ProgressBar;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 import gg.cristalix.enginex.element.model.type.WorldBedrockModel;
-import gg.cristalix.enginex.event.tick.PreTransformEvent;
+import gg.cristalix.enginex.event.tick.PreTickEvent;
 import gg.cristalix.enginex.math.MutableV3;
 import gg.cristalix.enginex.math.V3;
+import lombok.Getter;
 
 import java.util.UUID;
 
 public class IncubatorSlot extends Container implements VisualObject {
 
-    private final UUID objectId;
+    @Getter
+    private final IncubatorSlotData data;
     private final WorldBedrockModel slotModel;
+    private final ProgressBar timerBar;
+    private VerticalLayout hoverLayout;
     private final VerticalLayout infoElement;
     private WorldBedrockModel occupantModel;
 
-    public IncubatorSlot(IncubatorSlotModelData data) {
-        this.objectId = data.getId();
+    public IncubatorSlot(IncubatorSlotData data) {
+        this.data = data;
         this.slotModel = new WorldBedrockModel(data.getSlotModelDisplay().getPath())
                 .setAlign(new V3(0.5, 0.0, 0.5));
+        this.timerBar = timerBar();
         this.infoElement = infoElement();
 
         setSize(new V3(16, 16, 16));
@@ -36,30 +42,47 @@ public class IncubatorSlot extends Container implements VisualObject {
     }
 
     private VerticalLayout infoElement() {
-        VerticalLayout infoElement = new VerticalLayout()
-                .setColor(Palette.WORLD_GRAY)
-                .setOrigin(new V3(0.5, 0.5, 0.5))
-                .setAlign(new V3(0.5, -2, 0.5));
-        infoElement.registerEvent(PreTransformEvent.class, event -> {
-            Entity renderViewEntity = Enginex.getMinecraft().getRenderViewEntity();
-            MutableV3 rotation = new MutableV3(
-                    -renderViewEntity.getPrevRotationPitch(),
-                    renderViewEntity.getPrevRotationYaw()
-            );
-            if (Enginex.getGameSettings().isPlayerInThirdPersonView()) {
-                rotation.add(0, 180, 0).multiply(-1, 1, 1);
-            }
-            infoElement.setRotation(new V3(rotation));
-        });
+        this.hoverLayout = new VerticalLayout()
+                .setCarveSize(1)
+                .setOutline(4)
+                .setInset(2)
+                .setColor(Palette.WORLD_GREY);
+        hoverLayout.addChild(new Text("\uE3FF Открыть").setScale(0.16).setPosZ(-0.02));
 
-        infoElement.addChild(new CarvedRectangle().setSize(new V3(16, 16)));
+        VerticalLayout infoElement = new VerticalLayout()
+                .setSpacing(2)
+                .setOrigin(new V3(0.5, 1.2, 0.5))
+                .setAlign(new V3(0.5, -1, 0.5))
+                .addChild(hoverLayout, timerBar());
+        VisualUtils.registerRotation(infoElement);
 
         return infoElement;
     }
 
+    private ProgressBar timerBar() {
+        ProgressBar timerBar = new ProgressBar()
+                .setAutoTextOnTimer(true)
+                .setWorldRenderDistance(6)
+                .setCarveSize(0.5)
+                .setTimer(10_000)
+                .setSize(new V3(28, 4));
+        timerBar.getBar()
+                .setPosZ(-0.02);
+        timerBar.getTextElement()
+                .setScale(0.16)
+                .setPosZ(-0.04);
+        timerBar.registerEvent(PreTickEvent.class, event -> {
+            MutableV3 playerPos = Enginex.getGameSettings().getInterpolatedPlayerPos();
+            double renderDistance = timerBar.getWorldRenderDistance();
+            boolean far = pos.squaredDistance(playerPos) >= renderDistance * renderDistance;
+            timerBar.setEnabled(timerBar.getTimerEnd() > System.currentTimeMillis() && !far);
+        });
+        return timerBar;
+    }
+
     @Override
     public UUID getObjectId() {
-        return objectId;
+        return data.getId();
     }
 
     @Override
@@ -68,7 +91,7 @@ public class IncubatorSlot extends Container implements VisualObject {
         return super.setSize(size);
     }
 
-    public void applyData(IncubatorSlotModelData data) {
+    public void applyData(IncubatorSlotData data) {
         updateModel(slotModel, data.getSlotModelDisplay());
         setPos(MessageUtils.from(data.getPos()));
         setRotation(MessageUtils.from(data.getRotation()));
@@ -107,7 +130,7 @@ public class IncubatorSlot extends Container implements VisualObject {
     }
 
     public void setPlayerHovered(boolean hovered) {
-        infoElement.setEnabled(hovered);
+        hoverLayout.setEnabled(hovered);
     }
 
 }

@@ -6,6 +6,8 @@ import dev.matswuuu.simulator.game.IdentifiableGameObject;
 import dev.matswuuu.simulator.rare.HasRarity;
 import dev.matswuuu.simulator.rare.Rarity;
 import dev.matswuuu.simulator.stat.Stat;
+import dev.matswuuu.simulator.stat.range.StatRange;
+import dev.matswuuu.simulator.stat.range.StatRangeSet;
 import dev.matswuuu.simulator.visual.ModelDisplay;
 import lombok.Data;
 
@@ -24,7 +26,7 @@ public class GameEgg implements IdentifiableGameObject, HasRarity {
     private ModelDisplay modelDisplay;
     private Rarity rarity;
     private Duration growDuration;
-    private Set<Stat> stats;
+    private StatRangeSet stats;
     private List<AlienEvolution> evolutions = Collections.emptyList();
 
     @Override
