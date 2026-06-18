@@ -8,4 +8,5 @@ java {
 
 dependencies {
     implementation("dev.matswuuu.simulator:commons:1.0.0-SNAPSHOT")
+    compileOnly(rootProject.libs.jakarta.validation)
 }

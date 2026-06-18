@@ -19,7 +19,7 @@ public class OpenSlotPlaceMenuPayload {
     private Map<String, Integer> offset;
 
     private Map<String, Integer> totalCount;
-    private Map<String, List<? extends GameObject>> items;
+    private Map<String, List<GameObject>> items;
 
     public OpenSlotPlaceMenuPayload(String slotDisplayName, int slotId) {
         this.slotDisplayName = slotDisplayName;

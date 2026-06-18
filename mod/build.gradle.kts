@@ -51,6 +51,16 @@ afterEvaluate {
     tasks.named<gg.cristalix.bundler.BundlerTask>("bundle") {
         printusage(project.layout.buildDirectory.file("usage.txt").get().asFile)
         printmapping(project.layout.buildDirectory.file("mapping.txt").get().asFile)
+        printconfiguration(project.layout.buildDirectory.file("proguard-configuration.txt").get().asFile)
+
+//        Remove validation annotations from commons classes bundled into the mod.
+//        The client does not need jakarta classes, and annotation attributes are the only expected usages.
+        dontwarn("jakarta.**")
+        dontnote("jakarta.**")
+        doFirst {
+            keepattributes()
+            keepattributes("!AnnotationDefault,!RuntimeVisibleAnnotations,!RuntimeInvisibleAnnotations,!RuntimeVisibleParameterAnnotations,!RuntimeInvisibleParameterAnnotations,*")
+        }
 
 //        Keep all lambdas (Therefore all fields will be kept too)
 //        Fixes "throw null"

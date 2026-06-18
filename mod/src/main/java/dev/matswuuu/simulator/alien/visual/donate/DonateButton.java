@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.alien.visual.donate;
 
+import dev.matswuuu.simulator.alien.util.VisualUtils;
 import dev.matswuuu.simulator.alien.world.DonateButtonData;
 import dev.matswuuu.simulator.util.MessageUtils;
 import dev.matswuuu.simulator.visual.VisualObject;
@@ -79,13 +80,7 @@ public class DonateButton extends Button implements VisualObject {
             int price = visualData.getPrice();
             double discount = visualData.getDiscount();
             setDiscount(discount);
-
-            if (discount > 0) {
-                int discountPrice = price - (int) (price * discount);
-                setText(String.format("КУПИТЬ\n§7§m%s§r %s\uE03A", price, discountPrice));
-            } else {
-                setText(String.format("КУПИТЬ\n%s\uE03A", price));
-            }
+            setText("КУПИТЬ\n" + VisualUtils.formatPrice(price, discount));
         }
     }
 

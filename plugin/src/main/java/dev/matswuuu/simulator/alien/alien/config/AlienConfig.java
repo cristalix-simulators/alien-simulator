@@ -16,7 +16,7 @@ public class AlienConfig implements GameObjectConfig {
 
 //    @Min(1)
 //    private int autoGrowerAliensLimit;
-//    @NotEmpty
+    @NotEmpty
     private Set<AlienDefinition> aliens;
     @NotEmpty
     private Set<AlienEvolutionDefinition> evolutions;
@@ -24,7 +24,7 @@ public class AlienConfig implements GameObjectConfig {
     @Override
     public Collection<? extends GameObjectDefinition<?>> getDefinitions() {
         List<GameObjectDefinition<?>> definitions = new ArrayList<>();
-//        definitions.addAll(aliens);
+        definitions.addAll(aliens);
         definitions.addAll(evolutions);
         return definitions;
     }

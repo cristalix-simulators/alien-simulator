@@ -12,6 +12,7 @@ import lombok.NoArgsConstructor;
 public class OpenSlotInfoMenuPayload {
 
     private String slotDisplayName;
+    private double discount;
 
     private GameEgg egg;
     private Alien alien;

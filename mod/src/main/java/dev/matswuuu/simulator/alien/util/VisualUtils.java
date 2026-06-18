@@ -25,4 +25,13 @@ public class VisualUtils {
         });
     }
 
+    public String formatPrice(int price, double discount) {
+        if (discount > 0) {
+            int discountPrice = price - (int) (price * discount);
+            return String.format("§7§m%s§r %s\uE03A", price, discountPrice);
+        } else {
+            return String.format("%s\uE03A", price);
+        }
+    }
+
 }

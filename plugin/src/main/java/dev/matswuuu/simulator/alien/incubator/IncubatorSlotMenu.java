@@ -32,4 +32,13 @@ public class IncubatorSlotMenu {
         messageService.send(simulatorPlayer.getPlayer(), AlienChannel.OPEN_INCUBATOR_SLOT_INFO_MENU, payload);
     }
 
+    public void openAlienInfo(AlienSimulatorPlayer simulatorPlayer,
+                            IncubatorSlot incubatorSlot) {
+        var payload = new OpenSlotInfoMenuPayload(
+                incubatorSlot.getDisplayName(),
+                incubatorSlot.getAlien()
+        );
+        messageService.send(simulatorPlayer.getPlayer(), AlienChannel.OPEN_INCUBATOR_SLOT_INFO_MENU, payload);
+    }
+
 }

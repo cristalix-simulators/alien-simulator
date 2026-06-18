@@ -6,6 +6,7 @@ import dev.matswuuu.simulator.stat.persistent.StatDocument;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
+import java.util.Collections;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -14,11 +15,19 @@ import java.util.stream.Collectors;
 @Data
 public class AlienDocument extends IdentifiableGameObjectDocument<Alien> {
 
-    private Set<StatDocument<?>> stats;
+    private Set<StatDocument<?>> stats = Collections.emptySet();
 
     @Override
     protected Alien read() {
         return new Alien();
+    }
+
+    @Override
+    protected void write(Alien object) {
+        super.write(object);
+        setStats(object.getStats().stream()
+                .map(StatDocument::from)
+                .collect(Collectors.toSet()));
     }
 
     @Override

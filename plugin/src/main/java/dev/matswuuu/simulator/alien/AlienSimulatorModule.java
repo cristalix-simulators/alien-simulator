@@ -10,6 +10,7 @@ import dev.matswuuu.simulator.alien.alien.listener.DeleteItemsUpdatePayloadAlien
 import dev.matswuuu.simulator.alien.alien.persistent.AlienDocument;
 import dev.matswuuu.simulator.alien.config.AlienConfigModule;
 import dev.matswuuu.simulator.alien.egg.GameEgg;
+import dev.matswuuu.simulator.alien.egg.EggHatchingService;
 import dev.matswuuu.simulator.alien.egg.GameEggFactory;
 import dev.matswuuu.simulator.alien.egg.persistent.GameEggDocument;
 import dev.matswuuu.simulator.alien.game.PlayerService;
@@ -32,6 +33,7 @@ import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.persistent.GameObjectDocument;
 import dev.matswuuu.simulator.player.SimulatorPlayerFactory;
 import dev.matswuuu.simulator.player.SimulatorPlayerInitializer;
+import org.bukkit.Bukkit;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.PluginManager;
 import tools.jackson.databind.ObjectMapper;
@@ -42,6 +44,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
 
     private PlayerService playerService;
     private AlienService alienService;
+    private EggHatchingService eggHatchingService;
     private ShopService shopService;
     private IncubatorService incubatorService;
     private DonateButtonManager donateButtonManager;
@@ -79,7 +82,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
     @Override
     protected void registerBeans() {
         GameObject.REGISTRY.registerSubtype(GameEgg.TYPE, GameEgg.class);
-        GameObject.REGISTRY.registerSubtype(Alien.TYPE, GameEgg.class);
+        GameObject.REGISTRY.registerSubtype(Alien.TYPE, Alien.class);
 
         GameObjectDocument.REGISTRY.registerSubtype(GameEgg.TYPE, GameEggDocument.class);
         GameObjectDocument.REGISTRY.registerSubtype(Alien.TYPE, AlienDocument.class);
@@ -100,6 +103,8 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
                 alienService,
                 configModule.getIncubatorConfig()
         );
+        this.eggHatchingService = new EggHatchingService(gameObjectService, incubatorService);
+        Bukkit.getScheduler().runTaskTimer(plugin, () -> eggHatchingService.hatch(), 0, 20);
 
         EggShopHandler eggShopHandler = new EggShopHandler(playerService);
         this.shopService = new ShopService(
@@ -127,7 +132,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         super.registerMessageListeners(messageService);
         messageService.registerListener(new DeleteItemsUpdatePayloadAlienListener(alienService));
         messageService.registerListener(new RequestLoadItemsOtherPayloadListener(messageService));
-        messageService.registerListener(new InteractIncubatorSlotPayloadListener(incubatorService, incubatorSlotMenu));
+        messageService.registerListener(new InteractIncubatorSlotPayloadListener(incubatorSlotMenu));
         messageService.registerListener(new RequestIncubatorSlotItemsMenuPayloadListener(messageService));
         messageService.registerListener(new PlaceSlotOccupantPayloadListener(incubatorService));
     }

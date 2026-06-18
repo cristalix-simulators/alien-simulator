@@ -3,6 +3,7 @@ package dev.matswuuu.simulator.alien.incubator;
 import dev.matswuuu.message.LoggerUtils;
 import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.alien.AlienChannel;
+import dev.matswuuu.simulator.alien.egg.GameEgg;
 import dev.matswuuu.simulator.element.HasRarityElement;
 import dev.matswuuu.simulator.element.Wrapper;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
@@ -169,7 +170,6 @@ public class IncubatorSlotPlaceMenu extends AbstractMenu {
             }
 
             if (throwable != null) {
-                scroll.finishLoading();
                 renderItems();
                 LoggerUtils.error("Unexpected error while loading items", throwable);
                 return;
@@ -183,12 +183,17 @@ public class IncubatorSlotPlaceMenu extends AbstractMenu {
                 return;
             }
 
-            this.totalCount.clear();
-            this.totalCount.putAll(response.getTotalCount());
-            response.getItems().forEach((key, value) -> {
-                items.computeIfAbsent(key, k -> new ArrayList<>()).addAll(value);
-                sortItems(key);
-            });
+            try {
+                this.totalCount.put(category, newTotalCount);
+                response.getItems().forEach((key, value) -> {
+                    items.computeIfAbsent(key, k -> new ArrayList<>()).addAll(value);
+                    sortItems(key);
+                });
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+
+
 
             renderItems();
         });
@@ -241,7 +246,6 @@ public class IncubatorSlotPlaceMenu extends AbstractMenu {
     public void open(String slotDisplayName, int slotId) {
         open();
         reset();
-        scroll.finishLoading();
         scroll.manualLoading();
         this.slotId = slotId;
         setHeader(slotDisplayName);

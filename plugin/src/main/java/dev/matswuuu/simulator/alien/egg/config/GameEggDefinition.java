@@ -3,6 +3,7 @@ package dev.matswuuu.simulator.alien.egg.config;
 import dev.matswuuu.simulator.alien.egg.GameEgg;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.GameObjectDefinition;
+import dev.matswuuu.simulator.random.IntRange;
 import dev.matswuuu.simulator.rare.HasRarityDefinition;
 import dev.matswuuu.simulator.rare.Rarity;
 import dev.matswuuu.simulator.stat.range.StatRangeSet;
@@ -33,8 +34,12 @@ public class GameEggDefinition implements GameObjectDefinition<GameEgg>, HasRari
     private Duration growDuration;
     @NotNull
     private StatRangeSet statsRange;
+    @NotBlank
+    private String alienId;
     @NotNull
     private Set<String> evolutions = Collections.emptySet();
+    @NotNull
+    private IntRange skipGrowPrice;
 
     @Override
     public String getName() {

@@ -65,6 +65,10 @@ public class AlienPlayerInventory {
         }
     }
 
+    public void removeAlien(Alien alien) {
+        aliens.remove(alien);
+    }
+
     public Optional<Alien> getAlien(UUID alienId) {
         return aliens.stream()
                 .filter(alien -> alien.getId().equals(alienId))

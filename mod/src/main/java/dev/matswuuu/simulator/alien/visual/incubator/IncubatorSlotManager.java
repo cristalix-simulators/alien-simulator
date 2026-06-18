@@ -42,10 +42,7 @@ public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, In
             if (hoveredSlot == null) return;
 
             IncubatorSlotData data = hoveredSlot.getData();
-            InteractIncubatorSlotPayload payload = new InteractIncubatorSlotPayload(
-                    data.getSlotId(),
-                    Keyboard.isKeyDown(Keyboard.KEY_LSHIFT)
-            );
+            InteractIncubatorSlotPayload payload = new InteractIncubatorSlotPayload(data.getSlotId());
             MessageService.get().sendJson(AlienChannel.INTERACT_INCUBATOR_SLOT, payload);
         });
 
@@ -64,9 +61,10 @@ public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, In
                 OpenSlotInfoMenuPayload.class, AlienChannel.OPEN_INCUBATOR_SLOT_INFO_MENU,
                 payload -> {
                     String slotDisplayName = payload.getSlotDisplayName();
+                    double discount = payload.getDiscount();
                     GameEgg egg =  payload.getEgg();
                     if (egg != null) {
-                        eggInfoMenu.setEgg(slotDisplayName, egg);
+                        eggInfoMenu.setEgg(slotDisplayName, discount, egg);
                         eggInfoMenu.open();
                     }
                 }

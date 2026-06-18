@@ -1,10 +1,11 @@
 package dev.matswuuu.simulator.alien.egg;
 
 import dev.matswuuu.simulator.alien.alien.AlienEvolution;
+import dev.matswuuu.simulator.alien.alien.config.AlienDefinition;
 import dev.matswuuu.simulator.game.IdentifiableGameObject;
+import dev.matswuuu.simulator.random.IntRange;
 import dev.matswuuu.simulator.rare.HasRarity;
 import dev.matswuuu.simulator.rare.Rarity;
-import dev.matswuuu.simulator.stat.range.StatRangeSet;
 import dev.matswuuu.simulator.visual.ModelDisplay;
 import lombok.Data;
 
@@ -23,8 +24,9 @@ public class GameEgg implements IdentifiableGameObject, HasRarity {
     private ModelDisplay modelDisplay;
     private Rarity rarity;
     private Duration growDuration;
-    private StatRangeSet stats;
+    private AlienDefinition alien;
     private List<AlienEvolution> evolutions = Collections.emptyList();
+    private IntRange skipGrowPrice;
 
     private long growStartTime;
 
@@ -70,6 +72,14 @@ public class GameEgg implements IdentifiableGameObject, HasRarity {
         long elapsed = System.currentTimeMillis() - getGrowStartTime();
         double progress = (double) elapsed / getGrowDuration().toMillis();
         return Math.max(0, Math.min(1, progress));
+    }
+
+    public int getCurrentSkipGrowPrice() {
+        IntRange skipGrowPrice = getSkipGrowPrice();
+        int min = skipGrowPrice.getMin();
+        int max = skipGrowPrice.getMax();
+        int price = (int) Math.round(max - (max - min) * getGrowProgress());
+        return skipGrowPrice.normalize(price);
     }
 
 }

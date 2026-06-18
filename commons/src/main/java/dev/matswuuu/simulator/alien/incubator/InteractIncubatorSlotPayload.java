@@ -14,6 +14,5 @@ import java.util.UUID;
 public class InteractIncubatorSlotPayload {
 
     private int slotId;
-    private boolean shift;
 
 }

@@ -2,7 +2,11 @@ package dev.matswuuu.simulator.alien.incubator;
 
 import dev.matswuuu.simulator.alien.alien.AlienEvolution;
 import dev.matswuuu.simulator.alien.egg.GameEgg;
+import dev.matswuuu.simulator.alien.util.VisualUtils;
 import dev.matswuuu.simulator.element.CompoundDisplay;
+import dev.matswuuu.simulator.element.confirmation.ConfirmEvent;
+import dev.matswuuu.simulator.element.confirmation.ConfirmationElement;
+import dev.matswuuu.simulator.element.confirmation.ConfirmationModal;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.element.tooltip.Tooltip;
 import dev.matswuuu.simulator.random.IntRange;
@@ -10,11 +14,13 @@ import dev.matswuuu.simulator.stat.range.StatRange;
 import dev.matswuuu.simulator.stat.range.StatRangeSet;
 import dev.xdark.clientapi.render.font.Font;
 import gg.cristalix.enginex.Enginex;
+import gg.cristalix.enginex.color.palette.ButtonColor;
 import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.Rectangle;
 import gg.cristalix.enginex.element.Text;
+import gg.cristalix.enginex.element.button.Button;
 import gg.cristalix.enginex.element.carved.CarvedRectangle;
 import gg.cristalix.enginex.element.carved.ProgressBar;
 import gg.cristalix.enginex.element.layout.LayoutPriority;
@@ -22,12 +28,11 @@ import gg.cristalix.enginex.element.layout.type.Flex;
 import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 import gg.cristalix.enginex.element.mask.Mask;
+import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
 import gg.cristalix.enginex.event.element.LayoutRescaleEvent;
 import gg.cristalix.enginex.event.tick.PreTickEvent;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
-
-import java.awt.*;
 
 public class IncubatorEggInfoMenu extends AbstractMenu {
 
@@ -42,8 +47,11 @@ public class IncubatorEggInfoMenu extends AbstractMenu {
     private Text statsTitleText;
     private VerticalLayout statsLayout;
     private Flex evolutionLayout;
+    private ConfirmationElement skipElement;
+    private Button skipGrowButton;
 
     private GameEgg egg;
+    private double discount;
 
     public IncubatorEggInfoMenu() {
         HorizontalLayout topLayout = topLayout();
@@ -51,12 +59,13 @@ public class IncubatorEggInfoMenu extends AbstractMenu {
         Container growProgressBlock = growProgressBlock(X);
         VerticalLayout statsBlock = statsBlock(X);
         VerticalLayout evolutionBlock = evolutionsBlock(X);
+        HorizontalLayout buttonsBlock = buttonsBlock(X);
 
         VerticalLayout layout = new VerticalLayout()
                 .setInset(14)
                 .setSpacing(14)
                 .setColor(AbstractMenu.BACKGROUND_COLOR)
-                .addChild(topLayout, descriptionBlock, growProgressBlock, statsBlock, evolutionBlock);
+                .addChild(topLayout, descriptionBlock, growProgressBlock, statsBlock, evolutionBlock, buttonsBlock);
 
         getRootElement()
                 .addChild(layout);
@@ -109,11 +118,17 @@ public class IncubatorEggInfoMenu extends AbstractMenu {
         growBar.setProgressInstant(0.2);
         growBar.registerEvent(PreTickEvent.class, event -> {
             if (egg == null) return;
+
             double growProgress = egg.getGrowProgress();
             growBar.setProgressInstant(growProgress);
+            growProgressText.setValue((int) (growProgress * 100) + "%");
+
             long secondsLeft = (egg.getGrowEndTime() - System.currentTimeMillis()) / 1000;
             growBar.setText(secondsLeft <= 0 ? "" : Enginex.formatSeconds((int) secondsLeft));
-            growProgressText.setValue((int) (growProgress * 100) + "%");
+
+            String skipPrice = VisualUtils.formatPrice(egg.getCurrentSkipGrowPrice(), discount);
+            skipGrowButton.setText(String.format("Ускорить за %s", skipPrice));
+            skipElement.setMessage(String.format("Вы уверены, что хотите моментально улучшить яйцо за %s?", skipPrice));
         });
         return new Container()
                 .setSize(new V3(x, 16 + 8 + 24))
@@ -137,15 +152,49 @@ public class IncubatorEggInfoMenu extends AbstractMenu {
         return block(x, "Возможные эволюции", evolutionLayout);
     }
 
-    public void setEgg(String slotDisplayName, GameEgg egg) {
+    private HorizontalLayout buttonsBlock(double x) {
+        V3 buttonSize = new V3((x - 10) / 2, 38);
+
+        ConfirmationElement removeElement = new ConfirmationElement()
+                .setMessage("§cВы уверены, что хотите забрать яйцо? Время вылупления сбросится!");
+        removeElement.registerEvent(ConfirmEvent.class, event -> {
+
+        });
+        ConfirmationModal removeModal = new ConfirmationModal(removeElement);
+        addModal(removeModal);
+        Button removeButton = new Button()
+                .setText("Убрать")
+                .setButtonColor(ButtonColor.RED)
+                .setSize(buttonSize);
+        removeButton.registerEvent(ButtonLeftActionEvent.class, event -> removeModal.open());
+
+
+        this.skipElement = new ConfirmationElement();
+        skipElement.registerEvent(ConfirmEvent.class, event -> {
+
+        });
+        ConfirmationModal skipModal = new ConfirmationModal(skipElement);
+        addModal(skipModal);
+        this.skipGrowButton = new Button()
+                .setButtonColor(ButtonColor.PURPLE)
+                .setSize(buttonSize);
+        skipGrowButton.registerEvent(ButtonLeftActionEvent.class, event -> skipModal.open());
+
+        return new HorizontalLayout()
+                .setSpacing(10)
+                .addChild(removeButton, skipGrowButton);
+    }
+
+    public void setEgg(String slotDisplayName, double discount, GameEgg egg) {
         this.egg = egg;
+        this.discount = discount;
 
         display.apply(egg);
         nameText.setValue(egg.getDisplayName());
         descriptionText.setValue(egg.getDescription());
         descriptionCarved.setSizeY(14 + (16 + 8) * descriptionText.getLines().length + 14);
 
-        StatRangeSet statRangeSet = egg.getStats();
+        StatRangeSet statRangeSet = egg.getAlien().getStats();
         IntRange statCount = statRangeSet.getCount();
         statsTitleText.setValue(String.format("Статы (от %s до %s)", statCount.getMin(), statCount.getMax()));
         int i = 0;

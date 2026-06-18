@@ -5,6 +5,7 @@ import com.google.common.collect.Table;
 import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.simulator.alien.alien.Alien;
 import dev.matswuuu.simulator.alien.alien.AlienService;
+import dev.matswuuu.simulator.alien.egg.EggHatchingService;
 import dev.matswuuu.simulator.alien.egg.GameEgg;
 import dev.matswuuu.simulator.alien.game.PlayerService;
 import dev.matswuuu.simulator.alien.incubator.config.IncubatorConfig;
@@ -17,11 +18,13 @@ import dev.matswuuu.simulator.world.SimulatorWorld;
 import dev.matswuuu.simulator.world.SimulatorWorldService;
 import dev.matswuuu.world.BaseWorld;
 import dev.matswuuu.world.WorldPoint;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.ArrayUtils;
 import org.bukkit.Location;
 
 import java.util.*;
 
+@Slf4j
 public class IncubatorService {
 
     private final Table<String, String, List<SlotData>> slots = HashBasedTable.create();
@@ -180,6 +183,22 @@ public class IncubatorService {
         incubatorSlot.setEgg(egg);
         egg.setGrowStartTime(System.currentTimeMillis());
         initializeSlots(simulatorPlayer, Set.of(incubatorSlot));
+        log.info("Placed egg in incubator slot. playerId={}, incubatorSlot={}, eggId={}",
+                simulatorPlayer.getId(), incubatorSlot.getSlotId(), egg.getId());
+    }
+
+    public void placeAlien(AlienSimulatorPlayer simulatorPlayer,
+                           Alien alien,
+                           IncubatorSlot incubatorSlot) {
+        if (incubatorSlot.getAlien() != null) {
+            throw new IllegalStateException("Slot is already occupied");
+        }
+
+        simulatorPlayer.getInventory().removeItem(alien);
+        incubatorSlot.setAlien(alien);
+        initializeSlots(simulatorPlayer, Set.of(incubatorSlot));
+        log.info("Placed alien in incubator slot. playerId={}, incubatorSlot={}, alienId={}",
+                simulatorPlayer.getId(), incubatorSlot.getSlotId(), alien.getId());
     }
 
     public void removeOccupant(AlienSimulatorPlayer simulatorPlayer,
@@ -187,6 +206,7 @@ public class IncubatorService {
         GameEgg egg = incubatorSlot.getEgg();
         if (egg != null) {
             if (playerService.addItem(simulatorPlayer, egg)) {
+                egg.setGrowStartTime(0);
                 incubatorSlot.setEgg(null);
                 initializeSlots(simulatorPlayer, Set.of(incubatorSlot));
             }

@@ -40,15 +40,10 @@ public class PlaceSlotOccupantPayloadListener
                 .orElseThrow(() -> new IllegalStateException("Incubator slot not found"));
         UUID objectId = payload.getObjectId();
 
-        Optional<GameEgg> egg = playerInventory.getItem(objectId);
-        if (egg.isPresent()) {
-            incubatorService.placeEgg(simulatorPlayer, egg.get(), incubatorSlot);
-            return;
-        }
-        Optional<Alien> alien = playerInventory.getAlien(objectId);
-        if (alien.isPresent()) {
-            return;
-        }
+        playerInventory.getItem(objectId)
+                .ifPresent(egg -> incubatorService.placeEgg(simulatorPlayer, (GameEgg) egg, incubatorSlot));
+        playerInventory.getAlien(objectId)
+                .ifPresent(alien -> incubatorService.placeAlien(simulatorPlayer, alien, incubatorSlot));
     }
 
 }

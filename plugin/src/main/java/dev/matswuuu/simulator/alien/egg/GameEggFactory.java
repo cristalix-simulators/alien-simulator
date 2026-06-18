@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.alien.egg;
 
+import dev.matswuuu.simulator.alien.alien.config.AlienDefinition;
 import dev.matswuuu.simulator.alien.egg.config.GameEggDefinition;
 import dev.matswuuu.simulator.game.GameObjectFactory;
 import dev.matswuuu.simulator.game.GameObjectService;
@@ -24,12 +25,7 @@ public class GameEggFactory implements GameObjectFactory<GameEggDefinition, Game
         GameEgg gameEgg = new GameEgg();
         gameEgg.setId(UUID.randomUUID());
         gameEgg.setName(definition.getName());
-        gameEgg.setDisplayName(definition.getDisplayName());
-        gameEgg.setDescription(definition.getDescription());
-        gameEgg.setModelDisplay(definition.getModelDisplay());
-        gameEgg.setRarity(definition.getRarity());
-        gameEgg.setGrowDuration(definition.getGrowDuration());
-        gameEgg.setStats(definition.getStatsRange());
+        normalize(definition, gameEgg);
         return gameEgg;
     }
 
@@ -41,7 +37,8 @@ public class GameEggFactory implements GameObjectFactory<GameEggDefinition, Game
             gameEgg.setModelDisplay(definition.getModelDisplay());
             gameEgg.setRarity(definition.getRarity());
             gameEgg.setGrowDuration(definition.getGrowDuration());
-            gameEgg.setStats(definition.getStatsRange());
+            gameEgg.setSkipGrowPrice(definition.getSkipGrowPrice());
+            gameEgg.setAlien(gameObjectService.getProperties(definition.getAlienId()));
             gameObjectService.normalize(gameEgg.getEvolutions());
         }
     }
