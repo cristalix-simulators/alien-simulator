@@ -15,8 +15,6 @@ import java.util.Set;
 public class AlienConfig implements GameObjectConfig {
 
 //    @Min(1)
-//    private int aliensInventoryLimit;
-//    @Min(1)
 //    private int autoGrowerAliensLimit;
 //    @NotEmpty
     private Set<AlienDefinition> aliens;

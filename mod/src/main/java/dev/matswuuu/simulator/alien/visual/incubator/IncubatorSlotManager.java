@@ -34,6 +34,7 @@ public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, In
             }
         });
         Enginex.registerEvent(MousePress.class, event -> {
+            if (Enginex.getScreen() != null) return;
             if (event.getState()) return;
             if (event.getButton() != 1) return;
 
@@ -54,20 +55,18 @@ public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, In
         MessageService.registerListener(
                 OpenSlotPlaceMenuPayload.class, AlienChannel.OPEN_INCUBATOR_SLOT_PLACE_MENU,
                 payload -> {
-                    String worldName = payload.getWorldName();
-                    int slotIndex = payload.getSlotIndex();
+                    String slotDisplayName = payload.getSlotDisplayName();
                     int slotId = payload.getSlotId();
-                    placeMenu.open(worldName, slotIndex, slotId);
+                    placeMenu.open(slotDisplayName, slotId);
                 }
         );
         MessageService.registerListener(
                 OpenSlotInfoMenuPayload.class, AlienChannel.OPEN_INCUBATOR_SLOT_INFO_MENU,
                 payload -> {
-                    String worldName = payload.getWorldName();
-                    int slotIndex = payload.getSlotIndex();
+                    String slotDisplayName = payload.getSlotDisplayName();
                     GameEgg egg =  payload.getEgg();
                     if (egg != null) {
-                        eggInfoMenu.setEgg(worldName, slotIndex, egg);
+                        eggInfoMenu.setEgg(slotDisplayName, egg);
                         eggInfoMenu.open();
                     }
                 }

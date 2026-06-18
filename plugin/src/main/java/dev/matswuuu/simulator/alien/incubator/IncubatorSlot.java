@@ -14,9 +14,10 @@ public class IncubatorSlot {
     private final int index;
 
     private GameEgg egg;
-    private long startTime;
-
     private Alien alien;
+
+    private String displayName;
+    private IncubatorSlotModel currentModel;
 
     public IncubatorSlot(String id,
                          String worldId,
@@ -32,10 +33,6 @@ public class IncubatorSlot {
 
     public int getSlotId() {
         return getSlotId(worldId, id, index);
-    }
-
-    public boolean isFree() {
-        return egg == null && alien == null;
     }
 
 }

@@ -1,8 +1,6 @@
 package dev.matswuuu.simulator.alien;
 
 import dev.matswuuu.message.MessageService;
-import dev.matswuuu.message.queue.DeferredMessageHandler;
-import dev.matswuuu.message.queue.QueueInfo;
 import dev.matswuuu.simulator.SimulatorModule;
 import dev.matswuuu.simulator.alien.alien.Alien;
 import dev.matswuuu.simulator.alien.alien.AlienEvolutionFactory;
@@ -14,6 +12,7 @@ import dev.matswuuu.simulator.alien.config.AlienConfigModule;
 import dev.matswuuu.simulator.alien.egg.GameEgg;
 import dev.matswuuu.simulator.alien.egg.GameEggFactory;
 import dev.matswuuu.simulator.alien.egg.persistent.GameEggDocument;
+import dev.matswuuu.simulator.alien.game.PlayerService;
 import dev.matswuuu.simulator.alien.game.listener.RequestLoadItemsOtherPayloadListener;
 import dev.matswuuu.simulator.alien.incubator.IncubatorService;
 import dev.matswuuu.simulator.alien.incubator.IncubatorSlotMenu;
@@ -29,12 +28,8 @@ import dev.matswuuu.simulator.alien.shop.listener.PlayerFlexibleNpcInteractShopE
 import dev.matswuuu.simulator.alien.visual.donate.DonateButtonManager;
 import dev.matswuuu.simulator.alien.visual.tutorial.TutorialButtonManager;
 import dev.matswuuu.simulator.alien.visual.text.VisualTextManager;
-import dev.matswuuu.simulator.aura.Aura;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.persistent.GameObjectDocument;
-import dev.matswuuu.simulator.game.resource.GameResource;
-import dev.matswuuu.simulator.game.resource.GameResourceFactory;
-import dev.matswuuu.simulator.pet.Pet;
 import dev.matswuuu.simulator.player.SimulatorPlayerFactory;
 import dev.matswuuu.simulator.player.SimulatorPlayerInitializer;
 import org.bukkit.plugin.Plugin;
@@ -45,6 +40,7 @@ import java.util.Set;
 
 public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
 
+    private PlayerService playerService;
     private AlienService alienService;
     private ShopService shopService;
     private IncubatorService incubatorService;
@@ -75,6 +71,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
                 auraService,
                 visualObjectService,
                 configModule.getGameResourceConfig(),
+                playerService,
                 incubatorService
         );
     }
@@ -93,10 +90,18 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         gameObjectService.registerFactory(new AlienEvolutionFactory());
         gameObjectService.registerFactory(new GameEggFactory(gameObjectService));
 
+        this.playerService = new PlayerService(configModule.getPlayerConfig());
         this.alienService = new AlienService();
-        this.incubatorService = new IncubatorService(visualObjectService, worldService, configModule.getIncubatorSlotConfig());
+        this.incubatorService = new IncubatorService(
+                visualObjectService,
+                worldService,
+                gameObjectService,
+                playerService,
+                alienService,
+                configModule.getIncubatorConfig()
+        );
 
-        EggShopHandler eggShopHandler = new EggShopHandler();
+        EggShopHandler eggShopHandler = new EggShopHandler(playerService);
         this.shopService = new ShopService(
                 gameObjectService,
                 resourceService,
@@ -108,7 +113,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         this.visualTextManager = new VisualTextManager(visualObjectService, worldService, configModule.getVisualTextConfig());
 
         this.shopMenu = new ShopMenu(shopService, menuService, messageService);
-        this.incubatorSlotMenu = new IncubatorSlotMenu(worldService, messageService);
+        this.incubatorSlotMenu = new IncubatorSlotMenu(messageService);
     }
 
     @Override
@@ -122,7 +127,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         super.registerMessageListeners(messageService);
         messageService.registerListener(new DeleteItemsUpdatePayloadAlienListener(alienService));
         messageService.registerListener(new RequestLoadItemsOtherPayloadListener(messageService));
-        messageService.registerListener(new InteractIncubatorSlotPayloadListener(incubatorSlotMenu));
+        messageService.registerListener(new InteractIncubatorSlotPayloadListener(incubatorService, incubatorSlotMenu));
         messageService.registerListener(new RequestIncubatorSlotItemsMenuPayloadListener(messageService));
         messageService.registerListener(new PlaceSlotOccupantPayloadListener(incubatorService));
     }

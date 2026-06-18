@@ -20,6 +20,7 @@ import gg.cristalix.enginex.element.scrollview.type.LazyVerticalScrollView;
 import gg.cristalix.enginex.element.selector.DropDownList;
 import gg.cristalix.enginex.element.selector.Switcher;
 import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
+import gg.cristalix.enginex.event.element.DropDownListSelectEvent;
 import gg.cristalix.enginex.event.element.SwitcherUpdateEvent;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
@@ -40,6 +41,7 @@ public class IncubatorSlotPlaceMenu extends AbstractMenu {
     private final Map<String, Integer> totalCount = new HashMap<>();
     private int slotId;
     private String selectedCategory;
+    private Comparator<GameObject> activeItemComparator;
     private int requestGeneration;
 
     public IncubatorSlotPlaceMenu() {
@@ -67,8 +69,24 @@ public class IncubatorSlotPlaceMenu extends AbstractMenu {
         });
         scroll.setOnLoadMore(() -> load(getLoadedItemCount(selectedCategory)));
 
-        DropDownList filterList = new DropDownList("\uE0BB Редкость", "\uE0BA Редкость")
+        Map<String, Comparator<GameObject>> filters = new LinkedHashMap<>();
+        filters.put(
+                "\uE0BB Редкость",
+                Comparator.comparingInt(IncubatorSlotPlaceMenu::getRarityOrdinal).reversed()
+        );
+        filters.put(
+                "\uE0BA Редкость",
+                Comparator.comparingInt(IncubatorSlotPlaceMenu::getRarityOrdinal)
+        );
+        DropDownList filterList = new DropDownList(filters.keySet())
                 .setSize(new V3(200, 38));
+        filterList.registerEvent(DropDownListSelectEvent.class, event -> {
+            String name = event.getDropDownElement().getName();
+            activeItemComparator = filters.get(name);
+            sortItems(selectedCategory);
+            renderItems();
+        });
+        filterList.setSelected(0, true, true);
 
         Switcher categorySwitcher = new Switcher("Яйца", "Инопланетяне")
                 .setSize(new V3(scroll.getSizeX() - 200, 38));
@@ -104,6 +122,17 @@ public class IncubatorSlotPlaceMenu extends AbstractMenu {
 
     private int getLoadedItemCount(String category) {
         return items.getOrDefault(category, Collections.emptyList()).size();
+    }
+
+    private static int getRarityOrdinal(GameObject item) {
+        if (!(item instanceof HasRarity)) {
+            return 0;
+        }
+        return ((HasRarity) item).getRarity().ordinal();
+    }
+
+    private void sortItems(String category) {
+        items.getOrDefault(category, Collections.emptyList()).sort(activeItemComparator);
     }
 
     private void selectCategory(String category) {
@@ -156,8 +185,10 @@ public class IncubatorSlotPlaceMenu extends AbstractMenu {
 
             this.totalCount.clear();
             this.totalCount.putAll(response.getTotalCount());
-            response.getItems().forEach((key, value) ->
-                    items.computeIfAbsent(key, k -> new ArrayList<>()).addAll(value));
+            response.getItems().forEach((key, value) -> {
+                items.computeIfAbsent(key, k -> new ArrayList<>()).addAll(value);
+                sortItems(key);
+            });
 
             renderItems();
         });
@@ -179,6 +210,7 @@ public class IncubatorSlotPlaceMenu extends AbstractMenu {
     }
 
     private void renderItems() {
+        sortItems(selectedCategory);
         List<HasRarityElement> elements = items.getOrDefault(selectedCategory, Collections.emptyList()).stream()
                 .map(this::createElement)
                 .collect(Collectors.toList());
@@ -200,18 +232,19 @@ public class IncubatorSlotPlaceMenu extends AbstractMenu {
         items.clear();
         totalCount.clear();
         requestGeneration++;
+        scroll.clearChildren();
         scroll.finishLoading();
         scroll.setEnabled(true);
         emptyTextElement.setEnabled(false);
     }
 
-    public void open(String worldName, int slotIndex, int slotId) {
+    public void open(String slotDisplayName, int slotId) {
         open();
         reset();
         scroll.finishLoading();
         scroll.manualLoading();
         this.slotId = slotId;
-        setHeader(worldName + ", Слот #" + (slotIndex + 1));
+        setHeader(slotDisplayName);
     }
 
 }

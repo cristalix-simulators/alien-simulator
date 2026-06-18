@@ -30,7 +30,7 @@ public class RequestLoadItemsOtherPayloadListener
         if (!"other".equals(payload.getPageId())) return;
 
         AlienSimulatorPlayer simulatorPlayer = player.getBungeePlayer();
-        List<GameObject> items = simulatorPlayer.getItems();
+        List<GameObject> items = simulatorPlayer.getInventory().getItems();
         payload.setCount(items.size());
         payload.setItems(items);
         messageService.send(player, "sim:inv-items-res", payload);

@@ -5,6 +5,7 @@ import dev.matswuuu.message.PayloadListener;
 import dev.matswuuu.simulator.alien.AlienChannel;
 import dev.matswuuu.simulator.alien.egg.GameEgg;
 import dev.matswuuu.simulator.alien.incubator.OpenSlotPlaceMenuPayload;
+import dev.matswuuu.simulator.alien.player.AlienPlayerInventory;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
 import dev.matswuuu.simulator.game.GameObject;
 import org.bukkit.entity.Player;
@@ -40,7 +41,7 @@ public class RequestIncubatorSlotItemsMenuPayloadListener
 
         String category = request.getKey();
         int offset = Math.max(request.getValue() == null ? 0 : request.getValue(), 0);
-        List<GameObject> categoryItems = getCategoryItems(simulatorPlayer, category);
+        var categoryItems = getCategoryItems(simulatorPlayer, category);
 
         OpenSlotPlaceMenuPayload response = new OpenSlotPlaceMenuPayload();
         response.setTotalCount(Map.of(
@@ -60,19 +61,18 @@ public class RequestIncubatorSlotItemsMenuPayloadListener
         return offset.entrySet().iterator().next();
     }
 
-    private List<GameObject> getCategoryItems(AlienSimulatorPlayer simulatorPlayer, String category) {
+    private List<? extends GameObject> getCategoryItems(AlienSimulatorPlayer simulatorPlayer, String category) {
+        AlienPlayerInventory playerInventory = simulatorPlayer.getInventory();
         return switch (category) {
-            case EGG_CATEGORY -> simulatorPlayer.getItems().stream()
+            case EGG_CATEGORY -> playerInventory.getItems().stream()
                     .filter(GameEgg.class::isInstance)
                     .toList();
-            case ALIEN_CATEGORY -> simulatorPlayer.getAliens().stream()
-                    .map(GameObject.class::cast)
-                    .toList();
+            case ALIEN_CATEGORY -> playerInventory.getAliens();
             default -> Collections.emptyList();
         };
     }
 
-    private List<GameObject> getPage(List<GameObject> items, int offset) {
+    private List<? extends GameObject> getPage(List<? extends GameObject> items, int offset) {
         if (offset >= items.size()) {
             return Collections.emptyList();
         }

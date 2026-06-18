@@ -17,8 +17,7 @@ import java.util.*;
 public class AlienSimulatorPlayer extends SimulatorPlayer {
 
     private List<IncubatorSlot> incubatorSlots = new ArrayList<>();
-    private List<Alien> aliens = new ArrayList<>();
-    private List<GameObject> items = new ArrayList<>();
+    private AlienPlayerInventory inventory = new AlienPlayerInventory();
 
     public AlienSimulatorPlayer(UUID id) {
         super(id);
@@ -29,29 +28,6 @@ public class AlienSimulatorPlayer extends SimulatorPlayer {
         AlienSimulatorPlayerDocument document = new AlienSimulatorPlayerDocument();
         document.write(this);
         return document;
-    }
-
-    public void addItem(GameObject item) {
-        items.add(item);
-    }
-
-    public void removeItem(GameObject item) {
-        items.remove(item);
-    }
-
-    @SuppressWarnings("unchecked")
-    public <T extends GameObject> Optional<T> getItem(UUID itemId) {
-        return items.stream()
-                .filter(item -> item instanceof IdentifiableGameObject identifiable &&
-                        identifiable.getId().equals(itemId))
-                .findFirst()
-                .map(item -> (T) item);
-    }
-
-    public Optional<Alien> getAlien(UUID alienId) {
-        return aliens.stream()
-                .filter(alien -> alien.getId().equals(alienId))
-                .findFirst();
     }
 
     public Optional<IncubatorSlot> getIncubatorSlot(int slotId) {

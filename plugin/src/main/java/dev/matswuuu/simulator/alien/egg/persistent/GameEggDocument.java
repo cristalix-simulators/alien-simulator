@@ -3,7 +3,6 @@ package dev.matswuuu.simulator.alien.egg.persistent;
 import dev.matswuuu.simulator.alien.alien.persistent.AlienEvolutionDocument;
 import dev.matswuuu.simulator.alien.egg.GameEgg;
 import dev.matswuuu.simulator.game.persistent.IdentifiableGameObjectDocument;
-import dev.matswuuu.simulator.stat.persistent.StatDocument;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
@@ -18,26 +17,7 @@ public class GameEggDocument extends IdentifiableGameObjectDocument<GameEgg> {
     private UUID id;
     private String name;
     private Set<AlienEvolutionDocument> evolutions;
-
-    public static GameEggDocument from(GameEgg egg) {
-        GameEggDocument document = new GameEggDocument();
-        document.setId(egg.getId());
-        document.setName(egg.getName());
-        document.setEvolutions(egg.getEvolutions().stream()
-                .map(AlienEvolutionDocument::from)
-                .collect(Collectors.toSet()));
-        return document;
-    }
-
-    public static GameEgg to(GameEggDocument document) {
-        GameEgg egg = new GameEgg();
-        egg.setId(document.getId());
-        egg.setName(document.getName());
-        egg.setEvolutions(document.getEvolutions().stream()
-                .map(AlienEvolutionDocument::to)
-                .toList());
-        return egg;
-    }
+    private long startTime;
 
     @Override
     protected GameEgg read() {
@@ -50,6 +30,7 @@ public class GameEggDocument extends IdentifiableGameObjectDocument<GameEgg> {
         setEvolutions(object.getEvolutions().stream()
                 .map(AlienEvolutionDocument::from)
                 .collect(Collectors.toSet()));
+        setStartTime(object.getGrowStartTime());
     }
 
     @Override
@@ -59,6 +40,7 @@ public class GameEggDocument extends IdentifiableGameObjectDocument<GameEgg> {
         egg.setEvolutions(getEvolutions().stream()
                 .map(AlienEvolutionDocument::to)
                 .toList());
+        egg.setGrowStartTime(getStartTime());
     }
 
 }

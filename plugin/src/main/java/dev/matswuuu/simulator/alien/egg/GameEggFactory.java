@@ -40,6 +40,7 @@ public class GameEggFactory implements GameObjectFactory<GameEggDefinition, Game
             gameEgg.setDescription(definition.getDescription());
             gameEgg.setModelDisplay(definition.getModelDisplay());
             gameEgg.setRarity(definition.getRarity());
+            gameEgg.setGrowDuration(definition.getGrowDuration());
             gameEgg.setStats(definition.getStatsRange());
             gameObjectService.normalize(gameEgg.getEvolutions());
         }

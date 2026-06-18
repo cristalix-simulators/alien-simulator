@@ -13,18 +13,16 @@ import java.util.Map;
 @Data
 public class OpenSlotPlaceMenuPayload {
 
-    private String worldName;
-    private int slotIndex;
+    private String slotDisplayName;
     private int slotId;
 
     private Map<String, Integer> offset;
 
     private Map<String, Integer> totalCount;
-    private Map<String, List<GameObject>> items;
+    private Map<String, List<? extends GameObject>> items;
 
-    public OpenSlotPlaceMenuPayload(String worldName, int slotIndex, int slotId) {
-        this.worldName = worldName;
-        this.slotIndex = slotIndex;
+    public OpenSlotPlaceMenuPayload(String slotDisplayName, int slotId) {
+        this.slotDisplayName = slotDisplayName;
         this.slotId = slotId;
     }
 

@@ -1,0 +1,35 @@
+package dev.matswuuu.simulator.alien.game;
+
+import dev.matswuuu.config.ConfigSupplier;
+import dev.matswuuu.simulator.alien.player.AlienPlayerInventory;
+import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
+import dev.matswuuu.simulator.alien.player.config.PlayerConfig;
+import dev.matswuuu.simulator.game.GameObject;
+
+import java.util.HashMap;
+
+public class PlayerService {
+
+    private final ConfigSupplier<PlayerConfig> playerConfig;
+
+    public PlayerService(ConfigSupplier<PlayerConfig> playerConfig) {
+        this.playerConfig = playerConfig;
+    }
+
+    public void initializeInventory(AlienPlayerInventory playerInventory) {
+        PlayerConfig config = playerConfig.get();
+        playerInventory.setLimits(new HashMap<>(config.getInventoryBaseLimits()));
+        playerInventory.setDefaultItemLimit(config.getDefaultItemLimit());
+    }
+
+    public boolean addItem(AlienSimulatorPlayer simulatorPlayer, GameObject item) {
+        AlienPlayerInventory inventory = simulatorPlayer.getInventory();
+        if (inventory.addItem(item) == AlienPlayerInventory.AddResult.LIMIT_REACHED) {
+            return false;
+            // TODO: Send error message
+        }
+
+        return true;
+    }
+
+}

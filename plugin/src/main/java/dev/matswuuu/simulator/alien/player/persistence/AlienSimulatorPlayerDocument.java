@@ -3,6 +3,7 @@ package dev.matswuuu.simulator.alien.player.persistence;
 import dev.matswuuu.simulator.alien.alien.Alien;
 import dev.matswuuu.simulator.alien.alien.persistent.AlienDocument;
 import dev.matswuuu.simulator.alien.incubator.persistent.IncubatorSlotDocument;
+import dev.matswuuu.simulator.alien.player.AlienPlayerInventory;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.persistent.GameObjectDocument;
@@ -34,10 +35,12 @@ public class AlienSimulatorPlayerDocument extends SimulatorPlayerDocument<AlienS
         setIncubatorSlots(player.getIncubatorSlots().stream()
                 .map(IncubatorSlotDocument::from)
                 .toList());
-        setAliens(player.getAliens().stream()
+
+        AlienPlayerInventory playerInventory = player.getInventory();
+        setAliens(playerInventory.getAliens().stream()
                 .map(GameObjectDocument::<Alien, AlienDocument>from)
                 .toList());
-        setItems(player.getItems().stream()
+        setItems(playerInventory.getItems().stream()
                 .map(GameObjectDocument::<GameObject, GameObjectDocument<GameObject>>from)
                 .toList());
     }
@@ -48,10 +51,11 @@ public class AlienSimulatorPlayerDocument extends SimulatorPlayerDocument<AlienS
         player.setIncubatorSlots(getIncubatorSlots().stream()
                 .map(IncubatorSlotDocument::to)
                 .collect(Collectors.toList()));
-        player.setAliens(getAliens().stream()
+        AlienPlayerInventory playerInventory = player.getInventory();
+        playerInventory.setAliens(getAliens().stream()
                 .map(AlienDocument::to)
                 .collect(Collectors.toList()));
-        player.setItems(getItems().stream()
+        playerInventory.setItems(getItems().stream()
                 .map(GameObjectDocument::to)
                 .collect(Collectors.toList()));
         return player;

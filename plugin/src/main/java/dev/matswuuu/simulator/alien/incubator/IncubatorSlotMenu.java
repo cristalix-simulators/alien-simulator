@@ -8,23 +8,16 @@ import dev.matswuuu.simulator.world.SimulatorWorldService;
 
 public class IncubatorSlotMenu {
 
-    private final SimulatorWorldService worldService;
     private final MessageService messageService;
 
-    public IncubatorSlotMenu(SimulatorWorldService worldService,
-                             MessageService messageService) {
-        this.worldService = worldService;
+    public IncubatorSlotMenu(MessageService messageService) {
         this.messageService = messageService;
     }
 
     public void openPlace(AlienSimulatorPlayer simulatorPlayer,
                           IncubatorSlot incubatorSlot) {
-        SimulatorWorld simulatorWorld = worldService.getWorld(incubatorSlot.getWorldId())
-                .orElseThrow(() -> new RuntimeException("World not found"));
-
         var payload = new OpenSlotPlaceMenuPayload(
-                simulatorWorld.getDisplayName(),
-                incubatorSlot.getIndex(),
+                incubatorSlot.getDisplayName(),
                 incubatorSlot.getSlotId()
         );
         messageService.send(simulatorPlayer.getPlayer(), AlienChannel.OPEN_INCUBATOR_SLOT_PLACE_MENU, payload);
@@ -32,12 +25,8 @@ public class IncubatorSlotMenu {
 
     public void openEggInfo(AlienSimulatorPlayer simulatorPlayer,
                             IncubatorSlot incubatorSlot) {
-        SimulatorWorld simulatorWorld = worldService.getWorld(incubatorSlot.getWorldId())
-                .orElseThrow(() -> new RuntimeException("World not found"));
-
         var payload = new OpenSlotInfoMenuPayload(
-                simulatorWorld.getDisplayName(),
-                incubatorSlot.getIndex(),
+                incubatorSlot.getDisplayName(),
                 incubatorSlot.getEgg()
         );
         messageService.send(simulatorPlayer.getPlayer(), AlienChannel.OPEN_INCUBATOR_SLOT_INFO_MENU, payload);

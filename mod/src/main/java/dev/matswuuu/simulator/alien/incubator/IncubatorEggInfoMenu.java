@@ -9,6 +9,7 @@ import dev.matswuuu.simulator.random.IntRange;
 import dev.matswuuu.simulator.stat.range.StatRange;
 import dev.matswuuu.simulator.stat.range.StatRangeSet;
 import dev.xdark.clientapi.render.font.Font;
+import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.element.Container;
@@ -21,8 +22,12 @@ import gg.cristalix.enginex.element.layout.type.Flex;
 import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 import gg.cristalix.enginex.element.mask.Mask;
+import gg.cristalix.enginex.event.element.LayoutRescaleEvent;
+import gg.cristalix.enginex.event.tick.PreTickEvent;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
+
+import java.awt.*;
 
 public class IncubatorEggInfoMenu extends AbstractMenu {
 
@@ -37,6 +42,8 @@ public class IncubatorEggInfoMenu extends AbstractMenu {
     private Text statsTitleText;
     private VerticalLayout statsLayout;
     private Flex evolutionLayout;
+
+    private GameEgg egg;
 
     public IncubatorEggInfoMenu() {
         HorizontalLayout topLayout = topLayout();
@@ -100,6 +107,14 @@ public class IncubatorEggInfoMenu extends AbstractMenu {
                 .setSize(new V3(x, 24))
                 .setOriginAndAlign(Relative.BOTTOM_LEFT);
         growBar.setProgressInstant(0.2);
+        growBar.registerEvent(PreTickEvent.class, event -> {
+            if (egg == null) return;
+            double growProgress = egg.getGrowProgress();
+            growBar.setProgressInstant(growProgress);
+            long secondsLeft = (egg.getGrowEndTime() - System.currentTimeMillis()) / 1000;
+            growBar.setText(secondsLeft <= 0 ? "" : Enginex.formatSeconds((int) secondsLeft));
+            growProgressText.setValue((int) (growProgress * 100) + "%");
+        });
         return new Container()
                 .setSize(new V3(x, 16 + 8 + 24))
                 .addChild(progressTitleText, growProgressText, growBar);
@@ -108,9 +123,9 @@ public class IncubatorEggInfoMenu extends AbstractMenu {
     private VerticalLayout statsBlock(double x) {
         this.statsLayout = new VerticalLayout();
         Mask statsMask = new Mask()
-                .setSize(statsLayout.getSize())
                 .setOutlineColor(Palette.getOutlineColor(AbstractMenu.BACKGROUND_COLOR))
                 .addChild(statsLayout);
+        statsLayout.registerEvent(LayoutRescaleEvent.class, Event -> statsMask.setSize(statsLayout.getSize()));
         VerticalLayout statsBlock = block(x, "", statsMask);
         this.statsTitleText = statsBlock.getElementById("title_text", Text.class);
         return statsBlock;
@@ -122,20 +137,19 @@ public class IncubatorEggInfoMenu extends AbstractMenu {
         return block(x, "Возможные эволюции", evolutionLayout);
     }
 
-    public void setEgg(String worldName, int slotIndex, GameEgg egg) {
+    public void setEgg(String slotDisplayName, GameEgg egg) {
+        this.egg = egg;
+
         display.apply(egg);
         nameText.setValue(egg.getDisplayName());
         descriptionText.setValue(egg.getDescription());
         descriptionCarved.setSizeY(14 + (16 + 8) * descriptionText.getLines().length + 14);
 
-
-//        growBar.setProgressInstant();
-//        growProgressText.setValue();
-
         StatRangeSet statRangeSet = egg.getStats();
         IntRange statCount = statRangeSet.getCount();
         statsTitleText.setValue(String.format("Статы (от %s до %s)", statCount.getMin(), statCount.getMax()));
         int i = 0;
+        statsLayout.clearChildren();
         for (StatRange<?> statRange : statRangeSet.getStats()) {
             Text keyText = new Text(statRange.getName())
                     .setPos(new V3(8, 0))
@@ -161,7 +175,7 @@ public class IncubatorEggInfoMenu extends AbstractMenu {
             evolutionLayout.addChild(evolutionLayout);
         }
 
-        setHeader(worldName + ", Слот #" + (slotIndex + 1));
+        setHeader(slotDisplayName);
     }
 
 }

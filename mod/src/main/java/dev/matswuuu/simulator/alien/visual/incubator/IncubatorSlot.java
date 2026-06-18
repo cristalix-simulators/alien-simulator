@@ -14,6 +14,7 @@ import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 import gg.cristalix.enginex.element.model.type.WorldBedrockModel;
 import gg.cristalix.enginex.event.tick.PreTickEvent;
 import gg.cristalix.enginex.math.MutableV3;
+import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
 import lombok.Getter;
 
@@ -46,7 +47,10 @@ public class IncubatorSlot extends Container implements VisualObject {
                 .setCarveSize(1)
                 .setOutline(4)
                 .setInset(2)
+                .setSpacing(2)
+                .setOriginAndAlign(Relative.CENTER)
                 .setColor(Palette.WORLD_GREY);
+        hoverLayout.addChild(new Text("SHIFT + \uE3FF Убрать").setScale(0.16).setPosZ(-0.02));
         hoverLayout.addChild(new Text("\uE3FF Открыть").setScale(0.16).setPosZ(-0.02));
 
         VerticalLayout infoElement = new VerticalLayout()
@@ -103,7 +107,10 @@ public class IncubatorSlot extends Container implements VisualObject {
             }
             this.occupantModel = new WorldBedrockModel(occupantModelDisplay.getPath())
                     .setAlign(new V3(0.5, 0.0, 0.5));
+            addChild(occupantModel);
             updateModel(occupantModel, occupantModelDisplay);
+        } else if (occupantModel != null) {
+            removeChild(occupantModel);
         }
     }
 

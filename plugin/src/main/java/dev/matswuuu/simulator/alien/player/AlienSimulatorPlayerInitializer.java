@@ -1,7 +1,9 @@
 package dev.matswuuu.simulator.alien.player;
 
 import dev.matswuuu.config.ConfigSupplier;
+import dev.matswuuu.simulator.alien.game.PlayerService;
 import dev.matswuuu.simulator.alien.incubator.IncubatorService;
+import dev.matswuuu.simulator.alien.incubator.IncubatorSlot;
 import dev.matswuuu.simulator.game.GameObjectService;
 import dev.matswuuu.simulator.game.aura.AuraService;
 import dev.matswuuu.simulator.game.resource.config.GameResourceConfig;
@@ -14,6 +16,7 @@ import ru.cristalix.core.statistic.IPlayerStatisticService;
 
 public class AlienSimulatorPlayerInitializer extends SimulatorPlayerInitializer<AlienSimulatorPlayer> {
 
+    private final PlayerService playerService;
     private final IncubatorService incubatorService;
 
     public AlienSimulatorPlayerInitializer(SimulatorWorldService worldService,
@@ -22,6 +25,7 @@ public class AlienSimulatorPlayerInitializer extends SimulatorPlayerInitializer<
                                            AuraService auraService,
                                            VisualObjectService visualObjectService,
                                            ConfigSupplier<GameResourceConfig> resourceConfig,
+                                           PlayerService playerService,
                                            IncubatorService incubatorService) {
         super(
                 worldService,
@@ -31,15 +35,19 @@ public class AlienSimulatorPlayerInitializer extends SimulatorPlayerInitializer<
                 visualObjectService,
                 resourceConfig
         );
+        this.playerService = playerService;
         this.incubatorService = incubatorService;
     }
 
     @Override
     public void initializeData(AlienSimulatorPlayer simulatorPlayer) {
         super.initializeData(simulatorPlayer);
-        gameObjectService.normalize(simulatorPlayer.getAliens());
-        gameObjectService.normalize(simulatorPlayer.getItems());
+        AlienPlayerInventory playerInventory = simulatorPlayer.getInventory();
+        playerService.initializeInventory(playerInventory);
+        gameObjectService.normalize(playerInventory.getAliens());
+        gameObjectService.normalize(playerInventory.getItems());
         incubatorService.initializeInitialSlots(simulatorPlayer);
+        incubatorService.normalizeSlots(simulatorPlayer.getIncubatorSlots());
     }
 
     @Override

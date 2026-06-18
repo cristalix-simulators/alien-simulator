@@ -3,6 +3,7 @@ package dev.matswuuu.simulator.alien.incubator.persistent;
 import dev.matswuuu.simulator.alien.alien.persistent.AlienDocument;
 import dev.matswuuu.simulator.alien.egg.persistent.GameEggDocument;
 import dev.matswuuu.simulator.alien.incubator.IncubatorSlot;
+import dev.matswuuu.simulator.game.persistent.GameObjectDocument;
 import lombok.Data;
 
 @Data
@@ -22,10 +23,8 @@ public class IncubatorSlotDocument {
         document.setId(slot.getId());
         document.setWorldId(slot.getWorldId());
         document.setIndex(slot.getIndex());
-        document.setStartTime(slot.getStartTime());
         if (slot.getEgg() != null) {
-            document.setEgg(GameEggDocument.from(slot.getEgg()));
-            document.setStartTime(slot.getStartTime());
+            document.setEgg(GameObjectDocument.from(slot.getEgg()));
         }
         if (slot.getAlien() != null) {
             document.setAlien(AlienDocument.from(slot.getAlien()));
@@ -40,8 +39,7 @@ public class IncubatorSlotDocument {
                 document.getIndex()
         );
         if (document.getEgg() != null) {
-            slot.setEgg(GameEggDocument.to(document.getEgg()));
-            slot.setStartTime(document.getStartTime());
+            slot.setEgg(GameObjectDocument.to(document.getEgg()));
         }
         if (document.getAlien() != null) {
             slot.setAlien(AlienDocument.to(document.getAlien()));

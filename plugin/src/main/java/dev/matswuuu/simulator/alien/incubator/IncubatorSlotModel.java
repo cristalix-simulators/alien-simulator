@@ -7,6 +7,8 @@ import dev.matswuuu.simulator.visual.VisualObjectData;
 import dev.matswuuu.simulator.visual.WorldVisualObject;
 import org.bukkit.Location;
 
+import java.awt.image.PackedColorModel;
+
 public class IncubatorSlotModel extends WorldVisualObject {
 
     private final IncubatorSlotData data;
@@ -56,6 +58,10 @@ public class IncubatorSlotModel extends WorldVisualObject {
 
     public void setSlotId(int slotId) {
         data.setSlotId(slotId);
+    }
+
+    public void setOccupantModelDisplay(ModelDisplay occupantModelDisplay) {
+        data.setOccupantModelDisplay(occupantModelDisplay);
     }
 
 }
