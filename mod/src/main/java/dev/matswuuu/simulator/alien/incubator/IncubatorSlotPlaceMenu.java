@@ -3,7 +3,7 @@ package dev.matswuuu.simulator.alien.incubator;
 import dev.matswuuu.message.LoggerUtils;
 import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.alien.AlienChannel;
-import dev.matswuuu.simulator.alien.egg.GameEgg;
+import dev.matswuuu.simulator.alien.util.ScrollViewUtils;
 import dev.matswuuu.simulator.element.HasRarityElement;
 import dev.matswuuu.simulator.element.Wrapper;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
@@ -11,7 +11,6 @@ import dev.matswuuu.simulator.element.tooltip.Tooltip;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.IdentifiableGameObject;
 import dev.matswuuu.simulator.rare.HasRarity;
-import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.element.Text;
@@ -64,12 +63,12 @@ public class IncubatorSlotPlaceMenu extends AbstractMenu {
         scroll.getLayout()
                 .setSpacing(8)
                 .setColumns(COLUMNS);
-        scroll.setHasMoreData(() -> {
-            boolean has = hasMoreData();
-            scroll.getLoadingElement().setEnabled(has);
-            return has;
-        });
-        scroll.setOnLoadMore(() -> load(getLoadedItemCount(selectedCategory)));
+        ScrollViewUtils.configureLazyLoading(
+                scroll,
+                this::hasMoreData,
+                () -> getLoadedItemCount(selectedCategory),
+                this::load
+        );
 
         Map<String, Comparator<GameObject>> filters = new LinkedHashMap<>();
         filters.put(
@@ -141,16 +140,13 @@ public class IncubatorSlotPlaceMenu extends AbstractMenu {
         selectedCategory = category;
         requestGeneration++;
 
-        if (scroll.isLoading()) {
-            scroll.finishLoading();
-        }
+        ScrollViewUtils.finishLoadingIfActive(scroll);
 
         renderItems();
     }
 
     private void load(int offset) {
-        emptyTextElement.setEnabled(false);
-        scroll.setEnabled(true);
+        ScrollViewUtils.prepareLoading(scroll, emptyTextElement);
 
         String category = selectedCategory;
         int generation = requestGeneration;
@@ -176,7 +172,7 @@ public class IncubatorSlotPlaceMenu extends AbstractMenu {
             int oldTotalCount = totalCount.getOrDefault(category, 0);
             if (offset > 0 && newTotalCount != oldTotalCount) {
                 reset();
-                scroll.manualLoading();
+                ScrollViewUtils.manualLoading(scroll);
                 return;
             }
 
@@ -209,39 +205,30 @@ public class IncubatorSlotPlaceMenu extends AbstractMenu {
                 .sorted(activeItemComparator)
                 .map(this::createElement)
                 .collect(Collectors.toList());
-        scroll.clearChildren();
-        if (scroll.isLoading()) {
-            scroll.onBatchReceived(elements);
-        } else {
-            scroll.addChild(elements);
-        }
+        ScrollViewUtils.renderLoadedChildren(scroll, elements);
         updateState();
     }
 
     private void updateState() {
-        scroll.getLoadingElement().setEnabled(hasMoreData());
+        boolean hasMoreData = hasMoreData();
 
         boolean empty = getLoadedItemCount(selectedCategory) == 0
                 && totalCount.containsKey(selectedCategory)
-                && !hasMoreData();
-        emptyTextElement.setEnabled(empty);
-        scroll.setEnabled(!empty);
+                && !hasMoreData;
+        ScrollViewUtils.updateLazyState(scroll, emptyTextElement, hasMoreData, empty);
     }
 
     private void reset() {
         items.clear();
         totalCount.clear();
         requestGeneration++;
-        scroll.clearChildren();
-        scroll.finishLoading();
-        scroll.setEnabled(true);
-        emptyTextElement.setEnabled(false);
+        ScrollViewUtils.resetLazyLoading(scroll, emptyTextElement);
     }
 
     public void open(String slotDisplayName, int slotId) {
         open();
         reset();
-        scroll.manualLoading();
+        ScrollViewUtils.manualLoading(scroll);
         this.slotId = slotId;
         setHeader(slotDisplayName);
     }

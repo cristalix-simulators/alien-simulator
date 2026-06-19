@@ -6,6 +6,7 @@ import dev.matswuuu.simulator.game.GameObjectDefinition;
 import dev.matswuuu.simulator.rare.HasRarityDefinition;
 import dev.matswuuu.simulator.rare.Rarity;
 import dev.matswuuu.simulator.stat.range.StatRangeSet;
+import dev.matswuuu.simulator.visual.ModelDisplay;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
@@ -17,6 +18,8 @@ public class AlienDefinition implements GameObjectDefinition<Alien>, HasRarityDe
     private String name;
     @NotBlank
     private String displayName;
+    @NotNull
+    private ModelDisplay modelDisplay;
     @NotNull
     private Rarity rarity;
     @NotNull

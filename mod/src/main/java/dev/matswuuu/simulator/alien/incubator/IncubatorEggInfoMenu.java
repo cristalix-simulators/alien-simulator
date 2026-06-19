@@ -81,7 +81,7 @@ public class IncubatorEggInfoMenu extends AbstractMenu {
                 .setId("title_text");
         Rectangle line = new Rectangle()
                 .setColor(Palette.GRAY_62)
-                .setSize(new V3(x, 4));
+                .setSize(new V3(x, 2));
         return new VerticalLayout()
                 .setSpacing(8)
                 .addChild(titleText, line, element);

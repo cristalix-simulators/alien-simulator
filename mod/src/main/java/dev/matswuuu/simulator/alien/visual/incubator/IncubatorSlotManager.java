@@ -2,6 +2,7 @@ package dev.matswuuu.simulator.alien.visual.incubator;
 
 import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.alien.AlienChannel;
+import dev.matswuuu.simulator.alien.alien.Alien;
 import dev.matswuuu.simulator.alien.egg.GameEgg;
 import dev.matswuuu.simulator.alien.incubator.*;
 import dev.matswuuu.simulator.alien.world.IncubatorSlotData;
@@ -48,6 +49,7 @@ public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, In
 
         IncubatorSlotPlaceMenu placeMenu = new IncubatorSlotPlaceMenu();
         IncubatorEggInfoMenu eggInfoMenu = new IncubatorEggInfoMenu();
+        IncubatorAlienInfoMenu alienInfoMenu = new IncubatorAlienInfoMenu();
 
         MessageService.registerListener(
                 OpenSlotPlaceMenuPayload.class, AlienChannel.OPEN_INCUBATOR_SLOT_PLACE_MENU,
@@ -67,6 +69,13 @@ public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, In
                     if (egg != null) {
                         eggInfoMenu.setEgg(slotDisplayName, slotId, discount, egg);
                         eggInfoMenu.open();
+                        return;
+                    }
+
+                    Alien alien = payload.getAlien();
+                    if (alien != null) {
+                        alienInfoMenu.setAlien(slotDisplayName, slotId, alien);
+                        alienInfoMenu.open();
                     }
                 }
         );

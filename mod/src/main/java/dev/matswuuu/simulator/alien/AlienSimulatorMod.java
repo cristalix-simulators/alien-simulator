@@ -28,7 +28,10 @@ import dev.matswuuu.simulator.player.InventoryMenu;
 import dev.matswuuu.simulator.player.InventoryMenuManager;
 import dev.matswuuu.simulator.player.hud.ValueElement;
 import dev.matswuuu.simulator.player.notification.NotificationHistoryPage;
+import dev.matswuuu.simulator.visual.TextureDisplay;
 import dev.matswuuu.simulator.visual.VisualObjectService;
+import dev.matswuuu.simulator.world.TeleportWorldMenu;
+import dev.matswuuu.simulator.world.WorldData;
 import dev.xdark.clientapi.event.Event;
 import dev.xdark.clientapi.event.chat.ChatSend;
 import dev.xdark.clientapi.event.lifecycle.GameLoop;
@@ -36,6 +39,7 @@ import dev.xdark.clientapi.resource.Resource;
 import dev.xdark.clientapi.resource.ResourceLocation;
 import dev.xdark.clientapi.texture.RenderEngine;
 import dev.xdark.clientapi.texture.Texture;
+import dev.xdark.clientapi.world.World;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.element.Image;
 import gg.cristalix.enginex.math.Relative;
@@ -43,13 +47,15 @@ import gg.cristalix.enginex.math.V3;
 import gg.cristalix.enginex.render.context.type.Overlay;
 
 import java.io.IOException;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 public class AlienSimulatorMod extends SimulatorMod {
 
     @Override
     public String getBindCategory() {
-        return "AlienSimulator";
+        return "Alien Simulator";
     }
 
     @Override
@@ -96,7 +102,7 @@ public class AlienSimulatorMod extends SimulatorMod {
 
         HudService hudService = getBean(HudService.class);
         hudService.getMainHud()
-                .addBindElement(OPEN_REBIRTH_MENU, AlienTexture.WORLD_BIND)
+                .addBindElement(OPEN_WORLD_TELEPORT, AlienTexture.WORLD_BIND)
                 .addBindElement(OPEN_INVENTORY, AlienTexture.INVENTORY_BIND)
                 .addValueElement(0, new ValueElement("ethereum", "\uE1CF", "Эфириум"))
                 .addValueElement(0, new ValueElement("rebirth", "\uE0CE", "Перерождения"))
@@ -114,6 +120,20 @@ public class AlienSimulatorMod extends SimulatorMod {
 
         Enginex.registerEvent(ChatSend.class, event -> {
             if (event.getMessage().equals("1")) {
+//                TeleportWorldMenu menu = new TeleportWorldMenu();
+//                menu.setWorlds(
+//                        Collections.nCopies(20,
+//                                new WorldData(){{
+//                                    setId("1");
+//                                    setDisplayName("Дом Юринэ");
+//                                    setDescription("Девушка с суровым характером. Одевается в стиле готической лолиты.");
+//                                    setPreviewTexture(new TextureDisplay(){{
+//                                        setPath("1");
+//                                    }});
+//                                }}
+//                        )
+//                );
+//                menu.open();
             } else if (event.getMessage().equals("2")) {
                 new AutoGrowerMenu().open();
             }

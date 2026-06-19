@@ -17,9 +17,8 @@ public class AlienFactory implements GameObjectFactory<AlienDefinition, Alien> {
         Alien alien = new Alien();
         alien.setId(UUID.randomUUID());
         alien.setName(definition.getName());
-        alien.setDisplayName(definition.getDisplayName());
-        alien.setRarity(definition.getRarity());
         alien.setStats(definition.getStats().random());
+        normalize(definition, alien);
         return alien;
     }
 
@@ -28,6 +27,7 @@ public class AlienFactory implements GameObjectFactory<AlienDefinition, Alien> {
         if (definition.supports(alien)) {
             alien.setDisplayName(definition.getDisplayName());
             alien.setRarity(definition.getRarity());
+            alien.setModelDisplay(definition.getModelDisplay());
             definition.getStats().normalize(alien.getStats());
         }
     }
