@@ -17,6 +17,9 @@ import gg.cristalix.enginex.element.scrollview.type.VerticalScrollView;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class AutoGrowerMenu extends AbstractMenu {
 
     private static final int EGG_COLUMNS = 3;
@@ -33,78 +36,99 @@ public class AutoGrowerMenu extends AbstractMenu {
     private static final double PANEL_HEAD_HEIGHT = 34;
     private static final double MENU_SPACING = 12;
 
-    private static final Color PANEL_COLOR = new Color(42, 45, 45, 0.86);
-    private static final Color DARK_PANEL_COLOR = new Color(26, 29, 28, 0.92);
-    private static final Color SLOT_COLOR = new Color(37, 39, 39, 0.78);
-    private static final Color SLOT_BORDER_COLOR = new Color(76, 80, 80, 1);
-    private static final Color LOCKED_SLOT_COLOR = new Color(25, 27, 27, 0.85);
-    private static final Color MUTED_TEXT_COLOR = new Color(184, 186, 173, 1);
-    private static final Color GREEN_TEXT_COLOR = new Color(139, 221, 110, 1);
-    private static final Color BLUE_ACCENT_COLOR = new Color(106, 165, 255, 1);
-    private static final Color GOLD_ACCENT_COLOR = new Color(243, 177, 77, 1);
+    private static final Color PANEL_COLOR = Palette.BACKGROUND_COLOR;
+    private static final Color DARK_PANEL_COLOR = Palette.GREY_DARK_86;
+    private static final Color SLOT_COLOR = Palette.GREY_DARK_62;
+    private static final Color SLOT_BORDER_COLOR = Palette.GREY_62;
+    private static final Color LOCKED_SLOT_COLOR = Palette.BLACK_62;
+    private static final Color MUTED_TEXT_COLOR = Palette.WHITE_62;
+    private static final Color READY_ACCENT_COLOR = Palette.GREEN_LIGHT;
+    private static final Color SELECTED_ACCENT_COLOR = Palette.BLUE_LIGHT;
+    private static final Color MERGE_ACCENT_COLOR = Palette.YELLOW_LIGHT;
+
+    private final Text slotsValueText;
+    private final Text growingValueText;
+    private final Text readyValueText;
+    private final GridLayout eggSlotGrid;
+    private final GridLayout alienSlotGrid;
+    private final VerticalScrollView<GridLayout> inventoryScroll;
+    private final Button collectReadyButton;
+    private final Button fillEmptySlotsButton;
 
     public AutoGrowerMenu() {
-        HorizontalLayout summaryLayout = new HorizontalLayout()
-                .setSpacing(8)
-                .addChild(
-                        summaryChip("Слоты", "3 / 20", Palette.WHITE),
-                        summaryChip("Растёт", "2 яйца", Palette.WHITE),
-                        summaryChip("Готово", "1 пришелец", GREEN_TEXT_COLOR)
-                );
+        this.slotsValueText = summaryValueText(Palette.WHITE);
+        this.growingValueText = summaryValueText(Palette.WHITE);
+        this.readyValueText = summaryValueText(READY_ACCENT_COLOR);
+        this.eggSlotGrid = slotGrid(EGG_COLUMNS, EGG_ROWS);
+        this.alienSlotGrid = slotGrid(ALIEN_COLUMNS, ALIEN_ROWS);
+        this.inventoryScroll = inventoryScroll();
+        this.collectReadyButton = actionButton("Забрать готовых", ButtonColor.GREEN_62);
+        this.fillEmptySlotsButton = actionButton("Заполнить пустые", ButtonColor.GREY_62);
 
-        HorizontalLayout workbenchLayout = new HorizontalLayout()
+        VerticalLayout layout = new VerticalLayout()
+                .setInset(14)
                 .setSpacing(MENU_SPACING)
+                .setColor(Palette.BACKGROUND_COLOR)
                 .addChild(
-                        panel("Яйца", "перетащи из инвентаря", EGG_COLUMNS, EGG_ROWS, AutoGrowerMenu::eggSlot),
-                        flowPanel(),
-                        panel("Пришельцы", "готовы к сбору / мерджу", ALIEN_COLUMNS, ALIEN_ROWS, AutoGrowerMenu::alienSlot)
+                        summaryBlock(),
+                        workbenchBlock(),
+                        controlBlock(),
+                        inventoryBlock()
                 );
 
         getRootElement()
-                .addChild(new VerticalLayout()
-                        .setInset(14)
-                        .setSpacing(MENU_SPACING)
-                        .setColor(AbstractMenu.BACKGROUND_COLOR)
-                        .addChild(
-                                summaryLayout,
-                                workbenchLayout,
-                                controlPanel(),
-                                inventoryPanel()
-                        ));
+                .addChild(layout);
         setHeader("Авто-выращиватель");
+
+        renderDemoState();
     }
 
-    private static CarvedRectangle summaryChip(String label, String value, Color valueColor) {
-        CarvedRectangle chip = new CarvedRectangle()
-                .setSize(new V3(168, 58))
-                .setColor(DARK_PANEL_COLOR)
-                .setOutline(1)
-                .setOutlineColor(SLOT_BORDER_COLOR);
+    private HorizontalLayout summaryBlock() {
+        return new HorizontalLayout()
+                .setSpacing(8)
+                .addChild(
+                        summaryChip("Слоты", slotsValueText),
+                        summaryChip("Растёт", growingValueText),
+                        summaryChip("Готово", readyValueText)
+                );
+    }
+
+    private CarvedRectangle summaryChip(String label, Text valueText) {
         Text labelText = new Text(label)
                 .setColor(MUTED_TEXT_COLOR)
                 .setPos(new V3(10, 9))
                 .setOriginAndAlign(Relative.TOP_LEFT);
-        Text valueText = new Text(value)
-                .setColor(valueColor)
+        valueText
                 .setPos(new V3(10, -9))
                 .setOriginAndAlign(Relative.BOTTOM_LEFT);
-        return chip.addChild(labelText, valueText);
+
+        return new CarvedRectangle()
+                .setSize(new V3(168, 58))
+                .setColor(DARK_PANEL_COLOR)
+                .setOutline(1)
+                .setOutlineColor(SLOT_BORDER_COLOR)
+                .addChild(labelText, valueText);
     }
 
-    private static VerticalLayout panel(String title,
-                                        String subtitle,
-                                        int columns,
-                                        int rows,
-                                        SlotFactory slotFactory) {
-        GridLayout grid = new GridLayout(LayoutPriority.HORIZONTAL)
-                .setColumns(columns)
-                .setRows(rows)
-                .setSpacing(SLOT_SPACING);
-        int slotCount = columns * rows;
-        for (int i = 0; i < slotCount; i++) {
-            grid.addChild(slotFactory.create(i));
-        }
+    private Text summaryValueText(Color color) {
+        return new Text()
+                .setColor(color);
+    }
 
+    private HorizontalLayout workbenchBlock() {
+        return new HorizontalLayout()
+                .setSpacing(MENU_SPACING)
+                .addChild(
+                        slotPanel("Яйца", "перетащи из инвентаря", EGG_COLUMNS, eggSlotGrid),
+                        growFlowBlock(),
+                        slotPanel("Пришельцы", "готовы к сбору / мерджу", ALIEN_COLUMNS, alienSlotGrid)
+                );
+    }
+
+    private VerticalLayout slotPanel(String title,
+                                     String subtitle,
+                                     int columns,
+                                     GridLayout grid) {
         return new VerticalLayout()
                 .setInset(PANEL_INSET)
                 .setSpacing(10)
@@ -114,7 +138,7 @@ public class AutoGrowerMenu extends AbstractMenu {
                 .addChild(panelHead(title, subtitle, gridWidth(columns)), grid);
     }
 
-    private static Container panelHead(String title, String subtitle, double width) {
+    private Container panelHead(String title, String subtitle, double width) {
         Text titleText = new Text(title)
                 .setOriginAndAlign(Relative.TOP_LEFT);
         Text subtitleText = new Text(subtitle)
@@ -126,24 +150,20 @@ public class AutoGrowerMenu extends AbstractMenu {
                 .addChild(titleText, subtitleText);
     }
 
-    private static CarvedRectangle flowPanel() {
-        CarvedRectangle flow = new CarvedRectangle()
+    private CarvedRectangle growFlowBlock() {
+        Text arrowText = new Text("->")
+                .setColor(READY_ACCENT_COLOR)
+                .setOriginAndAlign(Relative.CENTER);
+
+        return new CarvedRectangle()
                 .setSize(new V3(80, panelHeight(ALIEN_ROWS)))
                 .setColor(PANEL_COLOR)
                 .setOutline(1)
-                .setOutlineColor(SLOT_BORDER_COLOR);
-        Text arrowText = new Text("->")
-                .setColor(GREEN_TEXT_COLOR)
-                .setOriginAndAlign(Relative.CENTER);
-        return flow.addChild(arrowText);
+                .setOutlineColor(SLOT_BORDER_COLOR)
+                .addChild(arrowText);
     }
 
-    private static CarvedRectangle controlPanel() {
-        CarvedRectangle panel = new CarvedRectangle()
-                .setSize(new V3(gridWidth(INVENTORY_COLUMNS) + PANEL_INSET * 2, 76))
-                .setColor(PANEL_COLOR)
-                .setOutline(1)
-                .setOutlineColor(SLOT_BORDER_COLOR);
+    private CarvedRectangle controlBlock() {
         Text description = new Text("Переложи яйца из инвентаря в свободные слоты. Готовые яйца автоматически переходят в пришельцев.")
                 .setAutoSkip(224)
                 .setColor(MUTED_TEXT_COLOR)
@@ -153,39 +173,23 @@ public class AutoGrowerMenu extends AbstractMenu {
                 .setSpacing(8)
                 .setPos(new V3(-10, 0))
                 .setOriginAndAlign(Relative.RIGHT)
-                .addChild(
-                        actionButton("Забрать готовых", ButtonColor.GREEN_62),
-                        actionButton("Заполнить пустые", ButtonColor.GREY_62)
-                );
-        return panel.addChild(description, actions);
+                .addChild(collectReadyButton, fillEmptySlotsButton);
+
+        return new CarvedRectangle()
+                .setSize(new V3(gridWidth(INVENTORY_COLUMNS) + PANEL_INSET * 2, 76))
+                .setColor(PANEL_COLOR)
+                .setOutline(1)
+                .setOutlineColor(SLOT_BORDER_COLOR)
+                .addChild(description, actions);
     }
 
-    private static Button actionButton(String text, ButtonColor color) {
+    private Button actionButton(String text, ButtonColor color) {
         return new Button(text)
                 .setButtonColor(color)
                 .setSize(new V3(126, 38));
     }
 
-    private static VerticalLayout inventoryPanel() {
-        VerticalScrollView<GridLayout> inventoryScroll = new VerticalScrollView<>(GridLayout.class)
-                .setSize(new V3(
-                        gridWidth(INVENTORY_COLUMNS),
-                        gridHeight(INVENTORY_VISIBLE_ROWS)
-                ));
-        inventoryScroll.getHandle()
-                .setColor(Palette.GREY_62);
-        inventoryScroll.getBar()
-                .setColor(Palette.GREY_DARK_62);
-        inventoryScroll.getLayout()
-                .setColumns(INVENTORY_COLUMNS)
-                .setRows(INVENTORY_ROWS)
-                .setSpacing(SLOT_SPACING);
-
-        int slotCount = INVENTORY_COLUMNS * INVENTORY_ROWS;
-        for (int i = 0; i < slotCount; i++) {
-            inventoryScroll.addChild(inventorySlot(i));
-        }
-
+    private VerticalLayout inventoryBlock() {
         return new VerticalLayout()
                 .setInset(PANEL_INSET)
                 .setSpacing(10)
@@ -198,88 +202,142 @@ public class AutoGrowerMenu extends AbstractMenu {
                 );
     }
 
-    private static CarvedRectangle eggSlot(int index) {
-        if (index == 0) {
-            return slot(SlotState.SELECTED, IconType.EGG, new Color(159, 214, 105, 1), "64%");
-        }
-        if (index == 1) {
-            return slot(SlotState.READY, IconType.EGG, new Color(103, 184, 255, 1), "готово");
-        }
-        if (index == 2) {
-            return slot(SlotState.NORMAL, IconType.EGG, new Color(183, 104, 255, 1), "18%");
-        }
-        if (index == 5 || index == 8 || index == 10 || index == 11) {
-            return lockedSlot();
-        }
-        return emptySlot();
+    private VerticalScrollView<GridLayout> inventoryScroll() {
+        VerticalScrollView<GridLayout> scroll = new VerticalScrollView<>(GridLayout.class)
+                .setSize(new V3(
+                        gridWidth(INVENTORY_COLUMNS),
+                        gridHeight(INVENTORY_VISIBLE_ROWS)
+                ));
+        scroll.getHandle()
+                .setColor(Palette.GREY_62);
+        scroll.getBar()
+                .setColor(Palette.GREY_DARK_62);
+        scroll.getLayout()
+                .setColumns(INVENTORY_COLUMNS)
+                .setRows(INVENTORY_ROWS)
+                .setSpacing(SLOT_SPACING);
+        return scroll;
     }
 
-    private static CarvedRectangle alienSlot(int index) {
-        if (index == 0) {
-            return slot(SlotState.NORMAL, IconType.ALIEN, new Color(53, 173, 127, 1), "T1");
-        }
-        if (index == 1) {
-            return slot(SlotState.MERGE, IconType.ALIEN, new Color(53, 173, 127, 1), "T1");
-        }
-        if (index == 2) {
-            return slot(SlotState.READY, IconType.ALIEN, new Color(79, 169, 255, 1), "64");
-        }
-        if (index == 7 || index == 11 || index == 15) {
-            return lockedSlot();
-        }
-        return emptySlot();
+    private GridLayout slotGrid(int columns, int rows) {
+        return new GridLayout(LayoutPriority.HORIZONTAL)
+                .setColumns(columns)
+                .setRows(rows)
+                .setSpacing(SLOT_SPACING);
     }
 
-    private static CarvedRectangle inventorySlot(int index) {
-        if (index == 0) {
-            return slot(SlotState.NORMAL, IconType.EGG, new Color(159, 214, 105, 1), "x3");
-        }
-        if (index == 1) {
-            return slot(SlotState.NORMAL, IconType.EGG, new Color(103, 184, 255, 1), "x1");
-        }
-        if (index == 2) {
-            return slot(SlotState.NORMAL, IconType.MINERAL, new Color(123, 185, 211, 1), "x8");
-        }
-        return emptySlot();
+    private void renderDemoState() {
+        slotsValueText.setValue("3 / 20");
+        growingValueText.setValue("2 яйца");
+        readyValueText.setValue("1 пришелец");
+
+        renderSlots(eggSlotGrid, eggSlots());
+        renderSlots(alienSlotGrid, alienSlots());
+        renderSlots(inventoryScroll, inventorySlots());
     }
 
-    private static CarvedRectangle slot(SlotState state, IconType iconType, Color iconColor, String label) {
-        CarvedRectangle slot = baseSlot()
+    private void renderSlots(GridLayout grid, List<SlotView> slots) {
+        grid.clearChildren();
+        for (SlotView slot : slots) {
+            grid.addChild(slotElement(slot));
+        }
+    }
+
+    private void renderSlots(VerticalScrollView<GridLayout> scroll, List<SlotView> slots) {
+        scroll.clearChildren();
+        for (SlotView slot : slots) {
+            scroll.addChild(slotElement(slot));
+        }
+    }
+
+    private List<SlotView> eggSlots() {
+        List<SlotView> slots = emptySlots(EGG_COLUMNS * EGG_ROWS);
+        slots.set(0, SlotView.item(SlotState.SELECTED, IconType.EGG, Palette.GREEN_LIGHT, "64%"));
+        slots.set(1, SlotView.item(SlotState.READY, IconType.EGG, Palette.BLUE_LIGHT, "готово"));
+        slots.set(2, SlotView.item(SlotState.NORMAL, IconType.EGG, Palette.PURPLE_LIGHT, "18%"));
+        slots.set(5, SlotView.locked());
+        slots.set(8, SlotView.locked());
+        slots.set(10, SlotView.locked());
+        slots.set(11, SlotView.locked());
+        return slots;
+    }
+
+    private List<SlotView> alienSlots() {
+        List<SlotView> slots = emptySlots(ALIEN_COLUMNS * ALIEN_ROWS);
+        slots.set(0, SlotView.item(SlotState.NORMAL, IconType.ALIEN, Palette.GREEN, "T1"));
+        slots.set(1, SlotView.item(SlotState.MERGE, IconType.ALIEN, Palette.GREEN, "T1"));
+        slots.set(2, SlotView.item(SlotState.READY, IconType.ALIEN, Palette.BLUE, "64"));
+        slots.set(7, SlotView.locked());
+        slots.set(11, SlotView.locked());
+        slots.set(15, SlotView.locked());
+        return slots;
+    }
+
+    private List<SlotView> inventorySlots() {
+        List<SlotView> slots = emptySlots(INVENTORY_COLUMNS * INVENTORY_ROWS);
+        slots.set(0, SlotView.item(SlotState.NORMAL, IconType.EGG, Palette.GREEN_LIGHT, "x3"));
+        slots.set(1, SlotView.item(SlotState.NORMAL, IconType.EGG, Palette.BLUE_LIGHT, "x1"));
+        slots.set(2, SlotView.item(SlotState.NORMAL, IconType.MINERAL, Palette.CYAN_LIGHT, "x8"));
+        return slots;
+    }
+
+    private List<SlotView> emptySlots(int count) {
+        List<SlotView> slots = new ArrayList<>();
+        for (int i = 0; i < count; i++) {
+            slots.add(SlotView.empty());
+        }
+        return slots;
+    }
+
+    private CarvedRectangle slotElement(SlotView slot) {
+        if (slot.locked) {
+            return lockedSlotElement();
+        }
+
+        if (slot.empty) {
+            return emptySlotElement();
+        }
+
+        return itemSlotElement(slot);
+    }
+
+    private CarvedRectangle itemSlotElement(SlotView slot) {
+        CarvedRectangle slotElement = baseSlot()
                 .setOutline(1)
-                .setOutlineColor(state.outlineColor);
-        if (state == SlotState.MERGE) {
-            slot.setShadowSize(6)
-                    .setShadowColor(GOLD_ACCENT_COLOR);
+                .setOutlineColor(slot.state.outlineColor);
+        if (slot.state == SlotState.MERGE) {
+            slotElement.setShadowSize(6)
+                    .setShadowColor(MERGE_ACCENT_COLOR);
         }
 
-        Text labelText = new Text(label)
+        Text labelText = new Text(slot.label)
                 .setColor(Palette.WHITE)
                 .setPos(new V3(-3, -2))
                 .setOriginAndAlign(Relative.BOTTOM_RIGHT);
-        return slot.addChild(icon(iconType, iconColor), labelText);
+        return slotElement.addChild(icon(slot.iconType, slot.iconColor), labelText);
     }
 
-    private static CarvedRectangle emptySlot() {
-        CarvedRectangle slot = baseSlot();
+    private CarvedRectangle emptySlotElement() {
         CarvedRectangle mark = new CarvedRectangle()
                 .setSize(new V3(24, 24))
-                .setColor(new Color(255, 255, 255, 0.04))
+                .setColor(Palette.WHITE.alpha(0.04))
                 .setOutline(1)
-                .setOutlineColor(new Color(255, 255, 255, 0.12))
+                .setOutlineColor(Palette.WHITE.alpha(0.12))
                 .setOriginAndAlign(Relative.CENTER);
-        return slot.addChild(mark);
+        return baseSlot()
+                .addChild(mark);
     }
 
-    private static CarvedRectangle lockedSlot() {
-        CarvedRectangle slot = baseSlot()
-                .setColor(LOCKED_SLOT_COLOR);
+    private CarvedRectangle lockedSlotElement() {
         Text lockText = new Text("?")
                 .setColor(Palette.WHITE_28)
                 .setOriginAndAlign(Relative.CENTER);
-        return slot.addChild(lockText);
+        return baseSlot()
+                .setColor(LOCKED_SLOT_COLOR)
+                .addChild(lockText);
     }
 
-    private static CarvedRectangle baseSlot() {
+    private CarvedRectangle baseSlot() {
         return new CarvedRectangle()
                 .setSize(new V3(SLOT_SIZE, SLOT_SIZE))
                 .setColor(SLOT_COLOR)
@@ -287,7 +345,7 @@ public class AutoGrowerMenu extends AbstractMenu {
                 .setOutlineColor(SLOT_BORDER_COLOR);
     }
 
-    private static CarvedRectangle icon(IconType type, Color color) {
+    private CarvedRectangle icon(IconType type, Color color) {
         CarvedRectangle icon = new CarvedRectangle()
                 .setSize(type.size)
                 .setColor(color)
@@ -307,10 +365,10 @@ public class AutoGrowerMenu extends AbstractMenu {
         return icon;
     }
 
-    private static CarvedRectangle eye(V3 pos) {
+    private CarvedRectangle eye(V3 pos) {
         return new CarvedRectangle()
                 .setSize(new V3(5, 5))
-                .setColor(new Color(239, 255, 237, 1))
+                .setColor(Palette.WHITE)
                 .setPos(pos)
                 .setOriginAndAlign(Relative.TOP);
     }
@@ -327,18 +385,49 @@ public class AutoGrowerMenu extends AbstractMenu {
         return SLOT_SIZE * rows + SLOT_SPACING * (rows - 1);
     }
 
-    private interface SlotFactory {
+    private static class SlotView {
 
-        CarvedRectangle create(int index);
+        private final boolean empty;
+        private final boolean locked;
+        private final SlotState state;
+        private final IconType iconType;
+        private final Color iconColor;
+        private final String label;
+
+        private SlotView(boolean empty,
+                         boolean locked,
+                         SlotState state,
+                         IconType iconType,
+                         Color iconColor,
+                         String label) {
+            this.empty = empty;
+            this.locked = locked;
+            this.state = state;
+            this.iconType = iconType;
+            this.iconColor = iconColor;
+            this.label = label;
+        }
+
+        private static SlotView empty() {
+            return new SlotView(true, false, null, null, null, null);
+        }
+
+        private static SlotView locked() {
+            return new SlotView(false, true, null, null, null, null);
+        }
+
+        private static SlotView item(SlotState state, IconType iconType, Color iconColor, String label) {
+            return new SlotView(false, false, state, iconType, iconColor, label);
+        }
 
     }
 
     private enum SlotState {
 
         NORMAL(SLOT_BORDER_COLOR),
-        SELECTED(BLUE_ACCENT_COLOR),
-        READY(GREEN_TEXT_COLOR),
-        MERGE(GOLD_ACCENT_COLOR);
+        SELECTED(SELECTED_ACCENT_COLOR),
+        READY(READY_ACCENT_COLOR),
+        MERGE(MERGE_ACCENT_COLOR);
 
         private final Color outlineColor;
 
@@ -350,9 +439,9 @@ public class AutoGrowerMenu extends AbstractMenu {
 
     private enum IconType {
 
-        EGG(new V3(28, 33), new Color(248, 255, 231, 1)),
-        ALIEN(new V3(29, 31), new Color(197, 255, 201, 1)),
-        MINERAL(new V3(28, 28), new Color(233, 252, 255, 1));
+        EGG(new V3(28, 33), Palette.WHITE_86),
+        ALIEN(new V3(29, 31), Palette.GREEN_LIGHT_86),
+        MINERAL(new V3(28, 28), Palette.CYAN_LIGHT_86);
 
         private final V3 size;
         private final Color outlineColor;

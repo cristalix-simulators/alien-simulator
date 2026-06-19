@@ -61,20 +61,18 @@ public class RequestIncubatorSlotItemsMenuPayloadListener
         return offset.entrySet().iterator().next();
     }
 
-    private List<GameObject> getCategoryItems(AlienSimulatorPlayer simulatorPlayer, String category) {
+    private List<? extends GameObject> getCategoryItems(AlienSimulatorPlayer simulatorPlayer, String category) {
         AlienPlayerInventory playerInventory = simulatorPlayer.getInventory();
         return switch (category) {
             case EGG_CATEGORY -> playerInventory.getItems().stream()
                     .filter(GameEgg.class::isInstance)
                     .toList();
-            case ALIEN_CATEGORY -> playerInventory.getAliens().stream()
-                    .map(GameObject.class::cast)
-                    .toList();
+            case ALIEN_CATEGORY -> playerInventory.getAliens();
             default -> Collections.emptyList();
         };
     }
 
-    private List<GameObject> getPage(List<GameObject> items, int offset) {
+    private List<? extends GameObject> getPage(List<? extends GameObject> items, int offset) {
         if (offset >= items.size()) {
             return Collections.emptyList();
         }

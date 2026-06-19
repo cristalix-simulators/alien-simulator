@@ -61,10 +61,11 @@ public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, In
                 OpenSlotInfoMenuPayload.class, AlienChannel.OPEN_INCUBATOR_SLOT_INFO_MENU,
                 payload -> {
                     String slotDisplayName = payload.getSlotDisplayName();
+                    int slotId = payload.getSlotId();
                     double discount = payload.getDiscount();
                     GameEgg egg =  payload.getEgg();
                     if (egg != null) {
-                        eggInfoMenu.setEgg(slotDisplayName, discount, egg);
+                        eggInfoMenu.setEgg(slotDisplayName, slotId, discount, egg);
                         eggInfoMenu.open();
                     }
                 }

@@ -22,6 +22,8 @@ public class AlienChannel {
     public final String OPEN_INCUBATOR_SLOT_INFO_MENU = register("op-inc-slot");
     public final String INTERACT_INCUBATOR_SLOT = register("intr-inc-slot");
     public final String PLACE_SLOT_OCCUPANT = register("place-inc-occ");
+    public final String REMOVE_SLOT_OCCUPANT = register("rem-inc-occ");
+    public final String SKIP_EGG_GROWING = register("skip-egg-grow");
 
 
     private String register(String name) {

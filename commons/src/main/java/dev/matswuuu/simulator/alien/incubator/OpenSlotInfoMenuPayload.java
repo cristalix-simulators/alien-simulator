@@ -12,18 +12,21 @@ import lombok.NoArgsConstructor;
 public class OpenSlotInfoMenuPayload {
 
     private String slotDisplayName;
+    private int slotId;
     private double discount;
 
     private GameEgg egg;
     private Alien alien;
 
-    public OpenSlotInfoMenuPayload(String slotDisplayName, GameEgg egg) {
+    public OpenSlotInfoMenuPayload(String slotDisplayName, int slotId, GameEgg egg) {
         this.slotDisplayName = slotDisplayName;
+        this.slotId = slotId;
         this.egg = egg;
     }
 
-    public OpenSlotInfoMenuPayload(String slotDisplayName, Alien alien) {
+    public OpenSlotInfoMenuPayload(String slotDisplayName, int slotId, Alien alien) {
         this.slotDisplayName = slotDisplayName;
+        this.slotId = slotId;
         this.alien = alien;
     }
 

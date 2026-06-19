@@ -7,6 +7,7 @@ import dev.matswuuu.simulator.alien.alien.AlienEvolutionFactory;
 import dev.matswuuu.simulator.alien.alien.AlienFactory;
 import dev.matswuuu.simulator.alien.alien.AlienService;
 import dev.matswuuu.simulator.alien.alien.listener.DeleteItemsUpdatePayloadAlienListener;
+import dev.matswuuu.simulator.alien.alien.listener.RequestLoadItemsAlienPayloadListener;
 import dev.matswuuu.simulator.alien.alien.persistent.AlienDocument;
 import dev.matswuuu.simulator.alien.config.AlienConfigModule;
 import dev.matswuuu.simulator.alien.egg.GameEgg;
@@ -20,6 +21,8 @@ import dev.matswuuu.simulator.alien.incubator.IncubatorSlotMenu;
 import dev.matswuuu.simulator.alien.incubator.listener.InteractIncubatorSlotPayloadListener;
 import dev.matswuuu.simulator.alien.incubator.listener.PlaceSlotOccupantPayloadListener;
 import dev.matswuuu.simulator.alien.incubator.listener.RequestIncubatorSlotItemsMenuPayloadListener;
+import dev.matswuuu.simulator.alien.incubator.listener.RemoveSlotOccupantPayloadListener;
+import dev.matswuuu.simulator.alien.incubator.listener.SkipEggGrowingPayloadListener;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayerFactory;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayerInitializer;
 import dev.matswuuu.simulator.alien.shop.ShopMenu;
@@ -131,10 +134,13 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
     protected void registerMessageListeners(MessageService messageService) {
         super.registerMessageListeners(messageService);
         messageService.registerListener(new DeleteItemsUpdatePayloadAlienListener(alienService));
+        messageService.registerListener(new RequestLoadItemsAlienPayloadListener(messageService));
         messageService.registerListener(new RequestLoadItemsOtherPayloadListener(messageService));
         messageService.registerListener(new InteractIncubatorSlotPayloadListener(incubatorSlotMenu));
         messageService.registerListener(new RequestIncubatorSlotItemsMenuPayloadListener(messageService));
         messageService.registerListener(new PlaceSlotOccupantPayloadListener(incubatorService));
+        messageService.registerListener(new RemoveSlotOccupantPayloadListener(incubatorService));
+        messageService.registerListener(new SkipEggGrowingPayloadListener(donateService));
     }
 
 }

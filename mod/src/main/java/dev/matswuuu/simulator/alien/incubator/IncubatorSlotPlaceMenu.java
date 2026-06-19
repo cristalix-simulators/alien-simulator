@@ -13,6 +13,7 @@ import dev.matswuuu.simulator.game.IdentifiableGameObject;
 import dev.matswuuu.simulator.rare.HasRarity;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.color.palette.Palette;
+import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.layout.type.GridLayout;
 import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
@@ -61,8 +62,8 @@ public class IncubatorSlotPlaceMenu extends AbstractMenu {
         scroll.getBar()
                 .setColor(Palette.GREY_DARK_62);
         scroll.getLayout()
-                .setColumns(COLUMNS)
-                .setSpacing(ROWS);
+                .setSpacing(8)
+                .setColumns(COLUMNS);
         scroll.setHasMoreData(() -> {
             boolean has = hasMoreData();
             scroll.getLoadingElement().setEnabled(has);
@@ -80,11 +81,11 @@ public class IncubatorSlotPlaceMenu extends AbstractMenu {
                 Comparator.comparingInt(IncubatorSlotPlaceMenu::getRarityOrdinal)
         );
         DropDownList filterList = new DropDownList(filters.keySet())
-                .setSize(new V3(200, 38));
+                .setSize(new V3(200, 38))
+                .setIgnoreSelectedElement(true);
         filterList.registerEvent(DropDownListSelectEvent.class, event -> {
             String name = event.getDropDownElement().getName();
             activeItemComparator = filters.get(name);
-            sortItems(selectedCategory);
             renderItems();
         });
         filterList.setSelected(0, true, true);
@@ -130,10 +131,6 @@ public class IncubatorSlotPlaceMenu extends AbstractMenu {
             return 0;
         }
         return ((HasRarity) item).getRarity().ordinal();
-    }
-
-    private void sortItems(String category) {
-        items.getOrDefault(category, Collections.emptyList()).sort(activeItemComparator);
     }
 
     private void selectCategory(String category) {
@@ -183,17 +180,9 @@ public class IncubatorSlotPlaceMenu extends AbstractMenu {
                 return;
             }
 
-            try {
-                this.totalCount.put(category, newTotalCount);
-                response.getItems().forEach((key, value) -> {
-                    items.computeIfAbsent(key, k -> new ArrayList<>()).addAll(value);
-                    sortItems(key);
-                });
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-
-
+            this.totalCount.putAll(response.getTotalCount());
+            response.getItems().forEach((key, value) ->
+                    items.computeIfAbsent(key, k -> new ArrayList<>()).addAll(value));
 
             renderItems();
         });
@@ -215,11 +204,17 @@ public class IncubatorSlotPlaceMenu extends AbstractMenu {
     }
 
     private void renderItems() {
-        sortItems(selectedCategory);
-        List<HasRarityElement> elements = items.getOrDefault(selectedCategory, Collections.emptyList()).stream()
+        if (activeItemComparator == null) return;
+        List<AbstractElement<?>> elements = items.getOrDefault(selectedCategory, Collections.emptyList()).stream()
+                .sorted(activeItemComparator)
                 .map(this::createElement)
                 .collect(Collectors.toList());
-        scroll.clearChildren().onBatchReceived(elements);
+        scroll.clearChildren();
+        if (scroll.isLoading()) {
+            scroll.onBatchReceived(elements);
+        } else {
+            scroll.addChild(elements);
+        }
         updateState();
     }
 

@@ -50,7 +50,6 @@ public class IncubatorSlot extends Container implements VisualObject {
                 .setSpacing(2)
                 .setOriginAndAlign(Relative.CENTER)
                 .setColor(Palette.WORLD_GREY);
-        hoverLayout.addChild(new Text("SHIFT + \uE3FF Убрать").setScale(0.16).setPosZ(-0.02));
         hoverLayout.addChild(new Text("\uE3FF Открыть").setScale(0.16).setPosZ(-0.02));
 
         VerticalLayout infoElement = new VerticalLayout()

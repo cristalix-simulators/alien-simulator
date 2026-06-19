@@ -1,5 +1,7 @@
 package dev.matswuuu.simulator.alien.incubator;
 
+import dev.matswuuu.message.MessageService;
+import dev.matswuuu.simulator.alien.AlienChannel;
 import dev.matswuuu.simulator.alien.alien.AlienEvolution;
 import dev.matswuuu.simulator.alien.egg.GameEgg;
 import dev.matswuuu.simulator.alien.util.VisualUtils;
@@ -51,6 +53,7 @@ public class IncubatorEggInfoMenu extends AbstractMenu {
     private Button skipGrowButton;
 
     private GameEgg egg;
+    private int slotId;
     private double discount;
 
     public IncubatorEggInfoMenu() {
@@ -120,6 +123,10 @@ public class IncubatorEggInfoMenu extends AbstractMenu {
             if (egg == null) return;
 
             double growProgress = egg.getGrowProgress();
+            if (growProgress == 1) {
+                close();
+            }
+
             growBar.setProgressInstant(growProgress);
             growProgressText.setValue((int) (growProgress * 100) + "%");
 
@@ -158,7 +165,8 @@ public class IncubatorEggInfoMenu extends AbstractMenu {
         ConfirmationElement removeElement = new ConfirmationElement()
                 .setMessage("§cВы уверены, что хотите забрать яйцо? Время вылупления сбросится!");
         removeElement.registerEvent(ConfirmEvent.class, event -> {
-
+            MessageService.get().sendJson(AlienChannel.REMOVE_SLOT_OCCUPANT, new RemoveSlotOccupantPayload(slotId));
+            close();
         });
         ConfirmationModal removeModal = new ConfirmationModal(removeElement);
         addModal(removeModal);
@@ -171,7 +179,8 @@ public class IncubatorEggInfoMenu extends AbstractMenu {
 
         this.skipElement = new ConfirmationElement();
         skipElement.registerEvent(ConfirmEvent.class, event -> {
-
+            MessageService.get().sendJson(AlienChannel.SKIP_EGG_GROWING, new SkipEggGrowingPayload(slotId));
+            close();
         });
         ConfirmationModal skipModal = new ConfirmationModal(skipElement);
         addModal(skipModal);
@@ -185,8 +194,9 @@ public class IncubatorEggInfoMenu extends AbstractMenu {
                 .addChild(removeButton, skipGrowButton);
     }
 
-    public void setEgg(String slotDisplayName, double discount, GameEgg egg) {
+    public void setEgg(String slotDisplayName, int slotId, double discount, GameEgg egg) {
         this.egg = egg;
+        this.slotId = slotId;
         this.discount = discount;
 
         display.apply(egg);

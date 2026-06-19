@@ -27,6 +27,7 @@ public class IncubatorSlotMenu {
                             IncubatorSlot incubatorSlot) {
         var payload = new OpenSlotInfoMenuPayload(
                 incubatorSlot.getDisplayName(),
+                incubatorSlot.getSlotId(),
                 incubatorSlot.getEgg()
         );
         messageService.send(simulatorPlayer.getPlayer(), AlienChannel.OPEN_INCUBATOR_SLOT_INFO_MENU, payload);
@@ -36,6 +37,7 @@ public class IncubatorSlotMenu {
                             IncubatorSlot incubatorSlot) {
         var payload = new OpenSlotInfoMenuPayload(
                 incubatorSlot.getDisplayName(),
+                incubatorSlot.getSlotId(),
                 incubatorSlot.getAlien()
         );
         messageService.send(simulatorPlayer.getPlayer(), AlienChannel.OPEN_INCUBATOR_SLOT_INFO_MENU, payload);

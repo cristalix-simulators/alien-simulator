@@ -48,8 +48,8 @@ public class EggHatchingService {
         }
     }
 
-    private void hatchEgg(AlienSimulatorPlayer simulatorPlayer,
-                          IncubatorSlot incubatorSlot) {
+    public void hatchEgg(AlienSimulatorPlayer simulatorPlayer,
+                         IncubatorSlot incubatorSlot) {
         GameEgg egg = incubatorSlot.getEgg();
         Alien alien = gameObjectService.create(egg.getAlien());
         incubatorSlot.setEgg(null);
