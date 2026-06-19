@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.alien.player.inventory;
 
+import dev.matswuuu.simulator.alien.AlienTexture;
 import dev.matswuuu.simulator.alien.alien.Alien;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.player.InventoryMenu;
@@ -19,7 +20,7 @@ public class OtherItemsPage extends SelectablePage<GameObject> {
     public OtherItemsPage(InventoryMenu menu) {
         super(menu, PAGE_ID);
         iconElement.getDisplay()
-                .setTexture("")
+                .setTexture(AlienTexture.INVENTORY_OTHER)
                 .setSize(new V3(48, 48));
         iconElement.setTooltip("Прочее");
         emptyTextElement.setValue("Здесь будут остальные Ваши предметы");

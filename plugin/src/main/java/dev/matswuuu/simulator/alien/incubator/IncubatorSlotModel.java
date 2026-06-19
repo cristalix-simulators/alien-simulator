@@ -64,4 +64,9 @@ public class IncubatorSlotModel extends WorldVisualObject {
         data.setOccupantModelDisplay(occupantModelDisplay);
     }
 
+    public void setTimer(long startTime, long endTime) {
+        data.setTimerStart(startTime);
+        data.setTimerEnd(endTime);
+    }
+
 }

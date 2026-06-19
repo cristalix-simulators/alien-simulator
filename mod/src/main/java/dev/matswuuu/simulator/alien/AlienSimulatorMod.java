@@ -29,8 +29,21 @@ import dev.matswuuu.simulator.player.InventoryMenuManager;
 import dev.matswuuu.simulator.player.hud.ValueElement;
 import dev.matswuuu.simulator.player.notification.NotificationHistoryPage;
 import dev.matswuuu.simulator.visual.VisualObjectService;
+import dev.xdark.clientapi.event.Event;
 import dev.xdark.clientapi.event.chat.ChatSend;
+import dev.xdark.clientapi.event.lifecycle.GameLoop;
+import dev.xdark.clientapi.resource.Resource;
+import dev.xdark.clientapi.resource.ResourceLocation;
+import dev.xdark.clientapi.texture.RenderEngine;
+import dev.xdark.clientapi.texture.Texture;
 import gg.cristalix.enginex.Enginex;
+import gg.cristalix.enginex.element.Image;
+import gg.cristalix.enginex.math.Relative;
+import gg.cristalix.enginex.math.V3;
+import gg.cristalix.enginex.render.context.type.Overlay;
+
+import java.io.IOException;
+import java.util.List;
 
 public class AlienSimulatorMod extends SimulatorMod {
 
@@ -43,32 +56,10 @@ public class AlienSimulatorMod extends SimulatorMod {
     protected void registerBeans() {
         super.registerBeans();
         registerBean(new ShopMenuManager());
-        registerBean(new DonateButtonManager());
-        registerBean(new WorldTextManager());
-        registerBean(new TutorialButtonManager());
-        registerBean(new IncubatorSlotManager());
-    }
-
-    @Override
-    protected void registerBinds() {
-        super.registerBinds();
-    }
-
-    @Override
-    public void onLoad() {
-        super.onLoad();
-
-        Enginex.registerEvent(ChatSend.class, event -> {
-            if (event.getMessage().equals("1")) {
-            } else if (event.getMessage().equals("2")) {
-                new AutoGrowerMenu().open();
-            }
-        });
-    }
-
-    @Override
-    public void asyncOnLoad() {
-        super.asyncOnLoad();
+        DonateButtonManager donateButtonManager = registerBean(new DonateButtonManager());
+        WorldTextManager worldTextManager = registerBean(new WorldTextManager());
+        TutorialButtonManager tutorialButtonManager = registerBean(new TutorialButtonManager());
+        IncubatorSlotManager incubatorSlotManager = registerBean(new IncubatorSlotManager());
 
         GameObject.REGISTRY.registerSubtype(GameResource.TYPE, GameResource.class);
         GameObject.REGISTRY.registerSubtype(Aura.TYPE, Aura.class);
@@ -81,10 +72,20 @@ public class AlienSimulatorMod extends SimulatorMod {
         visualObjectService.registerVisualType(WorldTextData.TYPE, WorldTextData.class);
         visualObjectService.registerVisualType(TutorialButtonData.TYPE, TutorialButtonData.class);
         visualObjectService.registerVisualType(IncubatorSlotData.TYPE, IncubatorSlotData.class);
-        visualObjectService.registerManager(getBean(DonateButtonManager.class));
-        visualObjectService.registerManager(getBean(WorldTextManager.class));
-        visualObjectService.registerManager(getBean(TutorialButtonManager.class));
-        visualObjectService.registerManager(getBean(IncubatorSlotManager.class));
+        visualObjectService.registerManager(donateButtonManager);
+        visualObjectService.registerManager(worldTextManager);
+        visualObjectService.registerManager(tutorialButtonManager);
+        visualObjectService.registerManager(incubatorSlotManager);
+    }
+
+    @Override
+    protected void registerBinds() {
+        super.registerBinds();
+    }
+
+    @Override
+    public void init() {
+        super.init();
 
         InventoryMenu inventoryMenu = getBean(InventoryMenuManager.class).getInventoryMenu();
         inventoryMenu.addPage(new AlienPage(inventoryMenu));
@@ -95,8 +96,8 @@ public class AlienSimulatorMod extends SimulatorMod {
 
         HudService hudService = getBean(HudService.class);
         hudService.getMainHud()
-                .addBindElement(OPEN_REBIRTH_MENU, "1")
-                .addBindElement(OPEN_INVENTORY, "2")
+                .addBindElement(OPEN_REBIRTH_MENU, AlienTexture.WORLD_BIND)
+                .addBindElement(OPEN_INVENTORY, AlienTexture.INVENTORY_BIND)
                 .addValueElement(0, new ValueElement("ethereum", "\uE1CF", "Эфириум"))
                 .addValueElement(0, new ValueElement("rebirth", "\uE0CE", "Перерождения"))
                 .addValueElement(1, new ValueElement("money", "\uE108", "Деньги"));
@@ -105,6 +106,18 @@ public class AlienSimulatorMod extends SimulatorMod {
                         new ValueElement("played_time", "\uE0C3", "Время, проведенное в игре", true),
                         new ValueElement("top", "\uE120", "Ваше место в топе", true)
                 );
+    }
+
+    @Override
+    public void onLoad() {
+        super.onLoad();
+
+        Enginex.registerEvent(ChatSend.class, event -> {
+            if (event.getMessage().equals("1")) {
+            } else if (event.getMessage().equals("2")) {
+                new AutoGrowerMenu().open();
+            }
+        });
     }
 
 }

@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.alien.player.inventory;
 
+import dev.matswuuu.simulator.alien.AlienTexture;
 import dev.matswuuu.simulator.alien.alien.Alien;
 import dev.matswuuu.simulator.aura.Aura;
 import dev.matswuuu.simulator.player.InventoryMenu;
@@ -20,7 +21,7 @@ public class AlienPage extends SelectablePage<Alien> {
     public AlienPage(InventoryMenu menu) {
         super(menu, PAGE_ID);
         iconElement.getDisplay()
-                .setTexture("")
+                .setTexture(AlienTexture.INVENTORY_ALIEN)
                 .setSize(new V3(48, 48));
         iconElement.setTooltip("Инопланетяне");
         emptyTextElement.setValue("Здесь будут Ваши инопланетяне");

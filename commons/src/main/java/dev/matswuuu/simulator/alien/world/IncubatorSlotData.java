@@ -18,6 +18,8 @@ public class IncubatorSlotData implements VisualObjectData {
     private double[] rotation;
 
     private ModelDisplay occupantModelDisplay;
+    private long timerStart;
+    private long timerEnd;
 
     @Override
     public UUID getId() {

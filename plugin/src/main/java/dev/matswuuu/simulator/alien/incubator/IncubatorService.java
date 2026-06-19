@@ -160,11 +160,15 @@ public class IncubatorService {
             model.setModelDisplay(slotDefinition.getModelDisplay());
             model.setSlotId(playerSlot.getSlotId());
             if (playerSlot.getEgg() != null) {
-                model.setOccupantModelDisplay(playerSlot.getEgg().getModelDisplay());
+                GameEgg egg = playerSlot.getEgg();
+                model.setOccupantModelDisplay(egg.getModelDisplay());
+                model.setTimer(egg.getGrowStartTime(), egg.getGrowEndTime());
             } else if (playerSlot.getAlien() != null) {
                 model.setOccupantModelDisplay(playerSlot.getAlien().getModelDisplay());
+                model.setTimer(0, 0);
             } else {
                 model.setOccupantModelDisplay(null);
+                model.setTimer(0, 0);
             }
         }
 

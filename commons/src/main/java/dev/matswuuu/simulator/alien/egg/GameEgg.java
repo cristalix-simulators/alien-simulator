@@ -30,6 +30,16 @@ public class GameEgg implements IdentifiableGameObject, HasRarity {
 
     private long growStartTime;
 
+    public static double getGrowProgress(long startTime, long endTime) {
+        if (startTime == 0 || endTime == 0) {
+            return 0;
+        }
+
+        long elapsed = System.currentTimeMillis() - startTime;
+        double progress = (double) elapsed / (endTime - startTime);
+        return Math.max(0, Math.min(1, progress));
+    }
+
     @Override
     public UUID getId() {
         return id;
@@ -65,13 +75,7 @@ public class GameEgg implements IdentifiableGameObject, HasRarity {
     }
 
     public double getGrowProgress() {
-        if (getGrowStartTime() <= 0) {
-            return 0;
-        }
-
-        long elapsed = System.currentTimeMillis() - getGrowStartTime();
-        double progress = (double) elapsed / getGrowDuration().toMillis();
-        return Math.max(0, Math.min(1, progress));
+        return getGrowProgress(getGrowStartTime(), getGrowEndTime());
     }
 
     public int getCurrentSkipGrowPrice() {
