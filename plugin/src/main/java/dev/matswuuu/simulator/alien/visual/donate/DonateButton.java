@@ -1,14 +1,18 @@
 package dev.matswuuu.simulator.alien.visual.donate;
 
 import dev.matswuuu.simulator.alien.world.DonateButtonData;
+import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.util.MessageUtils;
 import dev.matswuuu.simulator.visual.VisualObjectData;
 import dev.matswuuu.simulator.visual.WorldVisualObject;
 import org.bukkit.Location;
 
+import java.util.function.Predicate;
+
 public class DonateButton extends WorldVisualObject {
 
     private final DonateButtonData data;
+    private Predicate<SimulatorPlayer> purchaseStateProvider = _ -> false;
 
     public DonateButton(Location location) {
         this.data = new DonateButtonData();
@@ -17,7 +21,9 @@ public class DonateButton extends WorldVisualObject {
     }
 
     @Override
-    public VisualObjectData serialize() {
+    public VisualObjectData serialize(SimulatorPlayer simulatorPlayer) {
+        DonateButtonData data = this.data.copy();
+        data.setPurchased(purchaseStateProvider.test(simulatorPlayer));
         return data;
     }
 
@@ -59,6 +65,11 @@ public class DonateButton extends WorldVisualObject {
 
     public void setSize(double[] size) {
         data.setSize(size);
+    }
+
+    @SuppressWarnings("unchecked")
+    public <T extends SimulatorPlayer> void setPurchaseStateProvider(Predicate<T> purchaseStateProvider) {
+        this.purchaseStateProvider = simulatorPlayer -> purchaseStateProvider.test((T) simulatorPlayer);
     }
 
 }

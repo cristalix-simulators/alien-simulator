@@ -195,7 +195,6 @@ public class IncubatorSlotPlaceMenu extends AbstractMenu {
             );
             MessageService.get().sendJson(AlienChannel.PLACE_SLOT_OCCUPANT, payload);
         });
-        Tooltip.add(element, () -> Tooltip.update(item));
         return element;
     }
 

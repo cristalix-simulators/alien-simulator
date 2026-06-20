@@ -47,13 +47,13 @@ public class AlienSimulatorPlayerInitializer extends SimulatorPlayerInitializer<
         gameObjectService.normalize(playerInventory.getAliens());
         gameObjectService.normalize(playerInventory.getItems());
         incubatorService.initializeInitialSlots(simulatorPlayer);
-        incubatorService.normalizeSlots(simulatorPlayer.getIncubatorSlots());
+        incubatorService.normalizeSlots(simulatorPlayer.getIncubatorSlots().values());
     }
 
     @Override
     public void initializePlayer(AlienSimulatorPlayer simulatorPlayer) {
         super.initializePlayer(simulatorPlayer);
-        incubatorService.initializeSlots(simulatorPlayer, simulatorPlayer.getIncubatorSlots());
+        incubatorService.initializeSlots(simulatorPlayer, simulatorPlayer.getIncubatorSlots().values());
     }
 
     @Override

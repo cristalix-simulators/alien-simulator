@@ -25,6 +25,8 @@ public class AlienChannel {
     public final String REMOVE_SLOT_OCCUPANT = register("rem-inc-occ");
     public final String SKIP_EGG_GROWING = register("skip-egg-grow");
 
+    public final String REQUEST_AUTO_GROWER_MENU = register("req-auto-grow");
+    public final String RESPONSE_AUTO_GROWER_MENU = register("res-auto-grow");
 
     private String register(String name) {
         String channel = PREFIX + name;

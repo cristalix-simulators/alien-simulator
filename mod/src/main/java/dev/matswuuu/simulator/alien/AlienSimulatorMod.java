@@ -71,7 +71,7 @@ public class AlienSimulatorMod extends SimulatorMod {
         GameObject.REGISTRY.registerSubtype(Aura.TYPE, Aura.class);
         GameObject.REGISTRY.registerSubtype(Pet.TYPE, Pet.class);
         GameObject.REGISTRY.registerSubtype(GameEgg.TYPE, GameEgg.class);
-        GameObject.REGISTRY.registerSubtype(Alien.TYPE, GameEgg.class);
+        GameObject.REGISTRY.registerSubtype(Alien.TYPE, Alien.class);
 
         VisualObjectService visualObjectService = getBean(VisualObjectService.class);
         visualObjectService.registerVisualType(DonateButtonData.TYPE, DonateButtonData.class);

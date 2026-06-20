@@ -6,6 +6,7 @@ import dev.matswuuu.simulator.game.IdentifiableGameObject;
 import lombok.Data;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Data
 public class AlienPlayerInventory {
@@ -52,6 +53,13 @@ public class AlienPlayerInventory {
                         identifiable.getId().equals(itemId))
                 .findFirst()
                 .map(item -> (T) item);
+    }
+
+    public <T extends GameObject> List<T> getItems(Class<T> itemClass) {
+        return items.stream()
+                .filter(itemClass::isInstance)
+                .map(itemClass::cast)
+                .toList();
     }
 
     public AddResult addAlien(Alien alien) {

@@ -70,6 +70,10 @@ public class GameEgg implements IdentifiableGameObject, HasRarity {
         return rarity;
     }
 
+    public boolean isFree() {
+        return getGrowStartTime() <= 0;
+    }
+
     public long getGrowEndTime() {
         return getGrowStartTime() + getGrowDuration().toMillis();
     }

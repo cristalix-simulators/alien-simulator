@@ -28,6 +28,8 @@ public class DonateButtonManager {
             donateButton.setPrice(button.getPrice());
             donateButton.setDiscount(button.getDiscount());
             donateButton.setSize(button.getSize());
+            donateButton.setPurchaseStateProvider(simulatorPlayer ->
+                    simulatorPlayer.getPurchasedDonate().containsKey(button.getDonateItemId()));
             visualObjectService.addVisualObjects(donateButton);
         }
     }

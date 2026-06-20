@@ -2,6 +2,7 @@ package dev.matswuuu.simulator.alien.player.persistence;
 
 import dev.matswuuu.simulator.alien.alien.Alien;
 import dev.matswuuu.simulator.alien.alien.persistent.AlienDocument;
+import dev.matswuuu.simulator.alien.incubator.IncubatorSlot;
 import dev.matswuuu.simulator.alien.incubator.persistent.IncubatorSlotDocument;
 import dev.matswuuu.simulator.alien.player.AlienPlayerInventory;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
@@ -32,7 +33,7 @@ public class AlienSimulatorPlayerDocument extends SimulatorPlayerDocument<AlienS
     @Override
     public void write(AlienSimulatorPlayer player) {
         super.write(player);
-        setIncubatorSlots(player.getIncubatorSlots().stream()
+        setIncubatorSlots(player.getIncubatorSlots().values().stream()
                 .map(IncubatorSlotDocument::from)
                 .toList());
 
@@ -50,7 +51,7 @@ public class AlienSimulatorPlayerDocument extends SimulatorPlayerDocument<AlienS
         AlienSimulatorPlayer player = super.read();
         player.setIncubatorSlots(getIncubatorSlots().stream()
                 .map(IncubatorSlotDocument::to)
-                .collect(Collectors.toList()));
+                .collect(Collectors.toMap(IncubatorSlot::getSlotId, slot -> slot)));
         AlienPlayerInventory playerInventory = player.getInventory();
         playerInventory.setAliens(getAliens().stream()
                 .map(AlienDocument::to)

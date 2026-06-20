@@ -19,5 +19,7 @@ public class DonateButtonDefinition {
     private double[] size;
     @NotBlank
     private String location;
+    @NotBlank
+    private String donateItemId;
 
 }

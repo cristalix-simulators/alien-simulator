@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.alien.incubator;
 
 import dev.matswuuu.simulator.alien.world.IncubatorSlotData;
+import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.util.MessageUtils;
 import dev.matswuuu.simulator.visual.ModelDisplay;
 import dev.matswuuu.simulator.visual.VisualObjectData;
@@ -20,7 +21,7 @@ public class IncubatorSlotModel extends WorldVisualObject {
     }
 
     @Override
-    public VisualObjectData serialize() {
+    public VisualObjectData serialize(SimulatorPlayer simulatorPlayer) {
         return data;
     }
 

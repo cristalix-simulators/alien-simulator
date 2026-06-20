@@ -16,7 +16,7 @@ public class DonateButtonData implements VisualObjectData {
     private double[] size;
     private double[] pos;
     private double[] rotation;
-    private boolean purchased = true;
+    private boolean purchased;
 
     @Override
     public UUID getId() {
@@ -26,6 +26,18 @@ public class DonateButtonData implements VisualObjectData {
     @Override
     public String getType() {
         return TYPE;
+    }
+
+    public DonateButtonData copy() {
+        DonateButtonData data = new DonateButtonData();
+        data.setId(getId());
+        data.setPrice(getPrice());
+        data.setDiscount(getDiscount());
+        data.setSize(getSize());
+        data.setPos(getPos());
+        data.setRotation(getRotation());
+        data.setPurchased(isPurchased());
+        return data;
     }
 
 }

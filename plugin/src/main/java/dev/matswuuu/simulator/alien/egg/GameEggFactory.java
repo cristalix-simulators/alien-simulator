@@ -38,7 +38,7 @@ public class GameEggFactory implements GameObjectFactory<GameEggDefinition, Game
             gameEgg.setRarity(definition.getRarity());
             gameEgg.setGrowDuration(definition.getGrowDuration());
             gameEgg.setSkipGrowPrice(definition.getSkipGrowPrice());
-            gameEgg.setAlien(gameObjectService.getProperties(definition.getAlienId()));
+            gameEgg.setAlien(gameObjectService.requireDefinition(definition.getAlienId()));
             gameObjectService.normalize(gameEgg.getEvolutions());
         }
     }

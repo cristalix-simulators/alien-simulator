@@ -85,29 +85,28 @@ public class IncubatorService {
     }
 
     public void initializeInitialSlots(AlienSimulatorPlayer simulatorPlayer) {
-        List<IncubatorSlot> initialSlots = new ArrayList<>();
-
         incubatorConfig.get().getInitialSlots().forEach((worldId, slotCounts) -> {
-            slotCounts.forEach((slotId, count) -> {
-                List<SlotData> availableSlots = slots.get(worldId, slotId);
+            slotCounts.forEach((id, count) -> {
+                List<SlotData> availableSlots = slots.get(worldId, id);
                 if (availableSlots == null) {
-                    throw new IllegalStateException("No incubator slots found for %s:%s".formatted(worldId, slotId));
+                    throw new IllegalStateException("No incubator slots found for %s:%s".formatted(worldId, id));
                 }
                 if (count < 0 || count > availableSlots.size()) {
                     throw new IllegalStateException(
                             "Invalid initial incubator slot count for %s:%s: %s, available: %s"
-                                    .formatted(worldId, slotId, count, availableSlots.size())
+                                    .formatted(worldId, id, count, availableSlots.size())
                     );
                 }
 
                 for (int index = 0; index < count; index++) {
-                    if (!hasPlayerSlot(simulatorPlayer, worldId, slotId, index)) {
-                        initialSlots.add(new IncubatorSlot(slotId, worldId, index));
+                    int slotId = IncubatorSlot.getSlotId(worldId, id, index);
+                    if (simulatorPlayer.getIncubatorSlot(slotId).isEmpty()) {
+                        IncubatorSlot incubatorSlot = new IncubatorSlot(id, worldId, index);
+                        simulatorPlayer.getIncubatorSlots().put(slotId, incubatorSlot);
                     }
                 }
             });
         });
-        simulatorPlayer.getIncubatorSlots().addAll(initialSlots);
     }
 
     public void normalizeSlots(Collection<IncubatorSlot> incubatorSlots) {
@@ -123,18 +122,6 @@ public class IncubatorService {
                 gameObjectService.normalize(incubatorSlot.getAlien());
             }
         }
-    }
-
-    private boolean hasPlayerSlot(AlienSimulatorPlayer simulatorPlayer,
-                                  String worldId,
-                                  String slotId,
-                                  int index) {
-        return simulatorPlayer.getIncubatorSlots().stream()
-                .anyMatch(playerSlot ->
-                        playerSlot.getWorldId().equals(worldId)
-                                && playerSlot.getId().equals(slotId)
-                                && playerSlot.getIndex() == index
-                );
     }
 
     public void initializeSlots(AlienSimulatorPlayer simulatorPlayer,

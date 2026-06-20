@@ -38,7 +38,7 @@ public class EggHatchingService {
     }
 
     private void checkEggs(AlienSimulatorPlayer simulatorPlayer) {
-        for (IncubatorSlot incubatorSlot : simulatorPlayer.getIncubatorSlots()) {
+        for (IncubatorSlot incubatorSlot : simulatorPlayer.getIncubatorSlots().values()) {
             GameEgg egg = incubatorSlot.getEgg();
             if (egg == null) continue;
 

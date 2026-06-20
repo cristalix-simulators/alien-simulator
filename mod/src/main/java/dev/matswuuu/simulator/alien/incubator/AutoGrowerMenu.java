@@ -1,8 +1,17 @@
 package dev.matswuuu.simulator.alien.incubator;
 
+import dev.matswuuu.message.LoggerUtils;
+import dev.matswuuu.message.MessageService;
+import dev.matswuuu.simulator.alien.AlienChannel;
+import dev.matswuuu.simulator.alien.element.LazyVerticalScroll;
+import dev.matswuuu.simulator.alien.incubator.autogrower.OpenAutoGrowerMenuPayload;
+import dev.matswuuu.simulator.alien.util.ScrollViewUtils;
 import dev.matswuuu.simulator.element.HasRarityElement;
 import dev.matswuuu.simulator.element.Wrapper;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
+import dev.matswuuu.simulator.element.tooltip.Tooltip;
+import dev.matswuuu.simulator.game.GameObject;
+import dev.matswuuu.simulator.rare.HasRarity;
 import gg.cristalix.enginex.color.palette.ButtonColor;
 import gg.cristalix.enginex.color.palette.MinecraftColor;
 import gg.cristalix.enginex.color.palette.Palette;
@@ -21,7 +30,14 @@ import gg.cristalix.enginex.event.element.ToggleUpdateEvent;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
 
+import java.util.*;
+import java.util.stream.Collectors;
+
 public class AutoGrowerMenu extends AbstractMenu {
+
+    private static final String INPUT_EGGS_CATEGORY = OpenAutoGrowerMenuPayload.INPUT_EGGS_CATEGORY;
+    private static final String OUTPUT_ALIENS_CATEGORY = OpenAutoGrowerMenuPayload.OUTPUT_ALIENS_CATEGORY;
+    private static final String PLAYER_EGGS_CATEGORY = OpenAutoGrowerMenuPayload.PLAYER_EGGS_CATEGORY;
 
     private static final V3 SLOT_SIZE = new V3(68, 68);
     private static final int EGG_COLUMNS = 4;
@@ -31,11 +47,20 @@ public class AutoGrowerMenu extends AbstractMenu {
     private static final int INVENTORY_COLUMNS = 10;
     private static final int INVENTORY_ROWS = 3;
 
-    private LazyVerticalScrollView<GridLayout> eggScroll;
-    private LazyVerticalScrollView<GridLayout> alienScroll;
-    private LazyVerticalScrollView<GridLayout> inventoryScroll;
+    private LazyVerticalScroll eggScroll;
+    private LazyVerticalScroll alienScroll;
+    private LazyVerticalScroll inventoryScroll;
 
+    private Text incubatorSlotsText;
+    private Text growingEggsText;
+    private Text aliensText;
     private Toggle enableToggle;
+
+    private final Map<String, LazyVerticalScroll> scrolls = new HashMap<>();
+    private final Map<String, List<GameObject>> items = new HashMap<>();
+    private final Map<String, Integer> totalCount = new HashMap<>();
+    private int maximumInputEggs;
+    private int requestGeneration;
 
     public AutoGrowerMenu() {
         VerticalLayout inventoryLayout = inventoryLayout();
@@ -56,9 +81,12 @@ public class AutoGrowerMenu extends AbstractMenu {
                 .addChild(eggLayout, arrowContainer, alienLayout);
 
         double statisticsX = (layout.getSizeX() - 8 - 8) / 3;
-        CarvedRectangle slotStatistics = statisticsCarved(statisticsX, "Слоты в инкубаторе");
-        CarvedRectangle eggStatistics = statisticsCarved(statisticsX, "Растет яиц");
-        CarvedRectangle alienStatistics = statisticsCarved(statisticsX, "Готово пришельцев");
+        incubatorSlotsText = statisticsValueText();
+        growingEggsText = statisticsValueText();
+        aliensText = statisticsValueText();
+        CarvedRectangle slotStatistics = statisticsCarved(statisticsX, "Слоты в инкубаторе", incubatorSlotsText);
+        CarvedRectangle eggStatistics = statisticsCarved(statisticsX, "Растет яиц", growingEggsText);
+        CarvedRectangle alienStatistics = statisticsCarved(statisticsX, "Готово пришельцев", aliensText);
         HorizontalLayout statisticsLayout = new HorizontalLayout()
                 .setSpacing(8)
                 .addChild(slotStatistics, eggStatistics, alienStatistics);
@@ -70,6 +98,24 @@ public class AutoGrowerMenu extends AbstractMenu {
         setHeader("Авто-выращиватель");
 
         setGrowerEnabled(true);
+    }
+
+    private void configureScroll(String category, LazyVerticalScroll scroll) {
+        scrolls.put(category, scroll);
+        scroll.setHasMoreData(() -> hasMoreData(category));
+        scroll.setTotalCount(() -> totalCount.getOrDefault(category, -1));
+        scroll.setLoadedCount(() -> getLoadedItemCount(category));
+        scroll.setLoadMore(offset -> load(category, offset));
+    }
+
+    private boolean hasMoreData(String category) {
+        int total = totalCount.getOrDefault(category, -1);
+        int loaded = getLoadedItemCount(category);
+        return total == -1 || total > loaded;
+    }
+
+    private int getLoadedItemCount(String category) {
+        return items.getOrDefault(category, Collections.emptyList()).size();
     }
 
     private VerticalLayout block(double x,
@@ -87,15 +133,18 @@ public class AutoGrowerMenu extends AbstractMenu {
                 .addChild(titleText, line, element);
     }
 
-    private CarvedRectangle statisticsCarved(double x, String title) {
+    private Text statisticsValueText() {
+        return new Text("???")
+                .setId("value_text")
+                .setPos(new V3(10, -10))
+                .setOriginAndAlign(Relative.BOTTOM_LEFT);
+    }
+
+    private CarvedRectangle statisticsCarved(double x, String title, Text valueText) {
         Text titleText = new Text(title)
                 .setColor(MinecraftColor.MINECRAFT_7)
                 .setPos(new V3(10, 10))
                 .setOriginAndAlign(Relative.TOP_LEFT);
-        Text valueText = new Text("???")
-                .setId("value_text")
-                .setPos(new V3(10, -10))
-                .setOriginAndAlign(Relative.BOTTOM_LEFT);
 
         return new CarvedRectangle()
                 .setColor(AbstractMenu.BACKGROUND_COLOR)
@@ -104,37 +153,24 @@ public class AutoGrowerMenu extends AbstractMenu {
     }
 
     private VerticalLayout eggLayout() {
-        eggScroll = new LazyVerticalScrollView<>(GridLayout.class)
-                .setSize(new V3(
-                        SLOT_SIZE.getX() * EGG_COLUMNS + 8 * (EGG_COLUMNS - 1),
-                        SLOT_SIZE.getY() * EGG_ROWS + 8 * (EGG_ROWS - 1)
-                ));
-        eggScroll.getHandle()
-                .setColor(Palette.GREY_62);
-        eggScroll.getBar()
-                .setColor(Palette.GREY_DARK_62);
-        eggScroll.getLayout()
-                .setColumns(INVENTORY_COLUMNS)
+        this.eggScroll = new LazyVerticalScroll()
+                .setElementSize(SLOT_SIZE)
+                .setGrid(EGG_COLUMNS, EGG_ROWS)
                 .setSpacing(8);
+        configureScroll(INPUT_EGGS_CATEGORY, eggScroll);
 
-        return block(eggScroll.getSizeX() + 14, "Яйца", new Wrapper(eggScroll));
+        return block(eggScroll.getSizeX() + 14, "Яйца", eggScroll);
     }
 
     private VerticalLayout alienLayout() {
-        alienScroll = new LazyVerticalScrollView<>(GridLayout.class)
-                .setSize(new V3(
-                        SLOT_SIZE.getX() * ALIEN_COLUMNS + 8 * (ALIEN_COLUMNS - 1),
-                        SLOT_SIZE.getY() * ALIEN_ROWS + 8 * (ALIEN_ROWS - 1)
-                ));
-        alienScroll.getHandle()
-                .setColor(Palette.GREY_62);
-        alienScroll.getBar()
-                .setColor(Palette.GREY_DARK_62);
-        alienScroll.getLayout()
-                .setColumns(INVENTORY_COLUMNS)
+        this.alienScroll = new LazyVerticalScroll()
+                .setEmptyText("Здесь будут готовые пришельцы")
+                .setElementSize(SLOT_SIZE)
+                .setGrid(ALIEN_COLUMNS, ALIEN_ROWS)
                 .setSpacing(8);
+        configureScroll(OUTPUT_ALIENS_CATEGORY, alienScroll);
 
-        return block(alienScroll.getSizeX() + 14, "Пришельцы", new Wrapper(alienScroll));
+        return block(alienScroll.getSizeX() + 14, "Пришельцы", alienScroll);
     }
 
     private CarvedRectangle infoCarved() {
@@ -167,24 +203,119 @@ public class AutoGrowerMenu extends AbstractMenu {
     }
 
     private VerticalLayout inventoryLayout() {
-        inventoryScroll = new LazyVerticalScrollView<>(GridLayout.class)
-                .setSize(new V3(
-                        SLOT_SIZE.getX() * INVENTORY_COLUMNS + 8 * (INVENTORY_COLUMNS - 1),
-                        SLOT_SIZE.getY() * INVENTORY_ROWS + 8 * (INVENTORY_ROWS - 1)
-                ));
-        inventoryScroll.getHandle()
-                .setColor(Palette.GREY_62);
-        inventoryScroll.getBar()
-                .setColor(Palette.GREY_DARK_62);
-        inventoryScroll.getLayout()
-                .setColumns(INVENTORY_COLUMNS)
+        this.inventoryScroll = new LazyVerticalScroll()
+                .setEmptyText("Здесь будут Ваши яйца")
+                .setElementSize(SLOT_SIZE)
+                .setGrid(INVENTORY_COLUMNS, INVENTORY_ROWS)
                 .setSpacing(8);
+        configureScroll(PLAYER_EGGS_CATEGORY, inventoryScroll);
+        return block(inventoryScroll.getSizeX() + 14, "Инвентарь", inventoryScroll);
+    }
 
-        for (int i = 0; i < 27; i++) {
-            inventoryScroll.addChild(new HasRarityElement());
+    private void load(String category, int offset) {
+        LazyVerticalScrollView<GridLayout> scroll = scrolls.get(category);
+//        ScrollViewUtils.prepareLoading(scroll, emptyTextElements.get(category));
+
+        int generation = requestGeneration;
+        MessageService.get().sendAndAwait(
+                AlienChannel.REQUEST_AUTO_GROWER_MENU,
+                new OpenAutoGrowerMenuPayload(category, offset),
+                AlienChannel.RESPONSE_AUTO_GROWER_MENU,
+                OpenAutoGrowerMenuPayload.class
+        ).whenComplete((response, throwable) -> {
+            if (generation != requestGeneration) {
+                return;
+            }
+
+            if (throwable != null) {
+                renderItems(category);
+                LoggerUtils.error("Unexpected error while loading auto-grower items", throwable);
+                return;
+            }
+
+            updateStatistics(response);
+
+            Map<String, Integer> responseTotalCount = response.getTotalCount();
+            int newTotalCount = responseTotalCount == null ? 0 : responseTotalCount.getOrDefault(category, 0);
+            int oldTotalCount = totalCount.getOrDefault(category, 0);
+            if (offset > 0 && newTotalCount != oldTotalCount) {
+                reset();
+                manualLoadingAll();
+                return;
+            }
+
+            if (responseTotalCount != null) {
+                totalCount.putAll(responseTotalCount);
+            }
+
+            List<? extends GameObject> loadedItems = Collections.emptyList();
+            Map<String, List<? extends GameObject>> responseItems = response.getItems();
+            if (responseItems != null && responseItems.containsKey(category)) {
+                loadedItems = responseItems.get(category);
+            }
+            items.computeIfAbsent(category, ignored -> new ArrayList<>()).addAll(loadedItems);
+
+            renderItems(category);
+        });
+    }
+
+    private void updateStatistics(OpenAutoGrowerMenuPayload response) {
+        incubatorSlotsText.setValue(String.valueOf(response.getIncubatorSlots()));
+        growingEggsText.setValue(String.valueOf(response.getGrowingEggsCount()));
+        aliensText.setValue(String.valueOf(response.getAliensCount()));
+        maximumInputEggs = response.getMaximumInputEggs();
+    }
+
+    private HasRarityElement createElement(GameObject item) {
+        HasRarityElement element = new HasRarityElement()
+                .setItem((HasRarity) item);
+        return element;
+    }
+
+    private void renderItems(String category) {
+        LazyVerticalScrollView<GridLayout> scroll = scrolls.get(category);
+        List<AbstractElement<?>> elements = items.getOrDefault(category, Collections.emptyList()).stream()
+                .map(this::createElement)
+                .collect(Collectors.toList());
+        if (INPUT_EGGS_CATEGORY.equals(category)) {
+            for (int index = elements.size(); index < maximumInputEggs; index++) {
+                elements.add(new HasRarityElement());
+            }
         }
+        ScrollViewUtils.renderLoadedChildren(scroll, elements);
+        updateState(category);
+    }
 
-        return block(inventoryScroll.getSizeX() + 14, "Инвентарь", new Wrapper(inventoryScroll));
+    private void updateState(String category) {
+        boolean hasMoreData = hasMoreData(category);
+//        boolean empty = emptyTextElements.containsKey(category)
+//                && getLoadedItemCount(category) == 0
+//                && totalCount.containsKey(category)
+//                && !hasMoreData;
+//        ScrollViewUtils.updateLazyState(
+//                scrolls.get(category),
+//                emptyTextElements.get(category),
+//                hasMoreData,
+//                empty
+//        );
+    }
+
+    private void reset() {
+        items.clear();
+        totalCount.clear();
+        requestGeneration++;
+        scrolls.values().forEach(LazyVerticalScroll::reset);
+    }
+
+    private void manualLoadingAll() {
+        scrolls.values().forEach(LazyVerticalScroll::manualLoading);
+    }
+
+    @Override
+    public void open() {
+        super.open();
+        reset();
+        manualLoadingAll();
     }
 
     public void setGrowerEnabled(boolean growerEnabled) {

@@ -1,22 +1,22 @@
 package dev.matswuuu.simulator.alien.player;
 
-import dev.matswuuu.simulator.alien.alien.Alien;
+import dev.matswuuu.simulator.alien.incubator.autogrower.AutoGrower;
 import dev.matswuuu.simulator.alien.incubator.IncubatorSlot;
 import dev.matswuuu.simulator.alien.player.persistence.AlienSimulatorPlayerDocument;
-import dev.matswuuu.simulator.game.GameObject;
-import dev.matswuuu.simulator.game.IdentifiableGameObject;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.player.persistence.SimulatorPlayerDocument;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 @EqualsAndHashCode(callSuper = true)
 @Data
 public class AlienSimulatorPlayer extends SimulatorPlayer {
 
-    private List<IncubatorSlot> incubatorSlots = new ArrayList<>();
+    private Map<Integer, IncubatorSlot> incubatorSlots = new HashMap<>();
+    private Map<String, AutoGrower> autoGrowers = new HashMap<>();
     private AlienPlayerInventory inventory = new AlienPlayerInventory();
 
     public AlienSimulatorPlayer(UUID id) {
@@ -31,9 +31,17 @@ public class AlienSimulatorPlayer extends SimulatorPlayer {
     }
 
     public Optional<IncubatorSlot> getIncubatorSlot(int slotId) {
-        return incubatorSlots.stream()
-                .filter(i -> i.getSlotId() == slotId)
-                .findFirst();
+        return Optional.ofNullable(incubatorSlots.get(slotId));
+    }
+
+    public Set<IncubatorSlot> getIncubatorSlots(String worldId) {
+        return incubatorSlots.values().stream()
+                .filter(incubatorSlot -> incubatorSlot.getWorldId().equals(worldId))
+                .collect(Collectors.toSet());
+    }
+
+    public Optional<AutoGrower> getAutoGrower(String worldId) {
+        return Optional.ofNullable(autoGrowers.get(worldId));
     }
 
 }

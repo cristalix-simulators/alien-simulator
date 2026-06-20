@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.alien.incubator.config;
 
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotEmpty;
 import lombok.Data;
 

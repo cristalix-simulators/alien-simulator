@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.alien.visual.text;
 
 import dev.matswuuu.simulator.alien.world.WorldTextData;
+import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.util.MessageUtils;
 import dev.matswuuu.simulator.visual.VisualObjectData;
 import dev.matswuuu.simulator.visual.WorldVisualObject;
@@ -17,7 +18,7 @@ public class VisualText extends WorldVisualObject {
     }
 
     @Override
-    public VisualObjectData serialize() {
+    public VisualObjectData serialize(SimulatorPlayer simulatorPlayer) {
         return data;
     }
 
