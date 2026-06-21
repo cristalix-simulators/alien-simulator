@@ -1,16 +1,22 @@
 package dev.matswuuu.simulator.alien.visual.donate;
 
 import dev.matswuuu.config.ConfigSupplier;
-import dev.matswuuu.simulator.game.GameObjectService;
 import dev.matswuuu.simulator.visual.VisualObjectService;
-import dev.matswuuu.simulator.world.SimulatorWorld;
 import dev.matswuuu.simulator.world.SimulatorWorldService;
+import dev.matswuuu.wada.WadaAddons;
+import dev.matswuuu.wada.menu.donate.IDonateMenuModule;
 import org.bukkit.Location;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
 
 public class DonateButtonManager {
 
     private final VisualObjectService visualObjectService;
     private final SimulatorWorldService worldService;
+    private final Map<UUID, DonateButton> buttons = new HashMap<>();
 
     public DonateButtonManager(VisualObjectService visualObjectService,
                                SimulatorWorldService worldService,
@@ -29,9 +35,18 @@ public class DonateButtonManager {
             donateButton.setDiscount(button.getDiscount());
             donateButton.setSize(button.getSize());
             donateButton.setPurchaseStateProvider(simulatorPlayer ->
-                    simulatorPlayer.getPurchasedDonate().containsKey(button.getDonateItemId()));
+                    simulatorPlayer.getPurchasedDonate().containsKey(button.getDonateItemKey()));
+            donateButton.setOnClick(simulatorPlayer -> {
+                IDonateMenuModule donateMenu = WadaAddons.get().getMenuManager().getDonateMenu();
+                donateMenu.openItem(button.getDonateItemKey(), simulatorPlayer.getPlayer());
+            });
             visualObjectService.addVisualObjects(donateButton);
+            buttons.put(donateButton.getId(), donateButton);
         }
+    }
+
+    public Optional<DonateButton> getButton(UUID buttonId) {
+        return Optional.ofNullable(buttons.get(buttonId));
     }
 
 }

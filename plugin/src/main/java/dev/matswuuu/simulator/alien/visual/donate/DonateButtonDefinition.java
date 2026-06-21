@@ -2,11 +2,8 @@ package dev.matswuuu.simulator.alien.visual.donate;
 
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
-
-import java.util.UUID;
 
 @Data
 public class DonateButtonDefinition {
@@ -20,6 +17,6 @@ public class DonateButtonDefinition {
     @NotBlank
     private String location;
     @NotBlank
-    private String donateItemId;
+    private String donateItemKey;
 
 }

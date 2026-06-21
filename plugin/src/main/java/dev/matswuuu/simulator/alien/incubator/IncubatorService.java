@@ -171,8 +171,7 @@ public class IncubatorService {
         }
 
         simulatorPlayer.getInventory().removeItem(egg);
-        incubatorSlot.setEgg(egg);
-        egg.setGrowStartTime(System.currentTimeMillis());
+        incubatorSlot.placeGrowingEgg(egg);
         initializeSlots(simulatorPlayer, Set.of(incubatorSlot));
         log.info("Placed egg in incubator slot. playerId={}, incubatorSlot={}, eggId={}",
                 simulatorPlayer.getId(), incubatorSlot.getSlotId(), egg.getId());
@@ -197,8 +196,7 @@ public class IncubatorService {
         GameEgg egg = incubatorSlot.getEgg();
         if (egg != null) {
             if (playerService.addItem(simulatorPlayer, egg)) {
-                egg.setGrowStartTime(0);
-                incubatorSlot.setEgg(null);
+                incubatorSlot.removeGrowingEgg();
                 initializeSlots(simulatorPlayer, Set.of(incubatorSlot));
             }
             return;

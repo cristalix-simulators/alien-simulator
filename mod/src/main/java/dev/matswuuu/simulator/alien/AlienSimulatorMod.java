@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.alien;
 
 import dev.matswuuu.simulator.SimulatorMod;
+import dev.matswuuu.simulator.alien.admin.ModelPreviewer;
 import dev.matswuuu.simulator.alien.alien.Alien;
 import dev.matswuuu.simulator.alien.egg.GameEgg;
 import dev.matswuuu.simulator.alien.incubator.AutoGrowerMenu;
@@ -61,6 +62,7 @@ public class AlienSimulatorMod extends SimulatorMod {
     @Override
     protected void registerBeans() {
         super.registerBeans();
+        registerBean(new ModelPreviewer());
         registerBean(new ShopMenuManager());
         DonateButtonManager donateButtonManager = registerBean(new DonateButtonManager());
         WorldTextManager worldTextManager = registerBean(new WorldTextManager());
@@ -112,32 +114,6 @@ public class AlienSimulatorMod extends SimulatorMod {
                         new ValueElement("played_time", "\uE0C3", "Время, проведенное в игре", true),
                         new ValueElement("top", "\uE120", "Ваше место в топе", true)
                 );
-    }
-
-    @Override
-    public void onLoad() {
-        super.onLoad();
-
-        Enginex.registerEvent(ChatSend.class, event -> {
-            if (event.getMessage().equals("1")) {
-//                TeleportWorldMenu menu = new TeleportWorldMenu();
-//                menu.setWorlds(
-//                        Collections.nCopies(20,
-//                                new WorldData(){{
-//                                    setId("1");
-//                                    setDisplayName("Дом Юринэ");
-//                                    setDescription("Девушка с суровым характером. Одевается в стиле готической лолиты.");
-//                                    setPreviewTexture(new TextureDisplay(){{
-//                                        setPath("1");
-//                                    }});
-//                                }}
-//                        )
-//                );
-//                menu.open();
-            } else if (event.getMessage().equals("2")) {
-                new AutoGrowerMenu().open();
-            }
-        });
     }
 
 }

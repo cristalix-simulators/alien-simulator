@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.alien.game;
 
 import dev.matswuuu.config.ConfigSupplier;
+import dev.matswuuu.simulator.alien.alien.Alien;
 import dev.matswuuu.simulator.alien.player.AlienPlayerInventory;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
 import dev.matswuuu.simulator.alien.player.config.PlayerConfig;
@@ -25,6 +26,16 @@ public class PlayerService {
     public boolean addItem(AlienSimulatorPlayer simulatorPlayer, GameObject item) {
         AlienPlayerInventory inventory = simulatorPlayer.getInventory();
         if (inventory.addItem(item) == AlienPlayerInventory.AddResult.LIMIT_REACHED) {
+            return false;
+            // TODO: Send error message
+        }
+
+        return true;
+    }
+
+    public boolean addAlien(AlienSimulatorPlayer simulatorPlayer, Alien alien) {
+        AlienPlayerInventory inventory = simulatorPlayer.getInventory();
+        if (inventory.addAlien(alien) == AlienPlayerInventory.AddResult.LIMIT_REACHED) {
             return false;
             // TODO: Send error message
         }

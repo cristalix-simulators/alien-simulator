@@ -1,18 +1,45 @@
 package dev.matswuuu.simulator.alien.visual.donate;
 
+import dev.matswuuu.message.MessageService;
+import dev.matswuuu.simulator.alien.AlienChannel;
 import dev.matswuuu.simulator.alien.world.DonateButtonData;
-import dev.matswuuu.simulator.util.MessageUtils;
+import dev.matswuuu.simulator.util.CooldownUtils;
 import dev.matswuuu.simulator.visual.VisualManager;
-import dev.matswuuu.simulator.visual.VisualObject;
+import dev.xdark.clientapi.event.input.MousePress;
+import gg.cristalix.enginex.Enginex;
+import gg.cristalix.enginex.math.boundingbox.util.BoundingBoxUtil;
 import gg.cristalix.enginex.render.context.type.WorldContext;
 
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.TimeUnit;
 
 public class DonateButtonManager implements VisualManager<DonateButtonData, DonateButton> {
 
-    private Map<UUID, DonateButton> buttons = new HashMap<>();
+    private final Map<UUID, DonateButton> buttons = new HashMap<>();
+
+    private DonateButton getHoveredButton() {
+        return (DonateButton) BoundingBoxUtil.getClosestVisibleElement(buttons.values());
+    }
+
+    @Override
+    public void init() {
+        Enginex.registerEvent(MousePress.class, event -> {
+            if (Enginex.getScreen() != null) return;
+            if (event.getState()) return;
+            if (event.getButton() != 1) return;
+
+            DonateButton hoveredButton = getHoveredButton();
+            if (hoveredButton == null) return;
+            if (!hoveredButton.isActive()) return;
+
+            CooldownUtils.execute("donate-button-click", () -> {
+                ClickDonateButtonPayload payload = new ClickDonateButtonPayload(hoveredButton.getObjectId());
+                MessageService.get().sendJson(AlienChannel.CLICK_DONATE_BUTTON, payload);
+            }, 500, TimeUnit.MILLISECONDS);
+        });
+    }
 
     @Override
     public String getType() {

@@ -17,7 +17,7 @@ public class GameEggDocument extends IdentifiableGameObjectDocument<GameEgg> {
     private UUID id;
     private String name;
     private Set<AlienEvolutionDocument> evolutions;
-    private long startTime;
+    private long growMillis;
 
     @Override
     protected GameEgg read() {
@@ -30,7 +30,7 @@ public class GameEggDocument extends IdentifiableGameObjectDocument<GameEgg> {
         setEvolutions(object.getEvolutions().stream()
                 .map(AlienEvolutionDocument::from)
                 .collect(Collectors.toSet()));
-        setStartTime(object.getGrowStartTime());
+        setGrowMillis(object.getGrowMillis());
     }
 
     @Override
@@ -40,7 +40,7 @@ public class GameEggDocument extends IdentifiableGameObjectDocument<GameEgg> {
         egg.setEvolutions(getEvolutions().stream()
                 .map(AlienEvolutionDocument::to)
                 .toList());
-        egg.setGrowStartTime(getStartTime());
+        egg.setGrowMillis(getGrowMillis());
     }
 
 }

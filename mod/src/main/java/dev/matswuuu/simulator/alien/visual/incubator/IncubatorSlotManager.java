@@ -5,6 +5,8 @@ import dev.matswuuu.simulator.alien.AlienChannel;
 import dev.matswuuu.simulator.alien.alien.Alien;
 import dev.matswuuu.simulator.alien.egg.GameEgg;
 import dev.matswuuu.simulator.alien.incubator.*;
+import dev.matswuuu.simulator.alien.incubator.autogrower.OpenAutoGrowerMenuPayload;
+import dev.matswuuu.simulator.alien.incubator.autogrower.UpdateAutoGrowerPayload;
 import dev.matswuuu.simulator.alien.world.IncubatorSlotData;
 import dev.matswuuu.simulator.visual.VisualManager;
 import dev.xdark.clientapi.event.input.MousePress;
@@ -16,6 +18,7 @@ import org.lwjgl.input.Keyboard;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 
 public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, IncubatorSlot> {
@@ -50,6 +53,7 @@ public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, In
         IncubatorSlotPlaceMenu placeMenu = new IncubatorSlotPlaceMenu();
         IncubatorEggInfoMenu eggInfoMenu = new IncubatorEggInfoMenu();
         IncubatorAlienInfoMenu alienInfoMenu = new IncubatorAlienInfoMenu();
+        AutoGrowerMenu autoGrowerMenu = new AutoGrowerMenu();
 
         MessageService.registerListener(
                 OpenSlotPlaceMenuPayload.class, AlienChannel.OPEN_INCUBATOR_SLOT_PLACE_MENU,
@@ -77,6 +81,29 @@ public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, In
                         alienInfoMenu.setAlien(slotDisplayName, slotId, alien);
                         alienInfoMenu.open();
                     }
+                }
+        );
+        MessageService.registerListener(
+                OpenAutoGrowerMenuPayload.class, AlienChannel.OPEN_AUTO_GROWER_MENU,
+                payload -> {
+                    String worldId = payload.getWorldId();
+                    int maximumInputEggs = payload.getMaximumInputEggs();
+                    autoGrowerMenu.setWorldId(worldId);
+                    autoGrowerMenu.setMaximumInputEggs(maximumInputEggs);
+                    autoGrowerMenu.open();
+                }
+        );
+        MessageService.registerListener(
+                UpdateAutoGrowerPayload.class, AlienChannel.UPDATE_AUTO_GROWER,
+                payload -> {
+                    if (!Objects.equals(autoGrowerMenu.getWorldId(), payload.getWorldId())) {
+                        return;
+                    }
+
+                    autoGrowerMenu.setGrowerEnabled(payload.isEnabled());
+                    autoGrowerMenu.updateStatics(payload.getIncubatorSlots(), payload.getGrowingEggs(), payload.getAliensDone());
+                    autoGrowerMenu.reset();
+                    autoGrowerMenu.manualLoadingAll();
                 }
         );
     }

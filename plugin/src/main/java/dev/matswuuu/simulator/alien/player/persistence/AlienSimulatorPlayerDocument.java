@@ -2,6 +2,8 @@ package dev.matswuuu.simulator.alien.player.persistence;
 
 import dev.matswuuu.simulator.alien.alien.Alien;
 import dev.matswuuu.simulator.alien.alien.persistent.AlienDocument;
+import dev.matswuuu.simulator.alien.incubator.autogrower.AutoGrower;
+import dev.matswuuu.simulator.alien.incubator.autogrower.persistent.AutoGrowerDocument;
 import dev.matswuuu.simulator.alien.incubator.IncubatorSlot;
 import dev.matswuuu.simulator.alien.incubator.persistent.IncubatorSlotDocument;
 import dev.matswuuu.simulator.alien.player.AlienPlayerInventory;
@@ -22,6 +24,7 @@ import java.util.stream.Collectors;
 public class AlienSimulatorPlayerDocument extends SimulatorPlayerDocument<AlienSimulatorPlayer> {
 
     private List<IncubatorSlotDocument> incubatorSlots = new ArrayList<>();
+    private List<AutoGrowerDocument> autoGrowers = new ArrayList<>();
     private List<AlienDocument> aliens = new ArrayList<>();
     private List<GameObjectDocument<GameObject>> items = new ArrayList<>();
 
@@ -35,6 +38,9 @@ public class AlienSimulatorPlayerDocument extends SimulatorPlayerDocument<AlienS
         super.write(player);
         setIncubatorSlots(player.getIncubatorSlots().values().stream()
                 .map(IncubatorSlotDocument::from)
+                .toList());
+        setAutoGrowers(player.getAutoGrowers().values().stream()
+                .map(AutoGrowerDocument::from)
                 .toList());
 
         AlienPlayerInventory playerInventory = player.getInventory();
@@ -52,6 +58,9 @@ public class AlienSimulatorPlayerDocument extends SimulatorPlayerDocument<AlienS
         player.setIncubatorSlots(getIncubatorSlots().stream()
                 .map(IncubatorSlotDocument::to)
                 .collect(Collectors.toMap(IncubatorSlot::getSlotId, slot -> slot)));
+        player.setAutoGrowers(getAutoGrowers().stream()
+                .map(AutoGrowerDocument::to)
+                .collect(Collectors.toMap(AutoGrower::getWorldId, autoGrower -> autoGrower)));
         AlienPlayerInventory playerInventory = player.getInventory();
         playerInventory.setAliens(getAliens().stream()
                 .map(AlienDocument::to)

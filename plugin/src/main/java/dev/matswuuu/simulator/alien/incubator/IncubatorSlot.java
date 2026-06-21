@@ -35,4 +35,16 @@ public class IncubatorSlot {
         return getSlotId(worldId, id, index);
     }
 
+    public void placeGrowingEgg(GameEgg egg) {
+        this.egg = egg;
+        egg.setGrowMillis(0);
+    }
+
+    public void removeGrowingEgg() {
+        if (this.egg != null) {
+            egg.setGrowMillis(0);
+        }
+        this.egg = null;
+    }
+
 }

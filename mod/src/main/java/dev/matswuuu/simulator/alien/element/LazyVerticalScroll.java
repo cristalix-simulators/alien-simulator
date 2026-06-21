@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.alien.element;
 
 import dev.matswuuu.simulator.element.Wrapper;
+import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.element.Container;
@@ -13,6 +14,8 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.BooleanSupplier;
 import java.util.function.IntConsumer;
 import java.util.function.IntSupplier;
@@ -35,14 +38,17 @@ public class LazyVerticalScroll extends LazyVerticalScrollView<GridLayout> {
                 .setScale(1.36)
                 .setOriginAndAlign(Relative.CENTER);
 
-        getLayout().getUpperParent().addChild(emptyText);
+        children = new ArrayList<>(children);
+        children.add(emptyText);
+        emptyText.setLastParent(this);
+        markDirty();
     }
 
     @Override
     protected void setupHandleBar() {
         bar.setColor(Palette.GREY_DARK_62)
-                .setOriginAndAlign(Relative.TOP_RIGHT)
-                .setSize(new V3(4, getSize().getY()));
+                .setSize(new V3(4, getSize().getY()))
+                .setOriginAndAlign(Relative.TOP_RIGHT);
         handle.setColor(Palette.GREY_62)
                 .setOriginAndAlign(Relative.TOP)
                 .setSize(bar.getSize());
@@ -73,9 +79,10 @@ public class LazyVerticalScroll extends LazyVerticalScrollView<GridLayout> {
         int columns = getColumns();
         int rows = getRows();
         setSize(new V3(
-                elementSize.getX() * columns + horizontalSpacing * (columns - 1) + getBar().getPosX() + getBar().getSizeX(),
+                elementSize.getX() * columns + horizontalSpacing * (columns - 1) + 10 + getBar().getSizeX(),
                 elementSize.getY() * rows + verticalSpacing * (rows - 1)
         ));
+        emptyText.setAutoSkip(getSizeX() * 0.6);
     }
 
     public LazyVerticalScroll setEmptyText(String text) {
@@ -111,6 +118,7 @@ public class LazyVerticalScroll extends LazyVerticalScrollView<GridLayout> {
 
     public LazyVerticalScroll setSpacing(double spacing) {
         getLayout().setSpacing(spacing);
+        resize();
         return this;
     }
 
@@ -124,6 +132,25 @@ public class LazyVerticalScroll extends LazyVerticalScrollView<GridLayout> {
         clearChildren();
         finishLoading();
         emptyText.setEnabled(false);
+    }
+
+    public void prepareLoading() {
+        emptyText.setEnabled(false);
+    }
+
+    public void renderLoadedChildren(List<AbstractElement<?>> elements) {
+        clearChildren();
+        if (isLoading()) {
+            onBatchReceived(elements);
+        } else {
+            addChild(elements);
+        }
+    }
+
+    public void updateLazyState(boolean hasMoreData, boolean empty) {
+        getLoadingElement().setEnabled(hasMoreData);
+        emptyText.setEnabled(empty);
+        bar.setEnabled(getChildCount() > 1); // 1 - loading element
     }
 
 }

@@ -16,12 +16,14 @@ import dev.matswuuu.simulator.alien.egg.GameEggFactory;
 import dev.matswuuu.simulator.alien.egg.persistent.GameEggDocument;
 import dev.matswuuu.simulator.alien.game.PlayerService;
 import dev.matswuuu.simulator.alien.game.listener.RequestLoadItemsOtherPayloadListener;
+import dev.matswuuu.simulator.alien.incubator.autogrower.AutoGrowerDonateProcessor;
+import dev.matswuuu.simulator.alien.incubator.autogrower.AutoGrowerMenu;
 import dev.matswuuu.simulator.alien.incubator.autogrower.AutoGrowerService;
 import dev.matswuuu.simulator.alien.incubator.IncubatorService;
 import dev.matswuuu.simulator.alien.incubator.IncubatorSlotMenu;
 import dev.matswuuu.simulator.alien.incubator.listener.InteractIncubatorSlotPayloadListener;
 import dev.matswuuu.simulator.alien.incubator.listener.PlaceSlotOccupantPayloadListener;
-import dev.matswuuu.simulator.alien.incubator.listener.autogrower.RequestAutoGrowerMenuPayloadListener;
+import dev.matswuuu.simulator.alien.incubator.listener.autogrower.PlayerStructureClickAutoGrowerEventListener;
 import dev.matswuuu.simulator.alien.incubator.listener.RequestIncubatorSlotItemsMenuPayloadListener;
 import dev.matswuuu.simulator.alien.incubator.listener.RemoveSlotOccupantPayloadListener;
 import dev.matswuuu.simulator.alien.incubator.listener.SkipEggGrowingPayloadListener;
@@ -32,7 +34,9 @@ import dev.matswuuu.simulator.alien.shop.ShopService;
 import dev.matswuuu.simulator.alien.shop.handler.EggShopHandler;
 import dev.matswuuu.simulator.alien.shop.listener.PlayerFlexibleNpcInteractShopEventListener;
 import dev.matswuuu.simulator.alien.visual.donate.DonateButtonManager;
+import dev.matswuuu.simulator.alien.visual.donate.listener.ClickDonateButtonPayloadListener;
 import dev.matswuuu.simulator.alien.visual.tutorial.TutorialButtonManager;
+import dev.matswuuu.simulator.alien.visual.tutorial.listener.ClickTutorialButtonPayloadListener;
 import dev.matswuuu.simulator.alien.visual.text.VisualTextManager;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.persistent.GameObjectDocument;
@@ -59,6 +63,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
 
     private ShopMenu shopMenu;
     private IncubatorSlotMenu incubatorSlotMenu;
+    private AutoGrowerMenu autoGrowerMenu;
 
     public AlienSimulatorModule(Plugin plugin,
                                 ObjectMapper objectMapper,
@@ -81,7 +86,8 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
                 visualObjectService,
                 configModule.getGameResourceConfig(),
                 playerService,
-                incubatorService
+                incubatorService,
+                autoGrowerService
         );
     }
 
@@ -111,7 +117,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         );
         this.eggHatchingService = new EggHatchingService(gameObjectService, incubatorService);
         Bukkit.getScheduler().runTaskTimer(plugin, () -> eggHatchingService.hatch(), 0, 20);
-        this.autoGrowerService = new AutoGrowerService(configModule.getAutoGrowerConfig());
+        this.autoGrowerService = new AutoGrowerService(worldService, gameObjectService, incubatorService, configModule.getAutoGrowerConfig());
         Bukkit.getScheduler().runTaskTimer(plugin, () -> autoGrowerService.process(), 0, 20 * 3);
 
         EggShopHandler eggShopHandler = new EggShopHandler(playerService);
@@ -127,12 +133,16 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
 
         this.shopMenu = new ShopMenu(shopService, menuService, messageService);
         this.incubatorSlotMenu = new IncubatorSlotMenu(messageService);
+        this.autoGrowerMenu = new AutoGrowerMenu(autoGrowerService, playerService, messageService);
+
+        donateService.registerProcessor(new AutoGrowerDonateProcessor());
     }
 
     @Override
     protected void registerEventListeners(PluginManager pluginManager) {
         super.registerEventListeners(pluginManager);
         pluginManager.registerEvents(new PlayerFlexibleNpcInteractShopEventListener(shopMenu), plugin);
+        pluginManager.registerEvents(new PlayerStructureClickAutoGrowerEventListener(autoGrowerMenu), plugin);
     }
 
     @Override
@@ -143,10 +153,11 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         messageService.registerListener(new RequestLoadItemsOtherPayloadListener(messageService));
         messageService.registerListener(new InteractIncubatorSlotPayloadListener(incubatorSlotMenu));
         messageService.registerListener(new RequestIncubatorSlotItemsMenuPayloadListener(messageService));
-        messageService.registerListener(new RequestAutoGrowerMenuPayloadListener(autoGrowerService, messageService));
         messageService.registerListener(new PlaceSlotOccupantPayloadListener(incubatorService));
         messageService.registerListener(new RemoveSlotOccupantPayloadListener(incubatorService));
         messageService.registerListener(new SkipEggGrowingPayloadListener(donateService));
+        messageService.registerListener(new ClickDonateButtonPayloadListener(donateButtonManager));
+        messageService.registerListener(new ClickTutorialButtonPayloadListener(tutorialButtonManager));
     }
 
 }

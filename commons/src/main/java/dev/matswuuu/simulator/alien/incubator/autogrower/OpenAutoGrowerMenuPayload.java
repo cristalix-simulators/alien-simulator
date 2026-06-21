@@ -5,6 +5,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -19,19 +20,32 @@ public class OpenAutoGrowerMenuPayload {
 
     private String worldId;
     private int incubatorSlots;
-    private int growingEggsCount;
-    private int aliensCount;
     private int maximumInputEggs;
 
-    private String category;
-    private int offset;
+    private boolean enabled;
+    private int growingEggs;
 
+    private Map<String, Integer> offset;
     private Map<String, Integer> totalCount;
     private Map<String, List<? extends GameObject>> items;
 
-    public OpenAutoGrowerMenuPayload(String category, int offset) {
-        this.category = category;
-        this.offset = offset;
+    public OpenAutoGrowerMenuPayload(String worldId, int maximumInputEggs) {
+        this.worldId = worldId;
+        this.maximumInputEggs = maximumInputEggs;
+    }
+
+    public OpenAutoGrowerMenuPayload(String worldId, String category, int offset) {
+        this.worldId = worldId;
+        this.offset = new HashMap<>();
+        this.offset.put(category, offset);
+    }
+
+    public OpenAutoGrowerMenuPayload(String worldId,
+                                     Map<String, Integer> totalCount,
+                                     Map<String, List<? extends GameObject>> items) {
+        this.worldId = worldId;
+        this.totalCount = totalCount;
+        this.items = items;
     }
 
 }

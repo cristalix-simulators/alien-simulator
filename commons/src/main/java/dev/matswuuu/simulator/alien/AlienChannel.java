@@ -25,8 +25,15 @@ public class AlienChannel {
     public final String REMOVE_SLOT_OCCUPANT = register("rem-inc-occ");
     public final String SKIP_EGG_GROWING = register("skip-egg-grow");
 
+    public final String OPEN_AUTO_GROWER_MENU = register("o-auto-grow");
     public final String REQUEST_AUTO_GROWER_MENU = register("req-auto-grow");
     public final String RESPONSE_AUTO_GROWER_MENU = register("res-auto-grow");
+    public final String FILL_AUTO_GROWER_EGGS = register("fill-auto-eggs");
+    public final String CLAIM_ALL_GROWER_ALIENS = register("claim-aw-al");
+    public final String UPDATE_AUTO_GROWER = register("upd-auto-grow");
+
+    public final String CLICK_DONATE_BUTTON = register("click-donate");
+    public final String CLICK_TUTORIAL_BUTTON = register("click-tutorial");
 
     private String register(String name) {
         String channel = PREFIX + name;

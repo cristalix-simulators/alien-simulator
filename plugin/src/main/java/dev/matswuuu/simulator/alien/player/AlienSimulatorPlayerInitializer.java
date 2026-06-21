@@ -4,6 +4,7 @@ import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.simulator.alien.game.PlayerService;
 import dev.matswuuu.simulator.alien.incubator.IncubatorService;
 import dev.matswuuu.simulator.alien.incubator.IncubatorSlot;
+import dev.matswuuu.simulator.alien.incubator.autogrower.AutoGrowerService;
 import dev.matswuuu.simulator.game.GameObjectService;
 import dev.matswuuu.simulator.game.aura.AuraService;
 import dev.matswuuu.simulator.game.resource.config.GameResourceConfig;
@@ -18,6 +19,7 @@ public class AlienSimulatorPlayerInitializer extends SimulatorPlayerInitializer<
 
     private final PlayerService playerService;
     private final IncubatorService incubatorService;
+    private final AutoGrowerService autoGrowerService;
 
     public AlienSimulatorPlayerInitializer(SimulatorWorldService worldService,
                                            ResourcePackService resourcePackService,
@@ -26,7 +28,8 @@ public class AlienSimulatorPlayerInitializer extends SimulatorPlayerInitializer<
                                            VisualObjectService visualObjectService,
                                            ConfigSupplier<GameResourceConfig> resourceConfig,
                                            PlayerService playerService,
-                                           IncubatorService incubatorService) {
+                                           IncubatorService incubatorService,
+                                           AutoGrowerService autoGrowerService) {
         super(
                 worldService,
                 resourcePackService,
@@ -37,17 +40,21 @@ public class AlienSimulatorPlayerInitializer extends SimulatorPlayerInitializer<
         );
         this.playerService = playerService;
         this.incubatorService = incubatorService;
+        this.autoGrowerService = autoGrowerService;
     }
 
     @Override
     public void initializeData(AlienSimulatorPlayer simulatorPlayer) {
         super.initializeData(simulatorPlayer);
+
         AlienPlayerInventory playerInventory = simulatorPlayer.getInventory();
         playerService.initializeInventory(playerInventory);
         gameObjectService.normalize(playerInventory.getAliens());
         gameObjectService.normalize(playerInventory.getItems());
+
         incubatorService.initializeInitialSlots(simulatorPlayer);
         incubatorService.normalizeSlots(simulatorPlayer.getIncubatorSlots().values());
+        autoGrowerService.initializeAutoGrowers(simulatorPlayer);
     }
 
     @Override

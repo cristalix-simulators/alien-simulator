@@ -7,12 +7,14 @@ import dev.matswuuu.simulator.visual.VisualObjectData;
 import dev.matswuuu.simulator.visual.WorldVisualObject;
 import org.bukkit.Location;
 
+import java.util.function.Consumer;
 import java.util.function.Predicate;
 
 public class DonateButton extends WorldVisualObject {
 
     private final DonateButtonData data;
     private Predicate<SimulatorPlayer> purchaseStateProvider = _ -> false;
+    private Consumer<SimulatorPlayer> onClick = _ -> {};
 
     public DonateButton(Location location) {
         this.data = new DonateButtonData();
@@ -70,6 +72,15 @@ public class DonateButton extends WorldVisualObject {
     @SuppressWarnings("unchecked")
     public <T extends SimulatorPlayer> void setPurchaseStateProvider(Predicate<T> purchaseStateProvider) {
         this.purchaseStateProvider = simulatorPlayer -> purchaseStateProvider.test((T) simulatorPlayer);
+    }
+
+    @SuppressWarnings("unchecked")
+    public <T extends SimulatorPlayer> void setOnClick(Consumer<T> onClick) {
+        this.onClick = simulatorPlayer -> onClick.accept((T) simulatorPlayer);
+    }
+
+    public void click(SimulatorPlayer simulatorPlayer) {
+        onClick.accept(simulatorPlayer);
     }
 
 }

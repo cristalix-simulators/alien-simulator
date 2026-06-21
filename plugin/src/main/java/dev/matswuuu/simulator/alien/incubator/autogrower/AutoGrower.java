@@ -4,24 +4,43 @@ import dev.matswuuu.simulator.alien.alien.Alien;
 import dev.matswuuu.simulator.alien.egg.GameEgg;
 import lombok.Data;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 
 @Data
 public class AutoGrower {
 
+    public static final String DONATE_ID = "auto-grower";
+
     private final String worldId;
     private List<GameEgg> inputEggs = new ArrayList<>();
     private List<Alien> outputAliens = new ArrayList<>();
-    private List<Integer> usedSlots = new ArrayList<>();
-    private boolean enabled;
+    private Map<Integer, UUID> usedSlots = new HashMap<>();
+    private boolean enabled = true;
 
     public AutoGrower(String worldId) {
         this.worldId = worldId;
     }
 
-    public boolean isSlotUsed(int slotId) {
-        return usedSlots.contains(slotId);
+    public boolean isSlotUsed(int slotId, UUID occupantId) {
+        return occupantId.equals(usedSlots.get(slotId));
+    }
+
+    public boolean isSlotTracked(int slotId) {
+        return usedSlots.containsKey(slotId);
+    }
+
+    public void addUsedSlot(int slotId, UUID occupantId) {
+        usedSlots.put(slotId, occupantId);
+    }
+
+    public void removeUsedSlot(Integer slotId) {
+        usedSlots.remove(slotId);
+    }
+
+    public Optional<GameEgg> getInputEgg(UUID eggId) {
+        return inputEggs.stream()
+                .filter(egg -> egg.getId().equals(eggId))
+                .findFirst();
     }
 
 }

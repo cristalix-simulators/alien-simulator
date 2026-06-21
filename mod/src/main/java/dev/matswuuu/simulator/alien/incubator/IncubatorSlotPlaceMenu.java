@@ -71,14 +71,8 @@ public class IncubatorSlotPlaceMenu extends AbstractMenu {
         );
 
         Map<String, Comparator<GameObject>> filters = new LinkedHashMap<>();
-        filters.put(
-                "\uE0BB Редкость",
-                Comparator.comparingInt(IncubatorSlotPlaceMenu::getRarityOrdinal).reversed()
-        );
-        filters.put(
-                "\uE0BA Редкость",
-                Comparator.comparingInt(IncubatorSlotPlaceMenu::getRarityOrdinal)
-        );
+        filters.put("\uE0BB Редкость", HasRarityElement.RARITY_ASC_COMPARATOR);
+        filters.put("\uE0BA Редкость", HasRarityElement.RARITY_DESC_COMPARATOR);
         DropDownList filterList = new DropDownList(filters.keySet())
                 .setSize(new V3(200, 38))
                 .setIgnoreSelectedElement(true);
@@ -123,13 +117,6 @@ public class IncubatorSlotPlaceMenu extends AbstractMenu {
 
     private int getLoadedItemCount(String category) {
         return items.getOrDefault(category, Collections.emptyList()).size();
-    }
-
-    private static int getRarityOrdinal(GameObject item) {
-        if (!(item instanceof HasRarity)) {
-            return 0;
-        }
-        return ((HasRarity) item).getRarity().ordinal();
     }
 
     private void selectCategory(String category) {

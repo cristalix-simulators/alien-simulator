@@ -28,7 +28,7 @@ public class GameEgg implements IdentifiableGameObject, HasRarity {
     private List<AlienEvolution> evolutions = Collections.emptyList();
     private IntRange skipGrowPrice;
 
-    private long growStartTime;
+    private long growMillis;
 
     public static double getGrowProgress(long startTime, long endTime) {
         if (startTime == 0 || endTime == 0) {
@@ -70,8 +70,8 @@ public class GameEgg implements IdentifiableGameObject, HasRarity {
         return rarity;
     }
 
-    public boolean isFree() {
-        return getGrowStartTime() <= 0;
+    public long getGrowStartTime() {
+        return System.currentTimeMillis() - growMillis;
     }
 
     public long getGrowEndTime() {

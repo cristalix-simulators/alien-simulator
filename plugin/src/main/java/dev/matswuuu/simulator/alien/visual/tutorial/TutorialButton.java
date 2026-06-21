@@ -7,9 +7,12 @@ import dev.matswuuu.simulator.visual.VisualObjectData;
 import dev.matswuuu.simulator.visual.WorldVisualObject;
 import org.bukkit.Location;
 
+import java.util.function.Consumer;
+
 public class TutorialButton extends WorldVisualObject {
 
     private final TutorialButtonData data;
+    private Consumer<SimulatorPlayer> onClick = _ -> {};
 
     public TutorialButton(Location location) {
         this.data = new TutorialButtonData();
@@ -48,6 +51,15 @@ public class TutorialButton extends WorldVisualObject {
     private double normalizeRotation(float rotation) {
         double normalized = rotation % 360;
         return normalized < 0 ? normalized + 360 : normalized;
+    }
+
+    @SuppressWarnings("unchecked")
+    public <T extends SimulatorPlayer> void setOnClick(Consumer<T> onClick) {
+        this.onClick = simulatorPlayer -> onClick.accept((T) simulatorPlayer);
+    }
+
+    public void click(SimulatorPlayer simulatorPlayer) {
+        onClick.accept(simulatorPlayer);
     }
 
 }

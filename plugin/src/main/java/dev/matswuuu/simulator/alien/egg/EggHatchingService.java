@@ -42,6 +42,7 @@ public class EggHatchingService {
             GameEgg egg = incubatorSlot.getEgg();
             if (egg == null) continue;
 
+            egg.setGrowMillis(egg.getGrowMillis() + 1000);
             if (egg.getGrowProgress() == 1) {
                 hatchEgg(simulatorPlayer, incubatorSlot);
             }
@@ -52,7 +53,10 @@ public class EggHatchingService {
                          IncubatorSlot incubatorSlot) {
         GameEgg egg = incubatorSlot.getEgg();
         Alien alien = gameObjectService.create(egg.getAlien());
-        incubatorSlot.setEgg(null);
+        simulatorPlayer.getAutoGrower(incubatorSlot.getWorldId())
+                .filter(autoGrower -> autoGrower.isSlotUsed(incubatorSlot.getSlotId(), egg.getId()))
+                .ifPresent(autoGrower -> autoGrower.addUsedSlot(incubatorSlot.getSlotId(), alien.getId()));
+        incubatorSlot.removeGrowingEgg();
         incubatorSlot.setAlien(alien);
         incubatorService.initializeSlots(simulatorPlayer, Set.of(incubatorSlot));
     }

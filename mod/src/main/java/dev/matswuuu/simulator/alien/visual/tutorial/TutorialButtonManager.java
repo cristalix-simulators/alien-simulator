@@ -1,5 +1,7 @@
 package dev.matswuuu.simulator.alien.visual.tutorial;
 
+import dev.matswuuu.message.MessageService;
+import dev.matswuuu.simulator.alien.AlienChannel;
 import dev.matswuuu.simulator.alien.world.TutorialButtonData;
 import dev.matswuuu.simulator.visual.VisualManager;
 import dev.xdark.clientapi.event.input.MousePress;
@@ -22,13 +24,15 @@ public class TutorialButtonManager implements VisualManager<TutorialButtonData, 
     @Override
     public void init() {
         Enginex.registerEvent(MousePress.class, event -> {
+            if (Enginex.getScreen() != null) return;
             if (event.getState()) return;
             if (event.getButton() != 1) return;
 
             TutorialButton hoveredButton = getHoveredButton();
             if (hoveredButton == null) return;
 
-
+            ClickTutorialButtonPayload payload = new ClickTutorialButtonPayload(hoveredButton.getObjectId());
+            MessageService.get().sendJson(AlienChannel.CLICK_TUTORIAL_BUTTON, payload);
         });
     }
 
