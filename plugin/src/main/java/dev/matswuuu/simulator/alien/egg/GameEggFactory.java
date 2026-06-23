@@ -1,11 +1,14 @@
 package dev.matswuuu.simulator.alien.egg;
 
+import dev.matswuuu.simulator.alien.alien.AlienEvolution;
 import dev.matswuuu.simulator.alien.alien.config.AlienDefinition;
+import dev.matswuuu.simulator.alien.alien.config.AlienEvolutionDefinition;
 import dev.matswuuu.simulator.alien.egg.config.GameEggDefinition;
 import dev.matswuuu.simulator.game.GameObjectFactory;
 import dev.matswuuu.simulator.game.GameObjectService;
 
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 public class GameEggFactory implements GameObjectFactory<GameEggDefinition, GameEgg> {
 
@@ -39,7 +42,9 @@ public class GameEggFactory implements GameObjectFactory<GameEggDefinition, Game
             gameEgg.setGrowDuration(definition.getGrowDuration());
             gameEgg.setSkipGrowPrice(definition.getSkipGrowPrice());
             gameEgg.setAlien(gameObjectService.requireDefinition(definition.getAlienId()));
-            gameObjectService.normalize(gameEgg.getEvolutions());
+            gameEgg.setEvolutions(definition.getEvolutions().stream()
+                    .map(gameObjectService::<AlienEvolution, AlienEvolutionDefinition>requireDefinition)
+                    .collect(Collectors.toSet()));
         }
     }
 

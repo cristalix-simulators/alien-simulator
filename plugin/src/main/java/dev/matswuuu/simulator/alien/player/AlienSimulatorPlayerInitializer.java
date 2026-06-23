@@ -10,6 +10,7 @@ import dev.matswuuu.simulator.game.aura.AuraService;
 import dev.matswuuu.simulator.game.resource.config.GameResourceConfig;
 import dev.matswuuu.simulator.player.SimulatorPlayerInitializer;
 import dev.matswuuu.simulator.resourcepack.ResourcePackService;
+import dev.matswuuu.simulator.stat.StatService;
 import dev.matswuuu.simulator.visual.VisualObjectService;
 import dev.matswuuu.simulator.world.SimulatorWorldService;
 import ru.cristalix.core.CoreApi;
@@ -23,6 +24,7 @@ public class AlienSimulatorPlayerInitializer extends SimulatorPlayerInitializer<
 
     public AlienSimulatorPlayerInitializer(SimulatorWorldService worldService,
                                            ResourcePackService resourcePackService,
+                                           StatService statService,
                                            GameObjectService gameObjectService,
                                            AuraService auraService,
                                            VisualObjectService visualObjectService,
@@ -33,6 +35,7 @@ public class AlienSimulatorPlayerInitializer extends SimulatorPlayerInitializer<
         super(
                 worldService,
                 resourcePackService,
+                statService,
                 gameObjectService,
                 auraService,
                 visualObjectService,

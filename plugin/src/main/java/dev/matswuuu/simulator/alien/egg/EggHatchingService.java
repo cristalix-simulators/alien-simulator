@@ -53,9 +53,11 @@ public class EggHatchingService {
                          IncubatorSlot incubatorSlot) {
         GameEgg egg = incubatorSlot.getEgg();
         Alien alien = gameObjectService.create(egg.getAlien());
+
         simulatorPlayer.getAutoGrower(incubatorSlot.getWorldId())
                 .filter(autoGrower -> autoGrower.isSlotUsed(incubatorSlot.getSlotId(), egg.getId()))
                 .ifPresent(autoGrower -> autoGrower.addUsedSlot(incubatorSlot.getSlotId(), alien.getId()));
+
         incubatorSlot.removeGrowingEgg();
         incubatorSlot.setAlien(alien);
         incubatorService.initializeSlots(simulatorPlayer, Set.of(incubatorSlot));

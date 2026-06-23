@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.alien.alien;
 
 import dev.matswuuu.simulator.game.IdentifiableGameObject;
+import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.rare.HasRarity;
 import dev.matswuuu.simulator.rare.Rarity;
 import dev.matswuuu.simulator.stat.Stat;
@@ -20,6 +21,8 @@ public class Alien implements IdentifiableGameObject, HasRarity {
     private String displayName;
     private ModelDisplay modelDisplay;
     private Rarity rarity;
+    private BigNumber productionAmount;
+    private Set<AlienEvolution> evolutions;
     private Set<Stat> stats;
 
     @Override

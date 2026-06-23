@@ -21,6 +21,7 @@ import dev.matswuuu.world.WorldPoint;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.ArrayUtils;
 import org.bukkit.Location;
+import ru.cristalix.core.model.BedrockModelParameters;
 
 import java.util.*;
 
@@ -32,20 +33,17 @@ public class IncubatorService {
     private final SimulatorWorldService worldService;
     private final GameObjectService gameObjectService;
     private final PlayerService playerService;
-    private final AlienService alienService;
     private final ConfigSupplier<IncubatorConfig> incubatorConfig;
 
     public IncubatorService(VisualObjectService visualObjectService,
                             SimulatorWorldService worldService,
                             GameObjectService gameObjectService,
                             PlayerService playerService,
-                            AlienService alienService,
                             ConfigSupplier<IncubatorConfig> incubatorSlotConfig) {
         this.visualObjectService = visualObjectService;
         this.worldService = worldService;
         this.gameObjectService = gameObjectService;
         this.playerService = playerService;
-        this.alienService = alienService;
         this.incubatorConfig = incubatorSlotConfig;
         init(incubatorSlotConfig.get());
     }
@@ -204,7 +202,7 @@ public class IncubatorService {
 
         Alien alien = incubatorSlot.getAlien();
         if (alien != null) {
-            if (alienService.addAlien(simulatorPlayer, alien)) {
+            if (playerService.addAlien(simulatorPlayer, alien)) {
                 incubatorSlot.setAlien(null);
                 initializeSlots(simulatorPlayer, Set.of(incubatorSlot));
             }

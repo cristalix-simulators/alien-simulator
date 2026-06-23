@@ -2,6 +2,7 @@ package dev.matswuuu.simulator.alien.egg;
 
 import dev.matswuuu.simulator.alien.alien.AlienEvolution;
 import dev.matswuuu.simulator.alien.alien.config.AlienDefinition;
+import dev.matswuuu.simulator.alien.alien.config.AlienEvolutionDefinition;
 import dev.matswuuu.simulator.game.IdentifiableGameObject;
 import dev.matswuuu.simulator.random.IntRange;
 import dev.matswuuu.simulator.rare.HasRarity;
@@ -25,7 +26,7 @@ public class GameEgg implements IdentifiableGameObject, HasRarity {
     private Rarity rarity;
     private Duration growDuration;
     private AlienDefinition alien;
-    private List<AlienEvolution> evolutions = Collections.emptyList();
+    private Set<AlienEvolutionDefinition> evolutions = new HashSet<>();
     private IntRange skipGrowPrice;
 
     private long growMillis;

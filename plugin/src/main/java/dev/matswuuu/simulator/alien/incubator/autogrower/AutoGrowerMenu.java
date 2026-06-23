@@ -3,6 +3,7 @@ package dev.matswuuu.simulator.alien.incubator.autogrower;
 import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.alien.AlienChannel;
 import dev.matswuuu.simulator.alien.alien.Alien;
+import dev.matswuuu.simulator.alien.alien.AlienService;
 import dev.matswuuu.simulator.alien.egg.GameEgg;
 import dev.matswuuu.simulator.alien.game.PlayerService;
 import dev.matswuuu.simulator.alien.player.AlienPlayerInventory;
@@ -146,7 +147,7 @@ public class AutoGrowerMenu {
         AutoGrower autoGrower = simulatorPlayer.getAutoGrower(worldId)
                 .orElseThrow(() -> new IllegalStateException("No auto grower found for %s".formatted(worldId)));
 
-        autoGrower.getOutputAliens().removeIf(alien -> playerService.addItem(simulatorPlayer, alien));
+        autoGrower.getOutputAliens().removeIf(alien -> playerService.addAlien(simulatorPlayer, alien));
         updateAutoGrower(simulatorPlayer, autoGrower);
     }
 

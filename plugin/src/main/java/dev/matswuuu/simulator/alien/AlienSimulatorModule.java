@@ -7,6 +7,7 @@ import dev.matswuuu.simulator.alien.alien.AlienEvolutionFactory;
 import dev.matswuuu.simulator.alien.alien.AlienFactory;
 import dev.matswuuu.simulator.alien.alien.AlienService;
 import dev.matswuuu.simulator.alien.alien.listener.DeleteItemsUpdatePayloadAlienListener;
+import dev.matswuuu.simulator.alien.alien.listener.PlayerTycoonPlateCollisionSellEventListener;
 import dev.matswuuu.simulator.alien.alien.listener.RequestLoadItemsAlienPayloadListener;
 import dev.matswuuu.simulator.alien.alien.persistent.AlienDocument;
 import dev.matswuuu.simulator.alien.config.AlienConfigModule;
@@ -27,6 +28,7 @@ import dev.matswuuu.simulator.alien.incubator.listener.autogrower.PlayerStructur
 import dev.matswuuu.simulator.alien.incubator.listener.RequestIncubatorSlotItemsMenuPayloadListener;
 import dev.matswuuu.simulator.alien.incubator.listener.RemoveSlotOccupantPayloadListener;
 import dev.matswuuu.simulator.alien.incubator.listener.SkipEggGrowingPayloadListener;
+import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayerFactory;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayerInitializer;
 import dev.matswuuu.simulator.alien.shop.ShopMenu;
@@ -40,6 +42,7 @@ import dev.matswuuu.simulator.alien.visual.tutorial.listener.ClickTutorialButton
 import dev.matswuuu.simulator.alien.visual.text.VisualTextManager;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.persistent.GameObjectDocument;
+import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.player.SimulatorPlayerFactory;
 import dev.matswuuu.simulator.player.SimulatorPlayerInitializer;
 import org.bukkit.Bukkit;
@@ -81,6 +84,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         return new AlienSimulatorPlayerInitializer(
                 worldService,
                 resourcePackService,
+                statService,
                 gameObjectService,
                 auraService,
                 visualObjectService,
@@ -101,18 +105,18 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
 
         gameObjectService.registerConfig(configModule.getAlienConfig());
         gameObjectService.registerConfig(configModule.getEggConfig());
-        gameObjectService.registerFactory(new AlienFactory());
+        gameObjectService.registerFactory(new AlienFactory(gameObjectService));
         gameObjectService.registerFactory(new AlienEvolutionFactory());
         gameObjectService.registerFactory(new GameEggFactory(gameObjectService));
 
         this.playerService = new PlayerService(configModule.getPlayerConfig());
         this.alienService = new AlienService();
+        Bukkit.getScheduler().runTaskTimer(plugin, () -> alienService.produceResources(), 0, 20);
         this.incubatorService = new IncubatorService(
                 visualObjectService,
                 worldService,
                 gameObjectService,
                 playerService,
-                alienService,
                 configModule.getIncubatorConfig()
         );
         this.eggHatchingService = new EggHatchingService(gameObjectService, incubatorService);
@@ -136,6 +140,12 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         this.autoGrowerMenu = new AutoGrowerMenu(autoGrowerService, playerService, messageService);
 
         donateService.registerProcessor(new AutoGrowerDonateProcessor());
+
+        hudUpdater.<AlienSimulatorPlayer>registerDataProvider("ethereum",
+                simulatorPlayer -> simulatorPlayer.getResource("ethereum").getValue().getFormatted());
+        hudUpdater.<AlienSimulatorPlayer>registerDataProvider("money",
+                simulatorPlayer -> simulatorPlayer.getResource("money").getValue().getFormatted());
+        hudUpdater.registerDataProvider("rebirth", SimulatorPlayer::getRebirth);
     }
 
     @Override
@@ -143,12 +153,13 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         super.registerEventListeners(pluginManager);
         pluginManager.registerEvents(new PlayerFlexibleNpcInteractShopEventListener(shopMenu), plugin);
         pluginManager.registerEvents(new PlayerStructureClickAutoGrowerEventListener(autoGrowerMenu), plugin);
+        pluginManager.registerEvents(new PlayerTycoonPlateCollisionSellEventListener(alienService), plugin);
     }
 
     @Override
     protected void registerMessageListeners(MessageService messageService) {
         super.registerMessageListeners(messageService);
-        messageService.registerListener(new DeleteItemsUpdatePayloadAlienListener(alienService));
+        messageService.registerListener(new DeleteItemsUpdatePayloadAlienListener(playerService));
         messageService.registerListener(new RequestLoadItemsAlienPayloadListener(messageService));
         messageService.registerListener(new RequestLoadItemsOtherPayloadListener(messageService));
         messageService.registerListener(new InteractIncubatorSlotPayloadListener(incubatorSlotMenu));

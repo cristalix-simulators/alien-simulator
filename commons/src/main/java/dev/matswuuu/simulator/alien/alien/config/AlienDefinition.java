@@ -3,10 +3,12 @@ package dev.matswuuu.simulator.alien.alien.config;
 import dev.matswuuu.simulator.alien.alien.Alien;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.GameObjectDefinition;
+import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.rare.HasRarityDefinition;
 import dev.matswuuu.simulator.rare.Rarity;
 import dev.matswuuu.simulator.stat.range.StatRangeSet;
 import dev.matswuuu.simulator.visual.ModelDisplay;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
@@ -22,6 +24,7 @@ public class AlienDefinition implements GameObjectDefinition<Alien>, HasRarityDe
     private ModelDisplay modelDisplay;
     @NotNull
     private Rarity rarity;
+    private BigNumber productionAmount;
     @NotNull
     private StatRangeSet stats;
 

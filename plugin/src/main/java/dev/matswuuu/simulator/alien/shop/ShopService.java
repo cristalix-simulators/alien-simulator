@@ -11,6 +11,7 @@ import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.GameObjectService;
 import dev.matswuuu.simulator.game.resource.GameResource;
 import dev.matswuuu.simulator.game.resource.GameResourceService;
+import dev.matswuuu.simulator.number.BigNumber;
 
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
@@ -61,7 +62,7 @@ public class ShopService {
                     Set<GameResource> resourcePrice = productDefinition.getPrice().entrySet().stream()
                             .map(e -> {
                                 GameResource resource = gameObjectService.create(e.getKey());
-                                resource.setValue(e.getValue());
+                                resource.setValue(new BigNumber(e.getValue()));
                                 return resource;
                             })
                             .collect(Collectors.toSet());

@@ -3,6 +3,7 @@ package dev.matswuuu.simulator.alien.incubator;
 import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.alien.AlienChannel;
 import dev.matswuuu.simulator.alien.alien.AlienEvolution;
+import dev.matswuuu.simulator.alien.alien.config.AlienEvolutionDefinition;
 import dev.matswuuu.simulator.alien.egg.GameEgg;
 import dev.matswuuu.simulator.alien.util.VisualUtils;
 import dev.matswuuu.simulator.element.CompoundDisplay;
@@ -35,6 +36,8 @@ import gg.cristalix.enginex.event.element.LayoutRescaleEvent;
 import gg.cristalix.enginex.event.tick.PreTickEvent;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
+
+import java.util.Collections;
 
 public class IncubatorEggInfoMenu extends AbstractMenu {
 
@@ -223,14 +226,15 @@ public class IncubatorEggInfoMenu extends AbstractMenu {
             statsLayout.addChild(container);
         }
 
-        for (AlienEvolution evolution : egg.getEvolutions()) {
+        for (AlienEvolutionDefinition evolution : egg.getEvolutions()) {
             Text evolutionText = new Text(evolution.getDisplayName());
             VerticalLayout evolutionLayout = new VerticalLayout()
                     .setInset(6)
                     .setCarveSize(2)
                     .setColor(Palette.RED)
                     .addChild(evolutionText);
-            Tooltip.add(evolutionLayout, () -> Tooltip.update(evolution));
+            Tooltip.add(evolutionLayout, () -> Tooltip.update(
+                    evolution.getDisplayName(), Collections.emptyList(), evolution.getDescription()));
             evolutionLayout.addChild(evolutionLayout);
         }
 

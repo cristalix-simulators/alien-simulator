@@ -26,7 +26,7 @@ public class ShopProduct {
                     .filter(resource -> Objects.equals(resource.getName(), priceResource.getName()))
                     .findFirst()
                     .orElse(null);
-            if (gameResource == null || gameResource.getValue() < priceResource.getValue()) return false;
+//            if (gameResource == null || gameResource.getValue() < priceResource.getValue()) return false;
         }
 
         return true;

@@ -15,6 +15,7 @@ import java.util.stream.Collectors;
 @Data
 public class AlienDocument extends IdentifiableGameObjectDocument<Alien> {
 
+    private Set<AlienEvolutionDocument> evolutions = Collections.emptySet();
     private Set<StatDocument<?>> stats = Collections.emptySet();
 
     @Override
@@ -25,6 +26,9 @@ public class AlienDocument extends IdentifiableGameObjectDocument<Alien> {
     @Override
     protected void write(Alien object) {
         super.write(object);
+        setEvolutions(object.getEvolutions().stream()
+                .map(AlienEvolutionDocument::from)
+                .collect(Collectors.toSet()));
         setStats(object.getStats().stream()
                 .map(StatDocument::from)
                 .collect(Collectors.toSet()));
@@ -34,6 +38,9 @@ public class AlienDocument extends IdentifiableGameObjectDocument<Alien> {
     protected void bind(Alien object) {
         object.setId(getId());
         object.setName(getName());
+        object.setEvolutions(getEvolutions().stream()
+                .map(AlienEvolutionDocument::to)
+                .collect(Collectors.toSet()));
         object.setStats(getStats().stream()
                 .map(StatDocument::to)
                 .collect(Collectors.toSet()));

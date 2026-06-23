@@ -6,19 +6,30 @@ import dev.matswuuu.message.JsonUtils;
 import dev.matswuuu.message.LoggerUtils;
 import dev.matswuuu.simulator.Bean;
 import dev.matswuuu.simulator.visual.ModelDisplay;
+import dev.xdark.clientapi.entity.Entity;
+import dev.xdark.clientapi.entity.EntityArmorStand;
+import dev.xdark.clientapi.entity.EntityProvider;
 import dev.xdark.clientapi.event.chat.ChatSend;
+import dev.xdark.clientapi.event.render.EntitiesRenderPre;
+import dev.xdark.clientapi.event.render.EntityRender;
+import dev.xdark.clientapi.opengl.GlStateManager;
+import dev.xdark.clientapi.render.bedrock.BedrockRenderContext;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.element.model.type.WorldBedrockModel;
+import gg.cristalix.enginex.math.MutableV3;
 import gg.cristalix.enginex.math.V3;
+import gg.cristalix.enginex.render.context.ContextManager;
 import gg.cristalix.enginex.render.context.type.WorldContext;
 
 import java.util.Map;
+import java.util.Set;
 
 public class ModelPreviewer implements Bean {
 
     private static final String PREFIX = ".";
-    private WorldBedrockModel bedrockModel;
+    private EntityArmorStand entity;
     private ModelDisplay modelDisplay;
+    private WorldBedrockModel bbModel;
 
     @Override
     public void init() {
@@ -74,34 +85,51 @@ public class ModelPreviewer implements Bean {
     }
 
     private void spawnModel(String path) {
-        if (bedrockModel != null) {
-            WorldContext.remove(bedrockModel);
+        if (entity != null) {
+            Enginex.getWorld().removeEntity(entity);
+        }
+        if (bbModel != null) {
+            WorldContext.remove(bbModel);
         }
 
-        bedrockModel = new WorldBedrockModel(path);
+        MutableV3 pos = Enginex.getGameSettings().getInterpolatedPlayerPos();
+
+        entity = (EntityArmorStand) Enginex.getClientApi().entityProvider().newEntity(EntityProvider.ARMOR_STAND, Enginex.getWorld());
+        entity.setSize(5, 5);
+        bbModel = new WorldBedrockModel(path);
+        bbModel.setPos(new V3(pos).add(5, 0, 5));
+
         modelDisplay = new ModelDisplay();
         modelDisplay.setPath(path);
-        bedrockModel.setPos(new V3(Enginex.getGameSettings().getInterpolatedPlayerPos()));
-        WorldContext.add(bedrockModel);
+        entity.teleport(pos.getX(), pos.getY(), pos.getZ());
+        entity.updateCustomNbt(nbt -> nbt.put("bedrockModel2", path));
+        Enginex.getWorld().spawnEntity(entity);
+
+        WorldContext.add(bbModel);
     }
 
     private void setTexture(String texture) {
-        bedrockModel.setTexture(texture);
+        entity.updateCustomNbt(nbt -> nbt.put("bedrockTexture", texture));
+        bbModel.setTexture(texture);
         modelDisplay.setTexturePath(texture);
     }
 
     private void setAnimation(String animation) {
-        bedrockModel.setAnimation(animation);
+        entity.updateCustomNbt(nbt -> nbt.put("animation", animation));
+        bbModel.setAnimation(animation);
         modelDisplay.setAnimation(animation);
     }
 
     private void setRotation(double x, double y, double z) {
-        bedrockModel.setRotation(x, y, z);
+        entity.setYaw((float) x - 180);
+        entity.setPitch((float) y - 180);
+        bbModel.setRotation(new V3(x, y, z));
         modelDisplay.setRotation(new double[]{x, y, z});
     }
 
     private void setScale(double scale) {
-        bedrockModel.setScale(scale);
+        entity.scale(scale, scale, scale);
+        bbModel.setScale(scale);
         modelDisplay.setScale((float) scale);
     }
 

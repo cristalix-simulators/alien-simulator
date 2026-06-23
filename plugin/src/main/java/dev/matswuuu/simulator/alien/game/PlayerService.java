@@ -6,9 +6,13 @@ import dev.matswuuu.simulator.alien.player.AlienPlayerInventory;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
 import dev.matswuuu.simulator.alien.player.config.PlayerConfig;
 import dev.matswuuu.simulator.game.GameObject;
+import lombok.extern.slf4j.Slf4j;
 
+import java.util.Collection;
 import java.util.HashMap;
+import java.util.UUID;
 
+@Slf4j
 public class PlayerService {
 
     private final ConfigSupplier<PlayerConfig> playerConfig;
@@ -41,6 +45,12 @@ public class PlayerService {
         }
 
         return true;
+    }
+
+    public void deleteAliens(AlienSimulatorPlayer simulatorPlayer,
+                             Collection<UUID> alienIds) {
+        simulatorPlayer.getInventory().getAliens().removeIf(alien -> alienIds.contains(alien.getId()));
+        log.info("Deleted aliens. playerId={}, alienIds={}", simulatorPlayer.getId(), alienIds);
     }
 
 }

@@ -27,6 +27,7 @@ import dev.matswuuu.simulator.pet.Pet;
 import dev.matswuuu.simulator.pet.PetPage;
 import dev.matswuuu.simulator.player.InventoryMenu;
 import dev.matswuuu.simulator.player.InventoryMenuManager;
+import dev.matswuuu.simulator.player.hud.MainHud;
 import dev.matswuuu.simulator.player.hud.ValueElement;
 import dev.matswuuu.simulator.player.notification.NotificationHistoryPage;
 import dev.matswuuu.simulator.visual.TextureDisplay;
@@ -103,7 +104,7 @@ public class AlienSimulatorMod extends SimulatorMod {
         inventoryMenu.addPage(new NotificationHistoryPage(inventoryMenu));
 
         HudService hudService = getBean(HudService.class);
-        hudService.getMainHud()
+        MainHud mainHud = hudService.getMainHud()
                 .addBindElement(OPEN_WORLD_TELEPORT, AlienTexture.WORLD_BIND)
                 .addBindElement(OPEN_INVENTORY, AlienTexture.INVENTORY_BIND)
                 .addValueElement(0, new ValueElement("ethereum", "\uE1CF", "Эфириум"))
@@ -114,6 +115,10 @@ public class AlienSimulatorMod extends SimulatorMod {
                         new ValueElement("played_time", "\uE0C3", "Время, проведенное в игре", true),
                         new ValueElement("top", "\uE120", "Ваше место в топе", true)
                 );
+
+        hudService.registerHudUpdater("ethereum", String.class, data -> mainHud.updateText("ethereum", data));
+        hudService.registerHudUpdater("money", String.class, data -> mainHud.updateText("money", data));
+        hudService.registerHudUpdater("rebirth", int.class, data -> mainHud.updateText("rebirth", String.valueOf(data)));
     }
 
 }
