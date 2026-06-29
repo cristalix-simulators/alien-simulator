@@ -3,7 +3,7 @@ package dev.matswuuu.simulator.alien.incubator;
 import dev.matswuuu.message.LoggerUtils;
 import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.alien.AlienChannel;
-import dev.matswuuu.simulator.alien.util.ScrollViewUtils;
+import dev.matswuuu.simulator.alien.element.LazyVerticalScroll;
 import dev.matswuuu.simulator.element.HasRarityElement;
 import dev.matswuuu.simulator.element.Wrapper;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
@@ -11,6 +11,7 @@ import dev.matswuuu.simulator.element.tooltip.Tooltip;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.IdentifiableGameObject;
 import dev.matswuuu.simulator.rare.HasRarity;
+import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.element.Text;
@@ -25,6 +26,7 @@ import gg.cristalix.enginex.event.element.DropDownListSelectEvent;
 import gg.cristalix.enginex.event.element.SwitcherUpdateEvent;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
+import org.checkerframework.checker.units.qual.C;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -32,11 +34,11 @@ import java.util.stream.Collectors;
 public class IncubatorSlotPlaceMenu extends AbstractMenu {
 
     private static final V3 ITEM_SIZE = new V3(68, 68);
-    private static final int COLUMNS = 9;
-    private static final int ROWS = 3;
+    private static final int COLUMNS = 5;
+    private static final int ROWS = 4;
 
-    private final Text emptyTextElement;
-    private final LazyVerticalScrollView<GridLayout> scroll;
+    private final LazyVerticalScroll scroll;
+    private final Switcher categorySwitcher;
 
     private final Map<String, List<GameObject>> items = new HashMap<>();
     private final Map<String, Integer> totalCount = new HashMap<>();
@@ -46,35 +48,21 @@ public class IncubatorSlotPlaceMenu extends AbstractMenu {
     private int requestGeneration;
 
     public IncubatorSlotPlaceMenu() {
-        this.emptyTextElement = new Text("Здесь будут Ваши предметы")
-                .setScale(1.36)
-                .setOriginAndAlign(Relative.CENTER);
-        emptyTextElement.setEnabled(false);
-
-        this.scroll = new LazyVerticalScrollView<>(GridLayout.class)
-                .setSize(new V3(
-                        ITEM_SIZE.getX() * COLUMNS + 8 * (COLUMNS - 1),
-                        ITEM_SIZE.getY() * ROWS + 8 * (ROWS - 1)
-                ));
-        scroll.getHandle()
-                .setColor(Palette.GREY_62);
-        scroll.getBar()
-                .setColor(Palette.GREY_DARK_62);
-        scroll.getLayout()
-                .setSpacing(8)
-                .setColumns(COLUMNS);
-        ScrollViewUtils.configureLazyLoading(
-                scroll,
-                this::hasMoreData,
-                () -> getLoadedItemCount(selectedCategory),
-                this::load
-        );
+        this.scroll = new LazyVerticalScroll()
+                .setEmptyText("Здесь будут Ваши предметы")
+                .setElementSize(ITEM_SIZE)
+                .setGrid(COLUMNS, ROWS)
+                .setSpacing(8);
+        scroll.setHasMoreData(this::hasMoreData);
+        scroll.setTotalCount(() -> totalCount.getOrDefault(selectedCategory, 0));
+        scroll.setLoadedCount(items::size);
+        scroll.setLoadMore(this::load);
 
         Map<String, Comparator<GameObject>> filters = new LinkedHashMap<>();
         filters.put("\uE0BB Редкость", HasRarityElement.RARITY_ASC_COMPARATOR);
         filters.put("\uE0BA Редкость", HasRarityElement.RARITY_DESC_COMPARATOR);
         DropDownList filterList = new DropDownList(filters.keySet())
-                .setSize(new V3(200, 38))
+                .setSize(new V3(scroll.getSizeX(), 38))
                 .setIgnoreSelectedElement(true);
         filterList.registerEvent(DropDownListSelectEvent.class, event -> {
             String name = event.getDropDownElement().getName();
@@ -83,27 +71,21 @@ public class IncubatorSlotPlaceMenu extends AbstractMenu {
         });
         filterList.setSelected(0, true, true);
 
-        Switcher categorySwitcher = new Switcher("Яйца", "Инопланетяне")
-                .setSize(new V3(scroll.getSizeX() - 200, 38));
+        this.categorySwitcher = new Switcher("")
+                .setSize(new V3(scroll.getSizeX(), 38));
         categorySwitcher.registerEvent(SwitcherUpdateEvent.class, event -> {
             selectCategory(event.getIndex() == 0 ? "egg" : "alien");
         });
-        categorySwitcher.setSelectedInstant(0, true);
-        double sizeX = categorySwitcher.getSizeX() / categorySwitcher.getSwitcherElements().size();
-        categorySwitcher.getSwitcherElements().forEach(element -> element.setSizeX(sizeX));
 
-        HorizontalLayout topLayout = new HorizontalLayout()
-                .setSpacing(14)
+        VerticalLayout topLayout = new VerticalLayout()
+                .setSpacing(10)
                 .addChild(categorySwitcher, filterList);
-
-        Wrapper scrollWrapper = new Wrapper(scroll);
-        scrollWrapper.addChild(emptyTextElement);
 
         VerticalLayout layout = new VerticalLayout()
                 .setInset(14)
                 .setSpacing(14)
                 .setColor(AbstractMenu.BACKGROUND_COLOR)
-                .addChild(topLayout, scrollWrapper);
+                .addChild(topLayout, scroll);
 
         getRootElement()
                 .addChild(layout);
@@ -126,14 +108,13 @@ public class IncubatorSlotPlaceMenu extends AbstractMenu {
 
         selectedCategory = category;
         requestGeneration++;
-
-        ScrollViewUtils.finishLoadingIfActive(scroll);
+        scroll.finishLoading();
 
         renderItems();
     }
 
     private void load(int offset) {
-        ScrollViewUtils.prepareLoading(scroll, emptyTextElement);
+        scroll.prepareLoading();
 
         String category = selectedCategory;
         int generation = requestGeneration;
@@ -159,7 +140,7 @@ public class IncubatorSlotPlaceMenu extends AbstractMenu {
             int oldTotalCount = totalCount.getOrDefault(category, 0);
             if (offset > 0 && newTotalCount != oldTotalCount) {
                 reset();
-                ScrollViewUtils.manualLoading(scroll);
+                scroll.manualLoading();
                 return;
             }
 
@@ -191,7 +172,7 @@ public class IncubatorSlotPlaceMenu extends AbstractMenu {
                 .sorted(activeItemComparator)
                 .map(this::createElement)
                 .collect(Collectors.toList());
-        ScrollViewUtils.renderLoadedChildren(scroll, elements);
+        scroll.renderLoadedChildren(elements);
         updateState();
     }
 
@@ -201,20 +182,30 @@ public class IncubatorSlotPlaceMenu extends AbstractMenu {
         boolean empty = getLoadedItemCount(selectedCategory) == 0
                 && totalCount.containsKey(selectedCategory)
                 && !hasMoreData;
-        ScrollViewUtils.updateLazyState(scroll, emptyTextElement, hasMoreData, empty);
+        scroll.updateLazyState(hasMoreData, empty);
     }
 
     private void reset() {
         items.clear();
         totalCount.clear();
         requestGeneration++;
-        ScrollViewUtils.resetLazyLoading(scroll, emptyTextElement);
+        scroll.reset();
     }
 
-    public void open(String slotDisplayName, int slotId) {
+    public void open(Set<String> categories,
+                     String slotDisplayName,
+                     int slotId) {
+        categorySwitcher.setNames(categories.stream()
+                .map(v -> v.equals("egg") ? "Яйца" : "Пришельцы")
+                .collect(Collectors.toList()));
+        categorySwitcher.setSelectedInstant(0, true);
+        double sizeX = scroll.getSizeX() / categorySwitcher.getSwitcherElements().size();
+        categorySwitcher.getSwitcherElements().forEach(element -> element.setSizeX(sizeX));
+        categorySwitcher.setEnabled(categories.size() > 1);
+
         open();
         reset();
-        ScrollViewUtils.manualLoading(scroll);
+        scroll.manualLoading();
         this.slotId = slotId;
         setHeader(slotDisplayName);
     }

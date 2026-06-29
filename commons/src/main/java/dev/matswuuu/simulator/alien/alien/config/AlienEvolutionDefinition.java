@@ -2,6 +2,8 @@ package dev.matswuuu.simulator.alien.alien.config;
 
 import dev.matswuuu.simulator.alien.alien.AlienEvolution;
 import dev.matswuuu.simulator.game.GameObjectDefinition;
+import dev.matswuuu.simulator.rare.HasRarityDefinition;
+import dev.matswuuu.simulator.rare.Rarity;
 import dev.matswuuu.simulator.stat.range.StatRangeSet;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -9,7 +11,7 @@ import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 @Data
-public class AlienEvolutionDefinition implements GameObjectDefinition<AlienEvolution> {
+public class AlienEvolutionDefinition implements GameObjectDefinition<AlienEvolution>, HasRarityDefinition {
 
     @NotBlank
     private String name;
@@ -17,6 +19,8 @@ public class AlienEvolutionDefinition implements GameObjectDefinition<AlienEvolu
     private String displayName;
     @NotNull
     private StatRangeSet stats;
+    @NotNull
+    private Rarity rarity;
 
     @Min(0)
     private double probability;
@@ -34,6 +38,11 @@ public class AlienEvolutionDefinition implements GameObjectDefinition<AlienEvolu
     @Override
     public String getDescription() {
         return "";
+    }
+
+    @Override
+    public Rarity getRarity() {
+        return rarity;
     }
 
 }

@@ -110,7 +110,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         gameObjectService.registerFactory(new GameEggFactory(gameObjectService));
 
         this.playerService = new PlayerService(configModule.getPlayerConfig());
-        this.alienService = new AlienService();
+        this.alienService = new AlienService(configModule.getAlienConfig());
         Bukkit.getScheduler().runTaskTimer(plugin, () -> alienService.produceResources(), 0, 20);
         this.incubatorService = new IncubatorService(
                 visualObjectService,
@@ -136,7 +136,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         this.visualTextManager = new VisualTextManager(visualObjectService, worldService, configModule.getVisualTextConfig());
 
         this.shopMenu = new ShopMenu(shopService, menuService, messageService);
-        this.incubatorSlotMenu = new IncubatorSlotMenu(messageService);
+        this.incubatorSlotMenu = new IncubatorSlotMenu(incubatorService, messageService);
         this.autoGrowerMenu = new AutoGrowerMenu(autoGrowerService, playerService, messageService);
 
         donateService.registerProcessor(new AutoGrowerDonateProcessor());

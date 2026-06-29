@@ -60,7 +60,7 @@ public class IncubatorService {
         }
     }
 
-    private Optional<IncubatorSlotDefinition> getSlotDefinition(String id) {
+    public Optional<IncubatorSlotDefinition> getSlotDefinition(String id) {
         return incubatorConfig.get().getSlots().stream()
                 .filter(slotDefinition -> slotDefinition.getId().equals(id))
                 .findFirst();
@@ -145,15 +145,11 @@ public class IncubatorService {
             model.setModelDisplay(slotDefinition.getModelDisplay());
             model.setSlotId(playerSlot.getSlotId());
             if (playerSlot.getEgg() != null) {
-                GameEgg egg = playerSlot.getEgg();
-                model.setOccupantModelDisplay(egg.getModelDisplay());
-                model.setTimer(egg.getGrowStartTime(), egg.getGrowEndTime());
+                model.setOccupant(playerSlot.getEgg());
             } else if (playerSlot.getAlien() != null) {
-                model.setOccupantModelDisplay(playerSlot.getAlien().getModelDisplay());
-                model.setTimer(0, 0);
+                model.setOccupant(playerSlot.getAlien());
             } else {
-                model.setOccupantModelDisplay(null);
-                model.setTimer(0, 0);
+                model.setOccupant(null);
             }
         }
 

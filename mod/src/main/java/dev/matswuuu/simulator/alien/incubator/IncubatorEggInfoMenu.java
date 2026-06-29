@@ -128,6 +128,7 @@ public class IncubatorEggInfoMenu extends AbstractMenu {
             double growProgress = egg.getGrowProgress();
             if (growProgress == 1) {
                 close();
+                return;
             }
 
             growBar.setProgressInstant(growProgress);
@@ -226,16 +227,18 @@ public class IncubatorEggInfoMenu extends AbstractMenu {
             statsLayout.addChild(container);
         }
 
+
+        evolutionLayout.clearChildren();
         for (AlienEvolutionDefinition evolution : egg.getEvolutions()) {
             Text evolutionText = new Text(evolution.getDisplayName());
-            VerticalLayout evolutionLayout = new VerticalLayout()
+            VerticalLayout layout = new VerticalLayout()
                     .setInset(6)
                     .setCarveSize(2)
                     .setColor(Palette.RED)
                     .addChild(evolutionText);
-            Tooltip.add(evolutionLayout, () -> Tooltip.update(
+            Tooltip.add(layout, () -> Tooltip.update(
                     evolution.getDisplayName(), Collections.emptyList(), evolution.getDescription()));
-            evolutionLayout.addChild(evolutionLayout);
+            evolutionLayout.addChild(layout);
         }
 
         setHeader(slotDisplayName);

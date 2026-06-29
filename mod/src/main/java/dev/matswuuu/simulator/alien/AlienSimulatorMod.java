@@ -10,6 +10,7 @@ import dev.matswuuu.simulator.alien.incubator.IncubatorSlotPlaceMenu;
 import dev.matswuuu.simulator.alien.player.inventory.AlienPage;
 import dev.matswuuu.simulator.alien.player.inventory.OtherItemsPage;
 import dev.matswuuu.simulator.alien.shop.*;
+import dev.matswuuu.simulator.alien.visual.HoverBox;
 import dev.matswuuu.simulator.alien.visual.tutorial.TutorialButtonManager;
 import dev.matswuuu.simulator.alien.visual.donate.DonateButtonManager;
 import dev.matswuuu.simulator.alien.visual.incubator.IncubatorSlotManager;
@@ -23,6 +24,7 @@ import dev.matswuuu.simulator.aura.AuraPage;
 import dev.matswuuu.simulator.element.HudService;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.resource.GameResource;
+import dev.matswuuu.simulator.lootbox.*;
 import dev.matswuuu.simulator.pet.Pet;
 import dev.matswuuu.simulator.pet.PetPage;
 import dev.matswuuu.simulator.player.InventoryMenu;
@@ -37,21 +39,29 @@ import dev.matswuuu.simulator.world.WorldData;
 import dev.xdark.clientapi.event.Event;
 import dev.xdark.clientapi.event.chat.ChatSend;
 import dev.xdark.clientapi.event.lifecycle.GameLoop;
+import dev.xdark.clientapi.event.lifecycle.GameTickPre;
 import dev.xdark.clientapi.resource.Resource;
 import dev.xdark.clientapi.resource.ResourceLocation;
 import dev.xdark.clientapi.texture.RenderEngine;
 import dev.xdark.clientapi.texture.Texture;
 import dev.xdark.clientapi.world.World;
 import gg.cristalix.enginex.Enginex;
+import gg.cristalix.enginex.color.Color;
+import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.Image;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
+import gg.cristalix.enginex.math.boundingbox.util.BoundingBoxUtil;
 import gg.cristalix.enginex.render.context.type.Overlay;
+import gg.cristalix.enginex.render.context.type.WorldContext;
+import gg.cristalix.enginex.render.context.type.WorldPostContext;
+import lombok.val;
+import org.omg.CORBA.portable.BoxedValueHelper;
 
 import java.io.IOException;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
+import java.util.*;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 public class AlienSimulatorMod extends SimulatorMod {
 
@@ -119,6 +129,47 @@ public class AlienSimulatorMod extends SimulatorMod {
         hudService.registerHudUpdater("ethereum", String.class, data -> mainHud.updateText("ethereum", data));
         hudService.registerHudUpdater("money", String.class, data -> mainHud.updateText("money", data));
         hudService.registerHudUpdater("rebirth", int.class, data -> mainHud.updateText("rebirth", String.valueOf(data)));
+
+        Enginex.registerEvent(ChatSend.class, event -> {
+            val amounts = Arrays.asList(1, 3, 5);
+            val speeds = Arrays.asList(RollSpeed.DEFAULT, RollSpeed.FAST);
+            val rarityColors = new TreeMap<Double, Color>();
+            rarityColors.put(0.6, null);
+            rarityColors.put(0.4, Palette.GREEN_LIGHT);
+            rarityColors.put(0.25, Palette.BLUE);
+            rarityColors.put(0.1, Palette.PURPLE_LIGHT);
+            rarityColors.put(0.0, Palette.YELLOW_LIGHT);
+
+            LootBoxSettings settings = new LootBoxSettings()
+                    .setTitle("Лутбокс с косметикой")
+                    .setRollSpeeds(new HashSet<>(speeds))
+                    .setAmounts(new HashSet<>(amounts))
+                    .setCurrencyEmoji("\uE03D")
+                    .setRarityColorProvider((Function<RewardElement, Color>) lootBoxReward ->
+                            rarityColors.floorEntry(lootBoxReward.getProbability()).getValue());
+
+            Map<Integer, Double> priceMap = new HashMap<>();
+            priceMap.put(1, 10d);
+            priceMap.put(3, 30d);
+            priceMap.put(5, 50d);
+
+            val rewards = new HashSet<LootBoxReward>();
+            for (int i = 0; i < 20; i++) {
+                rewards.add(new RewardElement(String.valueOf(i), i / 100d));
+            }
+
+            val data = new LootBoxData()
+                    .setAvailableAmounts(new HashSet<>(amounts))
+                    .setAvailableSpeeds(new HashSet<>(speeds))
+                    .setPriceMap(priceMap)
+                    .setBalance(0)
+                    .setDiscount(0)
+                    .setRewards(rewards)
+                    .setRewardsCount(1);
+
+            LootBoxMenu menu = new AuraLootBoxMenu(settings, data);
+            menu.open();
+        });
     }
 
 }

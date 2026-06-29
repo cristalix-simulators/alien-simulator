@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.alien.incubator;
 
 import dev.matswuuu.simulator.alien.world.IncubatorSlotData;
+import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.util.MessageUtils;
 import dev.matswuuu.simulator.visual.ModelDisplay;
@@ -61,13 +62,8 @@ public class IncubatorSlotModel extends WorldVisualObject {
         data.setSlotId(slotId);
     }
 
-    public void setOccupantModelDisplay(ModelDisplay occupantModelDisplay) {
-        data.setOccupantModelDisplay(occupantModelDisplay);
-    }
-
-    public void setTimer(long startTime, long endTime) {
-        data.setTimerStart(startTime);
-        data.setTimerEnd(endTime);
+    public void setOccupant(GameObject occupant) {
+        data.setOccupant(occupant);
     }
 
 }

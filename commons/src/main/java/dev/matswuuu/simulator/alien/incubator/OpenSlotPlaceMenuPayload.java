@@ -7,12 +7,14 @@ import lombok.NoArgsConstructor;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 @NoArgsConstructor
 @AllArgsConstructor
 @Data
 public class OpenSlotPlaceMenuPayload {
 
+    private Set<String> categories;
     private String slotDisplayName;
     private int slotId;
 
@@ -21,7 +23,8 @@ public class OpenSlotPlaceMenuPayload {
     private Map<String, Integer> totalCount;
     private Map<String, List<? extends GameObject>> items;
 
-    public OpenSlotPlaceMenuPayload(String slotDisplayName, int slotId) {
+    public OpenSlotPlaceMenuPayload(Set<String> categories, String slotDisplayName, int slotId) {
+        this.categories = categories;
         this.slotDisplayName = slotDisplayName;
         this.slotId = slotId;
     }

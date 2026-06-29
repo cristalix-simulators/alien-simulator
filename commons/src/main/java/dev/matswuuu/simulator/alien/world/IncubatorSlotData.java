@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.alien.world;
 
+import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.visual.ModelDisplay;
 import dev.matswuuu.simulator.visual.VisualObjectData;
 import lombok.Data;
@@ -17,9 +18,7 @@ public class IncubatorSlotData implements VisualObjectData {
     private double[] pos;
     private double[] rotation;
 
-    private ModelDisplay occupantModelDisplay;
-    private long timerStart;
-    private long timerEnd;
+    private GameObject occupant;
 
     @Override
     public UUID getId() {

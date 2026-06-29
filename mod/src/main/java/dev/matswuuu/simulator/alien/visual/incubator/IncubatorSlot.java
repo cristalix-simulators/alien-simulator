@@ -2,30 +2,28 @@ package dev.matswuuu.simulator.alien.visual.incubator;
 
 import dev.matswuuu.simulator.alien.egg.GameEgg;
 import dev.matswuuu.simulator.alien.util.VisualUtils;
+import dev.matswuuu.simulator.alien.visual.HoverBox;
 import dev.matswuuu.simulator.alien.world.IncubatorSlotData;
+import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.util.MessageUtils;
 import dev.matswuuu.simulator.visual.ModelDisplay;
 import dev.matswuuu.simulator.visual.VisualObject;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.color.palette.Palette;
-import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.carved.ProgressBar;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 import gg.cristalix.enginex.element.model.type.WorldBedrockModel;
 import gg.cristalix.enginex.event.tick.PreTickEvent;
 import gg.cristalix.enginex.math.MutableV3;
-import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
-import gg.cristalix.enginex.render.context.type.Overlay;
 import lombok.Getter;
 
 import java.util.UUID;
 
-public class IncubatorSlot extends Container implements VisualObject {
+public class IncubatorSlot extends HoverBox implements VisualObject {
 
     private final WorldBedrockModel slotModel;
-    private final VerticalLayout hoverLayout;
     private WorldBedrockModel occupantModel;
 
     @Getter
@@ -35,26 +33,19 @@ public class IncubatorSlot extends Container implements VisualObject {
         this.data = data;
         this.slotModel = new WorldBedrockModel(data.getSlotModelDisplay().getPath())
                 .setAlign(new V3(0.5, 0.0, 0.5));
-        this.hoverLayout = infoElement();
 
         ProgressBar timerBar = timerBar();
 
-        setSize(new V3(16, 16, 16));
+        setColor(Palette.RED_28);
         setOrigin(new V3(0.5, 0, 0.5));
-        addChild(slotModel, hoverLayout, timerBar);
-    }
+        addChild(slotModel, timerBar);
 
-    private VerticalLayout infoElement() {
-        VerticalLayout hoverLayout = new VerticalLayout()
-                .setInset(2)
-                .setSpacing(2)
-                .setCarveSize(1)
-                .setOrigin(new V3(0.5, 0.5, 0.5))
-                .setAlign(new V3(0.5, -1.2, 0.5))
-                .setColor(Palette.WORLD_GREY);
-        VisualUtils.registerRotation(hoverLayout);
-        hoverLayout.addChild(new Text("\uE3FF Открыть").setScale(0.16).setPosZ(-0.02));
-        return hoverLayout;
+        registerEvent(PreTickEvent.class, event -> {
+            GameObject occupant = data.getOccupant();
+            if (occupant == null) {
+                setLabel("\uE3FF Открыть");
+            }
+        });
     }
 
     private ProgressBar timerBar() {
@@ -72,12 +63,17 @@ public class IncubatorSlot extends Container implements VisualObject {
                 .setScale(0.16)
                 .setPosZ(-0.04);
         timerBar.registerEvent(PreTickEvent.class, event -> {
-            long startTime = data.getTimerStart();
-            long endTime = data.getTimerEnd();
-            double progress = GameEgg.getGrowProgress(startTime, endTime);
+            GameObject occupant = data.getOccupant();
+            if (!(occupant instanceof GameEgg)) {
+                timerBar.setEnabled(false);
+                return;
+            }
+
+            GameEgg egg = (GameEgg) occupant;
+            double progress = egg.getGrowProgress();
 
             timerBar.setProgressInstant(progress);
-            long secondsLeft = (endTime - System.currentTimeMillis()) / 1000;
+            long secondsLeft = (egg.getGrowEndTime() - System.currentTimeMillis()) / 1000;
             timerBar.setText(secondsLeft <= 0 ? "" : Enginex.formatSeconds((int) secondsLeft));
 
             MutableV3 playerPos = Enginex.getGameSettings().getInterpolatedPlayerPos();
@@ -93,11 +89,11 @@ public class IncubatorSlot extends Container implements VisualObject {
         return data.getId();
     }
 
-    @Override
-    public Container setSize(V3 size) {
-        setRenderSize(new V3(size.getX(), size.getY(), size.getX()));
-        return super.setSize(size);
-    }
+//    @Override
+//    public HoverBox setSize(V3 size) {
+//        setRenderSize(new V3(size.getX(), size.getY(), size.getX()));
+//        return super.setSize(size);
+//    }
 
     public void applyData(IncubatorSlotData data) {
         this.data = data;
@@ -109,8 +105,9 @@ public class IncubatorSlot extends Container implements VisualObject {
             removeChild(occupantModel);
         }
 
-        ModelDisplay occupantModelDisplay = data.getOccupantModelDisplay();
-        if (occupantModelDisplay != null) {
+        GameObject occupant = data.getOccupant();
+        if (occupant != null) {
+            ModelDisplay occupantModelDisplay = occupant.getModelDisplay();
             this.occupantModel = new WorldBedrockModel(occupantModelDisplay.getPath())
                     .setAlign(new V3(0.5, 0.0, 0.5));
             addChild(occupantModel);
@@ -138,10 +135,6 @@ public class IncubatorSlot extends Container implements VisualObject {
         if (modelDisplay.getRotation() != null) {
             bedrockModel.setRotation(MessageUtils.from(modelDisplay.getRotation()));
         }
-    }
-
-    public void setPlayerHovered(boolean hovered) {
-        hoverLayout.setEnabled(hovered);
     }
 
 }

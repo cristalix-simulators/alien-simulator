@@ -14,12 +14,8 @@ import dev.xdark.clientapi.event.lifecycle.GameTickPre;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.math.boundingbox.util.BoundingBoxUtil;
 import gg.cristalix.enginex.render.context.type.WorldContext;
-import org.lwjgl.input.Keyboard;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Objects;
-import java.util.UUID;
+import java.util.*;
 
 public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, IncubatorSlot> {
 
@@ -34,7 +30,7 @@ public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, In
         Enginex.registerEvent(GameTickPre.class, event -> {
             IncubatorSlot hoveredSlot = getHoveredSlot();
             for (IncubatorSlot slot : slots.values()) {
-                slot.setPlayerHovered(slot == hoveredSlot);
+                slot.setPlayerHover(slot == hoveredSlot);
             }
         });
         Enginex.registerEvent(MousePress.class, event -> {
@@ -58,9 +54,10 @@ public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, In
         MessageService.registerListener(
                 OpenSlotPlaceMenuPayload.class, AlienChannel.OPEN_INCUBATOR_SLOT_PLACE_MENU,
                 payload -> {
+                    Set<String> categories = payload.getCategories();
                     String slotDisplayName = payload.getSlotDisplayName();
                     int slotId = payload.getSlotId();
-                    placeMenu.open(slotDisplayName, slotId);
+                    placeMenu.open(categories, slotDisplayName, slotId);
                 }
         );
         MessageService.registerListener(

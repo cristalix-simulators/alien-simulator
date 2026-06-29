@@ -7,9 +7,12 @@ import dev.xdark.clientapi.render.Tessellator;
 import dev.xdark.clientapi.util.EnumFacing;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.animation.Animation;
+import gg.cristalix.enginex.animation.easing.EasingFunc;
+import gg.cristalix.enginex.animation.simple.SimpleAnimation;
 import gg.cristalix.enginex.color.Color;
 import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.AbstractElement;
+import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
 import gg.cristalix.enginex.event.tick.PostRenderEvent;
@@ -63,24 +66,17 @@ public class HoverBox extends AbstractElement<HoverBox> {
     private String label = "";
     private V3 labelOffset = new V3();
     private double yaw;
-    private Color fillColor;
     private Color outlineColor;
     private boolean alignYawToPlayer;
     private boolean centerLabelText;
     private boolean hoverEnabled;
 
     private boolean playerHover;
+    private V3 originalSize;
 
     public HoverBox() {
-        setOrigin(new V3(0.5, 0.5, 0.5));
-        setColor(fillColor);
-        setAlpha(0);
-
-        setFillColor(Palette.WHITE);
-        setOutlineColor(Palette.WHITE);
-        setAlignYawToPlayer(true);
-        setHoverEnabled(true);
-
+        text = new Text()
+                .setPos(new V3(0, 0, -0.02));
         textHolder = new HorizontalLayout()
                 .setCarveSize(2.5)
                 .setOutline(16.65)
@@ -89,19 +85,21 @@ public class HoverBox extends AbstractElement<HoverBox> {
                 .setAlign(0.5, 0.5, 0)
                 .setScale(new V3(0.15, 0.15, 0.15))
                 .setInset(10)
-                .setOffset(new V3(0, 0, -0.02));
+                .setOffset(new V3(0, 0, -0.02))
+                .addChild(text);
+
+        setAlpha(0);
+        setColor(Palette.WHITE);
+        setOutlineColor(Palette.WHITE);
+        setAlignYawToPlayer(true);
+        setOrigin(new V3(0.5, 0.5, 0.5));
         addChild(textHolder);
-
-        text = new Text()
-                .setPos(new V3(0, 0, -0.02));
-
-        textHolder.addChild(text);
 
         registerEvent(PostRenderEvent.class, event -> {
             if (!alignYawToPlayer) return;
             if (!playerHover || this.getColor().getAlpha() == 0.0) return;
-            EnumFacing face = BoundingBoxUtil.getHitSideOfBox(boundingBox, 4.5);
 
+            EnumFacing face = BoundingBoxUtil.getHitSideOfBox(boundingBox, 4.5);
             if (face != null && face.getAxis().isHorizontal()) {
                 int yaw = 0;
                 if (face == EnumFacing.NORTH) yaw = 180;
@@ -120,9 +118,9 @@ public class HoverBox extends AbstractElement<HoverBox> {
     }
 
     public HoverBox setSizeRender(V3 size) {
-        V3 sizeFinal = size.multiply(1);
-        setSize(sizeFinal);
-        setRenderSize(sizeFinal);
+        this.originalSize = size;
+        setSize(size);
+        setRenderSize(size);
         setYaw(yaw);
         return this;
     }
@@ -130,17 +128,16 @@ public class HoverBox extends AbstractElement<HoverBox> {
     public HoverBox setYaw(double yaw) {
         this.yaw = yaw;
 
-        V3 originalSize = getSize();
         if (yaw == 90 || yaw == 270) {
             V3 swapped = new V3(originalSize.getZ(), originalSize.getY(), originalSize.getX());
-            this.setSize(swapped.multiply(16));
+            setSize(swapped.multiply(16));
         } else {
             V3 scaled = originalSize.multiply(16);
-            this.setSize(scaled);
+            setSize(scaled);
         }
 
-        this.setRenderSize(originalSize.multiply(16));
-        this.setRotationY(yaw);
+        setRenderSize(originalSize.multiply(16));
+        setRotationY(yaw);
         return this;
     }
 
@@ -158,23 +155,18 @@ public class HoverBox extends AbstractElement<HoverBox> {
 
     public HoverBox setCenterLabelText(boolean centerLabelText) {
         this.centerLabelText = centerLabelText;
-
         if (centerLabelText) {
-            this.text.setOriginAndAlign(Relative.CENTER);
+            text.setOriginAndAlign(Relative.CENTER);
         } else {
-            this.text.setOriginAndAlign(Relative.TOP_LEFT);
+            text.setOriginAndAlign(Relative.TOP_LEFT);
         }
-
         return this;
     }
 
     public HoverBox setPlayerHover(boolean playerHover) {
-        if (this.playerHover == playerHover || hoverEnabled) return this;
+        if (isPlayerHover() == playerHover || isHoverEnabled()) return this;
         this.playerHover = playerHover;
-
-        Animation.play(this, "play", 0.2, (element, progress) -> {
-            setAlpha(playerHover ? progress : 1 - progress);
-        });
+        setAlpha(playerHover ? 1 : 0);
         return this;
     }
 
@@ -239,4 +231,5 @@ public class HoverBox extends AbstractElement<HoverBox> {
         }
         tessellator.draw();
     }
+
 }

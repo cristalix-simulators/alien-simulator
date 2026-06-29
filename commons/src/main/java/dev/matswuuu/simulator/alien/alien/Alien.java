@@ -8,6 +8,7 @@ import dev.matswuuu.simulator.stat.Stat;
 import dev.matswuuu.simulator.visual.ModelDisplay;
 import lombok.Data;
 
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 
@@ -24,6 +25,7 @@ public class Alien implements IdentifiableGameObject, HasRarity {
     private BigNumber productionAmount;
     private Set<AlienEvolution> evolutions;
     private Set<Stat> stats;
+    private int tier;
 
     @Override
     public UUID getId() {
@@ -53,6 +55,16 @@ public class Alien implements IdentifiableGameObject, HasRarity {
     @Override
     public Rarity getRarity() {
         return rarity;
+    }
+
+    public boolean canMerge(Alien other) {
+        if (!Objects.equals(getName(), other.getName())) {
+            return false;
+        }
+        if (getTier() != other.getTier()) {
+            return false;
+        }
+        return getRarity() == other.getRarity();
     }
 
 }
