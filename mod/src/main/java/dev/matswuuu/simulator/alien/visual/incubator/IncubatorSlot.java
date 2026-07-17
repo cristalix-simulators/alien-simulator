@@ -36,8 +36,8 @@ public class IncubatorSlot extends HoverBox implements VisualObject {
 
         ProgressBar timerBar = timerBar();
 
+        setSizeRender(new V3(1.55, 2, 1.55));
         setColor(Palette.RED_28);
-        setOrigin(new V3(0.5, 0, 0.5));
         addChild(slotModel, timerBar);
 
         registerEvent(PreTickEvent.class, event -> {

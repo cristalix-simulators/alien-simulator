@@ -6,6 +6,7 @@ import dev.matswuuu.simulator.alien.alien.config.AlienConfig;
 import dev.matswuuu.simulator.alien.egg.config.GameEggConfig;
 import dev.matswuuu.simulator.alien.incubator.config.AutoGrowerConfig;
 import dev.matswuuu.simulator.alien.incubator.config.IncubatorConfig;
+import dev.matswuuu.simulator.alien.mine.config.OreConfig;
 import dev.matswuuu.simulator.alien.player.config.PlayerConfig;
 import dev.matswuuu.simulator.alien.shop.config.ShopConfig;
 import dev.matswuuu.simulator.alien.visual.donate.DonateButtonConfig;
@@ -24,6 +25,7 @@ public class AlienConfigModule extends ConfigModule {
     private ConfigSupplier<ShopConfig> shopConfig;
     private ConfigSupplier<IncubatorConfig> incubatorConfig;
     private ConfigSupplier<AutoGrowerConfig> autoGrowerConfig;
+    private ConfigSupplier<OreConfig> oreConfig;
     private ConfigSupplier<DonateButtonConfig> donateButtonConfig;
     private ConfigSupplier<TutorialButtonConfig> tutorialButtonConfig;
     private ConfigSupplier<VisualTextConfig> visualTextConfig;
@@ -41,6 +43,7 @@ public class AlienConfigModule extends ConfigModule {
         this.shopConfig = service.registerConfig(ShopConfig.class, "simulator.shop");
         this.incubatorConfig = service.registerConfig(IncubatorConfig.class, "simulator.incubator");
         this.autoGrowerConfig = service.registerConfig(AutoGrowerConfig.class, "simulator.incubator.autoGrower");
+        this.oreConfig = service.registerConfig(OreConfig.class, "simulator.ore");
         this.donateButtonConfig = service.registerConfig(DonateButtonConfig.class, "simulator.visual.donateButton");
         this.tutorialButtonConfig = service.registerConfig(TutorialButtonConfig.class, "simulator.visual.tutorialButton");
         this.visualTextConfig = service.registerConfig(VisualTextConfig.class, "simulator.visual.text");

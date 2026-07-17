@@ -17,5 +17,6 @@ public class AlienTexture {
     public final ResourceLocation INVENTORY_ALIEN = register(BASE + "menu/menu_alien.png");
     public final ResourceLocation INVENTORY_OTHER = register(BASE + "menu/menu_other.png");
     public final ResourceLocation DONATE_MENU_BACKGROUND = register(BASE + "donate/donate_theme.png");
+    public final ResourceLocation EVOLITE = register(BASE + "menu/evolite.png");
 
 }

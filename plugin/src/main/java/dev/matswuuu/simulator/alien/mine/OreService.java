@@ -1,0 +1,229 @@
+package dev.matswuuu.simulator.alien.mine;
+
+import dev.matswuuu.config.ConfigSupplier;
+import dev.matswuuu.simulator.alien.mine.config.OreConfig;
+import dev.matswuuu.simulator.alien.mine.config.OreDefinition;
+import dev.matswuuu.simulator.alien.ore.OrePickaxe;
+import dev.matswuuu.simulator.alien.ore.RawOreItem;
+import dev.matswuuu.simulator.alien.player.AlienPlayerInventory;
+import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
+import dev.matswuuu.simulator.game.GameObject;
+import dev.matswuuu.simulator.game.GameObjectService;
+import dev.matswuuu.simulator.util.PlayerUtils;
+import dev.matswuuu.simulator.world.CustomBlockData;
+import dev.matswuuu.simulator.world.CustomWorldData;
+import dev.matswuuu.simulator.world.SimulatorWorld;
+import dev.matswuuu.simulator.world.SimulatorWorldService;
+import dev.matswuuu.world.BaseWorld;
+import dev.matswuuu.world.WorldPoint;
+import dev.matswuuu.world.zone.WorldZone;
+import gg.cristalix.wada.common.item.ItemBuilder;
+import net.minecraft.server.v1_12_R1.BlockPosition;
+import net.minecraft.server.v1_12_R1.PacketPlayInBlockDig;
+import net.minecraft.server.v1_12_R1.PacketPlayOutBlockBreakAnimation;
+import net.minecraft.server.v1_12_R1.PacketPlayOutBlockChange;
+import org.bukkit.Bukkit;
+import org.bukkit.Material;
+import org.bukkit.World;
+import org.bukkit.block.Block;
+import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
+import ru.cristalix.core.tinyprotocol.ProtocolInjector;
+
+import java.util.*;
+import java.util.stream.Collectors;
+
+public class OreService {
+
+    private static final String ORE_POINT = "ore";
+    private static final String MINING_ZONE = "mining-zone";
+    public static final String INPUT_ZONE = "ore-input-zone";
+    private final Set<WorldOreDefinition> presetOres = new HashSet<>();
+    private final Set<UUID> miningZonePlayers = new HashSet<>();
+    private final SimulatorWorldService worldService;
+    private final GameObjectService gameObjectService;
+    private final ConfigSupplier<OreConfig> oreConfig;
+
+    public OreService(SimulatorWorldService worldService,
+                      GameObjectService gameObjectService,
+                      ConfigSupplier<OreConfig> oreConfig) {
+        this.worldService = worldService;
+        this.gameObjectService = gameObjectService;
+        this.oreConfig = oreConfig;
+        cacheOres();
+    }
+
+    public void updateOres() {
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            AlienSimulatorPlayer simulatorPlayer = player.getBungeePlayer();
+            updateOres(simulatorPlayer);
+            updatePlayerState(simulatorPlayer);
+        }
+    }
+
+    private void updateOres(AlienSimulatorPlayer simulatorPlayer) {
+        long current = System.currentTimeMillis();
+
+        Set<Ore> toUpdate = new HashSet<>();
+        for (Ore ore : simulatorPlayer.getOres()) {
+            if (ore.getNextRespawnTime() > current) continue;
+
+            ore.setNextRespawnTime(current + ore.getRespawnInterval().toMillis());
+
+            CustomBlockData blockData = ore.getOriginalBlockData();
+            CustomBlockData playerBlock = ore.getCurrentBlockData();
+            playerBlock.setTypeId(blockData.getTypeId());
+            playerBlock.setData(blockData.getData());
+            toUpdate.add(ore);
+        }
+        updateOreBlocks(simulatorPlayer, toUpdate);
+    }
+
+    private void updateOreBlocks(AlienSimulatorPlayer simulatorPlayer, Collection<Ore> ores) {
+        Player player = simulatorPlayer.getPlayer();
+        if (player == null) return;
+
+        World world = player.getWorld();
+        Set<CustomBlockData> blocks = ores.stream()
+                .map(Ore::getCurrentBlockData)
+                .collect(Collectors.toSet());
+        PlayerUtils.sendBlockChanges(player, world, blocks);
+    }
+
+    public boolean isInMiningZone(AlienSimulatorPlayer simulatorPlayer) {
+        SimulatorWorld world = simulatorPlayer.getCurrentWorld();
+        BaseWorld map = world.getMap();
+        Optional<WorldZone> zone = map.getZone(MINING_ZONE);
+        return zone.isPresent() && zone.get().contains(simulatorPlayer.getPlayer());
+    }
+
+    private void updatePlayerState(AlienSimulatorPlayer simulatorPlayer) {
+        UUID playerId = simulatorPlayer.getId();
+        boolean wasInZone = miningZonePlayers.contains(playerId);
+        boolean isInZone = isInMiningZone(simulatorPlayer);
+
+        if (!wasInZone && isInZone) {
+            givePickaxe(simulatorPlayer);
+            miningZonePlayers.add(playerId);
+        } else if (wasInZone && !isInZone) {
+            removePickaxe(simulatorPlayer);
+            miningZonePlayers.remove(playerId);
+        }
+    }
+
+    public void givePickaxe(AlienSimulatorPlayer simulatorPlayer) {
+        OrePickaxe pickaxe = simulatorPlayer.getPickaxe();
+        if (pickaxe == null) return;
+
+        ItemStack itemStack = pickaxe.getItemDisplay().getItem();
+        Player player = simulatorPlayer.getPlayer();
+        for (int i = 0; i < 9; i++) {
+            player.getInventory().setItem(i, itemStack);
+        }
+    }
+
+    private void removePickaxe(AlienSimulatorPlayer simulatorPlayer) {
+        if (simulatorPlayer.getPickaxe() == null) return;
+
+        Player player = simulatorPlayer.getPlayer();
+        for (int i = 0; i < 9; i++) {
+            player.getInventory().clear(i);
+        }
+    }
+
+    private Optional<OreDefinition> getOreDefinition(String name) {
+        return oreConfig.get().getOres().stream()
+                .filter(ore -> ore.getName().equals(name))
+                .findFirst();
+    }
+
+    private void cacheOres() {
+        for (SimulatorWorld world : worldService.getWorlds()) {
+            BaseWorld map = world.getMap();
+            for (WorldPoint point : map.getPoints(ORE_POINT)) {
+                String[] parts = point.getTag().split(" ");
+                String oreName = parts[0];
+                OreDefinition oreDefinition = getOreDefinition(oreName)
+                        .orElseThrow(() -> new IllegalStateException("No ore found for point: %s".formatted(point)));
+                Material material = Material.getMaterial(parts[1]);
+                String worldName = world.getId();
+                Block block = point.getBlock();
+                UUID worldId = block.getWorld().getUID();
+
+                CustomBlockData blockData = CustomBlockData.builder()
+                        .x(block.getX())
+                        .y(block.getY())
+                        .z(block.getZ())
+                        .typeId(material.getId())
+                        .hardness(oreDefinition.getHardness())
+                        .build();
+                presetOres.add(new WorldOreDefinition(worldName, worldId, blockData, oreDefinition));
+            }
+        }
+    }
+
+    public void initializeOres(AlienSimulatorPlayer simulatorPlayer) {
+        for (Ore ore : simulatorPlayer.getOres()) {
+            String worldName = ore.getWorldName();
+            CustomBlockData blockData = ore.getCurrentBlockData();
+            boolean exists = blockData != null && presetOres.stream()
+                    .anyMatch(v -> v.worldName().equals(worldName) && v.blockData().getKey() == blockData.getKey());
+            if (!exists) {
+                simulatorPlayer.removeOre(ore);
+            }
+        }
+
+        for (WorldOreDefinition presetOre : presetOres) {
+            String worldName = presetOre.worldName();
+            UUID worldId = presetOre.worldId();
+            CustomBlockData blockData = presetOre.blockData();
+            OreDefinition oreDefinition = presetOre.oreDefinition();
+
+            Ore ore = simulatorPlayer.getOre(worldName, blockData.getKey())
+                    .orElseGet(() -> gameObjectService.create(oreDefinition));
+            ore.setWorldName(worldName);
+            ore.setWorldId(worldId);
+            ore.setOriginalBlockData(blockData);
+            ore.setCurrentBlockData(new CustomBlockData(blockData));
+            gameObjectService.normalize(oreDefinition, ore);
+            simulatorPlayer.addOre(ore);
+
+            CustomWorldData worldData = simulatorPlayer.getOrAddWorldData(worldId);
+            worldData.addBlock(ore.getCurrentBlockData());
+        }
+
+        updateOreBlocks(simulatorPlayer, simulatorPlayer.getOres());
+    }
+
+    public void mineOre(AlienSimulatorPlayer simulatorPlayer, Set<Ore> ores) {
+        long now = System.currentTimeMillis();
+        for (Ore ore : ores) {
+            AlienPlayerInventory playerInventory = simulatorPlayer.getInventory();
+            ore.getLoot().forEach((name, amount) -> {
+                RawOreItem rawOreItem = playerInventory.<RawOreItem>getItem(name)
+                        .orElseGet(() -> {
+                            RawOreItem item = gameObjectService.create(name);
+                            playerInventory.addItem(item);
+                            return item;
+                        });
+                rawOreItem.getAmount().add(amount);
+            });
+
+            ore.setNextRespawnTime(now + ore.getRespawnInterval().toMillis());
+
+            CustomBlockData playerBlock = ore.getCurrentBlockData();
+            playerBlock.setTypeId(Material.AIR.getId());
+            playerBlock.setData((byte) 0);
+        }
+
+        updateOreBlocks(simulatorPlayer, ores);
+    }
+
+    private record WorldOreDefinition(String worldName,
+                                      UUID worldId,
+                                      CustomBlockData blockData,
+                                      OreDefinition oreDefinition) {
+
+    }
+
+}

@@ -82,8 +82,8 @@ public class HoverBox extends AbstractElement<HoverBox> {
                 .setOutline(16.65)
                 .setColor(Palette.WORLD_GREY)
                 .setOrigin(Relative.CENTER)
-                .setAlign(0.5, 0.5, 0)
-                .setScale(new V3(0.15, 0.15, 0.15))
+                .setAlign(0.5, -0.5, 0)
+                .setScale(0.16)
                 .setInset(10)
                 .setOffset(new V3(0, 0, -0.02))
                 .addChild(text);
@@ -92,7 +92,7 @@ public class HoverBox extends AbstractElement<HoverBox> {
         setColor(Palette.WHITE);
         setOutlineColor(Palette.WHITE);
         setAlignYawToPlayer(true);
-        setOrigin(new V3(0.5, 0.5, 0.5));
+        setOrigin(new V3(0.5, 0, 0.5));
         addChild(textHolder);
 
         registerEvent(PostRenderEvent.class, event -> {
@@ -204,7 +204,7 @@ public class HoverBox extends AbstractElement<HoverBox> {
         for (int i = 0; i < vertexData.length; i += 3) {
             builder.pos(
                     vertexData[i] * size.getX(),
-                    vertexData[i + 1] * size.getY(),
+                    -vertexData[i + 1] * size.getY(),
                     vertexData[i + 2] * size.getZ()
             ).endVertex();
         }
@@ -225,7 +225,7 @@ public class HoverBox extends AbstractElement<HoverBox> {
         for (int i = 0; i < vertexData.length; i += 3) {
             builder.pos(
                     vertexData[i] * size.getX(),
-                    vertexData[i + 1] * size.getY(),
+                    -vertexData[i + 1] * size.getY(),
                     vertexData[i + 2] * size.getZ()
             ).endVertex();
         }

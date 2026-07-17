@@ -6,6 +6,14 @@ import dev.matswuuu.simulator.alien.alien.persistent.AlienDocument;
 import dev.matswuuu.simulator.alien.config.AlienConfigModule;
 import dev.matswuuu.simulator.alien.egg.GameEgg;
 import dev.matswuuu.simulator.alien.egg.persistent.GameEggDocument;
+import dev.matswuuu.simulator.alien.mine.Ore;
+import dev.matswuuu.simulator.alien.mine.config.pickaxe.OrePickaxeDefinition;
+import dev.matswuuu.simulator.alien.mine.persistent.OreDocument;
+import dev.matswuuu.simulator.alien.mine.persistent.OrePickaxeDocument;
+import dev.matswuuu.simulator.alien.mine.persistent.RawOreItemDocument;
+import dev.matswuuu.simulator.alien.ore.OrePickaxe;
+import dev.matswuuu.simulator.alien.ore.RawOreItem;
+import dev.matswuuu.simulator.alien.ore.Ufo;
 import dev.matswuuu.simulator.database.MongoModule;
 import dev.matswuuu.simulator.jackson.ObjectMapperModule;
 import dev.matswuuu.simulator.wada.WadaModule;
@@ -21,9 +29,16 @@ public class AlienSimulatorPlugin extends SimulatorPlugin {
                     builder.registerSubtypes(
                             new NamedType(GameEgg.class, GameEgg.TYPE),
                             new NamedType(Alien.class, Alien.TYPE),
+                            new NamedType(Ore.class, Ore.TYPE),
+                            new NamedType(RawOreItem.class, RawOreItem.TYPE),
+                            new NamedType(OrePickaxe.class, OrePickaxe.TYPE),
+                            new NamedType(Ufo.class, Ufo.TYPE),
 
                             new NamedType(GameEggDocument.class, GameEgg.TYPE),
-                            new NamedType(AlienDocument.class, Alien.TYPE)
+                            new NamedType(AlienDocument.class, Alien.TYPE),
+                            new NamedType(OreDocument.class, Ore.TYPE),
+                            new NamedType(RawOreItemDocument.class, RawOreItem.TYPE),
+                            new NamedType(OrePickaxeDocument.class, OrePickaxe.TYPE)
                     );
                 });
         ObjectMapper objectMapper = objectMapperModule.buildMapper();

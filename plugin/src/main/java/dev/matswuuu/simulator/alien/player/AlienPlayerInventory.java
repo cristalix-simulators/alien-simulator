@@ -47,6 +47,14 @@ public class AlienPlayerInventory {
     }
 
     @SuppressWarnings("unchecked")
+    public <T extends GameObject> Optional<T> getItem(String name) {
+        return items.stream()
+                .filter(item -> item.getName().equals(name))
+                .findFirst()
+                .map(item -> (T) item);
+    }
+
+    @SuppressWarnings("unchecked")
     public <T extends GameObject> Optional<T> getItem(UUID itemId) {
         return items.stream()
                 .filter(item -> item instanceof IdentifiableGameObject identifiable &&

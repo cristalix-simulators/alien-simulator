@@ -1,0 +1,45 @@
+package dev.matswuuu.simulator.alien.mine.config;
+
+import dev.matswuuu.simulator.alien.mine.config.evolite.EvoliteDefinition;
+import dev.matswuuu.simulator.alien.mine.config.pickaxe.OrePickaxeDefinition;
+import dev.matswuuu.simulator.alien.mine.config.rawitem.RawOreItemDefinition;
+import dev.matswuuu.simulator.alien.mine.config.recycler.OreRecyclerProperties;
+import dev.matswuuu.simulator.alien.mine.config.ufo.UfoDefinition;
+import dev.matswuuu.simulator.game.GameObjectConfig;
+import dev.matswuuu.simulator.game.GameObjectDefinition;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
+import lombok.Data;
+
+import java.util.*;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+@Data
+public class OreConfig implements GameObjectConfig {
+
+    @NotEmpty
+    private Set<OreDefinition> ores;
+    @NotEmpty
+    private Set<RawOreItemDefinition> rawOres;
+    @NotEmpty
+    private Set<OrePickaxeDefinition> pickaxes;
+    @NotEmpty
+    private Set<UfoDefinition> ufos = Collections.emptySet();
+    @NotNull
+    private Set<EvoliteDefinition> evolites = Collections.emptySet();
+    @NotNull
+    private OreRecyclerProperties recycler;
+
+    @Override
+    public Collection<? extends GameObjectDefinition<?>> getDefinitions() {
+        var definitions = new HashSet<GameObjectDefinition<?>>();
+        definitions.addAll(ores);
+        definitions.addAll(rawOres);
+        definitions.addAll(pickaxes);
+        definitions.addAll(ufos);
+        definitions.addAll(evolites);
+        return definitions;
+    }
+
+}

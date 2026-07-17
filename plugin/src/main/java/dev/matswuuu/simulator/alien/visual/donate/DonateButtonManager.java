@@ -14,9 +14,9 @@ import java.util.UUID;
 
 public class DonateButtonManager {
 
+    private final Map<UUID, DonateButton> buttons = new HashMap<>();
     private final VisualObjectService visualObjectService;
     private final SimulatorWorldService worldService;
-    private final Map<UUID, DonateButton> buttons = new HashMap<>();
 
     public DonateButtonManager(VisualObjectService visualObjectService,
                                SimulatorWorldService worldService,

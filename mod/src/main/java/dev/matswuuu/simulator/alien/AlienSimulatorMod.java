@@ -7,20 +7,24 @@ import dev.matswuuu.simulator.alien.egg.GameEgg;
 import dev.matswuuu.simulator.alien.incubator.AutoGrowerMenu;
 import dev.matswuuu.simulator.alien.incubator.IncubatorEggInfoMenu;
 import dev.matswuuu.simulator.alien.incubator.IncubatorSlotPlaceMenu;
+import dev.matswuuu.simulator.alien.ore.Evolite;
+import dev.matswuuu.simulator.alien.ore.OrePickaxe;
+import dev.matswuuu.simulator.alien.ore.RawOreItem;
+import dev.matswuuu.simulator.alien.ore.Ufo;
 import dev.matswuuu.simulator.alien.player.inventory.AlienPage;
 import dev.matswuuu.simulator.alien.player.inventory.OtherItemsPage;
 import dev.matswuuu.simulator.alien.shop.*;
 import dev.matswuuu.simulator.alien.visual.HoverBox;
+import dev.matswuuu.simulator.alien.visual.recycler.OreRecyclerBar;
+import dev.matswuuu.simulator.alien.visual.recycler.OreRecyclerBarManager;
 import dev.matswuuu.simulator.alien.visual.tutorial.TutorialButtonManager;
 import dev.matswuuu.simulator.alien.visual.donate.DonateButtonManager;
 import dev.matswuuu.simulator.alien.visual.incubator.IncubatorSlotManager;
 import dev.matswuuu.simulator.alien.visual.text.WorldTextManager;
-import dev.matswuuu.simulator.alien.world.DonateButtonData;
-import dev.matswuuu.simulator.alien.world.IncubatorSlotData;
-import dev.matswuuu.simulator.alien.world.TutorialButtonData;
-import dev.matswuuu.simulator.alien.world.WorldTextData;
+import dev.matswuuu.simulator.alien.world.*;
 import dev.matswuuu.simulator.aura.Aura;
 import dev.matswuuu.simulator.aura.AuraPage;
+import dev.matswuuu.simulator.element.CompoundDisplay;
 import dev.matswuuu.simulator.element.HudService;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.resource.GameResource;
@@ -49,6 +53,9 @@ import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.color.Color;
 import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.Image;
+import gg.cristalix.enginex.element.carved.CarvedRectangle;
+import gg.cristalix.enginex.element.model.type.UIBedrockModel;
+import gg.cristalix.enginex.element.model.type.WorldBedrockModel;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
 import gg.cristalix.enginex.math.boundingbox.util.BoundingBoxUtil;
@@ -79,22 +86,29 @@ public class AlienSimulatorMod extends SimulatorMod {
         WorldTextManager worldTextManager = registerBean(new WorldTextManager());
         TutorialButtonManager tutorialButtonManager = registerBean(new TutorialButtonManager());
         IncubatorSlotManager incubatorSlotManager = registerBean(new IncubatorSlotManager());
+        OreRecyclerBarManager oreRecyclerBarManager = registerBean(new OreRecyclerBarManager());
 
         GameObject.REGISTRY.registerSubtype(GameResource.TYPE, GameResource.class);
         GameObject.REGISTRY.registerSubtype(Aura.TYPE, Aura.class);
         GameObject.REGISTRY.registerSubtype(Pet.TYPE, Pet.class);
         GameObject.REGISTRY.registerSubtype(GameEgg.TYPE, GameEgg.class);
         GameObject.REGISTRY.registerSubtype(Alien.TYPE, Alien.class);
+        GameObject.REGISTRY.registerSubtype(OrePickaxe.TYPE, OrePickaxe.class);
+        GameObject.REGISTRY.registerSubtype(Ufo.TYPE, Ufo.class);
+        GameObject.REGISTRY.registerSubtype(RawOreItem.TYPE, RawOreItem.class);
+        GameObject.REGISTRY.registerSubtype(Evolite.TYPE, Evolite.class);
 
         VisualObjectService visualObjectService = getBean(VisualObjectService.class);
         visualObjectService.registerVisualType(DonateButtonData.TYPE, DonateButtonData.class);
         visualObjectService.registerVisualType(WorldTextData.TYPE, WorldTextData.class);
         visualObjectService.registerVisualType(TutorialButtonData.TYPE, TutorialButtonData.class);
         visualObjectService.registerVisualType(IncubatorSlotData.TYPE, IncubatorSlotData.class);
+        visualObjectService.registerVisualType(OreRecyclerBarData.TYPE, OreRecyclerBarData.class);
         visualObjectService.registerManager(donateButtonManager);
         visualObjectService.registerManager(worldTextManager);
         visualObjectService.registerManager(tutorialButtonManager);
         visualObjectService.registerManager(incubatorSlotManager);
+        visualObjectService.registerManager(oreRecyclerBarManager);
     }
 
     @Override
@@ -168,8 +182,9 @@ public class AlienSimulatorMod extends SimulatorMod {
                     .setRewardsCount(1);
 
             LootBoxMenu menu = new AuraLootBoxMenu(settings, data);
-            menu.open();
+//            menu.open();
         });
+
     }
 
 }
