@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.alien.ore;
 
 import dev.matswuuu.simulator.game.GameObject;
+import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.visual.TextureDisplay;
 import lombok.Data;
 
@@ -14,6 +15,7 @@ public class Evolite implements GameObject {
     private String description;
     private TextureDisplay textureDisplay;
     private double increaseProbability;
+    private BigNumber amount;
 
     @Override
     public String getName() {

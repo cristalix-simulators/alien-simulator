@@ -4,6 +4,7 @@ import dev.matswuuu.simulator.alien.ore.RawOreItem;
 import dev.matswuuu.simulator.game.GameObjectDefinition;
 import dev.matswuuu.simulator.visual.ModelDisplay;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 import lombok.NonNull;
 
@@ -16,7 +17,7 @@ public class RawOreItemDefinition implements GameObjectDefinition<RawOreItem> {
     private String displayName;
     @NotBlank
     private String description;
-    @NonNull
+    @NotNull
     private ModelDisplay modelDisplay;
 
     @Override

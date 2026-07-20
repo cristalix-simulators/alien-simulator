@@ -38,6 +38,8 @@ public class OreService {
     private static final String ORE_POINT = "ore";
     private static final String MINING_ZONE = "mining-zone";
     public static final String INPUT_ZONE = "ore-input-zone";
+    public static final String AFK_ZONE = "ore-recycler-afk-zone";
+
     private final Set<WorldOreDefinition> presetOres = new HashSet<>();
     private final Set<UUID> miningZonePlayers = new HashSet<>();
     private final SimulatorWorldService worldService;

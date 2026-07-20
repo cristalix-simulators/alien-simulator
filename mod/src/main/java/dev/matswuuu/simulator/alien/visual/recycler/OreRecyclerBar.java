@@ -4,6 +4,7 @@ import dev.matswuuu.simulator.alien.AlienTexture;
 import dev.matswuuu.simulator.alien.world.OreRecyclerBarData;
 import dev.matswuuu.simulator.util.MessageUtils;
 import dev.matswuuu.simulator.visual.VisualObject;
+import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.Image;
 import gg.cristalix.enginex.element.Text;
@@ -20,16 +21,15 @@ import java.util.UUID;
 
 public class OreRecyclerBar extends VerticalLayout implements VisualObject {
 
-    private final OreRecyclerBarData data;
     private final Text text;
     private final ProgressBar progressBar;
 
-    public OreRecyclerBar(OreRecyclerBarData data) {
-        this.data = data;
+    private OreRecyclerBarData data;
 
+    public OreRecyclerBar() {
         this.text = new Text()
                 .setScale(0.48);
-        Image inputImage = new Image()
+        Image inputImage = new Image(AlienTexture.CRYSTALS)
                 .setSize(new V3(16, 16));
         Image outputImage = new Image(AlienTexture.EVOLITE)
                 .setSize(new V3(16, 16));
@@ -53,9 +53,12 @@ public class OreRecyclerBar extends VerticalLayout implements VisualObject {
         setSpacing(4);
         setOrigin(new V3(0.5, 0.5, 0.5));
         addChild(layout, progressBar);
-        progressBar.registerEvent(ProgressBarUpdateEvent.class, event -> {
-            boolean working = event.getProgress() > 0;
-            if (!working) {
+        registerEvent(PreTickEvent.class, event -> {
+            boolean working = progressBar.getTimerEnd() > System.currentTimeMillis();
+            if (working) {
+                text.setValue(String.format("%s \uE430 %s",
+                        data.getInputCount().getFormatted(), data.getOutputCount().getFormatted()));
+            } else {
                 text.setValue("Не в работе");
             }
             inputImage.setEnabled(working);
@@ -76,12 +79,15 @@ public class OreRecyclerBar extends VerticalLayout implements VisualObject {
     }
 
     public void applyData(OreRecyclerBarData visualData) {
+        this.data = visualData;
+
         progressBar.setSize(MessageUtils.from(visualData.getSize()).multiply(16));
         setPos(MessageUtils.from(visualData.getPos()));
         setRotation(MessageUtils.from(visualData.getRotation()));
-        text.setValue(String.format("%s \uE430 %s",
-                visualData.getInputCount().getFormatted(), visualData.getOutputCount().getFormatted()));
-        progressBar.setTimer(visualData.getTotalProcessDuration().toMillis());
+
+        long start = visualData.getRecyclingStartTime();
+        long stop = start + visualData.getTotalProcessDuration().toMillis();
+        progressBar.setTimer(start, stop);
     }
 
 }

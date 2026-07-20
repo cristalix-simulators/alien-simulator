@@ -39,6 +39,7 @@ import dev.matswuuu.simulator.alien.mine.config.rawitem.RawOreItemFactory;
 import dev.matswuuu.simulator.alien.mine.config.ufo.UfoFactory;
 import dev.matswuuu.simulator.alien.mine.listener.FakeBlockBreakOreEventListener;
 import dev.matswuuu.simulator.alien.mine.listener.PlayerTycoonPlateCollisionOreInoutEventListener;
+import dev.matswuuu.simulator.alien.mine.listener.PlayerZoneCollisionAfkEventListener;
 import dev.matswuuu.simulator.alien.mine.persistent.OreDocument;
 import dev.matswuuu.simulator.alien.mine.persistent.EvoliteDocument;
 import dev.matswuuu.simulator.alien.ore.OrePickaxe;
@@ -163,7 +164,8 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         Bukkit.getScheduler().runTaskTimer(plugin, autoGrowerService::process, 0, 20 * 3);
 
         this.oreService = new OreService(worldService, gameObjectService, configModule.getOreConfig());
-        this.oreRecyclingService = new OreRecyclingService(visualObjectService, worldService, configModule.getOreConfig());
+        this.oreRecyclingService = new OreRecyclingService(visualObjectService, worldService, gameObjectService, configModule.getOreConfig());
+        Bukkit.getScheduler().runTaskTimer(plugin, oreRecyclingService::processRecycling, 0, 20);
 
         EggShopHandler eggShopHandler = new EggShopHandler(playerService);
         OrePickaxeHandler orePickaxeHandler = new OrePickaxeHandler(oreService);
@@ -200,6 +202,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         pluginManager.registerEvents(new PlayerTycoonPlateCollisionSellEventListener(alienService), plugin);
         pluginManager.registerEvents(new PlayerTycoonPlateCollisionOreInoutEventListener(oreRecyclingService), plugin);
         pluginManager.registerEvents(new FakeBlockBreakOreEventListener(oreService), plugin);
+        pluginManager.registerEvents(new PlayerZoneCollisionAfkEventListener(oreRecyclingService, configModule.getOreConfig()), plugin);
     }
 
     @Override

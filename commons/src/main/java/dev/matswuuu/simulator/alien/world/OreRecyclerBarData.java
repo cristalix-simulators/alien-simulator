@@ -23,6 +23,7 @@ public class OreRecyclerBarData implements VisualObjectData {
     private BigNumber inputCount;
     private BigNumber outputCount;
     private Duration totalProcessDuration;
+    private long recyclingStartTime;
 
     @Override
     public UUID getId() {

@@ -26,7 +26,7 @@ public class OreRecyclerBarManager implements VisualManager<OreRecyclerBarData, 
 
     @Override
     public void add(OreRecyclerBarData visualData) {
-        OreRecyclerBar bar = new OreRecyclerBar(visualData);
+        OreRecyclerBar bar = new OreRecyclerBar();
         update(bar, visualData);
 
         bars.put(visualData.getId(), bar);

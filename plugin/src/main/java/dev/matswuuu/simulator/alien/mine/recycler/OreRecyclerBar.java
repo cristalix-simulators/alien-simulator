@@ -27,6 +27,7 @@ public class OreRecyclerBar extends WorldVisualObject {
     private Function<AlienSimulatorPlayer, BigNumber> inputCountProvider;
     private Function<AlienSimulatorPlayer, BigNumber> outputCountProvider;
     private Function<AlienSimulatorPlayer, Duration> totalProcessDurationProvider;
+    private Function<AlienSimulatorPlayer, Long> recyclingStartTimeProvider;
 
     public OreRecyclerBar(Location location) {
         this.data = new OreRecyclerBarData();
@@ -40,6 +41,7 @@ public class OreRecyclerBar extends WorldVisualObject {
         data.setInputCount(inputCountProvider.apply((AlienSimulatorPlayer) simulatorPlayer));
         data.setOutputCount(outputCountProvider.apply((AlienSimulatorPlayer) simulatorPlayer));
         data.setTotalProcessDuration(totalProcessDurationProvider.apply((AlienSimulatorPlayer) simulatorPlayer));
+        data.setRecyclingStartTime(recyclingStartTimeProvider.apply((AlienSimulatorPlayer) simulatorPlayer));
         return data;
     }
 
