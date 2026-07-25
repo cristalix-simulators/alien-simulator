@@ -4,7 +4,9 @@ import dev.matswuuu.simulator.alien.incubator.autogrower.AutoGrower;
 import dev.matswuuu.simulator.alien.incubator.IncubatorSlot;
 import dev.matswuuu.simulator.alien.mine.Ore;
 import dev.matswuuu.simulator.alien.mine.recycler.OreRecycler;
+import dev.matswuuu.simulator.alien.mine.ufo.ServerUfo;
 import dev.matswuuu.simulator.alien.ore.OrePickaxe;
+import dev.matswuuu.simulator.alien.ore.Ufo;
 import dev.matswuuu.simulator.alien.player.persistence.AlienSimulatorPlayerDocument;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.player.persistence.SimulatorPlayerDocument;
@@ -26,6 +28,7 @@ public class AlienSimulatorPlayer extends SimulatorPlayer {
     private AlienPlayerInventory inventory = new AlienPlayerInventory();
     private OrePickaxe pickaxe;
     private OreRecycler oreRecycler = new OreRecycler();
+    private ServerUfo ufo;
 
     public AlienSimulatorPlayer(UUID id) {
         super(id);

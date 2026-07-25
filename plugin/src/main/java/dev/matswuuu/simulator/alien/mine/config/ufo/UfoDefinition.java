@@ -2,13 +2,29 @@ package dev.matswuuu.simulator.alien.mine.config.ufo;
 
 import dev.matswuuu.simulator.alien.ore.Ufo;
 import dev.matswuuu.simulator.game.GameObjectDefinition;
+import dev.matswuuu.simulator.visual.display.model.EntityModelDisplay;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.Data;
+
+import java.time.Duration;
 
 @Data
 public class UfoDefinition implements GameObjectDefinition<Ufo> {
 
+    @NotBlank
     private String name;
+    @NotBlank
     private String displayName;
+    @NotNull
+    private EntityModelDisplay modelDisplay;
+    @Min(1)
+    private int bagCapacity;
+    @NotNull
+    private Duration miningSpeed;
+    @Min(0)
+    private double movementSpeed;
 
     @Override
     public String getName() {

@@ -9,10 +9,12 @@ import org.bukkit.Location;
 
 import java.util.function.Consumer;
 import java.util.function.Predicate;
+import java.util.function.ToDoubleFunction;
 
 public class DonateButton extends WorldVisualObject {
 
     private final DonateButtonData data;
+    private ToDoubleFunction<SimulatorPlayer> discountProvider = _ -> 0;
     private Predicate<SimulatorPlayer> purchaseStateProvider = _ -> false;
     private Consumer<SimulatorPlayer> onClick = _ -> {};
 
@@ -25,6 +27,7 @@ public class DonateButton extends WorldVisualObject {
     @Override
     public VisualObjectData serialize(SimulatorPlayer simulatorPlayer) {
         DonateButtonData data = this.data.copy();
+        data.setDiscount(discountProvider.applyAsDouble(simulatorPlayer));
         data.setPurchased(purchaseStateProvider.test(simulatorPlayer));
         return data;
     }
@@ -61,12 +64,13 @@ public class DonateButton extends WorldVisualObject {
         data.setPrice(price);
     }
 
-    public void setDiscount(double discount) {
-        data.setDiscount(discount);
-    }
-
     public void setSize(double[] size) {
         data.setSize(size);
+    }
+
+    @SuppressWarnings("unchecked")
+    public <T extends SimulatorPlayer> void setDiscountProvider(ToDoubleFunction<T> discountProvider) {
+        this.discountProvider = simulatorPlayer -> discountProvider.applyAsDouble((T) simulatorPlayer);
     }
 
     @SuppressWarnings("unchecked")

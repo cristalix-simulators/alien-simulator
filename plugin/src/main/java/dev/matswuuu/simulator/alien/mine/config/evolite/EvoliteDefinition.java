@@ -2,7 +2,7 @@ package dev.matswuuu.simulator.alien.mine.config.evolite;
 
 import dev.matswuuu.simulator.alien.ore.Evolite;
 import dev.matswuuu.simulator.game.GameObjectDefinition;
-import dev.matswuuu.simulator.visual.TextureDisplay;
+import dev.matswuuu.simulator.visual.display.texture.TextureDisplay;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;

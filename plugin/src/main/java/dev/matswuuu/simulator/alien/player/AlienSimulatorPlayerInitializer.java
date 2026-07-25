@@ -7,6 +7,7 @@ import dev.matswuuu.simulator.alien.incubator.autogrower.AutoGrowerService;
 import dev.matswuuu.simulator.alien.mine.OreService;
 import dev.matswuuu.simulator.game.GameObjectService;
 import dev.matswuuu.simulator.game.aura.AuraService;
+import dev.matswuuu.simulator.game.pet.PetService;
 import dev.matswuuu.simulator.game.resource.config.GameResourceConfig;
 import dev.matswuuu.simulator.player.SimulatorPlayerInitializer;
 import dev.matswuuu.simulator.resourcepack.ResourcePackService;
@@ -26,6 +27,7 @@ public class AlienSimulatorPlayerInitializer extends SimulatorPlayerInitializer<
                                            StatService statService,
                                            GameObjectService gameObjectService,
                                            AuraService auraService,
+                                           PetService petService,
                                            VisualObjectService visualObjectService,
                                            ConfigSupplier<GameResourceConfig> resourceConfig,
                                            PlayerService playerService,
@@ -38,6 +40,7 @@ public class AlienSimulatorPlayerInitializer extends SimulatorPlayerInitializer<
                 statService,
                 gameObjectService,
                 auraService,
+                petService,
                 visualObjectService,
                 resourceConfig
         );
@@ -55,14 +58,17 @@ public class AlienSimulatorPlayerInitializer extends SimulatorPlayerInitializer<
         playerService.initializeInventory(playerInventory);
         gameObjectService.normalize(playerInventory.getAliens());
         gameObjectService.normalize(playerInventory.getItems());
+        if (simulatorPlayer.getPickaxe() != null) {
+            gameObjectService.normalize(simulatorPlayer.getPickaxe());
+        }
+        if (simulatorPlayer.getUfo() != null) {
+            gameObjectService.normalize(simulatorPlayer.getUfo());
+        }
 
         incubatorService.initializeInitialSlots(simulatorPlayer);
         incubatorService.normalizeSlots(simulatorPlayer.getIncubatorSlots().values());
         autoGrowerService.initializeAutoGrowers(simulatorPlayer);
         oreService.initializeOres(simulatorPlayer);
-        if (simulatorPlayer.getPickaxe() != null) {
-            gameObjectService.normalize(simulatorPlayer.getPickaxe());
-        }
     }
 
     @Override

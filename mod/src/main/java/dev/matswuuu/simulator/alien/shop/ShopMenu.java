@@ -22,26 +22,28 @@ import java.util.stream.Collectors;
 
 public class ShopMenu extends AbstractMenu {
 
-    private final Shop shop;
+    private Shop shop;
 
     private Switcher categorySwitcher;
     private VerticalScrollView<GridLayout> productScroll;
     private HorizontalLayout balanceLayout;
 
-    private final ShopInfoElement rightBlock;
+    private final VerticalLayout leftBlock;
+    private final VerticalLayout rightBlockWrapper;
+    private ShopInfoElement rightBlock;
 
     private Collection<GameResource> playerResources = Collections.emptyList();
     private ShopProductElement selectedElement;
 
-    public ShopMenu(Shop shop) {
-        this.shop = shop;
-
-        this.rightBlock = rightBlock();
-        VerticalLayout leftBlock = leftBlock();
-        VerticalLayout rightBlockWrapper = new VerticalLayout()
+    public ShopMenu() {
+        this.rightBlockWrapper = new VerticalLayout()
                 .setInset(14)
-                .setColor(BACKGROUND_COLOR)
-                .addChild(rightBlock);
+                .setColor(BACKGROUND_COLOR);
+
+        this.leftBlock = new VerticalLayout()
+                .setInset(14)
+                .setSpacing(14)
+                .setColor(BACKGROUND_COLOR);
 
         HorizontalLayout layout = new HorizontalLayout()
                 .setSpacing(14)
@@ -49,17 +51,30 @@ public class ShopMenu extends AbstractMenu {
 
         getRootElement()
                 .addChild(layout);
-        setHeader(shop.getDisplayName());
-
-        this.balanceLayout = new HorizontalLayout()
-                .setSpacing(8)
-                .setPos(new V3(-14, 0))
-                .setOriginAndAlign(Relative.RIGHT);
-        header.getBackgroundCarved()
-                .addChild(balanceLayout);
     }
 
-    private VerticalLayout leftBlock() {
+    public void setShop(Shop shop) {
+        this.shop = shop;
+
+        leftBlock.clearChildren();
+        rightBlockWrapper.clearChildren();
+
+        rebuildRightBlock();
+        rebuildLeftBlock();
+
+        setHeader(shop.getDisplayName());
+
+        if (balanceLayout == null) {
+            this.balanceLayout = new HorizontalLayout()
+                    .setSpacing(8)
+                    .setPos(new V3(-14, 0))
+                    .setOriginAndAlign(Relative.RIGHT);
+            header.getBackgroundCarved()
+                    .addChild(balanceLayout);
+        }
+    }
+
+    private void rebuildLeftBlock() {
         List<String> categories = shop.getCategories().stream()
                 .map(ShopCategory::getDisplayName)
                 .collect(Collectors.toList());
@@ -89,11 +104,13 @@ public class ShopMenu extends AbstractMenu {
         });
         categorySwitcher.setSelected(0, true);
 
-        return new VerticalLayout()
-                .setInset(14)
-                .setSpacing(14)
-                .setColor(BACKGROUND_COLOR)
+        leftBlock
                 .addChild(categorySwitcher, new Wrapper(productScroll));
+    }
+
+    private void rebuildRightBlock() {
+        this.rightBlock = rightBlock();
+        rightBlockWrapper.addChild(rightBlock);
     }
 
     private ShopInfoElement rightBlock() {
@@ -120,6 +137,7 @@ public class ShopMenu extends AbstractMenu {
 
     public void updateBalance(Collection<GameResource> balance) {
         this.playerResources = balance;
+        balanceLayout.clearChildren();
         for (GameResource resource : balance) {
             balanceLayout.addChild(new ResourceElement(resource, false));
         }

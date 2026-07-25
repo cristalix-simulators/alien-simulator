@@ -15,6 +15,7 @@ import dev.matswuuu.simulator.element.tooltip.Tooltip;
 import dev.matswuuu.simulator.random.IntRange;
 import dev.matswuuu.simulator.stat.range.StatRange;
 import dev.matswuuu.simulator.stat.range.StatRangeSet;
+import dev.matswuuu.simulator.util.NumberUtils;
 import dev.xdark.clientapi.render.font.Font;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.color.palette.ButtonColor;
@@ -137,7 +138,7 @@ public class IncubatorEggInfoMenu extends AbstractMenu {
             long secondsLeft = (egg.getGrowEndTime() - System.currentTimeMillis()) / 1000;
             growBar.setText(secondsLeft <= 0 ? "" : Enginex.formatSeconds((int) secondsLeft));
 
-            String skipPrice = VisualUtils.formatPrice(egg.getCurrentSkipGrowPrice(), discount);
+            String skipPrice = NumberUtils.formatPrice(egg.getCurrentSkipGrowPrice(), discount);
             skipGrowButton.setText(String.format("Ускорить за %s", skipPrice));
             skipElement.setMessage(String.format("Вы уверены, что хотите моментально улучшить яйцо за %s?", skipPrice));
         });
@@ -226,7 +227,6 @@ public class IncubatorEggInfoMenu extends AbstractMenu {
                     .addChild(keyText, valueText);
             statsLayout.addChild(container);
         }
-
 
         evolutionLayout.clearChildren();
         for (AlienEvolutionDefinition evolution : egg.getEvolutions()) {

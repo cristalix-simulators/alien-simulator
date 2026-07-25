@@ -6,7 +6,7 @@ import dev.matswuuu.simulator.alien.visual.HoverBox;
 import dev.matswuuu.simulator.alien.world.IncubatorSlotData;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.util.MessageUtils;
-import dev.matswuuu.simulator.visual.ModelDisplay;
+import dev.matswuuu.simulator.visual.display.model.ModelDisplay;
 import dev.matswuuu.simulator.visual.VisualObject;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.color.palette.Palette;
@@ -107,7 +107,7 @@ public class IncubatorSlot extends HoverBox implements VisualObject {
 
         GameObject occupant = data.getOccupant();
         if (occupant != null) {
-            ModelDisplay occupantModelDisplay = occupant.getModelDisplay();
+            ModelDisplay occupantModelDisplay = (ModelDisplay) occupant.getDisplay();
             this.occupantModel = new WorldBedrockModel(occupantModelDisplay.getPath())
                     .setAlign(new V3(0.5, 0.0, 0.5));
             addChild(occupantModel);

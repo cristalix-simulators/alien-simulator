@@ -22,7 +22,7 @@ public class EvoliteFactory implements GameObjectFactory<EvoliteDefinition, Evol
     public void normalize(EvoliteDefinition definition, Evolite evolite) {
         if (definition.supports(evolite)) {
             evolite.setDisplayName(definition.getDisplayName());
-            evolite.setTextureDisplay(definition.getTextureDisplay());
+            evolite.setDisplay(definition.getTextureDisplay());
             evolite.setIncreaseProbability(definition.getIncreaseProbability());
         }
     }

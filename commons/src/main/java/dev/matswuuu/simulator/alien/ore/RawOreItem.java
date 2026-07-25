@@ -2,7 +2,8 @@ package dev.matswuuu.simulator.alien.ore;
 
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.number.BigNumber;
-import dev.matswuuu.simulator.visual.ModelDisplay;
+import dev.matswuuu.simulator.visual.display.Display;
+import dev.matswuuu.simulator.visual.display.model.ModelDisplay;
 import lombok.Data;
 
 @Data
@@ -32,7 +33,7 @@ public class RawOreItem implements GameObject {
     }
 
     @Override
-    public ModelDisplay getModelDisplay() {
+    public Display getDisplay() {
         return modelDisplay;
     }
 

@@ -29,6 +29,7 @@ import dev.matswuuu.simulator.alien.incubator.listener.RequestIncubatorSlotItems
 import dev.matswuuu.simulator.alien.incubator.listener.RemoveSlotOccupantPayloadListener;
 import dev.matswuuu.simulator.alien.incubator.listener.SkipEggGrowingPayloadListener;
 import dev.matswuuu.simulator.alien.mine.DonatePickaxeDonateProcessor;
+import dev.matswuuu.simulator.alien.mine.DonateUfoDonateProcessor;
 import dev.matswuuu.simulator.alien.mine.Ore;
 import dev.matswuuu.simulator.alien.mine.recycler.OreRecyclingService;
 import dev.matswuuu.simulator.alien.mine.OreService;
@@ -40,6 +41,9 @@ import dev.matswuuu.simulator.alien.mine.config.ufo.UfoFactory;
 import dev.matswuuu.simulator.alien.mine.listener.FakeBlockBreakOreEventListener;
 import dev.matswuuu.simulator.alien.mine.listener.PlayerTycoonPlateCollisionOreInoutEventListener;
 import dev.matswuuu.simulator.alien.mine.listener.PlayerZoneCollisionAfkEventListener;
+import dev.matswuuu.simulator.alien.mine.ufo.ServerUfo;
+import dev.matswuuu.simulator.alien.mine.ufo.UfoService;
+import dev.matswuuu.simulator.alien.mine.ufo.listener.UfoWorldListener;
 import dev.matswuuu.simulator.alien.mine.persistent.OreDocument;
 import dev.matswuuu.simulator.alien.mine.persistent.EvoliteDocument;
 import dev.matswuuu.simulator.alien.ore.OrePickaxe;
@@ -47,6 +51,7 @@ import dev.matswuuu.simulator.alien.ore.Evolite;
 import dev.matswuuu.simulator.alien.ore.RawOreItem;
 import dev.matswuuu.simulator.alien.mine.persistent.OrePickaxeDocument;
 import dev.matswuuu.simulator.alien.mine.persistent.RawOreItemDocument;
+import dev.matswuuu.simulator.alien.mine.persistent.UfoDocument;
 import dev.matswuuu.simulator.alien.ore.Ufo;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayerFactory;
@@ -83,6 +88,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
     private IncubatorService incubatorService;
     private OreService oreService;
     private OreRecyclingService oreRecyclingService;
+    private UfoService ufoService;
     private DonateButtonManager donateButtonManager;
     private TutorialButtonManager tutorialButtonManager;
     private VisualTextManager visualTextManager;
@@ -110,6 +116,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
                 statService,
                 gameObjectService,
                 auraService,
+                petService,
                 visualObjectService,
                 configModule.getGameResourceConfig(),
                 playerService,
@@ -124,16 +131,17 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         GameObject.REGISTRY.registerSubtype(GameEgg.TYPE, GameEgg.class);
         GameObject.REGISTRY.registerSubtype(Alien.TYPE, Alien.class);
         GameObject.REGISTRY.registerSubtype(Ore.TYPE, Ore.class);
-        GameObject.REGISTRY.registerSubtype(OrePickaxe.TYPE, OrePickaxe.class);
-        GameObject.REGISTRY.registerSubtype(Ufo.TYPE, Ufo.class);
         GameObject.REGISTRY.registerSubtype(RawOreItem.TYPE, RawOreItem.class);
+        GameObject.REGISTRY.registerSubtype(OrePickaxe.TYPE, OrePickaxe.class);
+        GameObject.REGISTRY.registerSubtype(Ufo.TYPE, ServerUfo.class);
         GameObject.REGISTRY.registerSubtype(Evolite.TYPE, Evolite.class);
 
         GameObjectDocument.REGISTRY.registerSubtype(GameEgg.TYPE, GameEggDocument.class);
         GameObjectDocument.REGISTRY.registerSubtype(Alien.TYPE, AlienDocument.class);
         GameObjectDocument.REGISTRY.registerSubtype(Ore.TYPE, OreDocument.class);
-        GameObjectDocument.REGISTRY.registerSubtype(OrePickaxe.TYPE, OrePickaxeDocument.class);
         GameObjectDocument.REGISTRY.registerSubtype(RawOreItem.TYPE, RawOreItemDocument.class);
+        GameObjectDocument.REGISTRY.registerSubtype(OrePickaxe.TYPE, OrePickaxeDocument.class);
+        GameObjectDocument.REGISTRY.registerSubtype(Ufo.TYPE, UfoDocument.class);
         GameObjectDocument.REGISTRY.registerSubtype(Evolite.TYPE, EvoliteDocument.class);
 
         gameObjectService.registerConfig(configModule.getAlienConfig());
@@ -167,6 +175,9 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         this.oreRecyclingService = new OreRecyclingService(visualObjectService, worldService, gameObjectService, configModule.getOreConfig());
         Bukkit.getScheduler().runTaskTimer(plugin, oreRecyclingService::processRecycling, 0, 20);
 
+        this.ufoService = new UfoService(oreService, gameObjectService);
+        Bukkit.getScheduler().runTaskTimer(plugin, ufoService::tick, 0, 1);
+
         EggShopHandler eggShopHandler = new EggShopHandler(playerService);
         OrePickaxeHandler orePickaxeHandler = new OrePickaxeHandler(oreService);
         this.shopService = new ShopService(
@@ -176,7 +187,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
                 configModule.getShopConfig()
         );
         Bukkit.getScheduler().runTaskTimer(plugin, oreService::updateOres, 0, 20);
-        this.donateButtonManager = new DonateButtonManager(visualObjectService, worldService, configModule.getDonateButtonConfig());
+        this.donateButtonManager = new DonateButtonManager(visualObjectService, worldService, donateService, configModule.getDonateButtonConfig());
         this.tutorialButtonManager = new TutorialButtonManager(visualObjectService, worldService, configModule.getTutorialButtonConfig());
         this.visualTextManager = new VisualTextManager(visualObjectService, worldService, configModule.getVisualTextConfig());
 
@@ -186,6 +197,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
 
         donateService.registerProcessor(new AutoGrowerDonateProcessor());
         donateService.registerProcessor(new DonatePickaxeDonateProcessor(gameObjectService, oreService));
+        donateService.registerProcessor(new DonateUfoDonateProcessor(gameObjectService, ufoService));
 
         hudUpdater.<AlienSimulatorPlayer>registerDataProvider("ethereum",
                 simulatorPlayer -> simulatorPlayer.getResource("ethereum").getValue().getFormatted());
@@ -203,6 +215,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         pluginManager.registerEvents(new PlayerTycoonPlateCollisionOreInoutEventListener(oreRecyclingService), plugin);
         pluginManager.registerEvents(new FakeBlockBreakOreEventListener(oreService), plugin);
         pluginManager.registerEvents(new PlayerZoneCollisionAfkEventListener(oreRecyclingService, configModule.getOreConfig()), plugin);
+        pluginManager.registerEvents(new UfoWorldListener(ufoService), plugin);
     }
 
     @Override

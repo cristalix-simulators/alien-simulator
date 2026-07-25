@@ -2,7 +2,8 @@ package dev.matswuuu.simulator.alien.ore;
 
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.number.BigNumber;
-import dev.matswuuu.simulator.visual.TextureDisplay;
+import dev.matswuuu.simulator.visual.display.Display;
+import dev.matswuuu.simulator.visual.display.texture.TextureDisplay;
 import lombok.Data;
 
 @Data
@@ -13,7 +14,7 @@ public class Evolite implements GameObject {
     private String name;
     private String displayName;
     private String description;
-    private TextureDisplay textureDisplay;
+    private TextureDisplay display;
     private double increaseProbability;
     private BigNumber amount;
 
@@ -33,8 +34,8 @@ public class Evolite implements GameObject {
     }
 
     @Override
-    public TextureDisplay getTextureDisplay() {
-        return textureDisplay;
+    public Display getDisplay() {
+        return display;
     }
 
 }

@@ -34,7 +34,7 @@ public class PlayerZoneCollisionAfkEventListener implements Listener {
         if (event.getState() == CollisionState.JOIN) {
             oreRecyclingService.addAfkZonePlayer(simulatorPlayer.getId());
             double multiplier = oreConfig.get().getRecycler().getAfkSpeedMultiplier();
-            NotificationService.send(simulatorPlayer, "§aВы вошли в §6§lАФК-зону§r§a. §aПока Вы находитесь в ней, переработчик руды работает на §e§l%s%%§r§f быстрее",
+            NotificationService.send(simulatorPlayer, "§aВы вошли в §6§lАФК-зону§r§a. §aПока Вы находитесь в ней, переработчик руды работает на §e§l%s%%§r§a быстрее",
                     (int) ((multiplier - 1) * 100));
         } else if (event.getState() == CollisionState.LEAVE) {
             oreRecyclingService.removeAfkZonePlayer(simulatorPlayer.getId());

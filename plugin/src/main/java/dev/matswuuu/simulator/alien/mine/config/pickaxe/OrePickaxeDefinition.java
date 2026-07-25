@@ -2,8 +2,7 @@ package dev.matswuuu.simulator.alien.mine.config.pickaxe;
 
 import dev.matswuuu.simulator.alien.ore.OrePickaxe;
 import dev.matswuuu.simulator.game.GameObjectDefinition;
-import dev.matswuuu.simulator.visual.BukkitItemDisplay;
-import dev.matswuuu.simulator.visual.ItemDisplay;
+import dev.matswuuu.simulator.visual.display.item.ItemDisplay;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;

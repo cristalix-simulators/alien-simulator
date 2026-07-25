@@ -8,10 +8,8 @@ import dev.matswuuu.simulator.alien.egg.GameEgg;
 import dev.matswuuu.simulator.alien.egg.persistent.GameEggDocument;
 import dev.matswuuu.simulator.alien.mine.Ore;
 import dev.matswuuu.simulator.alien.mine.config.pickaxe.OrePickaxeDefinition;
-import dev.matswuuu.simulator.alien.mine.persistent.EvoliteDocument;
-import dev.matswuuu.simulator.alien.mine.persistent.OreDocument;
-import dev.matswuuu.simulator.alien.mine.persistent.OrePickaxeDocument;
-import dev.matswuuu.simulator.alien.mine.persistent.RawOreItemDocument;
+import dev.matswuuu.simulator.alien.mine.persistent.*;
+import dev.matswuuu.simulator.alien.mine.ufo.ServerUfo;
 import dev.matswuuu.simulator.alien.ore.Evolite;
 import dev.matswuuu.simulator.alien.ore.OrePickaxe;
 import dev.matswuuu.simulator.alien.ore.RawOreItem;
@@ -35,6 +33,7 @@ public class AlienSimulatorPlugin extends SimulatorPlugin {
                             new NamedType(RawOreItem.class, RawOreItem.TYPE),
                             new NamedType(OrePickaxe.class, OrePickaxe.TYPE),
                             new NamedType(Ufo.class, Ufo.TYPE),
+                            new NamedType(ServerUfo.class, Ufo.TYPE),
                             new NamedType(Evolite.class, Evolite.TYPE),
 
                             new NamedType(GameEggDocument.class, GameEgg.TYPE),
@@ -42,6 +41,7 @@ public class AlienSimulatorPlugin extends SimulatorPlugin {
                             new NamedType(OreDocument.class, Ore.TYPE),
                             new NamedType(RawOreItemDocument.class, RawOreItem.TYPE),
                             new NamedType(OrePickaxeDocument.class, OrePickaxe.TYPE),
+                            new NamedType(UfoDocument.class, Ufo.TYPE),
                             new NamedType(EvoliteDocument.class, Evolite.TYPE)
                     );
                 });

@@ -7,7 +7,8 @@ import dev.matswuuu.simulator.game.IdentifiableGameObject;
 import dev.matswuuu.simulator.random.IntRange;
 import dev.matswuuu.simulator.rare.HasRarity;
 import dev.matswuuu.simulator.rare.Rarity;
-import dev.matswuuu.simulator.visual.ModelDisplay;
+import dev.matswuuu.simulator.visual.display.Display;
+import dev.matswuuu.simulator.visual.display.model.ModelDisplay;
 import lombok.Data;
 
 import java.time.Duration;
@@ -62,7 +63,7 @@ public class GameEgg implements IdentifiableGameObject, HasRarity {
     }
 
     @Override
-    public ModelDisplay getModelDisplay() {
+    public Display getDisplay() {
         return modelDisplay;
     }
 

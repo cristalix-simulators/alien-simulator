@@ -5,6 +5,8 @@ import dev.matswuuu.simulator.alien.alien.persistent.AlienDocument;
 import dev.matswuuu.simulator.alien.mine.Ore;
 import dev.matswuuu.simulator.alien.mine.persistent.OreDocument;
 import dev.matswuuu.simulator.alien.mine.persistent.OrePickaxeDocument;
+import dev.matswuuu.simulator.alien.mine.persistent.UfoDocument;
+import dev.matswuuu.simulator.alien.ore.Ufo;
 import dev.matswuuu.simulator.alien.incubator.autogrower.AutoGrower;
 import dev.matswuuu.simulator.alien.incubator.autogrower.persistent.AutoGrowerDocument;
 import dev.matswuuu.simulator.alien.incubator.IncubatorSlot;
@@ -35,6 +37,7 @@ public class AlienSimulatorPlayerDocument extends SimulatorPlayerDocument<AlienS
     private List<GameObjectDocument<GameObject>> items = new ArrayList<>();
     private List<OreDocument> ores = new ArrayList<>();
     private OrePickaxeDocument pickaxe;
+    private UfoDocument ufo;
 
     @Override
     protected AlienSimulatorPlayer createPlayer(UUID playerId) {
@@ -63,6 +66,9 @@ public class AlienSimulatorPlayerDocument extends SimulatorPlayerDocument<AlienS
                 .toList());
         if (player.getPickaxe() != null) {
             setPickaxe(GameObjectDocument.from(player.getPickaxe()));
+        }
+        if (player.getUfo() != null) {
+            setUfo(GameObjectDocument.from(player.getUfo()));
         }
     }
 
@@ -93,6 +99,10 @@ public class AlienSimulatorPlayerDocument extends SimulatorPlayerDocument<AlienS
 
         if (getPickaxe() != null) {
             player.setPickaxe(OrePickaxeDocument.to(getPickaxe()));
+        }
+
+        if (getUfo() != null) {
+            player.setUfo(GameObjectDocument.to(getUfo()));
         }
 
         return player;

@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.alien.mine.config.ufo;
 
+import dev.matswuuu.simulator.alien.mine.ufo.ServerUfo;
 import dev.matswuuu.simulator.alien.ore.Ufo;
 import dev.matswuuu.simulator.game.GameObjectFactory;
 
@@ -12,7 +13,7 @@ public class UfoFactory implements GameObjectFactory<UfoDefinition, Ufo> {
 
     @Override
     public Ufo create(UfoDefinition definition) {
-        Ufo ufo = new Ufo();
+        ServerUfo ufo = new ServerUfo();
         ufo.setName(definition.getName());
         normalize(definition, ufo);
         return ufo;
@@ -22,6 +23,10 @@ public class UfoFactory implements GameObjectFactory<UfoDefinition, Ufo> {
     public void normalize(UfoDefinition definition, Ufo ufo) {
         if (definition.supports(ufo)) {
             ufo.setDisplayName(definition.getDisplayName());
+            ufo.setModelDisplay(definition.getModelDisplay());
+            ufo.setBagCapacity(definition.getBagCapacity());
+            ufo.setMiningSpeed(definition.getMiningSpeed());
+            ufo.setMovementSpeed(definition.getMovementSpeed());
         }
     }
 

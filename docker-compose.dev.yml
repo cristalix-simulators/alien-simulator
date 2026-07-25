@@ -1,6 +1,7 @@
 services:
   game-server:
     container_name: alien-dev-game
+    restart: unless-stopped
     ports:
       - "50100:50100"
     networks:

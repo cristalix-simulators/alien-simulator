@@ -22,7 +22,7 @@ public class OrePickaxeFactory implements GameObjectFactory<OrePickaxeDefinition
     public void normalize(OrePickaxeDefinition definition, OrePickaxe pickaxe) {
         if (definition.supports(pickaxe)) {
             pickaxe.setDisplayName(definition.getDisplayName());
-            pickaxe.setItemDisplay(definition.getItemDisplay());
+            pickaxe.setDisplay(definition.getItemDisplay());
             pickaxe.setRadius(definition.getRadius());
         }
     }

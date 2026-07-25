@@ -5,10 +5,11 @@ import com.google.gson.JsonObject;
 import dev.matswuuu.message.JsonUtils;
 import dev.matswuuu.message.LoggerUtils;
 import dev.matswuuu.simulator.Bean;
-import dev.matswuuu.simulator.visual.ModelDisplay;
+import dev.matswuuu.simulator.visual.display.model.ModelDisplay;
 import dev.xdark.clientapi.entity.Entity;
 import dev.xdark.clientapi.entity.EntityArmorStand;
 import dev.xdark.clientapi.entity.EntityProvider;
+import dev.xdark.clientapi.entity.FakeEntityArmorStand;
 import dev.xdark.clientapi.event.chat.ChatSend;
 import dev.xdark.clientapi.event.render.EntitiesRenderPre;
 import dev.xdark.clientapi.event.render.EntityRender;
@@ -27,7 +28,7 @@ import java.util.Set;
 public class ModelPreviewer implements Bean {
 
     private static final String PREFIX = ".";
-    private EntityArmorStand entity;
+    private FakeEntityArmorStand entity;
     private ModelDisplay modelDisplay;
     private WorldBedrockModel bbModel;
 
@@ -86,7 +87,8 @@ public class ModelPreviewer implements Bean {
 
     private void spawnModel(String path) {
         if (entity != null) {
-            Enginex.getWorld().removeEntity(entity);
+            entity.remove();
+//            Enginex.getWorld().removeEntity(entity);
         }
         if (bbModel != null) {
             WorldContext.remove(bbModel);
@@ -94,7 +96,7 @@ public class ModelPreviewer implements Bean {
 
         MutableV3 pos = Enginex.getGameSettings().getInterpolatedPlayerPos();
 
-        entity = (EntityArmorStand) Enginex.getClientApi().entityProvider().newEntity(EntityProvider.ARMOR_STAND, Enginex.getWorld());
+        entity = Enginex.getClientApi().entityProvider().newFakeArmorStand(Enginex.getWorld());
         entity.setSize(5, 5);
         bbModel = new WorldBedrockModel(path);
         bbModel.setPos(new V3(pos).add(5, 0, 5));
@@ -103,7 +105,7 @@ public class ModelPreviewer implements Bean {
         modelDisplay.setPath(path);
         entity.teleport(pos.getX(), pos.getY(), pos.getZ());
         entity.updateCustomNbt(nbt -> nbt.put("bedrockModel2", path));
-        Enginex.getWorld().spawnEntity(entity);
+//        Enginex.getWorld().spawnEntity(entity);
 
         WorldContext.add(bbModel);
     }

@@ -3,7 +3,6 @@ package dev.matswuuu.simulator.alien.incubator;
 import dev.matswuuu.message.LoggerUtils;
 import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.alien.AlienChannel;
-import dev.matswuuu.simulator.alien.element.LazyVerticalScroll;
 import dev.matswuuu.simulator.alien.egg.GameEgg;
 import dev.matswuuu.simulator.alien.incubator.autogrower.AutoGrowerClaimAllPayload;
 import dev.matswuuu.simulator.alien.incubator.autogrower.AutoGrowerFillEggsPayload;
@@ -11,6 +10,7 @@ import dev.matswuuu.simulator.alien.incubator.autogrower.OpenAutoGrowerMenuPaylo
 import dev.matswuuu.simulator.alien.incubator.autogrower.UpdateAutoGrowerPayload;
 import dev.matswuuu.simulator.element.HasRarityElement;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
+import dev.matswuuu.simulator.element.scroll.LazyVerticalScroll;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.rare.HasRarity;
 import gg.cristalix.enginex.Enginex;
@@ -53,12 +53,9 @@ public class AutoGrowerMenu extends AbstractMenu {
     );
 
     private final Map<String, LazyVerticalScroll> scrolls = new HashMap<>();
-    private LazyVerticalScroll eggScroll;
-    private LazyVerticalScroll alienScroll;
-    private LazyVerticalScroll inventoryScroll;
-    private Text incubatorSlotsText;
-    private Text growingEggsText;
-    private Text aliensText;
+    private final Text incubatorSlotsText;
+    private final Text growingEggsText;
+    private final Text aliensText;
     private Toggle enableToggle;
 
     @Setter
@@ -170,7 +167,7 @@ public class AutoGrowerMenu extends AbstractMenu {
     }
 
     private VerticalLayout eggLayout() {
-        this.eggScroll = new LazyVerticalScroll()
+        LazyVerticalScroll eggScroll = new LazyVerticalScroll()
                 .setElementSize(SLOT_SIZE)
                 .setGrid(EGG_COLUMNS, EGG_ROWS)
                 .setSpacing(8);
@@ -179,7 +176,7 @@ public class AutoGrowerMenu extends AbstractMenu {
     }
 
     private VerticalLayout alienLayout() {
-        this.alienScroll = new LazyVerticalScroll()
+        LazyVerticalScroll alienScroll = new LazyVerticalScroll()
                 .setEmptyText("Здесь будут готовые пришельцы")
                 .setElementSize(SLOT_SIZE)
                 .setGrid(ALIEN_COLUMNS, ALIEN_ROWS)
@@ -237,7 +234,7 @@ public class AutoGrowerMenu extends AbstractMenu {
     }
 
     private VerticalLayout inventoryLayout() {
-        this.inventoryScroll = new LazyVerticalScroll()
+        LazyVerticalScroll inventoryScroll = new LazyVerticalScroll()
                 .setEmptyText("Здесь будут Ваши яйца")
                 .setElementSize(SLOT_SIZE)
                 .setGrid(INVENTORY_COLUMNS, INVENTORY_ROWS)

@@ -1,6 +1,8 @@
 package dev.matswuuu.simulator.alien.visual.donate;
 
 import dev.matswuuu.config.ConfigSupplier;
+import dev.matswuuu.simulator.donate.DonateService;
+import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.visual.VisualObjectService;
 import dev.matswuuu.simulator.world.SimulatorWorldService;
 import dev.matswuuu.wada.WadaAddons;
@@ -17,12 +19,15 @@ public class DonateButtonManager {
     private final Map<UUID, DonateButton> buttons = new HashMap<>();
     private final VisualObjectService visualObjectService;
     private final SimulatorWorldService worldService;
+    private final DonateService donateService;
 
     public DonateButtonManager(VisualObjectService visualObjectService,
                                SimulatorWorldService worldService,
+                               DonateService donateService,
                                ConfigSupplier<DonateButtonConfig> donateButtonConfig) {
         this.visualObjectService = visualObjectService;
         this.worldService = worldService;
+        this.donateService = donateService;
         init(donateButtonConfig.get());
     }
 
@@ -32,8 +37,8 @@ public class DonateButtonManager {
             DonateButton donateButton = new DonateButton(location);
             donateButton.setLocationAndRotation(location);
             donateButton.setPrice(button.getPrice());
-            donateButton.setDiscount(button.getDiscount());
             donateButton.setSize(button.getSize());
+            donateButton.setDiscountProvider(donateService::getDiscount);
             donateButton.setPurchaseStateProvider(simulatorPlayer ->
                     simulatorPlayer.getPurchasedDonate().containsKey(button.getDonateItemKey()));
             donateButton.setOnClick(simulatorPlayer -> {

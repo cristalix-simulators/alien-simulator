@@ -5,7 +5,8 @@ import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.rare.HasRarity;
 import dev.matswuuu.simulator.rare.Rarity;
 import dev.matswuuu.simulator.stat.Stat;
-import dev.matswuuu.simulator.visual.ModelDisplay;
+import dev.matswuuu.simulator.visual.display.Display;
+import dev.matswuuu.simulator.visual.display.model.ModelDisplay;
 import lombok.Data;
 
 import java.util.Objects;
@@ -48,7 +49,7 @@ public class Alien implements IdentifiableGameObject, HasRarity {
     }
 
     @Override
-    public ModelDisplay getModelDisplay() {
+    public Display getDisplay() {
         return modelDisplay;
     }
 

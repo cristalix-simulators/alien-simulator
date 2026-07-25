@@ -1,7 +1,8 @@
 package dev.matswuuu.simulator.alien.ore;
 
 import dev.matswuuu.simulator.game.GameObject;
-import dev.matswuuu.simulator.visual.ItemDisplay;
+import dev.matswuuu.simulator.visual.display.Display;
+import dev.matswuuu.simulator.visual.display.item.ItemDisplay;
 import lombok.Data;
 
 @Data
@@ -11,7 +12,7 @@ public class OrePickaxe implements GameObject {
 
     private String name;
     private String displayName;
-    private ItemDisplay itemDisplay;
+    private ItemDisplay display;
     private int radius;
 
     @Override
@@ -30,8 +31,8 @@ public class OrePickaxe implements GameObject {
     }
 
     @Override
-    public ItemDisplay getItemDisplay() {
-        return itemDisplay;
+    public Display getDisplay() {
+        return display;
     }
 
 }

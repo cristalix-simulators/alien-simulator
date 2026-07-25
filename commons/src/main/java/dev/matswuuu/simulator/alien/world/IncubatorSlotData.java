@@ -1,8 +1,8 @@
 package dev.matswuuu.simulator.alien.world;
 
 import dev.matswuuu.simulator.game.GameObject;
-import dev.matswuuu.simulator.visual.ModelDisplay;
 import dev.matswuuu.simulator.visual.VisualObjectData;
+import dev.matswuuu.simulator.visual.display.model.ModelDisplay;
 import lombok.Data;
 
 import java.util.UUID;

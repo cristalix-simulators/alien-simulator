@@ -10,8 +10,6 @@ public class DonateButtonDefinition {
 
     @Min(1)
     private int price;
-    @Min(0)
-    private double discount;
     @Size(min = 2, max = 2)
     private double[] size;
     @NotBlank

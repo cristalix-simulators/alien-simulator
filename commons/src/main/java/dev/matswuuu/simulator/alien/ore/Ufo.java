@@ -1,7 +1,11 @@
 package dev.matswuuu.simulator.alien.ore;
 
 import dev.matswuuu.simulator.game.GameObject;
+import dev.matswuuu.simulator.visual.display.Display;
+import dev.matswuuu.simulator.visual.display.model.ModelDisplay;
 import lombok.Data;
+
+import java.time.Duration;
 
 @Data
 public class Ufo implements GameObject {
@@ -10,6 +14,10 @@ public class Ufo implements GameObject {
 
     private String name;
     private String displayName;
+    private ModelDisplay modelDisplay;
+    private int bagCapacity;
+    private Duration miningSpeed;
+    private double movementSpeed;
 
     @Override
     public String getName() {
@@ -24,6 +32,11 @@ public class Ufo implements GameObject {
     @Override
     public String getDescription() {
         return "";
+    }
+
+    @Override
+    public Display getDisplay() {
+        return modelDisplay;
     }
 
 }

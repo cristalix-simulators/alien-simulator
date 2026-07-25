@@ -3,7 +3,9 @@ package dev.matswuuu.simulator.alien.visual.donate;
 import dev.matswuuu.simulator.alien.util.VisualUtils;
 import dev.matswuuu.simulator.alien.world.DonateButtonData;
 import dev.matswuuu.simulator.util.MessageUtils;
+import dev.matswuuu.simulator.util.NumberUtils;
 import dev.matswuuu.simulator.visual.VisualObject;
+import dev.xdark.clientapi.entity.Entity;
 import dev.xdark.clientapi.render.font.Font;
 import gg.cristalix.enginex.color.palette.ButtonColor;
 import gg.cristalix.enginex.color.palette.Palette;
@@ -32,7 +34,7 @@ public class DonateButton extends Button implements VisualObject {
         getTextElement()
                 .setFont(Font.MINECRAFT_TEN_V2)
                 .setLineHeight(14)
-                .setScale(0.16 * 2.4)
+                .setScale(0.16 * 2.3)
                 .setPos(new V3(1, 1, -0.02));
     }
 
@@ -80,7 +82,7 @@ public class DonateButton extends Button implements VisualObject {
             int price = visualData.getPrice();
             double discount = visualData.getDiscount();
             setDiscount(discount);
-            setText("КУПИТЬ\n" + VisualUtils.formatPrice(price, discount));
+            setText("КУПИТЬ\n" + NumberUtils.formatPrice(price, discount));
         }
     }
 
