@@ -4,6 +4,7 @@ import dev.matswuuu.simulator.alien.AlienTexture;
 import dev.matswuuu.simulator.alien.alien.Alien;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.player.InventoryMenu;
+import dev.matswuuu.simulator.player.SelectableItemElement;
 import dev.matswuuu.simulator.player.SelectablePage;
 import gg.cristalix.enginex.math.V3;
 
@@ -28,6 +29,11 @@ public class OtherItemsPage extends SelectablePage<GameObject> {
         setSelectionEnabled(false);
         setDeletionEnabled(false);
         setLockEnabled(false);
+    }
+
+    @Override
+    protected SelectableItemElement<GameObject> createElement(GameObject gameObject) {
+        return new SelectableItemElement<>(this, gameObject);
     }
 
     @Override

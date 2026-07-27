@@ -4,6 +4,7 @@ import dev.matswuuu.message.MessageService;
 import dev.matswuuu.message.PayloadListener;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
 import dev.matswuuu.simulator.game.GameObject;
+import dev.matswuuu.simulator.player.SimulatorPlayerInventory;
 import dev.matswuuu.simulator.player.inventory.RequestLoadItemsPayload;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
@@ -30,7 +31,7 @@ public class RequestLoadItemsOtherPayloadListener
         if (!"other".equals(payload.getPageId())) return;
 
         AlienSimulatorPlayer simulatorPlayer = player.getBungeePlayer();
-        List<GameObject> items = simulatorPlayer.getInventory().getItems();
+        List<GameObject> items = simulatorPlayer.getInventory().getItems(SimulatorPlayerInventory.OTHER);
         payload.setCount(items.size());
         payload.setItems(items);
         messageService.send(player, "sim:inv-items-res", payload);

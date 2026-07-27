@@ -33,7 +33,7 @@ public class RequestLoadItemsAlienPayloadListener
         if (!"alien".equals(payload.getPageId())) return;
 
         AlienSimulatorPlayer simulatorPlayer = player.getBungeePlayer();
-        List<Alien> aliens = simulatorPlayer.getInventory().getAliens();
+        List<Alien> aliens = simulatorPlayer.getInventory().getItems(Alien.class);
         List<Alien> send = getPage(aliens, payload.getOffset());
         payload.setCount(aliens.size());
         payload.setItems(send);

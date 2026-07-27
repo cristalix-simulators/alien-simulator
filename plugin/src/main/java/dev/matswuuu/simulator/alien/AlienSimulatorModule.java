@@ -15,7 +15,6 @@ import dev.matswuuu.simulator.alien.egg.GameEgg;
 import dev.matswuuu.simulator.alien.egg.EggHatchingService;
 import dev.matswuuu.simulator.alien.egg.GameEggFactory;
 import dev.matswuuu.simulator.alien.egg.persistent.GameEggDocument;
-import dev.matswuuu.simulator.alien.game.PlayerService;
 import dev.matswuuu.simulator.alien.game.listener.RequestLoadItemsOtherPayloadListener;
 import dev.matswuuu.simulator.alien.incubator.autogrower.AutoGrowerDonateProcessor;
 import dev.matswuuu.simulator.alien.incubator.autogrower.AutoGrowerMenu;
@@ -56,6 +55,7 @@ import dev.matswuuu.simulator.alien.ore.Ufo;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayerFactory;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayerInitializer;
+import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayerService;
 import dev.matswuuu.simulator.alien.shop.ShopMenu;
 import dev.matswuuu.simulator.alien.shop.ShopService;
 import dev.matswuuu.simulator.alien.shop.handler.EggShopHandler;
@@ -71,6 +71,7 @@ import dev.matswuuu.simulator.game.persistent.GameObjectDocument;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.player.SimulatorPlayerFactory;
 import dev.matswuuu.simulator.player.SimulatorPlayerInitializer;
+import dev.matswuuu.simulator.player.SimulatorPlayerService;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.PluginManager;
@@ -80,7 +81,6 @@ import java.util.Set;
 
 public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
 
-    private PlayerService playerService;
     private AlienService alienService;
     private EggHatchingService eggHatchingService;
     private AutoGrowerService autoGrowerService;
@@ -112,6 +112,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
     protected SimulatorPlayerInitializer<?> getPlayerInitializer() {
         return new AlienSimulatorPlayerInitializer(
                 worldService,
+                playerService,
                 resourcePackService,
                 statService,
                 gameObjectService,
@@ -119,11 +120,15 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
                 petService,
                 visualObjectService,
                 configModule.getGameResourceConfig(),
-                playerService,
                 incubatorService,
                 autoGrowerService,
                 oreService
         );
+    }
+
+    @Override
+    protected SimulatorPlayerService<?> getPlayerService() {
+        return new AlienSimulatorPlayerService(configModule.getPlayerConfig());
     }
 
     @Override
@@ -156,14 +161,13 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         gameObjectService.registerFactory(new UfoFactory());
         gameObjectService.registerFactory(new EvoliteFactory());
 
-        this.playerService = new PlayerService(configModule.getPlayerConfig());
         this.alienService = new AlienService(configModule.getAlienConfig());
         Bukkit.getScheduler().runTaskTimer(plugin, () -> alienService.produceResources(), 0, 20);
         this.incubatorService = new IncubatorService(
                 visualObjectService,
                 worldService,
                 gameObjectService,
-                playerService,
+                (AlienSimulatorPlayerService) playerService,
                 configModule.getIncubatorConfig()
         );
         this.eggHatchingService = new EggHatchingService(gameObjectService, incubatorService);
@@ -171,14 +175,14 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         this.autoGrowerService = new AutoGrowerService(worldService, gameObjectService, incubatorService, configModule.getAutoGrowerConfig());
         Bukkit.getScheduler().runTaskTimer(plugin, autoGrowerService::process, 0, 20 * 3);
 
-        this.oreService = new OreService(worldService, gameObjectService, configModule.getOreConfig());
-        this.oreRecyclingService = new OreRecyclingService(visualObjectService, worldService, gameObjectService, configModule.getOreConfig());
+        this.oreService = new OreService(worldService, (AlienSimulatorPlayerService) playerService, gameObjectService, configModule.getOreConfig());
+        this.oreRecyclingService = new OreRecyclingService(visualObjectService, worldService, (AlienSimulatorPlayerService) playerService, gameObjectService, configModule.getOreConfig());
         Bukkit.getScheduler().runTaskTimer(plugin, oreRecyclingService::processRecycling, 0, 20);
 
         this.ufoService = new UfoService(oreService, gameObjectService);
         Bukkit.getScheduler().runTaskTimer(plugin, ufoService::tick, 0, 1);
 
-        EggShopHandler eggShopHandler = new EggShopHandler(playerService);
+        EggShopHandler eggShopHandler = new EggShopHandler((AlienSimulatorPlayerService) playerService);
         OrePickaxeHandler orePickaxeHandler = new OrePickaxeHandler(oreService);
         this.shopService = new ShopService(
                 gameObjectService,
@@ -193,7 +197,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
 
         this.shopMenu = new ShopMenu(shopService, menuService, messageService);
         this.incubatorSlotMenu = new IncubatorSlotMenu(incubatorService, messageService);
-        this.autoGrowerMenu = new AutoGrowerMenu(autoGrowerService, playerService, messageService);
+        this.autoGrowerMenu = new AutoGrowerMenu(autoGrowerService, (AlienSimulatorPlayerService) playerService, messageService);
 
         donateService.registerProcessor(new AutoGrowerDonateProcessor());
         donateService.registerProcessor(new DonatePickaxeDonateProcessor(gameObjectService, oreService));
@@ -221,7 +225,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
     @Override
     protected void registerMessageListeners(MessageService messageService) {
         super.registerMessageListeners(messageService);
-        messageService.registerListener(new DeleteItemsUpdatePayloadAlienListener(playerService));
+        messageService.registerListener(new DeleteItemsUpdatePayloadAlienListener((AlienSimulatorPlayerService) playerService));
         messageService.registerListener(new RequestLoadItemsAlienPayloadListener(messageService));
         messageService.registerListener(new RequestLoadItemsOtherPayloadListener(messageService));
         messageService.registerListener(new InteractIncubatorSlotPayloadListener(incubatorSlotMenu));

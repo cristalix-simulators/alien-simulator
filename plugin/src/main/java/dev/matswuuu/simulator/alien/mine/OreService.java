@@ -7,7 +7,9 @@ import dev.matswuuu.simulator.alien.ore.OrePickaxe;
 import dev.matswuuu.simulator.alien.ore.RawOreItem;
 import dev.matswuuu.simulator.alien.player.AlienPlayerInventory;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
+import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayerService;
 import dev.matswuuu.simulator.game.GameObjectService;
+import dev.matswuuu.simulator.player.SimulatorPlayerInventory;
 import dev.matswuuu.simulator.util.PlayerUtils;
 import dev.matswuuu.simulator.visual.display.item.ItemDisplay;
 import dev.matswuuu.simulator.world.CustomBlockData;
@@ -37,13 +39,16 @@ public class OreService {
     private final Set<WorldOreDefinition> presetOres = new HashSet<>();
     private final Set<UUID> miningZonePlayers = new HashSet<>();
     private final SimulatorWorldService worldService;
+    private final AlienSimulatorPlayerService playerService;
     private final GameObjectService gameObjectService;
     private final ConfigSupplier<OreConfig> oreConfig;
 
     public OreService(SimulatorWorldService worldService,
+                      AlienSimulatorPlayerService playerService,
                       GameObjectService gameObjectService,
                       ConfigSupplier<OreConfig> oreConfig) {
         this.worldService = worldService;
+        this.playerService = playerService;
         this.gameObjectService = gameObjectService;
         this.oreConfig = oreConfig;
         cacheOres();
@@ -213,12 +218,12 @@ public class OreService {
 
     public void mineOre(AlienSimulatorPlayer simulatorPlayer, Set<Ore> ores) {
         for (Ore ore : ores) {
-            AlienPlayerInventory playerInventory = simulatorPlayer.getInventory();
+            SimulatorPlayerInventory playerInventory = simulatorPlayer.getInventory();
             ore.getLoot().forEach((name, amount) -> {
                 RawOreItem rawOreItem = playerInventory.<RawOreItem>getItem(name)
                         .orElseGet(() -> {
                             RawOreItem item = gameObjectService.create(name);
-                            playerInventory.addItem(item);
+                            playerService.addItem(simulatorPlayer, item);
                             return item;
                         });
                 rawOreItem.getAmount().add(amount);

@@ -9,6 +9,7 @@ import dev.matswuuu.simulator.alien.ore.OrePickaxe;
 import dev.matswuuu.simulator.alien.ore.Ufo;
 import dev.matswuuu.simulator.alien.player.persistence.AlienSimulatorPlayerDocument;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
+import dev.matswuuu.simulator.player.SimulatorPlayerInventory;
 import dev.matswuuu.simulator.player.persistence.SimulatorPlayerDocument;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
@@ -25,13 +26,17 @@ public class AlienSimulatorPlayer extends SimulatorPlayer {
     private Map<Integer, IncubatorSlot> incubatorSlots = new HashMap<>();
     private Map<String, AutoGrower> autoGrowers = new HashMap<>();
     private Map<String, Map<Long, Ore>> ores = new Object2ObjectOpenHashMap<>();
-    private AlienPlayerInventory inventory = new AlienPlayerInventory();
     private OrePickaxe pickaxe;
     private OreRecycler oreRecycler = new OreRecycler();
     private ServerUfo ufo;
 
     public AlienSimulatorPlayer(UUID id) {
         super(id);
+    }
+
+    @Override
+    public SimulatorPlayerInventory createInventory() {
+        return new AlienPlayerInventory();
     }
 
     @Override

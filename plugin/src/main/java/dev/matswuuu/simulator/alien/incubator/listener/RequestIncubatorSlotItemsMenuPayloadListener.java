@@ -3,11 +3,14 @@ package dev.matswuuu.simulator.alien.incubator.listener;
 import dev.matswuuu.message.MessageService;
 import dev.matswuuu.message.PayloadListener;
 import dev.matswuuu.simulator.alien.AlienChannel;
+import dev.matswuuu.simulator.alien.alien.Alien;
 import dev.matswuuu.simulator.alien.egg.GameEgg;
 import dev.matswuuu.simulator.alien.incubator.OpenSlotPlaceMenuPayload;
 import dev.matswuuu.simulator.alien.player.AlienPlayerInventory;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
 import dev.matswuuu.simulator.game.GameObject;
+import dev.matswuuu.simulator.player.SimulatorPlayer;
+import dev.matswuuu.simulator.player.SimulatorPlayerInventory;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NonNull;
@@ -62,12 +65,10 @@ public class RequestIncubatorSlotItemsMenuPayloadListener
     }
 
     private List<? extends GameObject> getCategoryItems(AlienSimulatorPlayer simulatorPlayer, String category) {
-        AlienPlayerInventory playerInventory = simulatorPlayer.getInventory();
+        SimulatorPlayerInventory playerInventory = simulatorPlayer.getInventory();
         return switch (category) {
-            case EGG_CATEGORY -> playerInventory.getItems().stream()
-                    .filter(GameEgg.class::isInstance)
-                    .toList();
-            case ALIEN_CATEGORY -> playerInventory.getAliens();
+            case EGG_CATEGORY -> playerInventory.getItems(GameEgg.class);
+            case ALIEN_CATEGORY -> playerInventory.getItems(Alien.class);
             default -> Collections.emptyList();
         };
     }

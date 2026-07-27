@@ -1,15 +1,15 @@
 package dev.matswuuu.simulator.alien.shop.handler;
 
 import dev.matswuuu.simulator.alien.egg.GameEgg;
-import dev.matswuuu.simulator.alien.game.PlayerService;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
+import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayerService;
 import dev.matswuuu.simulator.alien.shop.ShopProduct;
 
 public class EggShopHandler implements ShopHandler {
 
-    private final PlayerService playerService;
+    private final AlienSimulatorPlayerService playerService;
 
-    public EggShopHandler(PlayerService playerService) {
+    public EggShopHandler(AlienSimulatorPlayerService playerService) {
         this.playerService = playerService;
     }
 

@@ -63,6 +63,13 @@ public class GameEgg implements IdentifiableGameObject, HasRarity {
     }
 
     @Override
+    public List<String> getExtraDescription() {
+        List<String> extraDescription = new ArrayList<>();
+        extraDescription.addAll(HasRarity.super.getExtraDescription());
+        return extraDescription;
+    }
+
+    @Override
     public Display getDisplay() {
         return modelDisplay;
     }

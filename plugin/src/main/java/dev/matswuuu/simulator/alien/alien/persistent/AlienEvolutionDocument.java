@@ -15,7 +15,7 @@ public class AlienEvolutionDocument {
 
     private UUID id;
     private String name;
-    private Set<StatDocument> stats;
+    private Set<StatDocument<?>> stats;
 
     public static AlienEvolutionDocument from(AlienEvolution evolution) {
         AlienEvolutionDocument document = new AlienEvolutionDocument();

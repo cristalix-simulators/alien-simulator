@@ -26,7 +26,7 @@ String getValue(String key) {
 }
 
 static String getFileSize(File file) {
-    def format = new DecimalFormat("##.#")
+    def format = new DecimalFormat("##.##")
     def mb = file.length() / 1024 / 1024
     return "${format.format(mb)} MB"
 }

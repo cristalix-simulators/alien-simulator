@@ -14,6 +14,8 @@ import dev.matswuuu.simulator.alien.ore.Evolite;
 import dev.matswuuu.simulator.alien.ore.OrePickaxe;
 import dev.matswuuu.simulator.alien.ore.RawOreItem;
 import dev.matswuuu.simulator.alien.ore.Ufo;
+import dev.matswuuu.simulator.alien.visual.donate.DonateButton;
+import dev.matswuuu.simulator.alien.world.*;
 import dev.matswuuu.simulator.database.MongoModule;
 import dev.matswuuu.simulator.jackson.ObjectMapperModule;
 import dev.matswuuu.simulator.wada.WadaModule;
@@ -27,6 +29,12 @@ public class AlienSimulatorPlugin extends SimulatorPlugin {
         ObjectMapperModule objectMapperModule = registerModule(new ObjectMapperModule())
                 .configure(builder -> {
                     builder.registerSubtypes(
+                            new NamedType(DonateButtonData.class, DonateButtonData.TYPE),
+                            new NamedType(WorldTextData.class, WorldTextData.TYPE),
+                            new NamedType(TutorialButtonData.class, TutorialButtonData.TYPE),
+                            new NamedType(IncubatorSlotData.class, IncubatorSlotData.TYPE),
+                            new NamedType(OreRecyclerBarData.class, OreRecyclerBarData.TYPE),
+
                             new NamedType(GameEgg.class, GameEgg.TYPE),
                             new NamedType(Alien.class, Alien.TYPE),
                             new NamedType(Ore.class, Ore.TYPE),

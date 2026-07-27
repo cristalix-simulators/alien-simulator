@@ -31,8 +31,10 @@ import dev.matswuuu.simulator.game.resource.GameResource;
 import dev.matswuuu.simulator.lootbox.*;
 import dev.matswuuu.simulator.pet.Pet;
 import dev.matswuuu.simulator.pet.PetPage;
+import dev.matswuuu.simulator.pet.PetService;
 import dev.matswuuu.simulator.player.InventoryMenu;
 import dev.matswuuu.simulator.player.InventoryMenuManager;
+import dev.matswuuu.simulator.player.SettingsPage;
 import dev.matswuuu.simulator.player.hud.MainHud;
 import dev.matswuuu.simulator.player.hud.ValueElement;
 import dev.matswuuu.simulator.player.notification.NotificationHistoryPage;
@@ -78,6 +80,7 @@ public class AlienSimulatorMod extends SimulatorMod {
     @Override
     protected void registerBeans() {
         super.registerBeans();
+        registerBean(new PetService());
         registerBean(new ModelPreviewer());
         registerBean(new ShopMenuManager());
         DonateButtonManager donateButtonManager = registerBean(new DonateButtonManager());
@@ -124,6 +127,7 @@ public class AlienSimulatorMod extends SimulatorMod {
         inventoryMenu.addPage(new AuraPage(inventoryMenu));
         inventoryMenu.addPage(new OtherItemsPage(inventoryMenu));
         inventoryMenu.addPage(new NotificationHistoryPage(inventoryMenu));
+        inventoryMenu.addPage(new SettingsPage(inventoryMenu));
 
         HudService hudService = getBean(HudService.class);
         MainHud mainHud = hudService.getMainHud()
@@ -141,51 +145,6 @@ public class AlienSimulatorMod extends SimulatorMod {
         hudService.registerHudUpdater("ethereum", String.class, data -> mainHud.updateText("ethereum", data));
         hudService.registerHudUpdater("money", String.class, data -> mainHud.updateText("money", data));
         hudService.registerHudUpdater("rebirth", int.class, data -> mainHud.updateText("rebirth", String.valueOf(data)));
-
-        Enginex.registerEvent(ChatSend.class, event -> {
-            if (!event.getMessage().equals("1")) return;
-
-//            val amounts = Arrays.asList(1, 3, 5);
-//            val speeds = Arrays.asList(RollSpeed.DEFAULT, RollSpeed.FAST);
-//
-//            val rarityColors = new TreeMap<Double, Color>();
-//            rarityColors.put(0.6, null);
-//            rarityColors.put(0.4, Palette.GREEN_LIGHT);
-//            rarityColors.put(0.25, Palette.BLUE);
-//            rarityColors.put(0.1, Palette.PURPLE_LIGHT);
-//            rarityColors.put(0.0, Palette.YELLOW_LIGHT);
-//
-//            LootBoxSettings settings = new LootBoxSettings()
-//                    .setTitle("Лутбокс с косметикой")
-//                    .setRollSpeeds(new HashSet<>(speeds))
-//                    .setAmounts(new HashSet<>(amounts))
-//                    .setCurrencyEmoji("\uE03D")
-//                    .setRarityColorProvider((Function<RewardElement, Color>) lootBoxReward ->
-//                            rarityColors.floorEntry(lootBoxReward.getProbability()).getValue());
-//
-//            Map<Integer, Double> priceMap = new HashMap<>();
-//            priceMap.put(1, 10d);
-//            priceMap.put(3, 30d);
-//            priceMap.put(5, 50d);
-//
-//            val rewards = new HashSet<LootBoxReward>();
-//            for (int i = 0; i < 35; i++) {
-//                rewards.add(new RewardElement(String.valueOf(i), i / 100d));
-//            }
-
-//            val data = new LootBoxData()
-//                    .setAvailableAmounts(new HashSet<>(amounts))
-//                    .setAvailableSpeeds(new HashSet<>(speeds))
-//                    .setPriceMap(priceMap)
-//                    .setBalance(0)
-//                    .setDiscount(0)
-//                    .setRewards(rewards)
-//                    .setRewardsCount(rewards.size());
-//
-//            LootBoxMenu menu = new AuraLootBoxMenu(settings, data);
-//            menu.open();
-        });
-
     }
 
 }

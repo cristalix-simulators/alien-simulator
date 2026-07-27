@@ -3,13 +3,13 @@ package dev.matswuuu.simulator.alien.incubator.autogrower;
 import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.alien.AlienChannel;
 import dev.matswuuu.simulator.alien.alien.Alien;
-import dev.matswuuu.simulator.alien.alien.AlienService;
 import dev.matswuuu.simulator.alien.egg.GameEgg;
-import dev.matswuuu.simulator.alien.game.PlayerService;
 import dev.matswuuu.simulator.alien.player.AlienPlayerInventory;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
+import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayerService;
 import dev.matswuuu.simulator.alien.util.LazyLoadingUtils;
 import dev.matswuuu.simulator.game.GameObject;
+import dev.matswuuu.simulator.player.SimulatorPlayerInventory;
 import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
@@ -17,19 +17,17 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 public class AutoGrowerMenu {
 
     private static final int PAGE_SIZE = 50;
     private final AutoGrowerService autoGrowerService;
-    private final PlayerService playerService;
+    private final AlienSimulatorPlayerService playerService;
     private final MessageService messageService;
 
     public AutoGrowerMenu(AutoGrowerService autoGrowerService,
-                          PlayerService playerService,
+                          AlienSimulatorPlayerService playerService,
                           MessageService messageService) {
         this.autoGrowerService = autoGrowerService;
         this.playerService = playerService;
@@ -130,11 +128,11 @@ public class AutoGrowerMenu {
             return;
         }
 
-        AlienPlayerInventory inventory = simulatorPlayer.getInventory();
+        SimulatorPlayerInventory inventory = simulatorPlayer.getInventory();
         List<GameEgg> eggs = new ArrayList<>(inventory.getItems(GameEgg.class));
         List<GameEgg> eggsToMove = LazyLoadingUtils.getBatch(eggs, availableSlots, 0);
         for (GameEgg egg : eggsToMove) {
-            inventory.removeItem(egg);
+            playerService.removeItem(simulatorPlayer, egg);
             autoGrower.getInputEggs().add(egg);
         }
 
@@ -147,7 +145,7 @@ public class AutoGrowerMenu {
         AutoGrower autoGrower = simulatorPlayer.getAutoGrower(worldId)
                 .orElseThrow(() -> new IllegalStateException("No auto grower found for %s".formatted(worldId)));
 
-        autoGrower.getOutputAliens().removeIf(alien -> playerService.addAlien(simulatorPlayer, alien));
+        autoGrower.getOutputAliens().removeIf(alien -> playerService.addItem(simulatorPlayer, alien));
         updateAutoGrower(simulatorPlayer, autoGrower);
     }
 
@@ -157,7 +155,7 @@ public class AutoGrowerMenu {
         AutoGrower autoGrower = simulatorPlayer.getAutoGrower(worldId)
                 .orElseThrow(() -> new IllegalStateException("No auto grower found for %s".formatted(worldId)));
 
-        AlienPlayerInventory inventory = simulatorPlayer.getInventory();
+        SimulatorPlayerInventory inventory = simulatorPlayer.getInventory();
         autoGrowerService.enableAutoGrower(simulatorPlayer, autoGrower, payload.isEnabled());
 
         List<UUID> addInputEggs = payload.getAddInputsEggs() == null
@@ -168,7 +166,7 @@ public class AutoGrowerMenu {
             }
 
             inventory.<GameEgg>getItem(eggId).ifPresent(egg -> {
-                inventory.removeItem(egg);
+                playerService.removeItem(simulatorPlayer, egg);
                 autoGrower.getInputEggs().add(egg);
             });
         }

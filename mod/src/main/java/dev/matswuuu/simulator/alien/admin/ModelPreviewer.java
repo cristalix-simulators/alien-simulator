@@ -88,7 +88,6 @@ public class ModelPreviewer implements Bean {
     private void spawnModel(String path) {
         if (entity != null) {
             entity.remove();
-//            Enginex.getWorld().removeEntity(entity);
         }
         if (bbModel != null) {
             WorldContext.remove(bbModel);
@@ -105,7 +104,7 @@ public class ModelPreviewer implements Bean {
         modelDisplay.setPath(path);
         entity.teleport(pos.getX(), pos.getY(), pos.getZ());
         entity.updateCustomNbt(nbt -> nbt.put("bedrockModel2", path));
-//        Enginex.getWorld().spawnEntity(entity);
+        entity.spawn();
 
         WorldContext.add(bbModel);
     }

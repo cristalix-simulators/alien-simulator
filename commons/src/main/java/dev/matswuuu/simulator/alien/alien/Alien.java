@@ -4,17 +4,16 @@ import dev.matswuuu.simulator.game.IdentifiableGameObject;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.rare.HasRarity;
 import dev.matswuuu.simulator.rare.Rarity;
+import dev.matswuuu.simulator.stat.HasStats;
 import dev.matswuuu.simulator.stat.Stat;
 import dev.matswuuu.simulator.visual.display.Display;
 import dev.matswuuu.simulator.visual.display.model.ModelDisplay;
 import lombok.Data;
 
-import java.util.Objects;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 
 @Data
-public class Alien implements IdentifiableGameObject, HasRarity {
+public class Alien implements IdentifiableGameObject, HasRarity, HasStats {
 
     public static final String TYPE = "alien";
 
@@ -46,6 +45,14 @@ public class Alien implements IdentifiableGameObject, HasRarity {
     @Override
     public String getDescription() {
         return "";
+    }
+
+    @Override
+    public List<String> getExtraDescription() {
+        List<String> extraDescription = new ArrayList<>();
+        extraDescription.addAll(HasRarity.super.getExtraDescription());
+        extraDescription.addAll(getDisplayStats());
+        return extraDescription;
     }
 
     @Override

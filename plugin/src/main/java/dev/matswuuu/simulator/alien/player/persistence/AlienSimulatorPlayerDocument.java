@@ -33,8 +33,6 @@ public class AlienSimulatorPlayerDocument extends SimulatorPlayerDocument<AlienS
 
     private List<IncubatorSlotDocument> incubatorSlots = new ArrayList<>();
     private List<AutoGrowerDocument> autoGrowers = new ArrayList<>();
-    private List<AlienDocument> aliens = new ArrayList<>();
-    private List<GameObjectDocument<GameObject>> items = new ArrayList<>();
     private List<OreDocument> ores = new ArrayList<>();
     private OrePickaxeDocument pickaxe;
     private UfoDocument ufo;
@@ -52,14 +50,6 @@ public class AlienSimulatorPlayerDocument extends SimulatorPlayerDocument<AlienS
                 .toList());
         setAutoGrowers(player.getAutoGrowers().values().stream()
                 .map(AutoGrowerDocument::from)
-                .toList());
-
-        AlienPlayerInventory playerInventory = player.getInventory();
-        setAliens(playerInventory.getAliens().stream()
-                .map(GameObjectDocument::<Alien, AlienDocument>from)
-                .toList());
-        setItems(playerInventory.getItems().stream()
-                .map(GameObjectDocument::<GameObject, GameObjectDocument<GameObject>>from)
                 .toList());
         setOres(player.getOres().stream()
                 .map(GameObjectDocument::<Ore, OreDocument>from)
@@ -81,13 +71,6 @@ public class AlienSimulatorPlayerDocument extends SimulatorPlayerDocument<AlienS
         player.setAutoGrowers(getAutoGrowers().stream()
                 .map(AutoGrowerDocument::to)
                 .collect(Collectors.toMap(AutoGrower::getWorldId, autoGrower -> autoGrower)));
-        AlienPlayerInventory playerInventory = player.getInventory();
-        playerInventory.setAliens(getAliens().stream()
-                .map(AlienDocument::to)
-                .collect(Collectors.toList()));
-        playerInventory.setItems(getItems().stream()
-                .map(GameObjectDocument::to)
-                .collect(Collectors.toList()));
 
         Map<String, Map<Long, Ore>> oresMap = new Object2ObjectOpenHashMap<>();
         for (OreDocument doc : getOres()) {

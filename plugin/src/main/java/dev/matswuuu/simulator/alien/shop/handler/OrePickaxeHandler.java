@@ -1,7 +1,5 @@
 package dev.matswuuu.simulator.alien.shop.handler;
 
-import dev.matswuuu.simulator.alien.egg.GameEgg;
-import dev.matswuuu.simulator.alien.game.PlayerService;
 import dev.matswuuu.simulator.alien.mine.OreService;
 import dev.matswuuu.simulator.alien.ore.OrePickaxe;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;

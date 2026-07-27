@@ -4,14 +4,14 @@ import com.google.common.collect.HashBasedTable;
 import com.google.common.collect.Table;
 import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.simulator.alien.alien.Alien;
-import dev.matswuuu.simulator.alien.alien.AlienService;
-import dev.matswuuu.simulator.alien.egg.EggHatchingService;
 import dev.matswuuu.simulator.alien.egg.GameEgg;
-import dev.matswuuu.simulator.alien.game.PlayerService;
 import dev.matswuuu.simulator.alien.incubator.config.IncubatorConfig;
 import dev.matswuuu.simulator.alien.incubator.config.IncubatorSlotDefinition;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
+import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayerService;
 import dev.matswuuu.simulator.game.GameObjectService;
+import dev.matswuuu.simulator.player.SimulatorPlayer;
+import dev.matswuuu.simulator.player.SimulatorPlayerService;
 import dev.matswuuu.simulator.util.TableUtils;
 import dev.matswuuu.simulator.visual.VisualObjectService;
 import dev.matswuuu.simulator.world.SimulatorWorld;
@@ -21,7 +21,6 @@ import dev.matswuuu.world.WorldPoint;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.ArrayUtils;
 import org.bukkit.Location;
-import ru.cristalix.core.model.BedrockModelParameters;
 
 import java.util.*;
 
@@ -32,13 +31,13 @@ public class IncubatorService {
     private final VisualObjectService visualObjectService;
     private final SimulatorWorldService worldService;
     private final GameObjectService gameObjectService;
-    private final PlayerService playerService;
+    private final AlienSimulatorPlayerService playerService;
     private final ConfigSupplier<IncubatorConfig> incubatorConfig;
 
     public IncubatorService(VisualObjectService visualObjectService,
                             SimulatorWorldService worldService,
                             GameObjectService gameObjectService,
-                            PlayerService playerService,
+                            AlienSimulatorPlayerService playerService,
                             ConfigSupplier<IncubatorConfig> incubatorSlotConfig) {
         this.visualObjectService = visualObjectService;
         this.worldService = worldService;
@@ -164,7 +163,7 @@ public class IncubatorService {
             throw new IllegalStateException("Slot is already occupied");
         }
 
-        simulatorPlayer.getInventory().removeItem(egg);
+        playerService.removeItem(simulatorPlayer, egg);
         incubatorSlot.placeGrowingEgg(egg);
         initializeSlots(simulatorPlayer, Set.of(incubatorSlot));
         log.info("Placed egg in incubator slot. playerId={}, incubatorSlot={}, eggId={}",
@@ -178,7 +177,7 @@ public class IncubatorService {
             throw new IllegalStateException("Slot is already occupied");
         }
 
-        simulatorPlayer.getInventory().removeItem(alien);
+        playerService.removeItem(simulatorPlayer, alien);
         incubatorSlot.setAlien(alien);
         initializeSlots(simulatorPlayer, Set.of(incubatorSlot));
         log.info("Placed alien in incubator slot. playerId={}, incubatorSlot={}, alienId={}",
@@ -198,7 +197,7 @@ public class IncubatorService {
 
         Alien alien = incubatorSlot.getAlien();
         if (alien != null) {
-            if (playerService.addAlien(simulatorPlayer, alien)) {
+            if (playerService.addItem(simulatorPlayer, alien)) {
                 incubatorSlot.setAlien(null);
                 initializeSlots(simulatorPlayer, Set.of(incubatorSlot));
             }

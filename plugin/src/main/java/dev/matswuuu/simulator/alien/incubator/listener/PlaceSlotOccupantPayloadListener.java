@@ -11,6 +11,7 @@ import dev.matswuuu.simulator.alien.incubator.PlaceSlotOccupantPayload;
 import dev.matswuuu.simulator.alien.player.AlienPlayerInventory;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
 import dev.matswuuu.simulator.game.GameObject;
+import dev.matswuuu.simulator.player.SimulatorPlayerInventory;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NonNull;
@@ -35,14 +36,14 @@ public class PlaceSlotOccupantPayloadListener
     @Override
     public void onMessage(@NotNull Player player, @NonNull PlaceSlotOccupantPayload payload) {
         AlienSimulatorPlayer simulatorPlayer = player.getBungeePlayer();
-        AlienPlayerInventory playerInventory = simulatorPlayer.getInventory();
+        SimulatorPlayerInventory playerInventory = simulatorPlayer.getInventory();
         IncubatorSlot incubatorSlot = simulatorPlayer.getIncubatorSlot(payload.getSlotId())
                 .orElseThrow(() -> new IllegalStateException("Incubator slot not found"));
         UUID objectId = payload.getObjectId();
 
         playerInventory.getItem(objectId)
                 .ifPresent(egg -> incubatorService.placeEgg(simulatorPlayer, (GameEgg) egg, incubatorSlot));
-        playerInventory.getAlien(objectId)
+        playerInventory.<Alien>getItem(objectId)
                 .ifPresent(alien -> incubatorService.placeAlien(simulatorPlayer, alien, incubatorSlot));
     }
 

@@ -9,9 +9,11 @@ import dev.matswuuu.simulator.alien.ore.Evolite;
 import dev.matswuuu.simulator.alien.ore.RawOreItem;
 import dev.matswuuu.simulator.alien.player.AlienPlayerInventory;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
+import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayerService;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.GameObjectService;
 import dev.matswuuu.simulator.number.BigNumber;
+import dev.matswuuu.simulator.player.SimulatorPlayerInventory;
 import dev.matswuuu.simulator.util.MessageUtils;
 import dev.matswuuu.simulator.visual.VisualObjectService;
 import dev.matswuuu.simulator.world.SimulatorWorldService;
@@ -31,15 +33,18 @@ public class OreRecyclingService {
     private final Set<UUID> afkZonePlayers = new HashSet<>();
     private final VisualObjectService visualObjectService;
     private final SimulatorWorldService worldService;
+    private final AlienSimulatorPlayerService playerService;
     private final GameObjectService gameObjectService;
     private final ConfigSupplier<OreConfig> oreConfig;
 
     public OreRecyclingService(VisualObjectService visualObjectService,
                                SimulatorWorldService worldService,
+                               AlienSimulatorPlayerService playerService,
                                GameObjectService gameObjectService,
                                ConfigSupplier<OreConfig> oreConfig) {
         this.visualObjectService = visualObjectService;
         this.worldService = worldService;
+        this.playerService = playerService;
         this.gameObjectService = gameObjectService;
         this.oreConfig = oreConfig;
         init(oreConfig.get());
@@ -85,7 +90,7 @@ public class OreRecyclingService {
 
         if (now < recycler.getNextRecycleTime()) return false;
 
-        AlienPlayerInventory playerInventory = simulatorPlayer.getInventory();
+        SimulatorPlayerInventory playerInventory = simulatorPlayer.getInventory();
         Map.Entry<String, RawOreItem> first = recycler.getInputItems().entrySet().iterator().next();
         String inputItemName = first.getKey();
 
@@ -102,7 +107,7 @@ public class OreRecyclingService {
         } else {
             Evolite evolite = gameObjectService.create(outputItemName);
             evolite.setAmount(oreRecyclerRecipe.getOutputItemCount().copy());
-            playerInventory.addItem(evolite);
+            playerService.addItem(simulatorPlayer, evolite);
         }
 
         log.info("Ore recycled. playerId={}, input={}, output={}",
@@ -135,13 +140,13 @@ public class OreRecyclingService {
     }
 
     public void addInputOres(AlienSimulatorPlayer simulatorPlayer) {
-        AlienPlayerInventory playerInventory = simulatorPlayer.getInventory();
+        SimulatorPlayerInventory playerInventory = simulatorPlayer.getInventory();
         OreRecycler recycler = simulatorPlayer.getOreRecycler();
         List<RawOreItem> ores = playerInventory.getItems(RawOreItem.class);
 
         for (RawOreItem rawOreItem : ores) {
             recycler.addInputOre(rawOreItem);
-            playerInventory.removeItem(rawOreItem);
+            playerService.removeItem(simulatorPlayer, rawOreItem);
             log.info("Player added ore to recycler. playerId={}, ore={}, amount={}",
                     simulatorPlayer.getId(), rawOreItem.getName(), rawOreItem.getAmount());
         }

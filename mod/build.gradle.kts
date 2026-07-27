@@ -20,6 +20,7 @@ bundle {
     mainClass = "dev.matswuuu.simulator.alien.AlienSimulatorMod"
     author = "matswuuu"
     asyncModLoad = true
+    obfuscate = true
     modVersion = version.toString()
 }
 
@@ -53,8 +54,8 @@ afterEvaluate {
         printmapping(project.layout.buildDirectory.file("mapping.txt").get().asFile)
         printconfiguration(project.layout.buildDirectory.file("proguard-configuration.txt").get().asFile)
 
-//        Remove validation annotations from commons classes bundled into the mod.
-//        The client does not need jakarta classes, and annotation attributes are the only expected usages.
+        // Remove validation annotations from commons classes bundled into the mod.
+        // The client does not need jakarta classes, and annotation attributes are the only expected usages.
         dontwarn("jakarta.**")
         dontnote("jakarta.**")
         doFirst {
@@ -62,8 +63,17 @@ afterEvaluate {
             keepattributes("!AnnotationDefault,!RuntimeVisibleAnnotations,!RuntimeInvisibleAnnotations,!RuntimeVisibleParameterAnnotations,!RuntimeInvisibleParameterAnnotations,*")
         }
 
-//        Keep all lambdas (Therefore all fields will be kept too)
-//        Fixes "throw null"
+        // Keep field names
+        keepclassmembernames(
+            """
+            class ** {
+                <fields>;
+            }
+            """.trimIndent()
+        )
+
+        // Keep all lambdas (Therefore all fields will be kept too)
+        // Fixes "throw null"
         keepclassmembers("""
             class * {
                 synthetic <methods>;
