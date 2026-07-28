@@ -10,6 +10,7 @@ import dev.matswuuu.simulator.element.CompoundDisplay;
 import dev.matswuuu.simulator.element.confirmation.ConfirmEvent;
 import dev.matswuuu.simulator.element.confirmation.ConfirmationElement;
 import dev.matswuuu.simulator.element.confirmation.ConfirmationModal;
+import dev.matswuuu.simulator.element.donate.DonateModal;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.element.tooltip.Tooltip;
 import dev.matswuuu.simulator.random.IntRange;
@@ -44,6 +45,8 @@ public class IncubatorEggInfoMenu extends AbstractMenu {
 
     private static final double X = 500;
 
+    private final DonateModal donateModal;
+
     private CompoundDisplay display;
     private Text nameText;
     private Text descriptionText;
@@ -53,14 +56,16 @@ public class IncubatorEggInfoMenu extends AbstractMenu {
     private Text statsTitleText;
     private VerticalLayout statsLayout;
     private Flex evolutionLayout;
-    private ConfirmationElement skipElement;
     private Button skipGrowButton;
 
     private GameEgg egg;
+    private long startTime;
     private int slotId;
     private double discount;
 
     public IncubatorEggInfoMenu() {
+        this.donateModal = new DonateModal();
+
         HorizontalLayout topLayout = topLayout();
         CarvedRectangle descriptionBlock = descriptionBlock(X);
         Container growProgressBlock = growProgressBlock(X);
@@ -76,19 +81,15 @@ public class IncubatorEggInfoMenu extends AbstractMenu {
 
         getRootElement()
                 .addChild(layout);
+        addModals(donateModal);
     }
 
     private VerticalLayout block(double x,
                                  String title,
                                  AbstractElement<?> element) {
-        Text titleText = new Text(title)
-                .setId("title_text");
-        Rectangle line = new Rectangle()
-                .setColor(Palette.GRAY_62)
-                .setSize(new V3(x, 2));
         return new VerticalLayout()
                 .setSpacing(8)
-                .addChild(titleText, line, element);
+                .addChild(getTitleElement(title, x), element);
     }
 
     private HorizontalLayout topLayout() {
@@ -122,11 +123,10 @@ public class IncubatorEggInfoMenu extends AbstractMenu {
         this.growBar = new ProgressBar()
                 .setSize(new V3(x, 24))
                 .setOriginAndAlign(Relative.BOTTOM_LEFT);
-        growBar.setProgressInstant(0.2);
         growBar.registerEvent(PreTickEvent.class, event -> {
             if (egg == null) return;
 
-            double growProgress = egg.getGrowProgress();
+            double growProgress = egg.getGrowProgress(startTime);
             if (growProgress == 1) {
                 close();
                 return;
@@ -135,12 +135,12 @@ public class IncubatorEggInfoMenu extends AbstractMenu {
             growBar.setProgressInstant(growProgress);
             growProgressText.setValue((int) (growProgress * 100) + "%");
 
-            long secondsLeft = (egg.getGrowEndTime() - System.currentTimeMillis()) / 1000;
+            long secondsLeft = (egg.getGrowEndTime(startTime) - System.currentTimeMillis()) / 1000;
             growBar.setText(secondsLeft <= 0 ? "" : Enginex.formatSeconds((int) secondsLeft));
 
-            String skipPrice = NumberUtils.formatPrice(egg.getCurrentSkipGrowPrice(), discount);
-            skipGrowButton.setText(String.format("Ускорить за %s", skipPrice));
-            skipElement.setMessage(String.format("Вы уверены, что хотите моментально улучшить яйцо за %s?", skipPrice));
+            int skipPrice = egg.getCurrentSkipGrowPrice(startTime);
+            skipGrowButton.setText(String.format("Ускорить за %s", NumberUtils.formatPrice(skipPrice, discount)));
+            donateModal.setData(donateModal.getDisplayName(), skipPrice, donateModal.getDiscount(), donateModal.getPlayerBalance());
         });
         return new Container()
                 .setSize(new V3(x, 16 + 8 + 24))
@@ -181,18 +181,14 @@ public class IncubatorEggInfoMenu extends AbstractMenu {
                 .setSize(buttonSize);
         removeButton.registerEvent(ButtonLeftActionEvent.class, event -> removeModal.open());
 
-
-        this.skipElement = new ConfirmationElement();
-        skipElement.registerEvent(ConfirmEvent.class, event -> {
-            MessageService.get().sendJson(AlienChannel.SKIP_EGG_GROWING, new SkipEggGrowingPayload(slotId));
-            close();
-        });
-        ConfirmationModal skipModal = new ConfirmationModal(skipElement);
-        addModal(skipModal);
         this.skipGrowButton = new Button()
                 .setButtonColor(ButtonColor.PURPLE)
                 .setSize(buttonSize);
-        skipGrowButton.registerEvent(ButtonLeftActionEvent.class, event -> skipModal.open());
+        skipGrowButton.registerEvent(ButtonLeftActionEvent.class, event -> {
+            donateModal.setOnSuccessPurchase(this::close);
+            donateModal.load("skip-egg-grow");
+            donateModal.open();
+        });
 
         return new HorizontalLayout()
                 .setSpacing(10)
@@ -201,6 +197,7 @@ public class IncubatorEggInfoMenu extends AbstractMenu {
 
     public void setEgg(String slotDisplayName, int slotId, double discount, GameEgg egg) {
         this.egg = egg;
+        this.startTime = System.currentTimeMillis();
         this.slotId = slotId;
         this.discount = discount;
 

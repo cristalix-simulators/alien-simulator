@@ -137,15 +137,11 @@ public class AutoGrowerMenu extends AbstractMenu {
     }
 
     private VerticalLayout block(double x, String title, AbstractElement<?> element) {
-        Text titleText = new Text(title);
-        Rectangle line = new Rectangle()
-                .setColor(Palette.GRAY_62)
-                .setSize(new V3(x, 2));
         return new VerticalLayout()
                 .setInset(14)
                 .setSpacing(8)
                 .setColor(AbstractMenu.BACKGROUND_COLOR)
-                .addChild(titleText, line, element);
+                .addChild(getTitleElement(title, x), element);
     }
 
     private Text statisticsValueText() {

@@ -83,20 +83,32 @@ public class GameEgg implements IdentifiableGameObject, HasRarity {
         return System.currentTimeMillis() - growMillis;
     }
 
+    public long getGrowEndTime(long startTime) {
+        return startTime + getGrowDuration().toMillis();
+    }
+
     public long getGrowEndTime() {
         return getGrowStartTime() + getGrowDuration().toMillis();
     }
 
-    public double getGrowProgress() {
-        return getGrowProgress(getGrowStartTime(), getGrowEndTime());
+    public double getGrowProgress(long startTime) {
+        return getGrowProgress(startTime, getGrowEndTime(startTime));
     }
 
-    public int getCurrentSkipGrowPrice() {
+    public double getGrowProgress() {
+        return getGrowProgress(getGrowStartTime());
+    }
+
+    public int getCurrentSkipGrowPrice(long startTime) {
         IntRange skipGrowPrice = getSkipGrowPrice();
         int min = skipGrowPrice.getMin();
         int max = skipGrowPrice.getMax();
-        int price = (int) Math.round(max - (max - min) * getGrowProgress());
+        int price = (int) Math.round(max - (max - min) * getGrowProgress(startTime));
         return skipGrowPrice.normalize(price);
+    }
+
+    public int getCurrentSkipGrowPrice() {
+        return getCurrentSkipGrowPrice(getGrowStartTime());
     }
 
 }

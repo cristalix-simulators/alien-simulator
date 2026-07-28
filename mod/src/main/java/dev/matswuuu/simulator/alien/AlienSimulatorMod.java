@@ -36,9 +36,11 @@ import dev.matswuuu.simulator.player.InventoryMenu;
 import dev.matswuuu.simulator.player.InventoryMenuManager;
 import dev.matswuuu.simulator.player.SettingsPage;
 import dev.matswuuu.simulator.player.hud.MainHud;
+import dev.matswuuu.simulator.player.hud.TopHud;
 import dev.matswuuu.simulator.player.hud.ValueElement;
 import dev.matswuuu.simulator.player.notification.NotificationHistoryPage;
 import dev.matswuuu.simulator.visual.VisualObjectService;
+import dev.matswuuu.simulator.visual.display.model.ModelDisplay;
 import dev.matswuuu.simulator.world.TeleportWorldMenu;
 import dev.matswuuu.simulator.world.WorldData;
 import dev.xdark.clientapi.event.Event;
@@ -54,7 +56,10 @@ import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.color.Color;
 import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.Image;
+import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.carved.CarvedRectangle;
+import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
+import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 import gg.cristalix.enginex.element.model.type.UIBedrockModel;
 import gg.cristalix.enginex.element.model.type.WorldBedrockModel;
 import gg.cristalix.enginex.math.Relative;
@@ -136,15 +141,17 @@ public class AlienSimulatorMod extends SimulatorMod {
                 .addValueElement(0, new ValueElement("ethereum", "\uE1CF", "Эфириум"))
                 .addValueElement(0, new ValueElement("rebirth", "\uE0CE", "Перерождения"))
                 .addValueElement(1, new ValueElement("money", "\uE108", "Деньги"));
-        hudService.getTopHud()
+        TopHud topHud = hudService.getTopHud()
                 .addValueElements(
-                        new ValueElement("played_time", "\uE0C3", "Время, проведенное в игре", true),
+                        new ValueElement("playtime", "\uE0C3", "Время, проведенное в игре", true),
                         new ValueElement("top", "\uE120", "Ваше место в топе", true)
                 );
 
         hudService.registerHudUpdater("ethereum", String.class, data -> mainHud.updateText("ethereum", data));
         hudService.registerHudUpdater("money", String.class, data -> mainHud.updateText("money", data));
         hudService.registerHudUpdater("rebirth", int.class, data -> mainHud.updateText("rebirth", String.valueOf(data)));
+        hudService.registerHudUpdater("playtime", String.class, data -> topHud.updateText("playtime", data));
+        hudService.registerHudUpdater("top", int.class, data -> topHud.updateText("top", String.valueOf(data)));
     }
 
 }

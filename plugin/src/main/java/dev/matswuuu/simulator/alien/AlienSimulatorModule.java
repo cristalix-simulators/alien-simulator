@@ -26,7 +26,6 @@ import dev.matswuuu.simulator.alien.incubator.listener.PlaceSlotOccupantPayloadL
 import dev.matswuuu.simulator.alien.incubator.listener.autogrower.PlayerStructureClickAutoGrowerEventListener;
 import dev.matswuuu.simulator.alien.incubator.listener.RequestIncubatorSlotItemsMenuPayloadListener;
 import dev.matswuuu.simulator.alien.incubator.listener.RemoveSlotOccupantPayloadListener;
-import dev.matswuuu.simulator.alien.incubator.listener.SkipEggGrowingPayloadListener;
 import dev.matswuuu.simulator.alien.mine.DonatePickaxeDonateProcessor;
 import dev.matswuuu.simulator.alien.mine.DonateUfoDonateProcessor;
 import dev.matswuuu.simulator.alien.mine.Ore;
@@ -72,12 +71,15 @@ import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.player.SimulatorPlayerFactory;
 import dev.matswuuu.simulator.player.SimulatorPlayerInitializer;
 import dev.matswuuu.simulator.player.SimulatorPlayerService;
+import dev.matswuuu.simulator.player.statistics.StatisticsKey;
+import dev.matswuuu.simulator.util.TimeUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.PluginManager;
 import tools.jackson.databind.ObjectMapper;
 
 import java.util.Set;
+import java.util.concurrent.TimeUnit;
 
 public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
 
@@ -118,6 +120,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
                 gameObjectService,
                 auraService,
                 petService,
+                settingsService,
                 visualObjectService,
                 configModule.getGameResourceConfig(),
                 incubatorService,
@@ -196,7 +199,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         this.visualTextManager = new VisualTextManager(visualObjectService, worldService, configModule.getVisualTextConfig());
 
         this.shopMenu = new ShopMenu(shopService, menuService, messageService);
-        this.incubatorSlotMenu = new IncubatorSlotMenu(incubatorService, messageService);
+        this.incubatorSlotMenu = new IncubatorSlotMenu(incubatorService, donateService, messageService);
         this.autoGrowerMenu = new AutoGrowerMenu(autoGrowerService, (AlienSimulatorPlayerService) playerService, messageService);
 
         donateService.registerProcessor(new AutoGrowerDonateProcessor());
@@ -208,6 +211,8 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         hudUpdater.<AlienSimulatorPlayer>registerDataProvider("money",
                 simulatorPlayer -> simulatorPlayer.getResource("money").getValue().getFormatted());
         hudUpdater.registerDataProvider("rebirth", SimulatorPlayer::getRebirth);
+        hudUpdater.registerDataProvider(StatisticsKey.PLAYTIME,
+                simulatorPlayer -> TimeUtils.formatDuration(TimeUnit.MILLISECONDS, simulatorPlayer.getStatistic(StatisticsKey.PLAYTIME).toLong()));
     }
 
     @Override
@@ -232,7 +237,6 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         messageService.registerListener(new RequestIncubatorSlotItemsMenuPayloadListener(messageService));
         messageService.registerListener(new PlaceSlotOccupantPayloadListener(incubatorService));
         messageService.registerListener(new RemoveSlotOccupantPayloadListener(incubatorService));
-        messageService.registerListener(new SkipEggGrowingPayloadListener(donateService));
         messageService.registerListener(new ClickDonateButtonPayloadListener(donateButtonManager));
         messageService.registerListener(new ClickTutorialButtonPayloadListener(tutorialButtonManager));
     }

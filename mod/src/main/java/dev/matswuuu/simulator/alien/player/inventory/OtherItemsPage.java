@@ -19,11 +19,10 @@ public class OtherItemsPage extends SelectablePage<GameObject> {
     private static final String PAGE_ID = "other";
 
     public OtherItemsPage(InventoryMenu menu) {
-        super(menu, PAGE_ID);
+        super(menu, PAGE_ID, "Прочее");
         iconElement.getDisplay()
                 .setTexture(AlienTexture.INVENTORY_OTHER)
                 .setSize(new V3(48, 48));
-        iconElement.setTooltip("Прочее");
         emptyTextElement.setValue("Здесь будут остальные Ваши предметы");
 
         setSelectionEnabled(false);

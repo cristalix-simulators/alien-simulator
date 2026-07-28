@@ -57,15 +57,11 @@ public class IncubatorAlienInfoMenu extends AbstractMenu {
     private VerticalLayout block(double x,
                                  String title,
                                  AbstractElement<?> element) {
-        Text titleText = new Text(title)
-                .setId("title_text");
-        Rectangle line = new Rectangle()
-                .setColor(Palette.GRAY_62)
-                .setSize(new V3(x, 2));
         return new VerticalLayout()
                 .setSpacing(8)
-                .addChild(titleText, line, element);
+                .addChild(getTitleElement(title, x), element);
     }
+
 
     private HorizontalLayout topLayout() {
         this.display = new CompoundDisplay()

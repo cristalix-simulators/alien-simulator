@@ -20,11 +20,10 @@ public class AlienPage extends SelectablePage<Alien> {
     private static final String PAGE_ID = "alien";
 
     public AlienPage(InventoryMenu menu) {
-        super(menu, PAGE_ID);
+        super(menu, PAGE_ID, "Инопланетяне");
         iconElement.getDisplay()
                 .setTexture(AlienTexture.INVENTORY_ALIEN)
                 .setSize(new V3(48, 48));
-        iconElement.setTooltip("Инопланетяне");
         emptyTextElement.setValue("Здесь будут Ваши инопланетяне");
 
         setSelectionEnabled(false);

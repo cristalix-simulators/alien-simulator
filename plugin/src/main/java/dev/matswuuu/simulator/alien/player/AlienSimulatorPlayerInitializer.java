@@ -11,6 +11,7 @@ import dev.matswuuu.simulator.game.resource.config.GameResourceConfig;
 import dev.matswuuu.simulator.player.SimulatorPlayerInitializer;
 import dev.matswuuu.simulator.player.SimulatorPlayerService;
 import dev.matswuuu.simulator.resourcepack.ResourcePackService;
+import dev.matswuuu.simulator.settings.PlayerSettingsService;
 import dev.matswuuu.simulator.stat.StatService;
 import dev.matswuuu.simulator.visual.VisualObjectService;
 import dev.matswuuu.simulator.world.SimulatorWorldService;
@@ -28,6 +29,7 @@ public class AlienSimulatorPlayerInitializer extends SimulatorPlayerInitializer<
                                            GameObjectService gameObjectService,
                                            AuraService auraService,
                                            PetService petService,
+                                           PlayerSettingsService settingsService,
                                            VisualObjectService visualObjectService,
                                            ConfigSupplier<GameResourceConfig> resourceConfig,
                                            IncubatorService incubatorService,
@@ -41,6 +43,7 @@ public class AlienSimulatorPlayerInitializer extends SimulatorPlayerInitializer<
                 gameObjectService,
                 auraService,
                 petService,
+                settingsService,
                 visualObjectService,
                 resourceConfig
         );
