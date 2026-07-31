@@ -10,8 +10,6 @@ import dev.matswuuu.simulator.alien.incubator.config.IncubatorSlotDefinition;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayerService;
 import dev.matswuuu.simulator.game.GameObjectService;
-import dev.matswuuu.simulator.player.SimulatorPlayer;
-import dev.matswuuu.simulator.player.SimulatorPlayerService;
 import dev.matswuuu.simulator.util.TableUtils;
 import dev.matswuuu.simulator.visual.VisualObjectService;
 import dev.matswuuu.simulator.world.SimulatorWorld;
@@ -163,7 +161,7 @@ public class IncubatorService {
             throw new IllegalStateException("Slot is already occupied");
         }
 
-        playerService.removeItem(simulatorPlayer, egg);
+        playerService.takeItem(simulatorPlayer, egg);
         incubatorSlot.placeGrowingEgg(egg);
         initializeSlots(simulatorPlayer, Set.of(incubatorSlot));
         log.info("Placed egg in incubator slot. playerId={}, incubatorSlot={}, eggId={}",
@@ -177,7 +175,7 @@ public class IncubatorService {
             throw new IllegalStateException("Slot is already occupied");
         }
 
-        playerService.removeItem(simulatorPlayer, alien);
+        playerService.takeItem(simulatorPlayer, alien);
         incubatorSlot.setAlien(alien);
         initializeSlots(simulatorPlayer, Set.of(incubatorSlot));
         log.info("Placed alien in incubator slot. playerId={}, incubatorSlot={}, alienId={}",

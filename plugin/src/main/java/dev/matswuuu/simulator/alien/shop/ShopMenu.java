@@ -5,6 +5,7 @@ import dev.matswuuu.simulator.alien.AlienChannel;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
 import dev.matswuuu.simulator.alien.shop.payload.BuyShopProductPayload;
 import dev.matswuuu.simulator.alien.shop.payload.OpenShopMenuPayload;
+import dev.matswuuu.simulator.game.resource.GameResource;
 import dev.matswuuu.simulator.menu.MenuService;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import lombok.extern.slf4j.Slf4j;
@@ -39,7 +40,7 @@ public class ShopMenu {
     public void open(SimulatorPlayer simulatorPlayer, Shop shop) {
         var payload = new OpenShopMenuPayload(
                 shop,
-                simulatorPlayer.getResources().values()
+                simulatorPlayer.getInventory().getItems(GameResource.class)
         );
         messageService.send(simulatorPlayer.getPlayer(), AlienChannel.OPEN_SHOP_MENU, payload);
     }

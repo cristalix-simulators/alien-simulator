@@ -4,21 +4,20 @@ import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.simulator.alien.AlienStat;
 import dev.matswuuu.simulator.alien.alien.config.AlienConfig;
 import dev.matswuuu.simulator.alien.incubator.IncubatorSlot;
-import dev.matswuuu.simulator.alien.player.AlienPlayerInventory;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
-import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.resource.GameResource;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.stat.FlatStat;
 import dev.matswuuu.simulator.stat.PercentStat;
 import dev.matswuuu.simulator.stat.Stat;
-import gg.cristalix.wada.component.tycoonplate.TycoonPlateManager;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.RandomUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
-import java.util.*;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.BinaryOperator;
 import java.util.function.Function;
@@ -62,7 +61,7 @@ public class AlienService {
     }
 
     public void sellResources(AlienSimulatorPlayer simulatorPlayer) {
-        GameResource resource = simulatorPlayer.getResource("ethereum");
+        GameResource resource = simulatorPlayer.requireResource("ethereum");
         BigNumber value = resource.getValue();
         if (value.lessThan(new BigNumber(1))) return;
 

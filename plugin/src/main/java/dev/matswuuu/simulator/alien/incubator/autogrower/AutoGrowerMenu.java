@@ -4,20 +4,14 @@ import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.alien.AlienChannel;
 import dev.matswuuu.simulator.alien.alien.Alien;
 import dev.matswuuu.simulator.alien.egg.GameEgg;
-import dev.matswuuu.simulator.alien.player.AlienPlayerInventory;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayerService;
-import dev.matswuuu.simulator.alien.util.LazyLoadingUtils;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.player.SimulatorPlayerInventory;
+import dev.matswuuu.simulator.util.LazyLoadingUtils;
 import org.bukkit.entity.Player;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 
 public class AutoGrowerMenu {
 
@@ -132,7 +126,7 @@ public class AutoGrowerMenu {
         List<GameEgg> eggs = new ArrayList<>(inventory.getItems(GameEgg.class));
         List<GameEgg> eggsToMove = LazyLoadingUtils.getBatch(eggs, availableSlots, 0);
         for (GameEgg egg : eggsToMove) {
-            playerService.removeItem(simulatorPlayer, egg);
+            playerService.takeItem(simulatorPlayer, egg);
             autoGrower.getInputEggs().add(egg);
         }
 
@@ -166,7 +160,7 @@ public class AutoGrowerMenu {
             }
 
             inventory.<GameEgg>getItem(eggId).ifPresent(egg -> {
-                playerService.removeItem(simulatorPlayer, egg);
+                playerService.takeItem(simulatorPlayer, egg);
                 autoGrower.getInputEggs().add(egg);
             });
         }

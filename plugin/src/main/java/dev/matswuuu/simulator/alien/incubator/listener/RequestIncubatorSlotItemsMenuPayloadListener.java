@@ -6,11 +6,10 @@ import dev.matswuuu.simulator.alien.AlienChannel;
 import dev.matswuuu.simulator.alien.alien.Alien;
 import dev.matswuuu.simulator.alien.egg.GameEgg;
 import dev.matswuuu.simulator.alien.incubator.OpenSlotPlaceMenuPayload;
-import dev.matswuuu.simulator.alien.player.AlienPlayerInventory;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
 import dev.matswuuu.simulator.game.GameObject;
-import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.player.SimulatorPlayerInventory;
+import dev.matswuuu.simulator.util.LazyLoadingUtils;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NonNull;
@@ -51,7 +50,7 @@ public class RequestIncubatorSlotItemsMenuPayloadListener
                 EGG_CATEGORY, getCategoryItems(simulatorPlayer, EGG_CATEGORY).size(),
                 ALIEN_CATEGORY, getCategoryItems(simulatorPlayer, ALIEN_CATEGORY).size()
         ));
-        response.setItems(Map.of(category, getPage(categoryItems, offset)));
+        response.setItems(Map.of(category, LazyLoadingUtils.getBatch(categoryItems, PAGE_SIZE, offset)));
 
         messageService.send(player, AlienChannel.RESPONSE_INCUBATOR_SLOT_ITEMS_MENU, response);
     }
@@ -71,15 +70,6 @@ public class RequestIncubatorSlotItemsMenuPayloadListener
             case ALIEN_CATEGORY -> playerInventory.getItems(Alien.class);
             default -> Collections.emptyList();
         };
-    }
-
-    private List<? extends GameObject> getPage(List<? extends GameObject> items, int offset) {
-        if (offset >= items.size()) {
-            return Collections.emptyList();
-        }
-
-        int toIndex = Math.min(offset + PAGE_SIZE, items.size());
-        return items.subList(offset, toIndex);
     }
 
 }

@@ -11,25 +11,23 @@ import dev.matswuuu.simulator.alien.alien.listener.PlayerTycoonPlateCollisionSel
 import dev.matswuuu.simulator.alien.alien.listener.RequestLoadItemsAlienPayloadListener;
 import dev.matswuuu.simulator.alien.alien.persistent.AlienDocument;
 import dev.matswuuu.simulator.alien.config.AlienConfigModule;
-import dev.matswuuu.simulator.alien.egg.GameEgg;
 import dev.matswuuu.simulator.alien.egg.EggHatchingService;
+import dev.matswuuu.simulator.alien.egg.GameEgg;
 import dev.matswuuu.simulator.alien.egg.GameEggFactory;
 import dev.matswuuu.simulator.alien.egg.persistent.GameEggDocument;
-import dev.matswuuu.simulator.alien.game.listener.RequestLoadItemsOtherPayloadListener;
+import dev.matswuuu.simulator.alien.incubator.IncubatorService;
+import dev.matswuuu.simulator.alien.incubator.IncubatorSlotMenu;
 import dev.matswuuu.simulator.alien.incubator.autogrower.AutoGrowerDonateProcessor;
 import dev.matswuuu.simulator.alien.incubator.autogrower.AutoGrowerMenu;
 import dev.matswuuu.simulator.alien.incubator.autogrower.AutoGrowerService;
-import dev.matswuuu.simulator.alien.incubator.IncubatorService;
-import dev.matswuuu.simulator.alien.incubator.IncubatorSlotMenu;
 import dev.matswuuu.simulator.alien.incubator.listener.InteractIncubatorSlotPayloadListener;
 import dev.matswuuu.simulator.alien.incubator.listener.PlaceSlotOccupantPayloadListener;
-import dev.matswuuu.simulator.alien.incubator.listener.autogrower.PlayerStructureClickAutoGrowerEventListener;
-import dev.matswuuu.simulator.alien.incubator.listener.RequestIncubatorSlotItemsMenuPayloadListener;
 import dev.matswuuu.simulator.alien.incubator.listener.RemoveSlotOccupantPayloadListener;
+import dev.matswuuu.simulator.alien.incubator.listener.RequestIncubatorSlotItemsMenuPayloadListener;
+import dev.matswuuu.simulator.alien.incubator.listener.autogrower.PlayerStructureClickAutoGrowerEventListener;
 import dev.matswuuu.simulator.alien.mine.DonatePickaxeDonateProcessor;
 import dev.matswuuu.simulator.alien.mine.DonateUfoDonateProcessor;
 import dev.matswuuu.simulator.alien.mine.Ore;
-import dev.matswuuu.simulator.alien.mine.recycler.OreRecyclingService;
 import dev.matswuuu.simulator.alien.mine.OreService;
 import dev.matswuuu.simulator.alien.mine.config.OreFactory;
 import dev.matswuuu.simulator.alien.mine.config.evolite.EvoliteFactory;
@@ -39,17 +37,14 @@ import dev.matswuuu.simulator.alien.mine.config.ufo.UfoFactory;
 import dev.matswuuu.simulator.alien.mine.listener.FakeBlockBreakOreEventListener;
 import dev.matswuuu.simulator.alien.mine.listener.PlayerTycoonPlateCollisionOreInoutEventListener;
 import dev.matswuuu.simulator.alien.mine.listener.PlayerZoneCollisionAfkEventListener;
+import dev.matswuuu.simulator.alien.mine.persistent.*;
+import dev.matswuuu.simulator.alien.mine.recycler.OreRecyclingService;
 import dev.matswuuu.simulator.alien.mine.ufo.ServerUfo;
 import dev.matswuuu.simulator.alien.mine.ufo.UfoService;
 import dev.matswuuu.simulator.alien.mine.ufo.listener.UfoWorldListener;
-import dev.matswuuu.simulator.alien.mine.persistent.OreDocument;
-import dev.matswuuu.simulator.alien.mine.persistent.EvoliteDocument;
-import dev.matswuuu.simulator.alien.ore.OrePickaxe;
 import dev.matswuuu.simulator.alien.ore.Evolite;
+import dev.matswuuu.simulator.alien.ore.OrePickaxe;
 import dev.matswuuu.simulator.alien.ore.RawOreItem;
-import dev.matswuuu.simulator.alien.mine.persistent.OrePickaxeDocument;
-import dev.matswuuu.simulator.alien.mine.persistent.RawOreItemDocument;
-import dev.matswuuu.simulator.alien.mine.persistent.UfoDocument;
 import dev.matswuuu.simulator.alien.ore.Ufo;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayerFactory;
@@ -62,9 +57,9 @@ import dev.matswuuu.simulator.alien.shop.handler.OrePickaxeHandler;
 import dev.matswuuu.simulator.alien.shop.listener.PlayerFlexibleNpcInteractShopEventListener;
 import dev.matswuuu.simulator.alien.visual.donate.DonateButtonManager;
 import dev.matswuuu.simulator.alien.visual.donate.listener.ClickDonateButtonPayloadListener;
+import dev.matswuuu.simulator.alien.visual.text.VisualTextManager;
 import dev.matswuuu.simulator.alien.visual.tutorial.TutorialButtonManager;
 import dev.matswuuu.simulator.alien.visual.tutorial.listener.ClickTutorialButtonPayloadListener;
-import dev.matswuuu.simulator.alien.visual.text.VisualTextManager;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.persistent.GameObjectDocument;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
@@ -131,7 +126,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
 
     @Override
     protected SimulatorPlayerService<?> getPlayerService() {
-        return new AlienSimulatorPlayerService(configModule.getPlayerConfig());
+        return new AlienSimulatorPlayerService(donateService, configModule.getPlayerConfig());
     }
 
     @Override
@@ -189,7 +184,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         OrePickaxeHandler orePickaxeHandler = new OrePickaxeHandler(oreService);
         this.shopService = new ShopService(
                 gameObjectService,
-                resourceService,
+                playerService,
                 Set.of(eggShopHandler, orePickaxeHandler),
                 configModule.getShopConfig()
         );
@@ -207,9 +202,9 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         donateService.registerProcessor(new DonateUfoDonateProcessor(gameObjectService, ufoService));
 
         hudUpdater.<AlienSimulatorPlayer>registerDataProvider("ethereum",
-                simulatorPlayer -> simulatorPlayer.getResource("ethereum").getValue().getFormatted());
+                simulatorPlayer -> simulatorPlayer.requireResource("ethereum").getValue().getFormatted());
         hudUpdater.<AlienSimulatorPlayer>registerDataProvider("money",
-                simulatorPlayer -> simulatorPlayer.getResource("money").getValue().getFormatted());
+                simulatorPlayer -> simulatorPlayer.requireResource("money").getValue().getFormatted());
         hudUpdater.registerDataProvider("rebirth", SimulatorPlayer::getRebirth);
         hudUpdater.registerDataProvider(StatisticsKey.PLAYTIME,
                 simulatorPlayer -> TimeUtils.formatDuration(TimeUnit.MILLISECONDS, simulatorPlayer.getStatistic(StatisticsKey.PLAYTIME).toLong()));
@@ -231,8 +226,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
     protected void registerMessageListeners(MessageService messageService) {
         super.registerMessageListeners(messageService);
         messageService.registerListener(new DeleteItemsUpdatePayloadAlienListener((AlienSimulatorPlayerService) playerService));
-        messageService.registerListener(new RequestLoadItemsAlienPayloadListener(messageService));
-        messageService.registerListener(new RequestLoadItemsOtherPayloadListener(messageService));
+        messageService.registerListener(new RequestLoadItemsAlienPayloadListener(inventoryMenu));
         messageService.registerListener(new InteractIncubatorSlotPayloadListener(incubatorSlotMenu));
         messageService.registerListener(new RequestIncubatorSlotItemsMenuPayloadListener(messageService));
         messageService.registerListener(new PlaceSlotOccupantPayloadListener(incubatorService));

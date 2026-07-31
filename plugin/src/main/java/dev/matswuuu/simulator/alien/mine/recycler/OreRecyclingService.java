@@ -7,14 +7,11 @@ import dev.matswuuu.simulator.alien.mine.config.recycler.OreRecyclerProperties;
 import dev.matswuuu.simulator.alien.mine.config.recycler.OreRecyclerRecipe;
 import dev.matswuuu.simulator.alien.ore.Evolite;
 import dev.matswuuu.simulator.alien.ore.RawOreItem;
-import dev.matswuuu.simulator.alien.player.AlienPlayerInventory;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayerService;
-import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.GameObjectService;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayerInventory;
-import dev.matswuuu.simulator.util.MessageUtils;
 import dev.matswuuu.simulator.visual.VisualObjectService;
 import dev.matswuuu.simulator.world.SimulatorWorldService;
 import lombok.extern.slf4j.Slf4j;
@@ -24,7 +21,6 @@ import org.bukkit.entity.Player;
 
 import java.time.Duration;
 import java.util.*;
-import java.util.stream.Collectors;
 
 @Slf4j
 public class OreRecyclingService {
@@ -146,7 +142,7 @@ public class OreRecyclingService {
 
         for (RawOreItem rawOreItem : ores) {
             recycler.addInputOre(rawOreItem);
-            playerService.removeItem(simulatorPlayer, rawOreItem);
+            playerService.takeItem(simulatorPlayer, rawOreItem);
             log.info("Player added ore to recycler. playerId={}, ore={}, amount={}",
                     simulatorPlayer.getId(), rawOreItem.getName(), rawOreItem.getAmount());
         }

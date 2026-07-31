@@ -26,7 +26,7 @@ public class DeleteItemsUpdatePayloadAlienListener
     public void onMessage(@NotNull Player player, @NonNull DeleteItemsUpdatePayload payload) {
         if (!"alien".equals(payload.getPageId())) return;
         AlienSimulatorPlayer simulatorPlayer = player.getBungeePlayer();
-        playerService.removeItems(simulatorPlayer, payload.getItemIds());
+        playerService.takeItemsByIds(simulatorPlayer, payload.getItemIds());
     }
 
 }

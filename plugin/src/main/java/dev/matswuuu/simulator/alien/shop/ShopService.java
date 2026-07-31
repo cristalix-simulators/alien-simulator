@@ -10,8 +10,8 @@ import dev.matswuuu.simulator.alien.shop.handler.ShopHandler;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.GameObjectService;
 import dev.matswuuu.simulator.game.resource.GameResource;
-import dev.matswuuu.simulator.game.resource.GameResourceService;
 import dev.matswuuu.simulator.number.BigNumber;
+import dev.matswuuu.simulator.player.SimulatorPlayerService;
 
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
@@ -21,15 +21,15 @@ public class ShopService {
 
     private final Map<String, Shop> shops = new HashMap<>();
     private final GameObjectService gameObjectService;
-    private final GameResourceService resourceService;
+    private final SimulatorPlayerService<?> playerService;
     private final Set<ShopHandler> shopHandlers;
 
     public ShopService(GameObjectService gameObjectService,
-                       GameResourceService resourceService,
+                       SimulatorPlayerService<?> playerService,
                        Set<ShopHandler> shopHandlers,
                        ConfigSupplier<ShopConfig> shopConfig) {
         this.gameObjectService = gameObjectService;
-        this.resourceService = resourceService;
+        this.playerService = playerService;
         this.shopHandlers = shopHandlers;
         init(shopConfig.get());
         shopConfig.onReload(_ -> shops.clear(), this::init);
@@ -78,14 +78,14 @@ public class ShopService {
 
     public CompletableFuture<String> buy(AlienSimulatorPlayer simulatorPlayer,
                                          ShopProduct product) {
-        if (!resourceService.hasEnoughResources(simulatorPlayer, product.getResourcePrice())) {
+        if (!playerService.hasEnoughItems(simulatorPlayer, product.getResourcePrice())) {
             return CompletableFuture.completedFuture("Недостаточно ресурсов");
         }
 
         for (ShopHandler handler : shopHandlers) {
             boolean succeed = handler.proceedPurchase(simulatorPlayer, product);
             if (succeed) {
-                resourceService.takeResources(simulatorPlayer, product.getResourcePrice());
+                playerService.takeItems(simulatorPlayer, product.getResourcePrice());
                 return CompletableFuture.completedFuture("");
             }
         }

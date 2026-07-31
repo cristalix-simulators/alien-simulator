@@ -1,10 +1,6 @@
 package dev.matswuuu.simulator.alien.player;
 
-import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.simulator.alien.player.persistence.AlienSimulatorPlayerDocument;
-import dev.matswuuu.simulator.game.resource.GameResourceService;
-import dev.matswuuu.simulator.game.resource.config.GameResourceConfig;
-import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.player.SimulatorPlayerFactory;
 import dev.matswuuu.simulator.player.persistence.SimulatorPlayerDocument;
 
