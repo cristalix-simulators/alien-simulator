@@ -22,6 +22,7 @@ import dev.matswuuu.simulator.aura.AuraPage;
 import dev.matswuuu.simulator.element.HudService;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.resource.GameResource;
+import dev.matswuuu.simulator.glossary.GlossaryMenu;
 import dev.matswuuu.simulator.pet.Pet;
 import dev.matswuuu.simulator.pet.PetPage;
 import dev.matswuuu.simulator.pet.PetService;
@@ -33,6 +34,8 @@ import dev.matswuuu.simulator.player.hud.TopHud;
 import dev.matswuuu.simulator.player.hud.ValueElement;
 import dev.matswuuu.simulator.player.notification.NotificationHistoryPage;
 import dev.matswuuu.simulator.visual.VisualObjectService;
+import dev.xdark.clientapi.event.chat.ChatSend;
+import gg.cristalix.enginex.Enginex;
 
 public class AlienSimulatorMod extends SimulatorMod {
 
@@ -111,6 +114,12 @@ public class AlienSimulatorMod extends SimulatorMod {
         hudService.registerHudUpdater("rebirth", int.class, data -> mainHud.updateText("rebirth", String.valueOf(data)));
         hudService.registerHudUpdater("playtime", String.class, data -> topHud.updateText("playtime", data));
         hudService.registerHudUpdater("top", int.class, data -> topHud.updateText("top", String.valueOf(data)));
+
+        Enginex.registerEvent(ChatSend.class, event -> {
+            if (event.getMessage().equals("1")) {
+                new GlossaryMenu().open();
+            }
+        });
     }
 
 }

@@ -8,7 +8,7 @@ import dev.matswuuu.simulator.donate.DonateProcessor;
 import dev.matswuuu.simulator.donate.PurchaseData;
 import dev.matswuuu.simulator.game.GameObjectService;
 
-public class DonateUfoDonateProcessor implements DonateProcessor<AlienSimulatorPlayer> {
+public class DonateUfoDonateProcessor implements DonateProcessor<AlienSimulatorPlayer, Void> {
 
     private static final String DONATE_UFO_ID = "ufo";
     private final GameObjectService gameObjectService;
@@ -21,7 +21,8 @@ public class DonateUfoDonateProcessor implements DonateProcessor<AlienSimulatorP
     }
 
     @Override
-    public boolean process(AlienSimulatorPlayer simulatorPlayer, PurchaseData purchaseData) {
+    public boolean process(AlienSimulatorPlayer simulatorPlayer,
+                           PurchaseData<Void> purchaseData) {
         if (!purchaseData.id().equals(DONATE_UFO_ID)) return false;
 
         ServerUfo ufo = gameObjectService.create(DONATE_UFO_ID);

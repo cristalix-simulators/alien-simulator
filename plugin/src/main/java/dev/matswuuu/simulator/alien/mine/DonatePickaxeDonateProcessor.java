@@ -7,7 +7,7 @@ import dev.matswuuu.simulator.donate.DonateProcessor;
 import dev.matswuuu.simulator.donate.PurchaseData;
 import dev.matswuuu.simulator.game.GameObjectService;
 
-public class DonatePickaxeDonateProcessor implements DonateProcessor<AlienSimulatorPlayer> {
+public class DonatePickaxeDonateProcessor implements DonateProcessor<AlienSimulatorPlayer, Void> {
 
     private static final String DONATE_PICKAXE_ID = "donate-pickaxe";
     private final GameObjectService gameObjectService;
@@ -20,7 +20,8 @@ public class DonatePickaxeDonateProcessor implements DonateProcessor<AlienSimula
     }
 
     @Override
-    public boolean process(AlienSimulatorPlayer simulatorPlayer, PurchaseData purchaseData) {
+    public boolean process(AlienSimulatorPlayer simulatorPlayer,
+                           PurchaseData<Void> purchaseData) {
         if (!purchaseData.id().equals(DONATE_PICKAXE_ID)) return false;
 
         OrePickaxe pickaxe = gameObjectService.create(DONATE_PICKAXE_ID);
