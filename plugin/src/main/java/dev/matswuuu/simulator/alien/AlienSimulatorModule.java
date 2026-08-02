@@ -15,7 +15,10 @@ import dev.matswuuu.simulator.alien.egg.EggHatchingService;
 import dev.matswuuu.simulator.alien.egg.GameEgg;
 import dev.matswuuu.simulator.alien.egg.GameEggFactory;
 import dev.matswuuu.simulator.alien.egg.persistent.GameEggDocument;
+import dev.matswuuu.simulator.alien.glossary.EggShopDetailsProvider;
 import dev.matswuuu.simulator.alien.glossary.GlossaryMenu;
+import dev.matswuuu.simulator.alien.glossary.GlossaryService;
+import dev.matswuuu.simulator.alien.glossary.LootBoxDetailsProvider;
 import dev.matswuuu.simulator.alien.glossary.command.OpenGlossaryMenuCommand;
 import dev.matswuuu.simulator.alien.glossary.listener.PlayerFlexibleNpcInteractGlossaryEventListener;
 import dev.matswuuu.simulator.alien.incubator.IncubatorService;
@@ -201,7 +204,10 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         this.shopMenu = new ShopMenu(shopService, menuService, messageService);
         this.incubatorSlotMenu = new IncubatorSlotMenu(incubatorService, donateService, messageService);
         this.autoGrowerMenu = new AutoGrowerMenu(autoGrowerService, (AlienSimulatorPlayerService) playerService, messageService);
-        this.glossaryMenu = new GlossaryMenu(gameObjectService, messageService);
+        GlossaryService glossaryService = new GlossaryService();
+        glossaryService.registerDetailsProvider(new EggShopDetailsProvider(gameObjectService, configModule.getShopConfig(), worldService));
+        glossaryService.registerDetailsProvider(new LootBoxDetailsProvider(lootBoxService, worldService));
+        this.glossaryMenu = new GlossaryMenu(gameObjectService, worldService, messageService, glossaryService);
 
         donateService.registerProcessor(new AutoGrowerDonateProcessor());
         donateService.registerProcessor(new DonatePickaxeDonateProcessor(gameObjectService, oreService));

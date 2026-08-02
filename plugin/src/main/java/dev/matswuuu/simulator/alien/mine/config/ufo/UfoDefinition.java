@@ -2,6 +2,7 @@ package dev.matswuuu.simulator.alien.mine.config.ufo;
 
 import dev.matswuuu.simulator.alien.ore.Ufo;
 import dev.matswuuu.simulator.game.GameObjectDefinition;
+import dev.matswuuu.simulator.visual.display.Display;
 import dev.matswuuu.simulator.visual.display.model.EntityModelDisplay;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -39,6 +40,11 @@ public class UfoDefinition implements GameObjectDefinition<Ufo> {
     @Override
     public String getDescription() {
         return "";
+    }
+
+    @Override
+    public Display getDisplay() {
+        return modelDisplay;
     }
 
 }

@@ -40,7 +40,7 @@ public class GlossaryPreviewElement extends Button {
         String location = objectData.getLocation() == null ? "" : objectData.getLocation();
         Text nameText = new Text(available ? objectData.getDisplayName() : "Недоступно")
                 .setScale(1.16);
-        Text locationText = new Text(available ? "" : "§7" + location);
+        Text locationText = new Text(available ? "§7" + location : "");
 
         VerticalLayout layout = new VerticalLayout()
                 .setSpacing(8)

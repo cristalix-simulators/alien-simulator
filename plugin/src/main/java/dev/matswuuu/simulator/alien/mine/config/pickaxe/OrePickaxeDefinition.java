@@ -2,6 +2,7 @@ package dev.matswuuu.simulator.alien.mine.config.pickaxe;
 
 import dev.matswuuu.simulator.alien.ore.OrePickaxe;
 import dev.matswuuu.simulator.game.GameObjectDefinition;
+import dev.matswuuu.simulator.visual.display.Display;
 import dev.matswuuu.simulator.visual.display.item.ItemDisplay;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -33,6 +34,11 @@ public class OrePickaxeDefinition implements GameObjectDefinition<OrePickaxe> {
     @Override
     public String getDescription() {
         return "";
+    }
+
+    @Override
+    public Display getDisplay() {
+        return itemDisplay;
     }
 
 }

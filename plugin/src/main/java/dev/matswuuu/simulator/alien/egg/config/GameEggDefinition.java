@@ -6,7 +6,9 @@ import dev.matswuuu.simulator.game.GameObjectDefinition;
 import dev.matswuuu.simulator.random.IntRange;
 import dev.matswuuu.simulator.rare.HasRarityDefinition;
 import dev.matswuuu.simulator.rare.Rarity;
+import dev.matswuuu.simulator.stat.HasStatsDefinition;
 import dev.matswuuu.simulator.stat.range.StatRangeSet;
+import dev.matswuuu.simulator.visual.display.Display;
 import dev.matswuuu.simulator.visual.display.model.ModelDisplay;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -18,7 +20,7 @@ import java.util.Collections;
 import java.util.Set;
 
 @Data
-public class GameEggDefinition implements GameObjectDefinition<GameEgg>, HasRarityDefinition {
+public class GameEggDefinition implements GameObjectDefinition<GameEgg>, HasRarityDefinition, HasStatsDefinition {
 
     @NotBlank
     private String name;
@@ -57,8 +59,18 @@ public class GameEggDefinition implements GameObjectDefinition<GameEgg>, HasRari
     }
 
     @Override
+    public Display getDisplay() {
+        return modelDisplay;
+    }
+
+    @Override
     public Rarity getRarity() {
         return rarity;
+    }
+
+    @Override
+    public StatRangeSet getStats() {
+        return statsRange;
     }
 
     @Override

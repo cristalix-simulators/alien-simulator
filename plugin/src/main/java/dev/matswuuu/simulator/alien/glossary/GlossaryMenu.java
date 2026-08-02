@@ -10,13 +10,13 @@ import dev.matswuuu.simulator.game.pet.config.PetDefinition;
 import dev.matswuuu.simulator.glossary.GlossaryMenuPayload;
 import dev.matswuuu.simulator.glossary.GlossaryMenuPayload.ObjectData;
 import dev.matswuuu.simulator.rare.HasRarityDefinition;
+import dev.matswuuu.simulator.stat.HasStatsDefinition;
 import dev.matswuuu.simulator.util.LazyLoadingUtils;
+import dev.matswuuu.simulator.world.SimulatorWorld;
+import dev.matswuuu.simulator.world.SimulatorWorldService;
 import org.bukkit.entity.Player;
 
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 public class GlossaryMenu {
 
@@ -36,20 +36,23 @@ public class GlossaryMenu {
     }
 
     private final GameObjectService gameObjectService;
+    private final SimulatorWorldService worldService;
     private final MessageService messageService;
+    private final GlossaryService glossaryService;
 
-    public GlossaryMenu(GameObjectService gameObjectService, MessageService messageService) {
+    public GlossaryMenu(GameObjectService gameObjectService,
+                        SimulatorWorldService worldService,
+                        MessageService messageService,
+                        GlossaryService glossaryService) {
         this.gameObjectService = gameObjectService;
+        this.worldService = worldService;
         this.messageService = messageService;
+        this.glossaryService = glossaryService;
 
         messageService.registerListener(
                 GlossaryMenuPayload.REQUEST_GLOSSARY_MENU, GlossaryMenuPayload.class,
                 this::loadItems
         );
-    }
-
-    private String getLocation(GameObjectDefinition<?> definition) {
-        return "";
     }
 
     public void open(Player player) {
@@ -66,12 +69,20 @@ public class GlossaryMenu {
         List<GameObjectDefinition<?>> definitions = getCategoryDefinitions(category);
         List<ObjectData> batch = new ArrayList<>();
         for (GameObjectDefinition<?> definition : LazyLoadingUtils.getBatch(definitions, PAGE_SIZE, offset)) {
+            String name = definition.getName();
+            GlossaryObjectDetails details = glossaryService.getDetails(name)
+                    .orElseThrow(() -> new IllegalStateException("None of GlossaryDetailsProvider gave details for: %s".formatted(name)));
+            Optional<SimulatorWorld> simulatorWorld = worldService.getWorld(details.getWorldId());
+
             ObjectData data = new ObjectData();
-            data.setName(definition.getName());
+            data.setName(name);
             data.setDisplayName(definition.getDisplayName());
+            data.setDisplay(definition.getDisplay());
             data.setRarity(definition instanceof HasRarityDefinition
                     ? ((HasRarityDefinition) definition).getRarity() : null);
-            data.setLocation(getLocation(definition));
+            data.setStats(definition instanceof HasStatsDefinition
+                    ? ((HasStatsDefinition) definition).getStats() : null);
+            data.setLocation(simulatorWorld.map(SimulatorWorld::getDisplayName).orElse(""));
             data.setAvailable(isAvailable(simulatorPlayer, definition));
             batch.add(data);
         }
@@ -100,7 +111,9 @@ public class GlossaryMenu {
         return definitions;
     }
 
-    private boolean isAvailable(AlienSimulatorPlayer player, GameObjectDefinition<?> definition) {
+    private boolean isAvailable(AlienSimulatorPlayer player,
+                                GameObjectDefinition<?> definition) {
+        // TODO: Implement world check
         return true;
     }
 

@@ -2,9 +2,13 @@ package dev.matswuuu.simulator.glossary;
 
 import dev.matswuuu.message.LoggerUtils;
 import dev.matswuuu.message.MessageService;
+import dev.matswuuu.simulator.element.CompoundDisplay;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.element.scroll.LazyVerticalScroll;
 import dev.matswuuu.simulator.glossary.GlossaryMenuPayload.ObjectData;
+import dev.matswuuu.simulator.random.IntRange;
+import dev.matswuuu.simulator.stat.range.StatRange;
+import dev.matswuuu.simulator.stat.range.StatRangeSet;
 import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.Text;
@@ -26,6 +30,9 @@ public class GlossaryPage extends Container {
     private LazyVerticalScroll previewScroll;
     private Text nameText;
     private Text rarityText;
+    private CompoundDisplay display;
+    private AbstractElement<?> statsTitle;
+    private GridLayout statsLayout;
 
     private final String pageId;
     private int totalCount;
@@ -82,6 +89,10 @@ public class GlossaryPage extends Container {
                 .setScale(1.24);
         this.rarityText = new Text();
 
+        this.display = new CompoundDisplay()
+                .setSize(new V3(194, 194))
+                .setOriginAndAlign(Relative.CENTER);
+
         VerticalLayout nameLayout = new VerticalLayout()
                 .setSpacing(8)
                 .setPos(new V3(14, -14))
@@ -90,11 +101,12 @@ public class GlossaryPage extends Container {
         CarvedRectangle displayCarved = new CarvedRectangle()
                 .setColor(AbstractMenu.BACKGROUND_COLOR)
                 .setSize(new V3(766, 250))
-                .addChild(nameLayout);
+                .addChild(nameLayout, display);
 
-        GridLayout statsLayout = new GridLayout(LayoutPriority.HORIZONTAL)
+        this.statsTitle = AbstractMenu.getTitleElement("Характеристики", 766 - 28);
+        this.statsLayout = new GridLayout(LayoutPriority.HORIZONTAL)
                 .setColumns(2);
-        VerticalLayout statsBlock = AbstractMenu.getBlock(AbstractMenu.getTitleElement("Характеристики", 766 - 28), statsLayout)
+        VerticalLayout statsBlock = AbstractMenu.getBlock(statsTitle, statsLayout)
                 .setInset(14)
                 .setColor(AbstractMenu.BACKGROUND_COLOR);
 
@@ -201,6 +213,14 @@ public class GlossaryPage extends Container {
         return element;
     }
 
+    private CarvedRectangle createStatElement(StatRange<?> statRange) {
+        statRange.getDisplayValue()
+
+        return new CarvedRectangle()
+                .setColor(AbstractMenu.BACKGROUND_COLOR)
+                .setSize(new V3(766, 48));
+    }
+
     private void select(GlossaryPreviewElement element) {
         if (selectedElement != null) {
             selectedElement.setActiveInstant(true);
@@ -212,6 +232,16 @@ public class GlossaryPage extends Container {
         nameText.setValue(objectData.getDisplayName());
         rarityText.setValue(objectData.getRarity() == null
                 ? "" : objectData.getRarity().getColoredDisplayName());
+        display.apply(objectData.getDisplay());
+
+        StatRangeSet stats = objectData.getStats();
+        IntRange statsCount = stats.getCount();
+        statsTitle.getElementById("title_text", Text.class)
+                .setValue(String.format("Статы (от %s до %s)", statsCount.getMin(), statsCount.getMax()));
+        statsLayout.clearChildren();
+        for (StatRange<?> statRange : stats.getStats()) {
+            statsLayout.addChild(createStatElement(statRange));
+        }
     }
 
 }
