@@ -5,6 +5,7 @@ plugins {
 ext {
     set("sourcePath", "${name}-${version}.jar")
     set("outputPath", "game-server/plugins/Simulator-plugin.jar")
+    set("dockerName", "game-server")
 }
 
 java {

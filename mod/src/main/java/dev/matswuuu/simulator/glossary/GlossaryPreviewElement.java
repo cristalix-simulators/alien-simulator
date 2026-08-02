@@ -1,12 +1,10 @@
 package dev.matswuuu.simulator.glossary;
 
+import dev.matswuuu.simulator.SimulatorTexture;
 import dev.matswuuu.simulator.element.CompoundDisplay;
 import dev.matswuuu.simulator.element.HasRarityElement;
-import dev.matswuuu.simulator.element.menu.AbstractMenu;
-import dev.matswuuu.simulator.game.GameObjectDefinition;
 import dev.matswuuu.simulator.glossary.GlossaryMenuPayload.ObjectData;
-import dev.matswuuu.simulator.game.GameObject;
-import dev.matswuuu.simulator.rare.HasRarity;
+import gg.cristalix.enginex.animation.Animation;
 import gg.cristalix.enginex.color.palette.ButtonColor;
 import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.Image;
@@ -27,18 +25,22 @@ public class GlossaryPreviewElement extends Button {
 
     public GlossaryPreviewElement(ObjectData objectData) {
         this.objectData = objectData;
-
-        GameObjectDefinition<?> definition = objectData.getDefinition();
         boolean available = objectData.isAvailable();
 
-        CompoundDisplay display = new CompoundDisplay() // TODO: lock texture
+        CompoundDisplay display = new CompoundDisplay()
                 .setSize(new V3(48, 48))
                 .setPos(new V3(10, 0))
                 .setOriginAndAlign(Relative.LEFT);
+        if (available) {
+            display.apply(objectData.getDisplay());
+        } else {
+            display.setTexture(SimulatorTexture.LOCK);
+        }
 
-        Text nameText = new Text(available ? definition.getName() : "Недоступно")
+        String location = objectData.getLocation() == null ? "" : objectData.getLocation();
+        Text nameText = new Text(available ? objectData.getDisplayName() : "Недоступно")
                 .setScale(1.16);
-        Text locationText = new Text(available ? "" : "§7Марсианские руины");
+        Text locationText = new Text(available ? "" : "§7" + location);
 
         VerticalLayout layout = new VerticalLayout()
                 .setSpacing(8)
@@ -46,10 +48,16 @@ public class GlossaryPreviewElement extends Button {
                 .setOriginAndAlign(Relative.LEFT)
                 .addChild(nameText, locationText);
 
-
         setButtonColor(HasRarityElement.COLOR);
         setSize(PREVIEW_ELEMENT_SIZE);
         addChild(display, layout);
+    }
+
+    @Override
+    public Button setActiveInstant(boolean isActive) {
+        Animation.stop(this, "change_color");
+        setOutlineColor(null);
+        return super.setActiveInstant(isActive);
     }
 
 }

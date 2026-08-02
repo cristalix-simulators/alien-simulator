@@ -8,7 +8,7 @@ services:
       - alien-simulator-dev-network
     environment:
       SERVER_PORT: 50100
-      REALM_TYPE: ASIM
+      REALM_TYPE: YAS
       REALM_ID: 1
       CONFIG_GIT_URL: https://gitlab.com/Cristalix/butowka/matswuuu/simulators/configs.git
       CONFIG_GIT_BRANCH: dev
@@ -20,6 +20,31 @@ services:
     volumes:
       - ./game-server/plugins:/server/plugins
       - ./game-server/mods:/server/mods
+    deploy:
+      resources:
+        limits:
+          memory: 2560M
+
+  event-server:
+    container_name: alien-dev-event
+    restart: unless-stopped
+    ports:
+      - "50101:50101"
+    networks:
+      - alien-simulator-dev-network
+    environment:
+      SERVER_PORT: 50101
+      REALM_TYPE: YASE
+      REALM_ID: 1
+      CONFIG_GIT_URL: https://gitlab.com/Cristalix/butowka/matswuuu/simulators/configs.git
+      CONFIG_GIT_BRANCH: dev
+      PROFILE: dev
+      JVM_OPTS: >
+        -Xms2048M
+        -Xmx2048M
+    volumes:
+      - ./event-server/plugins:/server/plugins
+      - ./event-server/mods:/server/mods
     deploy:
       resources:
         limits:

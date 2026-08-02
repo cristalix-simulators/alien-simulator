@@ -21,6 +21,7 @@ bundle {
     author = "matswuuu"
     asyncModLoad = true
     obfuscate = true
+    optimizationPasses = 10
     modVersion = version.toString()
 }
 

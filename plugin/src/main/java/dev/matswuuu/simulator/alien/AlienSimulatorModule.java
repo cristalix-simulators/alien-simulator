@@ -15,6 +15,9 @@ import dev.matswuuu.simulator.alien.egg.EggHatchingService;
 import dev.matswuuu.simulator.alien.egg.GameEgg;
 import dev.matswuuu.simulator.alien.egg.GameEggFactory;
 import dev.matswuuu.simulator.alien.egg.persistent.GameEggDocument;
+import dev.matswuuu.simulator.alien.glossary.GlossaryMenu;
+import dev.matswuuu.simulator.alien.glossary.command.OpenGlossaryMenuCommand;
+import dev.matswuuu.simulator.alien.glossary.listener.PlayerFlexibleNpcInteractGlossaryEventListener;
 import dev.matswuuu.simulator.alien.incubator.IncubatorService;
 import dev.matswuuu.simulator.alien.incubator.IncubatorSlotMenu;
 import dev.matswuuu.simulator.alien.incubator.autogrower.AutoGrowerDonateProcessor;
@@ -71,6 +74,7 @@ import dev.matswuuu.simulator.util.TimeUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.PluginManager;
+import ru.cristalix.core.commander.IBukkitCommanderService;
 import tools.jackson.databind.ObjectMapper;
 
 import java.util.Set;
@@ -93,6 +97,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
     private ShopMenu shopMenu;
     private IncubatorSlotMenu incubatorSlotMenu;
     private AutoGrowerMenu autoGrowerMenu;
+    private GlossaryMenu glossaryMenu;
 
     public AlienSimulatorModule(Plugin plugin,
                                 ObjectMapper objectMapper,
@@ -196,6 +201,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         this.shopMenu = new ShopMenu(shopService, menuService, messageService);
         this.incubatorSlotMenu = new IncubatorSlotMenu(incubatorService, donateService, messageService);
         this.autoGrowerMenu = new AutoGrowerMenu(autoGrowerService, (AlienSimulatorPlayerService) playerService, messageService);
+        this.glossaryMenu = new GlossaryMenu(gameObjectService, messageService);
 
         donateService.registerProcessor(new AutoGrowerDonateProcessor());
         donateService.registerProcessor(new DonatePickaxeDonateProcessor(gameObjectService, oreService));
@@ -214,6 +220,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
     protected void registerEventListeners(PluginManager pluginManager) {
         super.registerEventListeners(pluginManager);
         pluginManager.registerEvents(new PlayerFlexibleNpcInteractShopEventListener(shopMenu), plugin);
+        pluginManager.registerEvents(new PlayerFlexibleNpcInteractGlossaryEventListener(glossaryMenu), plugin);
         pluginManager.registerEvents(new PlayerStructureClickAutoGrowerEventListener(autoGrowerMenu), plugin);
         pluginManager.registerEvents(new PlayerTycoonPlateCollisionSellEventListener(alienService), plugin);
         pluginManager.registerEvents(new PlayerTycoonPlateCollisionOreInoutEventListener(oreRecyclingService), plugin);
@@ -233,6 +240,12 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         messageService.registerListener(new RemoveSlotOccupantPayloadListener(incubatorService));
         messageService.registerListener(new ClickDonateButtonPayloadListener(donateButtonManager));
         messageService.registerListener(new ClickTutorialButtonPayloadListener(tutorialButtonManager));
+    }
+
+    @Override
+    protected void registerCommands(IBukkitCommanderService commanderService) {
+        super.registerCommands(commanderService);
+        commanderService.registerCommand(new OpenGlossaryMenuCommand(glossaryMenu));
     }
 
 }

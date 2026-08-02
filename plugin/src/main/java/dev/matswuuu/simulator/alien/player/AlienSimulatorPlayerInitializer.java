@@ -36,6 +36,7 @@ public class AlienSimulatorPlayerInitializer extends SimulatorPlayerInitializer<
                                            AutoGrowerService autoGrowerService,
                                            OreService oreService) {
         super(
+                "Alien Simulator",
                 worldService,
                 playerService,
                 resourcePackService,

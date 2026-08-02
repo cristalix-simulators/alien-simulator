@@ -21,8 +21,10 @@ RUN --mount=type=secret,id=repo_user,env=C7X_USERNAME \
     && mvn dependency:resolve --no-transfer-progress
 RUN mvn dependency:copy-dependencies -DoutputDirectory=libs -DstripVersion=true --no-transfer-progress
 
-FROM gradle:9-jdk25-alpine AS build
+FROM gradle:9-jdk25 AS build
 ARG MODULE
+RUN apt-get update && \
+    apt-get install -y openjdk-8-jdk
 WORKDIR /plugin
 COPY gradle/ gradle/
 COPY settings.gradle.kts build.gradle.kts gradle.properties deployment.gradle ./

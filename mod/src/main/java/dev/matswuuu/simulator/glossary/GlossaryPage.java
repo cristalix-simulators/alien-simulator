@@ -1,10 +1,10 @@
 package dev.matswuuu.simulator.glossary;
 
+import dev.matswuuu.message.LoggerUtils;
+import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.element.scroll.LazyVerticalScroll;
-import dev.matswuuu.simulator.game.GameObjectDefinition;
 import dev.matswuuu.simulator.glossary.GlossaryMenuPayload.ObjectData;
-import dev.matswuuu.simulator.rare.HasRarityDefinition;
 import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.Text;
@@ -18,6 +18,9 @@ import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class GlossaryPage extends Container {
 
     private LazyVerticalScroll previewScroll;
@@ -26,7 +29,11 @@ public class GlossaryPage extends Container {
 
     private final String pageId;
     private int totalCount;
-    private int loadedCount;
+    private final List<GlossaryMenuPayload.ObjectData> objects = new ArrayList<>();
+    private List<GlossaryPreviewElement> previewElements = new ArrayList<>();
+    private int requestGeneration;
+    private boolean initialized;
+    private boolean autoSelect;
     private GlossaryPreviewElement selectedElement;
 
     public GlossaryPage(String pageId) {
@@ -42,6 +49,16 @@ public class GlossaryPage extends Container {
         addChild(layout);
     }
 
+    public void loadInitial() {
+        if (initialized) {
+            return;
+        }
+        initialized = true;
+        autoSelect = true;
+        reset();
+        previewScroll.manualLoading();
+    }
+
     private AbstractElement<?> leftBlock() {
         this.previewScroll = new LazyVerticalScroll()
                 .setElementSize(GlossaryPreviewElement.PREVIEW_ELEMENT_SIZE)
@@ -51,7 +68,7 @@ public class GlossaryPage extends Container {
 
         previewScroll.setHasMoreData(this::hasMoreData);
         previewScroll.setTotalCount(() -> totalCount);
-        previewScroll.setLoadedCount(() -> loadedCount);
+        previewScroll.setLoadedCount(objects::size);
         previewScroll.setLoadMore(this::load);
 
         return new CarvedRectangle()
@@ -61,9 +78,9 @@ public class GlossaryPage extends Container {
     }
 
     private AbstractElement<?> rightBlock() {
-        this.nameText = new Text("Женек")
+        this.nameText = new Text()
                 .setScale(1.24);
-        this.rarityText = new Text("Обычный");
+        this.rarityText = new Text();
 
         VerticalLayout nameLayout = new VerticalLayout()
                 .setSpacing(8)
@@ -90,14 +107,95 @@ public class GlossaryPage extends Container {
     }
 
     private boolean hasMoreData() {
-        return totalCount > loadedCount;
+        return totalCount > objects.size();
     }
 
     private void load(int offset) {
+        previewScroll.prepareLoading();
+        int generation = requestGeneration;
+        GlossaryMenuPayload request = new GlossaryMenuPayload();
+        request.setCategory(pageId);
+        request.setOffset(offset);
 
+        MessageService.get().sendAndAwait(
+                GlossaryMenuPayload.REQUEST_GLOSSARY_MENU,
+                request,
+                GlossaryMenuPayload.RESPONSE_GLOSSARY_MENU,
+                GlossaryMenuPayload.class
+        ).whenComplete((response, throwable) -> {
+            if (generation != requestGeneration) {
+                return;
+            }
+            if (throwable != null) {
+                renderItems();
+                LoggerUtils.error("Unexpected error while loading glossary items", throwable);
+                return;
+            }
+
+            int newTotal = response.getTotal();
+            if (offset > 0 && newTotal != totalCount) {
+                reset();
+                previewScroll.manualLoading();
+                return;
+            }
+
+            totalCount = newTotal;
+            List<ObjectData> batch = response.getObjects();
+            if (batch != null) {
+                objects.addAll(batch);
+            }
+            renderItems();
+
+            if (autoSelect) {
+                if (trySelectFirstAvailable()) {
+                    autoSelect = false;
+                } else if (hasMoreData() && batch != null && !batch.isEmpty()) {
+                    load(objects.size());
+                } else {
+                    autoSelect = false;
+                }
+            }
+        });
     }
 
-    private GlossaryPreviewElement createElement(ObjectData objectData) {
+    private void renderItems() {
+        List<AbstractElement<?>> elements = new ArrayList<>(objects.size());
+        previewElements = new ArrayList<>(objects.size());
+        for (GlossaryMenuPayload.ObjectData objectData : objects) {
+            GlossaryPreviewElement element = createElement(objectData);
+            elements.add(element);
+            previewElements.add(element);
+        }
+        previewScroll.renderLoadedChildren(elements);
+        updateState();
+    }
+
+    private boolean trySelectFirstAvailable() {
+        for (int i = 0; i < objects.size(); i++) {
+            if (objects.get(i).isAvailable()) {
+                select(previewElements.get(i));
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void updateState() {
+        boolean hasMore = hasMoreData();
+        boolean empty = objects.isEmpty() && !hasMore;
+        previewScroll.updateLazyState(hasMore, empty);
+    }
+
+    private void reset() {
+        objects.clear();
+        previewElements.clear();
+        totalCount = 0;
+        requestGeneration++;
+        selectedElement = null;
+        previewScroll.reset();
+    }
+
+    private GlossaryPreviewElement createElement(GlossaryMenuPayload.ObjectData objectData) {
         GlossaryPreviewElement element = new GlossaryPreviewElement(objectData);
         element.registerEvent(ButtonLeftActionEvent.class, event -> select(element));
         return element;
@@ -110,11 +208,10 @@ public class GlossaryPage extends Container {
         selectedElement = element;
         element.setActiveInstant(false);
 
-        ObjectData objectData = element.getObjectData();
-        GameObjectDefinition<?> definition = objectData.getDefinition();
-        nameText.setValue(definition.getName());
-        rarityText.setValue(definition instanceof HasRarityDefinition
-                ? ((HasRarityDefinition) definition).getRarity().getColoredDisplayName() : "");
+        GlossaryMenuPayload.ObjectData objectData = element.getObjectData();
+        nameText.setValue(objectData.getDisplayName());
+        rarityText.setValue(objectData.getRarity() == null
+                ? "" : objectData.getRarity().getColoredDisplayName());
     }
 
 }
