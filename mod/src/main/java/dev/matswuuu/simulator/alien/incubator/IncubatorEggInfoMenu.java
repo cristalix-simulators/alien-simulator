@@ -212,7 +212,7 @@ public class IncubatorEggInfoMenu extends AbstractMenu {
         int i = 0;
         statsLayout.clearChildren();
         for (StatRange<?> statRange : statRangeSet.getStats()) {
-            Text keyText = new Text(statRange.getName())
+            Text keyText = new Text(statRange.getDisplayName())
                     .setPos(new V3(8, 0))
                     .setOriginAndAlign(Relative.LEFT);
             Text valueText = new Text(statRange.getDisplayValue())

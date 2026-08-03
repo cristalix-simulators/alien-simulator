@@ -67,6 +67,8 @@ public class GlossaryMenu {
         int offset = payload.getOffset();
 
         List<GameObjectDefinition<?>> definitions = getCategoryDefinitions(category);
+        definitions.sort(Comparator.comparingInt(this::worldIndex).thenComparingInt(this::rarityOrdinal));
+
         List<ObjectData> batch = new ArrayList<>();
         for (GameObjectDefinition<?> definition : LazyLoadingUtils.getBatch(definitions, PAGE_SIZE, offset)) {
             String name = definition.getName();
@@ -115,6 +117,20 @@ public class GlossaryMenu {
                                 GameObjectDefinition<?> definition) {
         // TODO: Implement world check
         return true;
+    }
+
+    private int worldIndex(GameObjectDefinition<?> definition) {
+        return glossaryService.getDetails(definition.getName())
+                .flatMap(details -> worldService.getWorld(details.getWorldId()))
+                .map(SimulatorWorld::getIndex)
+                .orElse(Integer.MAX_VALUE);
+    }
+
+    private int rarityOrdinal(GameObjectDefinition<?> definition) {
+        if (definition instanceof HasRarityDefinition) {
+            return ((HasRarityDefinition) definition).getRarity().ordinal();
+        }
+        return Integer.MAX_VALUE;
     }
 
 }

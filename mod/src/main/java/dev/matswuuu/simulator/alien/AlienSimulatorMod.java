@@ -36,6 +36,9 @@ import dev.matswuuu.simulator.player.notification.NotificationHistoryPage;
 import dev.matswuuu.simulator.visual.VisualObjectService;
 import dev.xdark.clientapi.event.chat.ChatSend;
 import gg.cristalix.enginex.Enginex;
+import gg.cristalix.enginex.element.model.type.WorldBedrockModel;
+import gg.cristalix.enginex.math.V3;
+import gg.cristalix.enginex.render.context.type.WorldContext;
 
 public class AlienSimulatorMod extends SimulatorMod {
 

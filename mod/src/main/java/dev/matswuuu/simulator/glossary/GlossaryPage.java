@@ -105,7 +105,8 @@ public class GlossaryPage extends Container {
 
         this.statsTitle = AbstractMenu.getTitleElement("Характеристики", 766 - 28);
         this.statsLayout = new GridLayout(LayoutPriority.HORIZONTAL)
-                .setColumns(2);
+                .setSpacing(8)
+                .setColumns(1);
         VerticalLayout statsBlock = AbstractMenu.getBlock(statsTitle, statsLayout)
                 .setInset(14)
                 .setColor(AbstractMenu.BACKGROUND_COLOR);
@@ -214,11 +215,22 @@ public class GlossaryPage extends Container {
     }
 
     private CarvedRectangle createStatElement(StatRange<?> statRange) {
-        statRange.getDisplayValue()
+        CompoundDisplay display = new CompoundDisplay()
+                .setSize(new V3(32, 32))
+                .setPos(new V3(14, 0))
+                .setOriginAndAlign(Relative.LEFT)
+                .apply(statRange.getTextureDisplay());
+        Text nameText = new Text(statRange.getDisplayName())
+                .setPos(new V3(display.getPosX() + display.getSizeX() + 14, 0))
+                .setOriginAndAlign(Relative.LEFT);
+        Text valueText = new Text(statRange.getDisplayValue())
+                .setPos(new V3(-14, 0))
+                .setOriginAndAlign(Relative.RIGHT);
 
         return new CarvedRectangle()
                 .setColor(AbstractMenu.BACKGROUND_COLOR)
-                .setSize(new V3(766, 48));
+                .setSize(new V3(766 - 28, 48))
+                .addChild(display, nameText, valueText);
     }
 
     private void select(GlossaryPreviewElement element) {

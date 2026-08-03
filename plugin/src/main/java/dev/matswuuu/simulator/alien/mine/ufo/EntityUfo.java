@@ -1,37 +1,24 @@
 package dev.matswuuu.simulator.alien.mine.ufo;
 
-import net.minecraft.server.v1_12_R1.ControllerMoveFlying;
-import net.minecraft.server.v1_12_R1.Entity;
-import net.minecraft.server.v1_12_R1.EntityBat;
-import net.minecraft.server.v1_12_R1.NavigationFlying;
-import net.minecraft.server.v1_12_R1.World;
+import net.minecraft.server.v1_12_R1.*;
 import org.bukkit.Location;
+import org.bukkit.entity.EntityType;
+import org.bukkit.entity.Player;
+import ru.cristalix.core.tinyprotocol.ProtocolInjector;
 import ru.cristalix.core.util.UtilEntity;
 
-public class EntityUfo extends EntityBat {
+public class EntityUfo extends EntityGhast {
 
     public EntityUfo(World world) {
         super(world);
-        this.setAsleep(false);
-        this.goalSelector.clear();
-        this.targetSelector.clear();
-        this.navigation = new NavigationFlying(this, world);
+        setSize(1, 2);
         this.moveController = new ControllerMoveFlying(this);
-        this.persistent = true;
-        this.setNoGravity(true);
-        this.setInvisible(true);
-        this.setSilent(true);
-        this.setHealth(this.getMaxHealth());
-        UtilEntity.setHitboxSize(this, 1, 2);
-    }
+        this.navigation = new NavigationFlying(this, world);
 
-    @Override
-    public boolean isNoGravity() {
-        return true;
-    }
-
-    @Override
-    public void M() {
+        setNoGravity(true);
+        setSilent(true);
+        setHealth(getMaxHealth());
+        UtilEntity.setHitboxSize(this, 2, 1.7F);
     }
 
     @Override
@@ -41,17 +28,28 @@ public class EntityUfo extends EntityBat {
         this.getAttributeMap().b(net.minecraft.server.v1_12_R1.GenericAttributes.e);
     }
 
+    @Override
+    public void r() {
+        goalSelector.a(2, new PathfinderGoalFloat(this));
+    }
+
+    @Override
+    public void B_() {
+        super.B_();
+        System.out.println(moveController.b());
+    }
+
+    @Override
+    public NavigationAbstract b(World world) {
+        return navigation;
+    }
+
     public void navigateTo(Location target, double speed) {
-        this.setJumpMovementFactor((float) speed);
-        this.navigation.a(target.getX(), target.getY(), target.getZ(), speed);
+        navigation.a(target.getX(), target.getY(), target.getZ(), speed);
     }
-
+//
     public void stopNavigation() {
-        this.navigation.p();
-    }
-
-    public boolean isNavigating() {
-        return !this.navigation.o();
+        navigation.p();
     }
 
     public boolean isWithinDistance(Location location, double maxDistance) {
