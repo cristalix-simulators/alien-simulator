@@ -1,9 +1,11 @@
 package dev.matswuuu.simulator.alien.player;
 
 import dev.matswuuu.config.ConfigSupplier;
+import dev.matswuuu.simulator.alien.alien.AlienService;
 import dev.matswuuu.simulator.alien.incubator.IncubatorService;
 import dev.matswuuu.simulator.alien.incubator.autogrower.AutoGrowerService;
 import dev.matswuuu.simulator.alien.mine.OreService;
+import dev.matswuuu.simulator.alien.mine.recycler.OreRecyclingService;
 import dev.matswuuu.simulator.game.GameObjectService;
 import dev.matswuuu.simulator.game.aura.AuraService;
 import dev.matswuuu.simulator.game.pet.PetService;
@@ -21,6 +23,8 @@ public class AlienSimulatorPlayerInitializer extends SimulatorPlayerInitializer<
     private final IncubatorService incubatorService;
     private final AutoGrowerService autoGrowerService;
     private final OreService oreService;
+    private final OreRecyclingService oreRecyclingService;
+    private final AlienService alienService;
 
     public AlienSimulatorPlayerInitializer(SimulatorWorldService worldService,
                                            SimulatorPlayerService<?> playerService,
@@ -34,7 +38,9 @@ public class AlienSimulatorPlayerInitializer extends SimulatorPlayerInitializer<
                                            ConfigSupplier<GameResourceConfig> resourceConfig,
                                            IncubatorService incubatorService,
                                            AutoGrowerService autoGrowerService,
-                                           OreService oreService) {
+                                           OreService oreService,
+                                           OreRecyclingService oreRecyclingService,
+                                           AlienService alienService) {
         super(
                 "Alien Simulator",
                 worldService,
@@ -51,6 +57,8 @@ public class AlienSimulatorPlayerInitializer extends SimulatorPlayerInitializer<
         this.incubatorService = incubatorService;
         this.autoGrowerService = autoGrowerService;
         this.oreService = oreService;
+        this.oreRecyclingService = oreRecyclingService;
+        this.alienService = alienService;
     }
 
     @Override
@@ -68,6 +76,8 @@ public class AlienSimulatorPlayerInitializer extends SimulatorPlayerInitializer<
         incubatorService.normalizeSlots(simulatorPlayer.getIncubatorSlots().values());
         autoGrowerService.initializeAutoGrowers(simulatorPlayer);
         oreService.initializeOres(simulatorPlayer);
+        alienService.giveOfflineIncome(simulatorPlayer);
+        oreRecyclingService.giveOfflineRecyclerOres(simulatorPlayer);
     }
 
     @Override

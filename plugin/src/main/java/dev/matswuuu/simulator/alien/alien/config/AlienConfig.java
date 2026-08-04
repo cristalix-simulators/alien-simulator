@@ -12,8 +12,6 @@ import java.util.*;
 @Data
 public class AlienConfig implements GameObjectConfig {
 
-//    @Min(1)
-//    private int autoGrowerAliensLimit;
     @Min(1)
     private int maxTier;
     @Min(0)
@@ -26,6 +24,8 @@ public class AlienConfig implements GameObjectConfig {
     private Set<AlienDefinition> aliens;
     @NotEmpty
     private Set<AlienEvolutionDefinition> evolutions;
+    @Min(0)
+    private double offlineProductionPercent;
 
     @Override
     public Collection<? extends GameObjectDefinition<?>> getDefinitions() {

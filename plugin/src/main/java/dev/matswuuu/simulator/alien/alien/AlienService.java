@@ -6,6 +6,8 @@ import dev.matswuuu.simulator.alien.alien.config.AlienConfig;
 import dev.matswuuu.simulator.alien.incubator.IncubatorSlot;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
 import dev.matswuuu.simulator.game.resource.GameResource;
+import dev.matswuuu.simulator.notification.Notification;
+import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.stat.FlatStat;
 import dev.matswuuu.simulator.stat.PercentStat;
@@ -58,6 +60,49 @@ public class AlienService {
         }
 
         simulatorPlayer.addResource("ethereum", amount);
+    }
+
+    public void giveOfflineIncome(AlienSimulatorPlayer simulatorPlayer) {
+        if (!simulatorPlayer.getPurchasedDonate().containsKey(OfflineIncomeDonateProcessor.DONATE_ID)) return;
+
+        long now = System.currentTimeMillis();
+        long offlineMillis = now - simulatorPlayer.getLastJoinTime();
+        if (offlineMillis <= 0) return;
+
+        double offlinePercent = alienConfig.get().getOfflineProductionPercent();
+        if (offlinePercent <= 0) return;
+
+        long offlineSeconds = Math.floorDiv(offlineMillis, 1000);
+        if (offlineSeconds <= 0) return;
+
+        BigNumber totalPerSecond = new BigNumber();
+        for (IncubatorSlot incubatorSlot : simulatorPlayer.getIncubatorSlots().values()) {
+            Alien alien = incubatorSlot.getAlien();
+            if (alien == null) continue;
+
+            BigNumber amount = simulatorPlayer.calculate(alien.getProductionAmount(), AlienStat.PRODUCTION_AMOUNT);
+            double doubleChance = simulatorPlayer.getStatValue(AlienStat.DOUBLE_CHANCE).toDouble();
+            amount.multiply(2 - doubleChance);
+            totalPerSecond.add(amount);
+        }
+
+        if (totalPerSecond.toDouble() <= 0) return;
+
+        BigNumber income = totalPerSecond.copy()
+                .multiply(offlineSeconds)
+                .multiply(offlinePercent)
+                .floor();
+        if (income.toDouble() <= 0) return;
+
+        GameResource ethereum = simulatorPlayer.addResource("ethereum", income);
+        Notification notification = new Notification()
+                .setMessage("Оффлайн-доход: Вы получили §a%s§r %s эфира".formatted(
+                        income.getFormatted(), ethereum.getTextDisplay().getText()))
+                .setStoreInHistory(true);
+        NotificationService.send(simulatorPlayer, notification);
+
+        log.info("Offline income granted. playerId={}, seconds={}, amount={}",
+                simulatorPlayer.getId(), offlineSeconds, income);
     }
 
     public void sellResources(AlienSimulatorPlayer simulatorPlayer) {

@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.alien.mine.recycler;
 
 import dev.matswuuu.config.ConfigSupplier;
+import dev.matswuuu.simulator.alien.mine.OfflineRecyclerDonateProcessor;
 import dev.matswuuu.simulator.alien.mine.config.OreConfig;
 import dev.matswuuu.simulator.alien.mine.config.recycler.OreRecyclerBarDefinition;
 import dev.matswuuu.simulator.alien.mine.config.recycler.OreRecyclerProperties;
@@ -10,6 +11,9 @@ import dev.matswuuu.simulator.alien.ore.RawOreItem;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayerService;
 import dev.matswuuu.simulator.game.GameObjectService;
+import dev.matswuuu.simulator.game.resource.GameResource;
+import dev.matswuuu.simulator.notification.Notification;
+import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayerInventory;
 import dev.matswuuu.simulator.visual.VisualObjectService;
@@ -125,6 +129,71 @@ public class OreRecyclingService {
         return recyclerProperties.getRecipes().stream()
                 .filter(recipe -> recipe.getInputItemName().equals(inputItemName))
                 .findFirst();
+    }
+
+    public void giveOfflineRecyclerOres(AlienSimulatorPlayer simulatorPlayer) {
+        if (!simulatorPlayer.getPurchasedDonate().containsKey(OfflineRecyclerDonateProcessor.DONATE_ID)) return;
+
+        long now = System.currentTimeMillis();
+        long offlineMillis = now - simulatorPlayer.getLastJoinTime();
+        if (offlineMillis <= 0) return;
+
+        double offlinePercent = oreConfig.get().getOfflineRecyclingPercent();
+        if (offlinePercent <= 0) return;
+
+        OreRecycler recycler = simulatorPlayer.getOreRecycler();
+        if (!recycler.hasInputOres()) return;
+
+        BigNumber totalOutput = new BigNumber();
+        String outputDisplayName = null;
+
+        for (Map.Entry<String, RawOreItem> entry : recycler.getInputItems().entrySet()) {
+            String inputItemName = entry.getKey();
+            RawOreItem inputOre = entry.getValue();
+
+            Optional<OreRecyclerRecipe> recipe = getRecipe(inputItemName);
+            if (recipe.isEmpty()) continue;
+
+            OreRecyclerRecipe oreRecyclerRecipe = recipe.get();
+            long processDurationMillis = oreRecyclerRecipe.getProcessDuration().toMillis();
+            if (processDurationMillis <= 0) continue;
+
+            double cycles = Math.floor((double) offlineMillis / processDurationMillis);
+            double cyclesToProcess = Math.min(cycles, inputOre.getAmount().toDouble());
+            long consumedInput = (long) Math.floor(cyclesToProcess * offlinePercent);
+            if (consumedInput <= 0) continue;
+
+            BigNumber outputCount = oreRecyclerRecipe.getOutputItemCount().copy()
+                    .multiply(consumedInput);
+
+            SimulatorPlayerInventory playerInventory = simulatorPlayer.getInventory();
+            Optional<Evolite> existingEvolite = playerInventory.getItem(oreRecyclerRecipe.getOutputItemName());
+            Evolite evolite;
+            if (existingEvolite.isPresent()) {
+                evolite = existingEvolite.get();
+                evolite.getAmount().add(outputCount);
+            } else {
+                evolite = gameObjectService.create(oreRecyclerRecipe.getOutputItemName());
+                evolite.setAmount(outputCount);
+                playerService.addItem(simulatorPlayer, evolite);
+            }
+            if (outputDisplayName == null) {
+                outputDisplayName = evolite.getDisplayName();
+            }
+
+            recycler.decrementInputOre(inputItemName, consumedInput);
+            totalOutput.add(outputCount);
+            log.info("Offline recycler ores granted. playerId={}, input={}, consumed={}, output={}",
+                    simulatorPlayer.getId(), inputItemName, consumedInput, outputCount);
+        }
+
+        if (totalOutput.toDouble() > 0 && outputDisplayName != null) {
+            Notification notification = new Notification()
+                    .setMessage("Оффлайн-переработка: Вы получили §a%s§r %s".formatted(
+                            totalOutput.getFormatted(), outputDisplayName))
+                    .setStoreInHistory(true);
+            NotificationService.send(simulatorPlayer, notification);
+        }
     }
 
     public void addAfkZonePlayer(UUID playerId) {

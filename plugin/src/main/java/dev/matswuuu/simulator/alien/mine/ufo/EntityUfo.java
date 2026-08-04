@@ -11,9 +11,9 @@ public class EntityUfo extends EntityGhast {
 
     public EntityUfo(World world) {
         super(world);
-        setSize(1, 2);
+        setSize(0.1F, 0.1F);
         this.moveController = new ControllerMoveFlying(this);
-        this.navigation = new NavigationFlying(this, world);
+        this.navigation = new UfoNavigation(this, world);
 
         setNoGravity(true);
         setSilent(true);
@@ -25,18 +25,13 @@ public class EntityUfo extends EntityGhast {
     public void initAttributes() {
         super.initAttributes();
         this.getAttributeInstance(net.minecraft.server.v1_12_R1.GenericAttributes.maxHealth).setValue(999);
-        this.getAttributeMap().b(net.minecraft.server.v1_12_R1.GenericAttributes.e);
+        this.getAttributeMap().b(net.minecraft.server.v1_12_R1.GenericAttributes.FLY_SPEED);
     }
 
     @Override
     public void r() {
         goalSelector.a(2, new PathfinderGoalFloat(this));
-    }
-
-    @Override
-    public void B_() {
-        super.B_();
-        System.out.println(moveController.b());
+        goalSelector.a(3, new PathfinderGoalTargetNearestPlayer(this));
     }
 
     @Override
@@ -47,7 +42,6 @@ public class EntityUfo extends EntityGhast {
     public void navigateTo(Location target, double speed) {
         navigation.a(target.getX(), target.getY(), target.getZ(), speed);
     }
-//
     public void stopNavigation() {
         navigation.p();
     }

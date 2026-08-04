@@ -29,10 +29,14 @@ public class OreRecycler {
     }
 
     public void decrementInputOre(String inputItemName) {
+        decrementInputOre(inputItemName, 1);
+    }
+
+    public void decrementInputOre(String inputItemName, double amount) {
         RawOreItem item = inputItems.get(inputItemName);
         if (item == null) return;
 
-        double remaining = item.getAmount().toDouble() - 1;
+        double remaining = item.getAmount().toDouble() - amount;
         if (remaining <= 0) {
             inputItems.remove(inputItemName);
             if (inputItems.isEmpty()) {

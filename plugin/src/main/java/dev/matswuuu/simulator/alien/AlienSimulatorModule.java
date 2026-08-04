@@ -6,6 +6,7 @@ import dev.matswuuu.simulator.alien.alien.Alien;
 import dev.matswuuu.simulator.alien.alien.AlienEvolutionFactory;
 import dev.matswuuu.simulator.alien.alien.AlienFactory;
 import dev.matswuuu.simulator.alien.alien.AlienService;
+import dev.matswuuu.simulator.alien.alien.OfflineIncomeDonateProcessor;
 import dev.matswuuu.simulator.alien.alien.listener.DeleteItemsUpdatePayloadAlienListener;
 import dev.matswuuu.simulator.alien.alien.listener.PlayerTycoonPlateCollisionSellEventListener;
 import dev.matswuuu.simulator.alien.alien.listener.RequestLoadItemsAlienPayloadListener;
@@ -31,10 +32,7 @@ import dev.matswuuu.simulator.alien.incubator.listener.PlaceSlotOccupantPayloadL
 import dev.matswuuu.simulator.alien.incubator.listener.RemoveSlotOccupantPayloadListener;
 import dev.matswuuu.simulator.alien.incubator.listener.RequestIncubatorSlotItemsMenuPayloadListener;
 import dev.matswuuu.simulator.alien.incubator.listener.autogrower.PlayerStructureClickAutoGrowerEventListener;
-import dev.matswuuu.simulator.alien.mine.DonatePickaxeDonateProcessor;
-import dev.matswuuu.simulator.alien.mine.DonateUfoDonateProcessor;
-import dev.matswuuu.simulator.alien.mine.Ore;
-import dev.matswuuu.simulator.alien.mine.OreService;
+import dev.matswuuu.simulator.alien.mine.*;
 import dev.matswuuu.simulator.alien.mine.config.OreFactory;
 import dev.matswuuu.simulator.alien.mine.config.evolite.EvoliteFactory;
 import dev.matswuuu.simulator.alien.mine.config.pickaxe.OrePickaxeFactory;
@@ -128,7 +126,9 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
                 configModule.getGameResourceConfig(),
                 incubatorService,
                 autoGrowerService,
-                oreService
+                oreService,
+                oreRecyclingService,
+                alienService
         );
     }
 
@@ -210,8 +210,10 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         this.glossaryMenu = new GlossaryMenu(gameObjectService, worldService, messageService, glossaryService);
 
         donateService.registerProcessor(new AutoGrowerDonateProcessor());
+        donateService.registerProcessor(new OfflineIncomeDonateProcessor());
         donateService.registerProcessor(new DonatePickaxeDonateProcessor(gameObjectService, oreService));
         donateService.registerProcessor(new DonateUfoDonateProcessor(gameObjectService, ufoService));
+        donateService.registerProcessor(new OfflineRecyclerDonateProcessor());
 
         hudUpdater.<AlienSimulatorPlayer>registerDataProvider("ethereum",
                 simulatorPlayer -> simulatorPlayer.requireResource("ethereum").getValue().getFormatted());
