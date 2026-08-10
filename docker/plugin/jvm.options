@@ -18,7 +18,6 @@
 -XX:+PerfDisableSharedMem
 -XX:MaxTenuringThreshold=1
 -XX:+HeapDumpOnOutOfMemoryError
--XX:HeapDumpPath=/server/dumps
 -XX:+CrashOnOutOfMemoryError
 -XX:OnOutOfMemoryError="kill -3 %p"
 -XX:ErrorFile=/server/crash_logs/hs_err_%p.log

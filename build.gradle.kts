@@ -58,7 +58,6 @@ allprojects {
                     environment("REPO_USERNAME", getValue("REPO_USERNAME"))
                     environment("REPO_PASSWORD", getValue("REPO_PASSWORD"))
                     val repoId = "c7x-repo"
-                    println(project.name)
                     commandLine(
                         "docker",
                         "build",

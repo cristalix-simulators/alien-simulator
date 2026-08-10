@@ -1,33 +1,26 @@
 package dev.matswuuu.simulator.alien.mine.ufo;
 
+import dev.matswuuu.fakeentity.FakeEntityAPI;
 import dev.matswuuu.simulator.alien.mine.Ore;
 import dev.matswuuu.simulator.alien.mine.OreService;
 import dev.matswuuu.simulator.alien.mine.recycler.OreRecycler;
 import dev.matswuuu.simulator.alien.ore.OrePickaxe;
 import dev.matswuuu.simulator.alien.ore.RawOreItem;
-import dev.matswuuu.simulator.alien.ore.Ufo;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
 import dev.matswuuu.simulator.game.GameObjectService;
-import dev.matswuuu.simulator.util.ModelDisplayUtils;
 import dev.matswuuu.simulator.util.WorldUtils;
 import dev.matswuuu.simulator.visual.display.model.EntityModelDisplay;
 import dev.matswuuu.simulator.world.CustomBlockData;
 import dev.matswuuu.simulator.world.SimulatorWorld;
-import dev.matswuuu.simulator.world.SimulatorWorldService;
 import dev.matswuuu.world.BaseWorld;
-import dev.matswuuu.world.zone.WorldZone;
 import gg.cristalix.wada.Wada;
-import gg.cristalix.wada.common.world.AbstractWorldObject;
 import gg.cristalix.wada.component.tycoonplate.data.TycoonPlate;
-import gg.cristalix.wada.component.zone.data.Zone;
 import lombok.extern.slf4j.Slf4j;
 import net.minecraft.server.v1_12_R1.BlockPosition;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
-import org.bukkit.craftbukkit.v1_12_R1.CraftWorld;
 import org.bukkit.entity.Player;
-import org.bukkit.event.entity.CreatureSpawnEvent;
 
 import java.util.*;
 
@@ -59,10 +52,7 @@ public class UfoService {
 
     private void tickUfo(AlienSimulatorPlayer player, ServerUfo serverUfo) {
         switch (serverUfo.getBehavior()) {
-            case IDLE -> {
-                log.info("[UFO] IDLE playerId={} entityPos={}", player.getId(), formatPos(serverUfo));
-                findNearestOreAndTransitionToMining(player, serverUfo);
-            }
+            case IDLE -> findNearestOreAndTransitionToMining(player, serverUfo);
             case MINING -> tickMining(player, serverUfo);
             case RETURNING -> tickReturning(player, serverUfo);
         }
@@ -75,7 +65,6 @@ public class UfoService {
 
             Location location = plate.getLocation();
             depositLocations.put(location.getWorld().getUID(), location);
-            log.info("Added UFO deposit location: {}", location);
         }
     }
 
@@ -87,34 +76,28 @@ public class UfoService {
     }
 
     private void findNearestOreAndTransitionToMining(AlienSimulatorPlayer player, ServerUfo serverUfo) {
-        Optional<Ore> nearest = findNearestOre(player, serverUfo);
-        log.info("[UFO] findNearestOre result={} oreCount={}", nearest.isPresent(), player.getOres().size());
-        nearest.ifPresent(nearestOre -> {
+        findNearestOre(player, serverUfo).ifPresent(nearestOre -> {
             serverUfo.setBehavior(UfoBehavior.MINING);
             serverUfo.setTargetOre(nearestOre);
-            Location oreLoc = getOreLocation(nearestOre);
-            log.info("[UFO] -> MINING targetOre={} orePos={}", nearestOre.hashCode(), oreLoc != null ? formatLoc(oreLoc) : "null");
         });
     }
 
     private void tickMining(AlienSimulatorPlayer player, ServerUfo serverUfo) {
         Ore ore = serverUfo.getTargetOre();
 
-        EntityUfo entity = serverUfo.getEntity();
-        if (entity == null || !entity.isAlive()) {
+        UfoEntity entity = serverUfo.getEntity();
+        if (entity == null || !entity.isSpawned()) {
             despawnUfo(player);
             return;
         }
 
         if (ore == null) {
-            log.info("[UFO] MINING null target, searching... pos={}", formatPos(serverUfo));
             findNearestOre(player, serverUfo).ifPresent(serverUfo::setTargetOre);
             return;
         }
 
         Location oreLocation = getOreLocation(ore);
         if (oreLocation == null) {
-            log.info("[UFO] MINING ore location null, clearing target");
             serverUfo.setTargetOre(null);
             return;
         }
@@ -124,14 +107,11 @@ public class UfoService {
             entity.stopNavigation();
             long now = System.currentTimeMillis();
             if (now >= serverUfo.getNextMineTime()) {
-                log.info("[UFO] MINING mining ore={} pos={} bagCount={}/{}",
-                        ore.hashCode(), formatLoc(oreLocation), serverUfo.getBagCount(), serverUfo.getBagCapacity());
                 mineOre(player, serverUfo, ore);
                 serverUfo.setNextMineTime(now + serverUfo.getMiningSpeed().toMillis());
             }
 
             if (serverUfo.isBagFull()) {
-                log.info("[UFO] MINING bag full -> RETURNING");
                 serverUfo.setBehavior(UfoBehavior.RETURNING);
                 serverUfo.setTargetOre(null);
                 return;
@@ -139,46 +119,37 @@ public class UfoService {
 
             findNearestOre(player, serverUfo).ifPresent(serverUfo::setTargetOre);
         } else {
-            log.info("[UFO] MINING navigating to ore={} dist={} pos={} -> {}",
-                    ore.hashCode(),
-                    String.format("%.1f", Math.sqrt(entity.getBukkitEntity().getLocation().distanceSquared(oreLocation))),
-                    formatPos(serverUfo), formatLoc(oreLocation));
             entity.navigateTo(oreLocation, serverUfo.getMovementSpeed());
         }
     }
 
     private void tickReturning(AlienSimulatorPlayer player, ServerUfo serverUfo) {
-        EntityUfo entity = serverUfo.getEntity();
-        if (entity == null || !entity.isAlive()) {
+        UfoEntity entity = serverUfo.getEntity();
+        if (entity == null || !entity.isSpawned()) {
             despawnUfo(player);
             return;
         }
 
         Location depositLocation = getDepositLocation(player);
         if (depositLocation == null) {
-            log.info("[UFO] RETURNING deposit location null -> IDLE");
             serverUfo.setBehavior(UfoBehavior.IDLE);
             return;
         }
 
         if (entity.isWithinDistance(depositLocation, DEPOSIT_REACH)) {
             entity.stopNavigation();
-            log.info("[UFO] RETURNING depositing bagCount={}", serverUfo.getBagCount());
             depositBag(player, serverUfo);
             serverUfo.setBehavior(UfoBehavior.IDLE);
         } else {
-            log.info("[UFO] RETURNING navigating to deposit dist={} pos={} -> {}",
-                    String.format("%.1f", Math.sqrt(entity.getBukkitEntity().getLocation().distanceSquared(depositLocation))),
-                    formatPos(serverUfo), formatLoc(depositLocation));
             entity.navigateTo(depositLocation, serverUfo.getMovementSpeed());
         }
     }
 
     private Optional<Ore> findNearestOre(AlienSimulatorPlayer player, ServerUfo serverUfo) {
-        EntityUfo entity = serverUfo.getEntity();
+        UfoEntity entity = serverUfo.getEntity();
         if (entity == null) return Optional.empty();
 
-        Location entityLoc = entity.getBukkitEntity().getLocation();
+        Location entityLoc = entity.getLocation();
         long now = System.currentTimeMillis();
 
         return player.getOres().stream()
@@ -246,7 +217,6 @@ public class UfoService {
         for (RawOreItem rawOre : serverUfo.getBag().values()) {
             recycler.addInputOre(rawOre);
         }
-
         log.info("UFO deposited ores. playerId={}, itemCount={}",
                 player.getId(), serverUfo.getBagCount());
 
@@ -254,22 +224,19 @@ public class UfoService {
     }
 
     public void spawnUfo(AlienSimulatorPlayer simulatorPlayer) {
-        ServerUfo ufo = simulatorPlayer.getUfo();
-        if (ufo == null) return;
-        if (ufo.getEntity() != null) return;
-
-        Location spawnLocation = getDepositLocation(simulatorPlayer);
-        if (spawnLocation == null) return;
-
-        CraftWorld craftWorld = (CraftWorld) spawnLocation.getWorld();
-        EntityUfo entity = new EntityUfo(craftWorld.getHandle());
-        entity.setPosition(spawnLocation.getX(), spawnLocation.getY(), spawnLocation.getZ());
-        craftWorld.addEntity(entity, CreatureSpawnEvent.SpawnReason.CUSTOM);
-        ModelDisplayUtils.applyModel(entity, (EntityModelDisplay) ufo.getModelDisplay());
-
-        ufo.setEntity(entity);
-
-        log.info("UFO spawned for player {}", simulatorPlayer.getId());
+//        ServerUfo ufo = simulatorPlayer.getUfo();
+//        if (ufo == null) return;
+//        if (ufo.getEntity() != null) return;
+//
+//        Location spawnLocation = getDepositLocation(simulatorPlayer);
+//        UfoEntity entity = new UfoEntity(
+//                FakeEntityAPI.getInstance(),
+//                spawnLocation,
+//                (EntityModelDisplay) ufo.getModelDisplay()
+//        );
+//        entity.spawn();
+//
+//        ufo.setEntity(entity);
     }
 
     public void despawnUfo(AlienSimulatorPlayer simulatorPlayer) {
@@ -277,13 +244,11 @@ public class UfoService {
         if (ufo == null) return;
         if (ufo.getEntity() == null) return;
 
-        EntityUfo entity = ufo.getEntity();
+        UfoEntity entity = ufo.getEntity();
         ufo.setEntity(null);
-        if (entity.isAlive()) {
-            entity.die();
+        if (entity.isSpawned()) {
+            entity.remove();
         }
-
-        log.info("UFO despawned for player {}", simulatorPlayer.getId());
     }
 
     public boolean isInMiningWorld(AlienSimulatorPlayer player) {
@@ -291,16 +256,6 @@ public class UfoService {
         if (world == null) return false;
         BaseWorld map = world.getMap();
         return !map.getPoints(OreService.ORE_POINT).isEmpty();
-    }
-
-    private String formatPos(ServerUfo serverUfo) {
-        EntityUfo entity = serverUfo.getEntity();
-        if (entity == null) return "no-entity";
-        return String.format("(%.1f, %.1f, %.1f)", entity.locX, entity.locY, entity.locZ);
-    }
-
-    private String formatLoc(Location loc) {
-        return String.format("(%.1f, %.1f, %.1f) [%s]", loc.getX(), loc.getY(), loc.getZ(), loc.getWorld().getName());
     }
 
 }

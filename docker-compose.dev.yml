@@ -1,4 +1,10 @@
 services:
+  alloy:
+    ports:
+      - "50199:50199"
+    networks:
+      - alien-simulator-dev-network
+
   game-server:
     container_name: alien-dev-game
     restart: unless-stopped
@@ -14,6 +20,7 @@ services:
       CONFIG_GIT_BRANCH: dev
       MONGO_PLAYER_COLLECTION: alien-players-dev
       PROFILE: dev
+      DISABLE_AUTO_HELPER: true
       JVM_OPTS: >
         -Xms2048M
         -Xmx2048M
@@ -39,6 +46,7 @@ services:
       CONFIG_GIT_URL: https://gitlab.com/Cristalix/butowka/matswuuu/simulators/configs.git
       CONFIG_GIT_BRANCH: dev
       PROFILE: dev
+      DISABLE_AUTO_HELPER: true
       JVM_OPTS: >
         -Xms2048M
         -Xmx2048M

@@ -16,6 +16,7 @@ import dev.matswuuu.simulator.notification.Notification;
 import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayerInventory;
+import dev.matswuuu.simulator.util.TimeUtils;
 import dev.matswuuu.simulator.visual.VisualObjectService;
 import dev.matswuuu.simulator.world.SimulatorWorldService;
 import lombok.extern.slf4j.Slf4j;
@@ -25,6 +26,7 @@ import org.bukkit.entity.Player;
 
 import java.time.Duration;
 import java.util.*;
+import java.util.concurrent.TimeUnit;
 
 @Slf4j
 public class OreRecyclingService {
@@ -139,13 +141,10 @@ public class OreRecyclingService {
         if (offlineMillis <= 0) return;
 
         double offlinePercent = oreConfig.get().getOfflineRecyclingPercent();
-        if (offlinePercent <= 0) return;
-
         OreRecycler recycler = simulatorPlayer.getOreRecycler();
         if (!recycler.hasInputOres()) return;
 
         BigNumber totalOutput = new BigNumber();
-        String outputDisplayName = null;
 
         for (Map.Entry<String, RawOreItem> entry : recycler.getInputItems().entrySet()) {
             String inputItemName = entry.getKey();
@@ -177,9 +176,6 @@ public class OreRecyclingService {
                 evolite.setAmount(outputCount);
                 playerService.addItem(simulatorPlayer, evolite);
             }
-            if (outputDisplayName == null) {
-                outputDisplayName = evolite.getDisplayName();
-            }
 
             recycler.decrementInputOre(inputItemName, consumedInput);
             totalOutput.add(outputCount);
@@ -187,10 +183,14 @@ public class OreRecyclingService {
                     simulatorPlayer.getId(), inputItemName, consumedInput, outputCount);
         }
 
-        if (totalOutput.toDouble() > 0 && outputDisplayName != null) {
+        if (totalOutput.greaterThan(BigNumber.ZERO)) {
             Notification notification = new Notification()
-                    .setMessage("Оффлайн-переработка: Вы получили §a%s§r %s".formatted(
-                            totalOutput.getFormatted(), outputDisplayName))
+                    .setMessage(
+                            "Офлайн-переработка: Вы получили §a%s§r эволита за §a%s§r".formatted(
+                                    totalOutput.getFormatted(),
+                                    TimeUtils.formatDuration(TimeUnit.MILLISECONDS, offlineMillis)
+                            )
+                    )
                     .setStoreInHistory(true);
             NotificationService.send(simulatorPlayer, notification);
         }

@@ -62,7 +62,7 @@ public class DonateButtonManager implements VisualManager<DonateButtonData, Dona
 
     @Override
     public void remove(DonateButton visualObject) {
-        DonateButton donateButton = buttons.remove(visualObject.getId());
+        DonateButton donateButton = buttons.remove(visualObject.getObjectId());
         WorldContext.remove(donateButton);
     }
 

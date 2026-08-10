@@ -13,7 +13,7 @@ import java.util.Map;
 @Data
 public class ServerUfo extends Ufo {
 
-    private EntityUfo entity;
+    private UfoEntity entity;
     private Map<String, RawOreItem> bag = new HashMap<>();
     private UfoBehavior behavior = UfoBehavior.IDLE;
     private long nextMineTime = 0;

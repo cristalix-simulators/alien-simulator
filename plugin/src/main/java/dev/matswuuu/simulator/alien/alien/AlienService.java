@@ -12,6 +12,7 @@ import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.stat.FlatStat;
 import dev.matswuuu.simulator.stat.PercentStat;
 import dev.matswuuu.simulator.stat.Stat;
+import dev.matswuuu.simulator.util.TimeUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -21,6 +22,7 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.concurrent.TimeUnit;
 import java.util.function.BinaryOperator;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -70,8 +72,6 @@ public class AlienService {
         if (offlineMillis <= 0) return;
 
         double offlinePercent = alienConfig.get().getOfflineProductionPercent();
-        if (offlinePercent <= 0) return;
-
         long offlineSeconds = Math.floorDiv(offlineMillis, 1000);
         if (offlineSeconds <= 0) return;
 
@@ -96,8 +96,13 @@ public class AlienService {
 
         GameResource ethereum = simulatorPlayer.addResource("ethereum", income);
         Notification notification = new Notification()
-                .setMessage("Оффлайн-доход: Вы получили §a%s§r %s эфира".formatted(
-                        income.getFormatted(), ethereum.getTextDisplay().getText()))
+                .setMessage(
+                        "Офлайн-доход: Вы получили §a%s§r %s эфира за §a%s§r".formatted(
+                                income.getFormatted(),
+                                ethereum.getTextDisplay().getText(),
+                                TimeUtils.formatDuration(TimeUnit.MILLISECONDS, offlineMillis)
+                        )
+                )
                 .setStoreInHistory(true);
         NotificationService.send(simulatorPlayer, notification);
 
