@@ -27,6 +27,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.*;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Collectors;
 
 public class OreService {
@@ -69,12 +70,8 @@ public class OreService {
         for (Ore ore : simulatorPlayer.getOres()) {
             if (ore.getNextRespawnTime() > current) continue;
 
+            randomizeOre(ore);
             ore.setNextRespawnTime(current + ore.getRespawnInterval().toMillis());
-
-            CustomBlockData blockData = ore.getOriginalBlockData();
-            CustomBlockData playerBlock = ore.getCurrentBlockData();
-            playerBlock.setTypeId(blockData.getTypeId());
-            playerBlock.setData(blockData.getData());
             toUpdate.add(ore);
         }
         updateOreBlocks(simulatorPlayer, toUpdate);
@@ -86,6 +83,7 @@ public class OreService {
 
         World world = player.getWorld();
         Set<CustomBlockData> blocks = ores.stream()
+                .filter(ore -> ore.getWorldId().equals(world.getUID()))
                 .map(Ore::getCurrentBlockData)
                 .collect(Collectors.toSet());
         PlayerUtils.sendBlockChanges(player, world, blocks);
@@ -132,27 +130,12 @@ public class OreService {
         }
     }
 
-    private Optional<OreDefinition> getOreDefinition(String name) {
-        return oreConfig.get().getOres().stream()
-                .filter(ore -> ore.getName().equals(name))
-                .findFirst();
-    }
-
     private void cacheOres() {
         for (SimulatorWorld world : worldService.getWorlds()) {
             BaseWorld map = world.getMap();
             for (WorldPoint point : map.getPoints(ORE_POINT)) {
-                String[] parts = point.getTag().split(" ");
-                String oreName = parts[0];
-                int materialId = Integer.parseInt(parts[1]);
-
-                OreDefinition oreDefinition = getOreDefinition(oreName)
-                        .orElseThrow(() -> new IllegalStateException("No ore found for point: %s".formatted(point)));
-                @SuppressWarnings("deprecation")
-                Material material = Material.getMaterial(materialId);
-                if (material == null) {
-                    throw new IllegalStateException("Unknown material id for point: %s".formatted(point));
-                }
+                OreDefinition oreDefinition = randomOreDefinition();
+                Material material = randomMaterial(oreDefinition);
 
                 String worldName = world.getId();
                 Block block = point.getBlock();
@@ -168,6 +151,34 @@ public class OreService {
                 presetOres.add(new WorldOreDefinition(worldName, worldId, blockData, oreDefinition));
             }
         }
+    }
+
+    private OreDefinition randomOreDefinition() {
+        List<OreDefinition> ores = new ArrayList<>(oreConfig.get().getOres());
+        return ores.get(ThreadLocalRandom.current().nextInt(ores.size()));
+    }
+
+    private Material randomMaterial(OreDefinition oreDefinition) {
+        List<Material> materials = new ArrayList<>(oreDefinition.getMaterials());
+        return materials.get(ThreadLocalRandom.current().nextInt(materials.size()));
+    }
+
+    private void randomizeOre(Ore ore) {
+        OreDefinition oreDefinition = randomOreDefinition();
+        gameObjectService.normalize(oreDefinition, ore);
+
+        Material material = randomMaterial(oreDefinition);
+        CustomBlockData originalBlock = ore.getOriginalBlockData();
+        CustomBlockData currentBlock = ore.getCurrentBlockData();
+        applyBlockData(originalBlock, material, oreDefinition.getHardness());
+        applyBlockData(currentBlock, material, oreDefinition.getHardness());
+    }
+
+    private void applyBlockData(CustomBlockData blockData, Material material, float hardness) {
+        if (blockData == null) return;
+        blockData.setTypeId(material.getId());
+        blockData.setData((byte) 0);
+        blockData.setHardness(hardness);
     }
 
     public void initializeOres(AlienSimulatorPlayer simulatorPlayer) {
