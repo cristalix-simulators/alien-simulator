@@ -2,21 +2,28 @@ package dev.matswuuu.simulator.glossary;
 
 import dev.matswuuu.message.LoggerUtils;
 import dev.matswuuu.message.MessageService;
+import dev.matswuuu.simulator.SimulatorTexture;
 import dev.matswuuu.simulator.element.CompoundDisplay;
+import dev.matswuuu.simulator.element.HasRarityElement;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.element.scroll.LazyVerticalScroll;
 import dev.matswuuu.simulator.glossary.GlossaryMenuPayload.ObjectData;
 import dev.matswuuu.simulator.random.IntRange;
+import dev.matswuuu.simulator.rare.Rarity;
 import dev.matswuuu.simulator.stat.range.StatRange;
 import dev.matswuuu.simulator.stat.range.StatRangeSet;
+import dev.xdark.clientapi.render.font.Font;
+import gg.cristalix.enginex.color.Color;
 import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.element.Container;
+import gg.cristalix.enginex.element.Image;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.carved.CarvedRectangle;
 import gg.cristalix.enginex.element.layout.LayoutPriority;
 import gg.cristalix.enginex.element.layout.type.GridLayout;
 import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
+import gg.cristalix.enginex.element.mask.Mask;
 import gg.cristalix.enginex.element.scrollview.type.VerticalScrollView;
 import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
 import gg.cristalix.enginex.math.Relative;
@@ -31,6 +38,7 @@ public class GlossaryPage extends Container {
     private Text nameText;
     private Text rarityText;
     private CompoundDisplay display;
+    private Image backgroundImage;
     private AbstractElement<?> statsTitle;
     private GridLayout statsLayout;
 
@@ -86,6 +94,7 @@ public class GlossaryPage extends Container {
 
     private AbstractElement<?> rightBlock() {
         this.nameText = new Text()
+                .setFont(Font.MINECRAFT_FIVE)
                 .setScale(1.24);
         this.rarityText = new Text();
 
@@ -98,10 +107,14 @@ public class GlossaryPage extends Container {
                 .setPos(new V3(14, -14))
                 .setOriginAndAlign(Relative.BOTTOM_LEFT)
                 .addChild(rarityText, nameText);
-        CarvedRectangle displayCarved = new CarvedRectangle()
+        this.backgroundImage = new Image(SimulatorTexture.BACKGROUND_1)
+                .setColor(null)
+                .setSize(new V3(101, 40).multiply(6))
+                .setOriginAndAlign(Relative.CENTER);
+        Mask displayCarved = new Mask()
                 .setColor(AbstractMenu.BACKGROUND_COLOR)
                 .setSize(new V3(766, 250))
-                .addChild(nameLayout, display);
+                .addChild(backgroundImage, nameLayout, display);
 
         this.statsTitle = AbstractMenu.getTitleElement("Характеристики", 766 - 28);
         this.statsLayout = new GridLayout(LayoutPriority.HORIZONTAL)
@@ -241,10 +254,17 @@ public class GlossaryPage extends Container {
         element.setActiveInstant(false);
 
         GlossaryMenuPayload.ObjectData objectData = element.getObjectData();
+        Rarity rarity = objectData.getRarity();
+
         nameText.setValue(objectData.getDisplayName());
-        rarityText.setValue(objectData.getRarity() == null
-                ? "" : objectData.getRarity().getColoredDisplayName());
         display.apply(objectData.getDisplay());
+        if (rarity != null) {
+            rarityText.setValue(rarity.getColoredDisplayName());
+            Color rarityColor = HasRarityElement.fromRarity(rarity);
+            backgroundImage.setColor(rarityColor == null ? null : rarityColor.alpha(0.62));
+        } else {
+            rarityText.setValue("");
+        }
 
         StatRangeSet stats = objectData.getStats();
         IntRange statsCount = stats.getCount();
