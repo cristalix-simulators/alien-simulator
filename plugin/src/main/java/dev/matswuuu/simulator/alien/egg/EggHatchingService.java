@@ -7,6 +7,10 @@ import dev.matswuuu.simulator.alien.incubator.IncubatorSlot;
 import dev.matswuuu.simulator.alien.player.AlienPlayerInventory;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
 import dev.matswuuu.simulator.game.GameObjectService;
+import dev.matswuuu.simulator.notification.Notification;
+import dev.matswuuu.simulator.notification.NotificationService;
+import dev.matswuuu.simulator.world.SimulatorWorld;
+import dev.matswuuu.simulator.world.SimulatorWorldService;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
@@ -22,11 +26,14 @@ import java.util.function.Consumer;
 public class EggHatchingService {
 
     private final GameObjectService gameObjectService;
+    private final SimulatorWorldService worldService;
     private final IncubatorService incubatorService;
 
     public EggHatchingService(GameObjectService gameObjectService,
+                              SimulatorWorldService worldService,
                               IncubatorService incubatorService) {
         this.gameObjectService = gameObjectService;
+        this.worldService = worldService;
         this.incubatorService = incubatorService;
     }
 
@@ -57,6 +64,13 @@ public class EggHatchingService {
         simulatorPlayer.getAutoGrower(incubatorSlot.getWorldId())
                 .filter(autoGrower -> autoGrower.isSlotUsed(incubatorSlot.getSlotId(), egg.getId()))
                 .ifPresent(autoGrower -> autoGrower.addUsedSlot(incubatorSlot.getSlotId(), alien.getId()));
+
+        SimulatorWorld simulatorWorld = worldService.requireWorld(incubatorSlot.getWorldId());
+        Notification notification = new Notification()
+                .setMessage("§a%s§r вылупился из '§a%s§r' на локации §a%s".formatted(
+                        alien.getDisplayName(), egg.getDisplayName(), simulatorWorld.getDisplayName()))
+                .setStoreInHistory(true);
+        NotificationService.send(simulatorPlayer, notification);
 
         incubatorSlot.removeGrowingEgg();
         incubatorSlot.setAlien(alien);

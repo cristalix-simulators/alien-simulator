@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.alien.shop;
 
+import dev.matswuuu.simulator.element.BalanceLayout;
 import dev.matswuuu.simulator.element.Wrapper;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.element.resource.ResourceElement;
@@ -26,7 +27,7 @@ public class ShopMenu extends AbstractMenu {
 
     private Switcher categorySwitcher;
     private VerticalScrollView<GridLayout> productScroll;
-    private HorizontalLayout balanceLayout;
+    private BalanceLayout balanceLayout;
 
     private final VerticalLayout leftBlock;
     private final VerticalLayout rightBlockWrapper;
@@ -65,12 +66,10 @@ public class ShopMenu extends AbstractMenu {
         setHeader(shop.getDisplayName());
 
         if (balanceLayout == null) {
-            this.balanceLayout = new HorizontalLayout()
-                    .setSpacing(8)
-                    .setPos(new V3(-14, 0))
+            this.balanceLayout = new BalanceLayout();
+            balanceLayout.setPos(new V3(-14, 0))
                     .setOriginAndAlign(Relative.RIGHT);
-            header.getBackgroundCarved()
-                    .addChild(balanceLayout);
+            header.getBackgroundCarved().addChild(balanceLayout);
         }
     }
 
@@ -91,7 +90,7 @@ public class ShopMenu extends AbstractMenu {
         productScroll.getBar()
                 .setColor(Palette.GREY_DARK_62);
         productScroll.getLayout()
-                .setColumns(4)
+                .setColumns(1)
                 .setSpacing(8);
 
         categorySwitcher.registerEvent(SwitcherUpdateEvent.class, event -> {
@@ -137,10 +136,7 @@ public class ShopMenu extends AbstractMenu {
 
     public void updateBalance(Collection<GameResource> balance) {
         this.playerResources = balance;
-        balanceLayout.clearChildren();
-        for (GameResource resource : balance) {
-            balanceLayout.addChild(new ResourceElement(resource, false));
-        }
+        balanceLayout.setBalance(balance);
         setSelectedElement(selectedElement);
     }
 

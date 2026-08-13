@@ -64,8 +64,7 @@ public class IncubatorService {
     }
 
     private void addSlot(WorldPoint point) {
-        SimulatorWorld simulatorWorld = worldService.getWorld(point.getWorld())
-                .orElseThrow(() -> new RuntimeException("World not found"));
+        SimulatorWorld simulatorWorld = worldService.requireWorld(point.getWorld());
         String worldId = simulatorWorld.getId();
         String[] tag = point.getTag().split(" ");
 
@@ -106,8 +105,7 @@ public class IncubatorService {
 
     public void normalizeSlots(Collection<IncubatorSlot> incubatorSlots) {
         for (IncubatorSlot incubatorSlot : incubatorSlots) {
-            SimulatorWorld simulatorWorld = worldService.getWorld(incubatorSlot.getWorldId())
-                    .orElseThrow(() -> new RuntimeException("World not found"));
+            SimulatorWorld simulatorWorld = worldService.requireWorld(incubatorSlot.getWorldId());
             incubatorSlot.setDisplayName(simulatorWorld.getDisplayName() + ", Слот #" + (incubatorSlot.getIndex() + 1));
 
             if (incubatorSlot.getEgg() != null) {
