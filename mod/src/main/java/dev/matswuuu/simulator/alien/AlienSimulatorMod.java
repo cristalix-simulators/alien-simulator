@@ -35,15 +35,22 @@ import dev.matswuuu.simulator.player.hud.MainHud;
 import dev.matswuuu.simulator.player.hud.TopHud;
 import dev.matswuuu.simulator.player.hud.ValueElement;
 import dev.matswuuu.simulator.player.notification.NotificationHistoryPage;
+import dev.matswuuu.simulator.quest.DraggableContainer;
 import dev.matswuuu.simulator.rare.Rarity;
 import dev.matswuuu.simulator.visual.VisualObjectService;
 import dev.xdark.clientapi.event.chat.ChatSend;
 import gg.cristalix.enginex.Enginex;
+import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.Image;
+import gg.cristalix.enginex.element.carved.CarvedRectangle;
+import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 import gg.cristalix.enginex.element.model.type.WorldBedrockModel;
+import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
 import gg.cristalix.enginex.render.context.type.Overlay;
 import gg.cristalix.enginex.render.context.type.WorldContext;
+
+import java.util.concurrent.ThreadLocalRandom;
 
 public class AlienSimulatorMod extends SimulatorMod {
 
@@ -123,6 +130,28 @@ public class AlienSimulatorMod extends SimulatorMod {
         hudService.registerHudUpdater("rebirth", int.class, data -> mainHud.updateText("rebirth", String.valueOf(data)));
         hudService.registerHudUpdater("playtime", String.class, data -> topHud.updateText("playtime", data));
         hudService.registerHudUpdater("top", int.class, data -> topHud.updateText("top", String.valueOf(data)));
+    }
+
+    @Override
+    public void onLoad() {
+        super.onLoad();
+
+        DraggableContainer draggableContainer = new DraggableContainer();
+        draggableContainer.setSize(new V3(500, 500));
+        draggableContainer.setOriginAndAlign(Relative.CENTER);
+
+        for (int i = 0; i < 10; i++) {
+            CarvedRectangle carvedRectangle = new CarvedRectangle()
+                    .setSize(new V3(32, 23))
+                    .setPos(new V3(ThreadLocalRandom.current().nextInt(0, 500), ThreadLocalRandom.current().nextInt(0, 500)));
+            draggableContainer.addChild(carvedRectangle);
+        }
+
+        VerticalLayout layout = new VerticalLayout()
+                .setColor(Palette.BLACK_62)
+                .addChild(draggableContainer);
+
+        Overlay.add(layout);
     }
 
 }

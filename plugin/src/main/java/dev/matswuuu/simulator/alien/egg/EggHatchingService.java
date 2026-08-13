@@ -1,10 +1,8 @@
 package dev.matswuuu.simulator.alien.egg;
 
 import dev.matswuuu.simulator.alien.alien.Alien;
-import dev.matswuuu.simulator.alien.alien.config.AlienDefinition;
 import dev.matswuuu.simulator.alien.incubator.IncubatorService;
 import dev.matswuuu.simulator.alien.incubator.IncubatorSlot;
-import dev.matswuuu.simulator.alien.player.AlienPlayerInventory;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
 import dev.matswuuu.simulator.game.GameObjectService;
 import dev.matswuuu.simulator.notification.Notification;
@@ -13,15 +11,8 @@ import dev.matswuuu.simulator.world.SimulatorWorld;
 import dev.matswuuu.simulator.world.SimulatorWorldService;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
-import org.bukkit.plugin.Plugin;
-import org.bukkit.scheduler.BukkitTask;
 
-import java.util.Collection;
-import java.util.HashMap;
-import java.util.Map;
 import java.util.Set;
-import java.util.UUID;
-import java.util.function.Consumer;
 
 public class EggHatchingService {
 
@@ -41,6 +32,21 @@ public class EggHatchingService {
         for (Player player : Bukkit.getOnlinePlayers()) {
             AlienSimulatorPlayer simulatorPlayer = player.getBungeePlayer();
             checkEggs(simulatorPlayer);
+            moveHatchedAliensToFactory(simulatorPlayer);
+        }
+    }
+
+    private void moveHatchedAliensToFactory(AlienSimulatorPlayer simulatorPlayer) {
+        for (IncubatorSlot incubatorSlot : simulatorPlayer.getIncubatorSlots().values()) {
+            Alien alien = incubatorSlot.getAlien();
+            if (alien == null) continue;
+
+            boolean claimedByAutoGrower = simulatorPlayer.getAutoGrower(incubatorSlot.getWorldId())
+                    .filter(autoGrower -> autoGrower.isSlotUsed(incubatorSlot.getSlotId(), alien.getId()))
+                    .isPresent();
+            if (claimedByAutoGrower) continue;
+
+            incubatorService.moveAlienToFactory(simulatorPlayer, incubatorSlot);
         }
     }
 

@@ -5,13 +5,11 @@ import dev.matswuuu.simulator.alien.egg.persistent.GameEggDocument;
 import dev.matswuuu.simulator.alien.incubator.IncubatorSlot;
 import dev.matswuuu.simulator.game.persistent.GameObjectDocument;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 
 @Data
-public class IncubatorSlotDocument {
-
-    private String id;
-    private String worldId;
-    private int index;
+@EqualsAndHashCode(callSuper = true)
+public class IncubatorSlotDocument extends SlotDocument {
 
     private long startTime;
     private GameEggDocument egg;
@@ -20,9 +18,7 @@ public class IncubatorSlotDocument {
 
     public static IncubatorSlotDocument from(IncubatorSlot slot) {
         IncubatorSlotDocument document = new IncubatorSlotDocument();
-        document.setId(slot.getId());
-        document.setWorldId(slot.getWorldId());
-        document.setIndex(slot.getIndex());
+        document.writeBase(slot);
         if (slot.getEgg() != null) {
             document.setEgg(GameObjectDocument.from(slot.getEgg()));
         }

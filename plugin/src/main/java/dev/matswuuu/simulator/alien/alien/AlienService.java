@@ -3,7 +3,7 @@ package dev.matswuuu.simulator.alien.alien;
 import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.simulator.alien.AlienStat;
 import dev.matswuuu.simulator.alien.alien.config.AlienConfig;
-import dev.matswuuu.simulator.alien.incubator.IncubatorSlot;
+import dev.matswuuu.simulator.alien.incubator.FactorySlot;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
 import dev.matswuuu.simulator.game.resource.GameResource;
 import dev.matswuuu.simulator.notification.Notification;
@@ -45,8 +45,8 @@ public class AlienService {
     }
 
     private void produceResources(AlienSimulatorPlayer simulatorPlayer) {
-        for (IncubatorSlot incubatorSlot : simulatorPlayer.getIncubatorSlots().values()) {
-            Alien alien = incubatorSlot.getAlien();
+        for (FactorySlot factorySlot : simulatorPlayer.getFactorySlots().values()) {
+            Alien alien = factorySlot.getAlien();
             if (alien != null) {
                 produceResources(simulatorPlayer, alien);
             }
@@ -76,8 +76,8 @@ public class AlienService {
         if (offlineSeconds <= 0) return;
 
         BigNumber totalPerSecond = new BigNumber();
-        for (IncubatorSlot incubatorSlot : simulatorPlayer.getIncubatorSlots().values()) {
-            Alien alien = incubatorSlot.getAlien();
+        for (FactorySlot factorySlot : simulatorPlayer.getFactorySlots().values()) {
+            Alien alien = factorySlot.getAlien();
             if (alien == null) continue;
 
             BigNumber amount = simulatorPlayer.calculate(alien.getProductionAmount(), AlienStat.PRODUCTION_AMOUNT);

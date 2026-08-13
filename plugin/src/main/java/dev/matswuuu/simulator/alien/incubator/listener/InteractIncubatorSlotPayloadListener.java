@@ -2,14 +2,12 @@ package dev.matswuuu.simulator.alien.incubator.listener;
 
 import dev.matswuuu.message.PayloadListener;
 import dev.matswuuu.simulator.alien.AlienChannel;
-import dev.matswuuu.simulator.alien.incubator.IncubatorService;
+import dev.matswuuu.simulator.alien.alien.Alien;
+import dev.matswuuu.simulator.alien.incubator.FactorySlot;
 import dev.matswuuu.simulator.alien.incubator.IncubatorSlot;
 import dev.matswuuu.simulator.alien.incubator.IncubatorSlotMenu;
 import dev.matswuuu.simulator.alien.incubator.InteractIncubatorSlotPayload;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
-import gg.cristalix.wada.Wada;
-import gg.cristalix.wada.color.palette.Palette;
-import gg.cristalix.wada.component.confimation.data.Confirmation;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NonNull;
@@ -36,11 +34,22 @@ public class InteractIncubatorSlotPayloadListener
 
         if (incubatorSlot.getEgg() != null) {
             incubatorSlotMenu.openEggInfo(simulatorPlayer, incubatorSlot);
-        } else if (incubatorSlot.getAlien() != null) {
-            incubatorSlotMenu.openAlienInfo(simulatorPlayer, incubatorSlot);
-        } else {
-            incubatorSlotMenu.openPlace(simulatorPlayer, incubatorSlot);
+            return;
         }
+
+        Alien alien = incubatorSlot.getAlien();
+        if (alien == null) {
+            alien = simulatorPlayer.getFactorySlot(payload.getSlotId())
+                    .map(FactorySlot::getAlien)
+                    .orElse(null);
+        }
+        if (alien != null) {
+            incubatorSlotMenu.openAlienInfo(simulatorPlayer, incubatorSlot.getDisplayName(),
+                    incubatorSlot.getSlotId(), alien);
+            return;
+        }
+
+        incubatorSlotMenu.openPlace(simulatorPlayer, incubatorSlot);
     }
 
 }

@@ -9,7 +9,9 @@ import dev.matswuuu.simulator.alien.mine.persistent.UfoDocument;
 import dev.matswuuu.simulator.alien.ore.Ufo;
 import dev.matswuuu.simulator.alien.incubator.autogrower.AutoGrower;
 import dev.matswuuu.simulator.alien.incubator.autogrower.persistent.AutoGrowerDocument;
+import dev.matswuuu.simulator.alien.incubator.FactorySlot;
 import dev.matswuuu.simulator.alien.incubator.IncubatorSlot;
+import dev.matswuuu.simulator.alien.incubator.persistent.FactorySlotDocument;
 import dev.matswuuu.simulator.alien.incubator.persistent.IncubatorSlotDocument;
 import dev.matswuuu.simulator.alien.player.AlienPlayerInventory;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
@@ -32,6 +34,7 @@ import java.util.stream.Collectors;
 public class AlienSimulatorPlayerDocument extends SimulatorPlayerDocument<AlienSimulatorPlayer> {
 
     private List<IncubatorSlotDocument> incubatorSlots = new ArrayList<>();
+    private List<FactorySlotDocument> factorySlots = new ArrayList<>();
     private List<AutoGrowerDocument> autoGrowers = new ArrayList<>();
     private List<OreDocument> ores = new ArrayList<>();
     private OrePickaxeDocument pickaxe;
@@ -47,6 +50,9 @@ public class AlienSimulatorPlayerDocument extends SimulatorPlayerDocument<AlienS
         super.write(player);
         setIncubatorSlots(player.getIncubatorSlots().values().stream()
                 .map(IncubatorSlotDocument::from)
+                .toList());
+        setFactorySlots(player.getFactorySlots().values().stream()
+                .map(FactorySlotDocument::from)
                 .toList());
         setAutoGrowers(player.getAutoGrowers().values().stream()
                 .map(AutoGrowerDocument::from)
@@ -68,6 +74,9 @@ public class AlienSimulatorPlayerDocument extends SimulatorPlayerDocument<AlienS
         player.setIncubatorSlots(getIncubatorSlots().stream()
                 .map(IncubatorSlotDocument::to)
                 .collect(Collectors.toMap(IncubatorSlot::getSlotId, slot -> slot)));
+        player.setFactorySlots(getFactorySlots().stream()
+                .map(FactorySlotDocument::to)
+                .collect(Collectors.toMap(FactorySlot::getSlotId, slot -> slot)));
         player.setAutoGrowers(getAutoGrowers().stream()
                 .map(AutoGrowerDocument::to)
                 .collect(Collectors.toMap(AutoGrower::getWorldId, autoGrower -> autoGrower)));

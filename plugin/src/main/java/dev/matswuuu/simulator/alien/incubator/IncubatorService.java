@@ -9,6 +9,7 @@ import dev.matswuuu.simulator.alien.incubator.config.IncubatorConfig;
 import dev.matswuuu.simulator.alien.incubator.config.IncubatorSlotDefinition;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayerService;
+import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.GameObjectService;
 import dev.matswuuu.simulator.util.TableUtils;
 import dev.matswuuu.simulator.visual.VisualObjectService;
@@ -93,10 +94,32 @@ public class IncubatorService {
                 }
 
                 for (int index = 0; index < count; index++) {
-                    int slotId = IncubatorSlot.getSlotId(worldId, id, index);
+                    int slotId = Slot.getSlotId(worldId, id, index);
                     if (simulatorPlayer.getIncubatorSlot(slotId).isEmpty()) {
                         IncubatorSlot incubatorSlot = new IncubatorSlot(id, worldId, index);
                         simulatorPlayer.getIncubatorSlots().put(slotId, incubatorSlot);
+                    }
+                }
+            });
+        });
+        incubatorConfig.get().getFactorySlots().forEach((worldId, slotCounts) -> {
+            slotCounts.forEach((id, count) -> {
+                List<SlotData> availableSlots = slots.get(worldId, id);
+                if (availableSlots == null) {
+                    throw new IllegalStateException("No factory slots found for %s:%s".formatted(worldId, id));
+                }
+                if (count < 0 || count > availableSlots.size()) {
+                    throw new IllegalStateException(
+                            "Invalid initial factory slot count for %s:%s: %s, available: %s"
+                                    .formatted(worldId, id, count, availableSlots.size())
+                    );
+                }
+
+                for (int index = 0; index < count; index++) {
+                    int slotId = Slot.getSlotId(worldId, id, index);
+                    if (simulatorPlayer.getFactorySlot(slotId).isEmpty()) {
+                        FactorySlot factorySlot = new FactorySlot(id, worldId, index);
+                        simulatorPlayer.getFactorySlots().put(slotId, factorySlot);
                     }
                 }
             });
@@ -117,39 +140,65 @@ public class IncubatorService {
         }
     }
 
+    public void normalizeFactorySlots(Collection<FactorySlot> factorySlots) {
+        for (FactorySlot factorySlot : factorySlots) {
+            SimulatorWorld simulatorWorld = worldService.requireWorld(factorySlot.getWorldId());
+            factorySlot.setDisplayName(simulatorWorld.getDisplayName() + ", Фабрика #" + (factorySlot.getIndex() + 1));
+
+            if (factorySlot.getAlien() != null) {
+                gameObjectService.normalize(factorySlot.getAlien());
+            }
+        }
+    }
+
     public void initializeSlots(AlienSimulatorPlayer simulatorPlayer,
                                 Collection<IncubatorSlot> playerSlots) {
         Set<IncubatorSlotModel> addModels = new HashSet<>();
         Set<IncubatorSlotModel> updateModels = new HashSet<>();
         for (IncubatorSlot playerSlot : playerSlots) {
-            IncubatorSlotDefinition slotDefinition = getSlotDefinition(playerSlot.getId())
-                    .orElseThrow(() -> new IllegalStateException("Incubator slot definition not found"));
-            SlotData slotData = slots.get(playerSlot.getWorldId(), playerSlot.getId()).get(playerSlot.getIndex());
-            Location location = slotData.location();
-
-            IncubatorSlotModel model = playerSlot.getCurrentModel();
-            if (model == null) {
-                model = new IncubatorSlotModel(location);
-                playerSlot.setCurrentModel(model);
-                addModels.add(model);
-            } else {
-                updateModels.add(model);
-            }
-            model.setWhoCanView(Set.of(simulatorPlayer.getId()));
-            model.setLocationAndRotation(location);
-            model.setModelDisplay(slotDefinition.getModelDisplay());
-            model.setSlotId(playerSlot.getSlotId());
-            if (playerSlot.getEgg() != null) {
-                model.setOccupant(playerSlot.getEgg());
-            } else if (playerSlot.getAlien() != null) {
-                model.setOccupant(playerSlot.getAlien());
-            } else {
-                model.setOccupant(null);
-            }
+            GameObject occupant = playerSlot.getEgg() != null ? playerSlot.getEgg() : playerSlot.getAlien();
+            initializeSlotModel(simulatorPlayer, playerSlot, occupant, addModels, updateModels);
         }
 
         visualObjectService.addVisualObjects(addModels);
         visualObjectService.updateVisualObjects(updateModels);
+    }
+
+    public void initializeFactorySlots(AlienSimulatorPlayer simulatorPlayer,
+                                       Collection<FactorySlot> playerSlots) {
+        Set<IncubatorSlotModel> addModels = new HashSet<>();
+        Set<IncubatorSlotModel> updateModels = new HashSet<>();
+        for (FactorySlot playerSlot : playerSlots) {
+            initializeSlotModel(simulatorPlayer, playerSlot, playerSlot.getAlien(), addModels, updateModels);
+        }
+
+        visualObjectService.addVisualObjects(addModels);
+        visualObjectService.updateVisualObjects(updateModels);
+    }
+
+    private void initializeSlotModel(AlienSimulatorPlayer simulatorPlayer,
+                                     Slot playerSlot,
+                                     GameObject occupant,
+                                     Set<IncubatorSlotModel> addModels,
+                                     Set<IncubatorSlotModel> updateModels) {
+        IncubatorSlotDefinition slotDefinition = getSlotDefinition(playerSlot.getId())
+                .orElseThrow(() -> new IllegalStateException("Incubator slot definition not found"));
+        SlotData slotData = slots.get(playerSlot.getWorldId(), playerSlot.getId()).get(playerSlot.getIndex());
+        Location location = slotData.location();
+
+        IncubatorSlotModel model = playerSlot.getCurrentModel();
+        if (model == null) {
+            model = new IncubatorSlotModel(location);
+            playerSlot.setCurrentModel(model);
+            addModels.add(model);
+        } else {
+            updateModels.add(model);
+        }
+        model.setWhoCanView(Set.of(simulatorPlayer.getId()));
+        model.setLocationAndRotation(location);
+        model.setModelDisplay(slotDefinition.getModelDisplay());
+        model.setSlotId(playerSlot.getSlotId());
+        model.setOccupant(occupant);
     }
 
     public void placeEgg(AlienSimulatorPlayer simulatorPlayer,
@@ -158,6 +207,11 @@ public class IncubatorService {
         if (incubatorSlot.getEgg() != null) {
             throw new IllegalStateException("Slot is already occupied");
         }
+        simulatorPlayer.getFactorySlot(incubatorSlot.getSlotId())
+                .filter(factorySlot -> factorySlot.getAlien() != null)
+                .ifPresent(_ -> {
+                    throw new IllegalStateException("Factory slot is already occupied");
+                });
 
         playerService.takeItem(simulatorPlayer, egg);
         incubatorSlot.placeGrowingEgg(egg);
@@ -168,16 +222,41 @@ public class IncubatorService {
 
     public void placeAlien(AlienSimulatorPlayer simulatorPlayer,
                            Alien alien,
-                           IncubatorSlot incubatorSlot) {
-        if (incubatorSlot.getAlien() != null) {
+                           FactorySlot factorySlot) {
+        if (factorySlot.getAlien() != null) {
             throw new IllegalStateException("Slot is already occupied");
         }
 
         playerService.takeItem(simulatorPlayer, alien);
-        incubatorSlot.setAlien(alien);
+        factorySlot.setAlien(alien);
+        initializeFactorySlots(simulatorPlayer, Set.of(factorySlot));
+        log.info("Placed alien in factory slot. playerId={}, factorySlot={}, alienId={}",
+                simulatorPlayer.getId(), factorySlot.getSlotId(), alien.getId());
+    }
+
+    public boolean moveAlienToFactory(AlienSimulatorPlayer simulatorPlayer,
+                                      IncubatorSlot incubatorSlot) {
+        Alien alien = incubatorSlot.getAlien();
+        if (alien == null) {
+            return false;
+        }
+
+        Optional<FactorySlot> freeFactorySlot = simulatorPlayer.getFactorySlots(incubatorSlot.getWorldId()).stream()
+                .filter(factorySlot -> factorySlot.getId().equals(incubatorSlot.getId()))
+                .filter(factorySlot -> factorySlot.getAlien() == null)
+                .findFirst();
+        if (freeFactorySlot.isEmpty()) {
+            return false;
+        }
+
+        FactorySlot factorySlot = freeFactorySlot.get();
+        incubatorSlot.setAlien(null);
+        factorySlot.setAlien(alien);
         initializeSlots(simulatorPlayer, Set.of(incubatorSlot));
-        log.info("Placed alien in incubator slot. playerId={}, incubatorSlot={}, alienId={}",
-                simulatorPlayer.getId(), incubatorSlot.getSlotId(), alien.getId());
+        initializeFactorySlots(simulatorPlayer, Set.of(factorySlot));
+        log.info("Moved hatched alien to factory slot. playerId={}, incubatorSlot={}, factorySlot={}, alienId={}",
+                simulatorPlayer.getId(), incubatorSlot.getSlotId(), factorySlot.getSlotId(), alien.getId());
+        return true;
     }
 
     public void removeOccupant(AlienSimulatorPlayer simulatorPlayer,
@@ -197,7 +276,16 @@ public class IncubatorService {
                 incubatorSlot.setAlien(null);
                 initializeSlots(simulatorPlayer, Set.of(incubatorSlot));
             }
+            return;
         }
+
+        simulatorPlayer.getFactorySlot(incubatorSlot.getSlotId()).ifPresent(factorySlot -> {
+            Alien factoryAlien = factorySlot.getAlien();
+            if (factoryAlien != null && playerService.addItem(simulatorPlayer, factoryAlien)) {
+                factorySlot.setAlien(null);
+                initializeFactorySlots(simulatorPlayer, Set.of(factorySlot));
+            }
+        });
     }
 
     private record SlotData(String id, String worldId, Location location) {

@@ -176,7 +176,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
                 (AlienSimulatorPlayerService) playerService,
                 configModule.getIncubatorConfig()
         );
-        this.eggHatchingService = new EggHatchingService(gameObjectService, incubatorService);
+        this.eggHatchingService = new EggHatchingService(gameObjectService, worldService, incubatorService);
         Bukkit.getScheduler().runTaskTimer(plugin, eggHatchingService::hatch, 0, 20);
         this.autoGrowerService = new AutoGrowerService(worldService, gameObjectService, incubatorService, configModule.getAutoGrowerConfig());
         Bukkit.getScheduler().runTaskTimer(plugin, autoGrowerService::process, 0, 20 * 3);

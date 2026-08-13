@@ -15,6 +15,8 @@ public class IncubatorConfig {
     @NotEmpty
     private Map<String, Map<String, Integer>> initialSlots;
     @NotEmpty
+    private Map<String, Map<String, Integer>> factorySlots;
+    @NotEmpty
     private Set<IncubatorSlotDefinition> slots;
 
 }

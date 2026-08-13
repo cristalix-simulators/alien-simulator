@@ -3,7 +3,6 @@ package dev.matswuuu.simulator.alien.incubator.listener;
 import dev.matswuuu.message.MessageService;
 import dev.matswuuu.message.PayloadListener;
 import dev.matswuuu.simulator.alien.AlienChannel;
-import dev.matswuuu.simulator.alien.alien.Alien;
 import dev.matswuuu.simulator.alien.egg.GameEgg;
 import dev.matswuuu.simulator.alien.incubator.OpenSlotPlaceMenuPayload;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
@@ -22,7 +21,6 @@ public class RequestIncubatorSlotItemsMenuPayloadListener
         implements PayloadListener<OpenSlotPlaceMenuPayload> {
 
     private static final String EGG_CATEGORY = "egg";
-    private static final String ALIEN_CATEGORY = "alien";
     private static final int PAGE_SIZE = 50;
 
     private final MessageService messageService;
@@ -43,14 +41,13 @@ public class RequestIncubatorSlotItemsMenuPayloadListener
 
         String category = request.getKey();
         int offset = Math.max(request.getValue() == null ? 0 : request.getValue(), 0);
-        var categoryItems = getCategoryItems(simulatorPlayer, category);
+        List<GameEgg> categoryItems = getCategoryItems(simulatorPlayer);
 
         OpenSlotPlaceMenuPayload response = new OpenSlotPlaceMenuPayload();
         response.setTotalCount(Map.of(
-                EGG_CATEGORY, getCategoryItems(simulatorPlayer, EGG_CATEGORY).size(),
-                ALIEN_CATEGORY, getCategoryItems(simulatorPlayer, ALIEN_CATEGORY).size()
+                EGG_CATEGORY, categoryItems.size()
         ));
-        response.setItems(Map.of(category, LazyLoadingUtils.getBatch(categoryItems, PAGE_SIZE, offset)));
+        response.setItems(Map.of(EGG_CATEGORY, LazyLoadingUtils.getBatch(categoryItems, PAGE_SIZE, offset)));
 
         messageService.send(player, AlienChannel.RESPONSE_INCUBATOR_SLOT_ITEMS_MENU, response);
     }
@@ -63,13 +60,9 @@ public class RequestIncubatorSlotItemsMenuPayloadListener
         return offset.entrySet().iterator().next();
     }
 
-    private List<? extends GameObject> getCategoryItems(AlienSimulatorPlayer simulatorPlayer, String category) {
+    private List<GameEgg> getCategoryItems(AlienSimulatorPlayer simulatorPlayer) {
         SimulatorPlayerInventory playerInventory = simulatorPlayer.getInventory();
-        return switch (category) {
-            case EGG_CATEGORY -> playerInventory.getItems(GameEgg.class);
-            case ALIEN_CATEGORY -> playerInventory.getItems(Alien.class);
-            default -> Collections.emptyList();
-        };
+        return playerInventory.getItems(GameEgg.class);
     }
 
 }

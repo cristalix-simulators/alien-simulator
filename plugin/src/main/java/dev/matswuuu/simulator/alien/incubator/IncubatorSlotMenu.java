@@ -2,11 +2,15 @@ package dev.matswuuu.simulator.alien.incubator;
 
 import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.alien.AlienChannel;
+import dev.matswuuu.simulator.alien.alien.Alien;
+import dev.matswuuu.simulator.alien.egg.GameEgg;
 import dev.matswuuu.simulator.alien.incubator.config.IncubatorSlotDefinition;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
 import dev.matswuuu.simulator.donate.DonateService;
 import dev.matswuuu.simulator.world.SimulatorWorld;
 import dev.matswuuu.simulator.world.SimulatorWorldService;
+
+import java.util.Set;
 
 public class IncubatorSlotMenu {
 
@@ -24,10 +28,8 @@ public class IncubatorSlotMenu {
 
     public void openPlace(AlienSimulatorPlayer simulatorPlayer,
                           IncubatorSlot incubatorSlot) {
-        IncubatorSlotDefinition slotDefinition = incubatorService.getSlotDefinition(incubatorSlot.getId())
-                .orElseThrow(() -> new IllegalStateException("Slot not found"));
         var payload = new OpenSlotPlaceMenuPayload(
-                slotDefinition.getAllowedPlaceTypes(),
+                Set.of(GameEgg.TYPE),
                 incubatorSlot.getDisplayName(),
                 incubatorSlot.getSlotId()
         );
@@ -46,12 +48,14 @@ public class IncubatorSlotMenu {
     }
 
     public void openAlienInfo(AlienSimulatorPlayer simulatorPlayer,
-                            IncubatorSlot incubatorSlot) {
+                              String slotDisplayName,
+                              int slotId,
+                              Alien alien) {
         var payload = new OpenSlotInfoMenuPayload(
-                incubatorSlot.getDisplayName(),
-                incubatorSlot.getSlotId(),
+                slotDisplayName,
+                slotId,
                 donateService.getDiscount(simulatorPlayer),
-                incubatorSlot.getAlien()
+                alien
         );
         messageService.send(simulatorPlayer.getPlayer(), AlienChannel.OPEN_INCUBATOR_SLOT_INFO_MENU, payload);
     }

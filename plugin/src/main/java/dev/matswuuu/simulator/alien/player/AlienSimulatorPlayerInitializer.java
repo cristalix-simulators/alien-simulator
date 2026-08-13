@@ -74,6 +74,7 @@ public class AlienSimulatorPlayerInitializer extends SimulatorPlayerInitializer<
 
         incubatorService.initializeInitialSlots(simulatorPlayer);
         incubatorService.normalizeSlots(simulatorPlayer.getIncubatorSlots().values());
+        incubatorService.normalizeFactorySlots(simulatorPlayer.getFactorySlots().values());
         autoGrowerService.initializeAutoGrowers(simulatorPlayer);
         oreService.initializeOres(simulatorPlayer);
         alienService.giveOfflineIncome(simulatorPlayer);
@@ -84,6 +85,7 @@ public class AlienSimulatorPlayerInitializer extends SimulatorPlayerInitializer<
     public void initializePlayer(AlienSimulatorPlayer simulatorPlayer) {
         super.initializePlayer(simulatorPlayer);
         incubatorService.initializeSlots(simulatorPlayer, simulatorPlayer.getIncubatorSlots().values());
+        incubatorService.initializeFactorySlots(simulatorPlayer, simulatorPlayer.getFactorySlots().values());
     }
 
     @Override

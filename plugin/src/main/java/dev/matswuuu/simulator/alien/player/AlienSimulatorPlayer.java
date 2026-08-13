@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.alien.player;
 
+import dev.matswuuu.simulator.alien.incubator.FactorySlot;
 import dev.matswuuu.simulator.alien.incubator.autogrower.AutoGrower;
 import dev.matswuuu.simulator.alien.incubator.IncubatorSlot;
 import dev.matswuuu.simulator.alien.mine.Ore;
@@ -24,6 +25,7 @@ import java.util.stream.Collectors;
 public class AlienSimulatorPlayer extends SimulatorPlayer {
 
     private Map<Integer, IncubatorSlot> incubatorSlots = new HashMap<>();
+    private Map<Integer, FactorySlot> factorySlots = new HashMap<>();
     private Map<String, AutoGrower> autoGrowers = new HashMap<>();
     private Map<String, Map<Long, Ore>> ores = new Object2ObjectOpenHashMap<>();
     private OrePickaxe pickaxe;
@@ -50,9 +52,19 @@ public class AlienSimulatorPlayer extends SimulatorPlayer {
         return Optional.ofNullable(incubatorSlots.get(slotId));
     }
 
+    public Optional<FactorySlot> getFactorySlot(int slotId) {
+        return Optional.ofNullable(factorySlots.get(slotId));
+    }
+
     public Set<IncubatorSlot> getIncubatorSlots(String worldId) {
         return incubatorSlots.values().stream()
                 .filter(incubatorSlot -> incubatorSlot.getWorldId().equals(worldId))
+                .collect(Collectors.toSet());
+    }
+
+    public Set<FactorySlot> getFactorySlots(String worldId) {
+        return factorySlots.values().stream()
+                .filter(factorySlot -> factorySlot.getWorldId().equals(worldId))
                 .collect(Collectors.toSet());
     }
 
