@@ -2,7 +2,9 @@ package dev.matswuuu.simulator.alien.incubator.listener;
 
 import dev.matswuuu.message.PayloadListener;
 import dev.matswuuu.simulator.alien.AlienChannel;
+import dev.matswuuu.simulator.alien.alien.Alien;
 import dev.matswuuu.simulator.alien.egg.GameEgg;
+import dev.matswuuu.simulator.alien.incubator.FactorySlot;
 import dev.matswuuu.simulator.alien.incubator.IncubatorService;
 import dev.matswuuu.simulator.alien.incubator.IncubatorSlot;
 import dev.matswuuu.simulator.alien.incubator.PlaceSlotOccupantPayload;
@@ -32,12 +34,32 @@ public class PlaceSlotOccupantPayloadListener
     public void onMessage(@NotNull Player player, @NonNull PlaceSlotOccupantPayload payload) {
         AlienSimulatorPlayer simulatorPlayer = player.getBungeePlayer();
         SimulatorPlayerInventory playerInventory = simulatorPlayer.getInventory();
-        IncubatorSlot incubatorSlot = simulatorPlayer.getIncubatorSlot(payload.getSlotId())
-                .orElseThrow(() -> new IllegalStateException("Incubator slot not found"));
+        IncubatorSlot incubatorSlot = simulatorPlayer.getIncubatorSlot(payload.getSlotId()).orElse(null);
+        FactorySlot factorySlot = simulatorPlayer.getFactorySlot(payload.getSlotId()).orElse(null);
         UUID objectId = payload.getObjectId();
 
-        playerInventory.<GameEgg>getItem(objectId)
-                .ifPresent(egg -> incubatorService.placeEgg(simulatorPlayer, egg, incubatorSlot));
+        GameEgg egg = playerInventory.getItems(GameEgg.class).stream()
+                .filter(item -> item.getId().equals(objectId))
+                .findFirst()
+                .orElse(null);
+        if (egg != null) {
+            if (incubatorSlot == null) {
+                throw new IllegalStateException("Incubator slot not found");
+            }
+            incubatorService.placeEgg(simulatorPlayer, egg, incubatorSlot);
+            return;
+        }
+
+        Alien alien = playerInventory.getItems(Alien.class).stream()
+                .filter(item -> item.getId().equals(objectId))
+                .findFirst()
+                .orElse(null);
+        if (alien != null) {
+            if (factorySlot == null) {
+                throw new IllegalStateException("Factory slot not found");
+            }
+            incubatorService.placeAlien(simulatorPlayer, alien, factorySlot);
+        }
     }
 
 }

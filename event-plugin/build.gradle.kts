@@ -4,7 +4,7 @@ plugins {
 
 ext {
     set("sourcePath", "${name}-${version}.jar")
-    set("outputPath", "game-server/plugins/Simulator-plugin.jar")
+    set("outputPath", "event-server/plugins/Simulator-plugin.jar")
     set("dockerName", "event-server")
 }
 
@@ -17,7 +17,7 @@ java {
 }
 
 dependencies {
-    implementation(project(":commons"))
+    implementation(project(":plugin"))
     implementation("dev.matswuuu.simulator:event-plugin:1.0.0-SNAPSHOT") {
         exclude(group = "ru.cristalix.core", module = "custom-blocks")
     }

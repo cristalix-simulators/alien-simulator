@@ -15,8 +15,21 @@ import dev.matswuuu.simulator.config.ConfigModule;
 import lombok.Getter;
 import tools.jackson.databind.ObjectMapper;
 
+import java.nio.file.FileSystem;
+import java.nio.file.FileSystems;
+import java.nio.file.Path;
+import java.nio.file.PathMatcher;
+import java.util.function.Predicate;
+
 @Getter
 public class AlienConfigModule extends ConfigModule {
+
+    private static final PathMatcher ROOT_MATCHER =
+            FileSystems.getDefault().getPathMatcher("glob:**/*");
+    private static final PathMatcher PATH_MATCHER =
+            FileSystems.getDefault().getPathMatcher("glob:**/alien/**");
+    private static final PathMatcher EVENT_MATCHER =
+            FileSystems.getDefault().getPathMatcher("glob:**/alien/event/**");
 
     private ConfigSupplier<GameEggConfig> eggConfig;
     private ConfigSupplier<AlienConfig> alienConfig;
@@ -30,6 +43,11 @@ public class AlienConfigModule extends ConfigModule {
 
     public AlienConfigModule(ObjectMapper objectMapper) {
         super(objectMapper);
+    }
+
+    @Override
+    public Predicate<Path> getConfigFilter() {
+        return path -> ROOT_MATCHER.matches(path) || (PATH_MATCHER.matches(path) && !EVENT_MATCHER.matches(path));
     }
 
     @Override

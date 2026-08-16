@@ -52,7 +52,7 @@ Docker compose profiles use env vars `SERVER_PORT`, `REALM_TYPE`, `REALM_ID`, `C
 
 - **No DI framework.** Manual wiring in `AlienSimulatorModule.registerBeans()` via `new` + constructor args. No `@Inject`, `@Singleton`, or similar annotations anywhere.
 - **Custom base classes**: `SimulatorPlugin`, `SimulatorMod`, `SimulatorModule`, `ConfigModule` from `dev.matswuuu.simulator`.
-- **Config suppliers** registered in `AlienConfigModule` under keys like `simulator.player`, `simulator.egg`, `simulator.alien`.
+- **Config suppliers** registered in `AlienEventConfigModule` under keys like `simulator.player`, `simulator.egg`, `simulator.alien`.
 - **Lombok** is the primary Java annotation library. **Jackson** handles serialization.
 - **Plugin** depends on `CoreAPI` (bukkit-api, excludes `custom-blocks`). Mod uses `asyncModLoad = true`.
 - **Network messages** defined in `commons` → sent between mod (client) and plugin (server).

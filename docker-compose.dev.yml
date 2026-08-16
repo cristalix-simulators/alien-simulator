@@ -16,7 +16,7 @@ services:
       SERVER_PORT: 50100
       REALM_TYPE: YAS
       REALM_ID: 1
-      CONFIG_GIT_URL: https://gitlab.com/Cristalix/butowka/matswuuu/simulators/configs.git
+      CONFIG_GIT_URL: https://config@gitlab.com/matswuuu_cristalix/simulators/configs.git
       CONFIG_GIT_BRANCH: dev
       MONGO_PLAYER_COLLECTION: alien-players-dev
       PROFILE: dev
@@ -43,9 +43,11 @@ services:
       SERVER_PORT: 50101
       REALM_TYPE: YASE
       REALM_ID: 1
-      CONFIG_GIT_URL: https://gitlab.com/Cristalix/butowka/matswuuu/simulators/configs.git
+      CONFIG_GIT_URL: https://config@gitlab.com/matswuuu_cristalix/simulators/configs.git
       CONFIG_GIT_BRANCH: dev
+      MONGO_PLAYER_COLLECTION: alien-players-dev
       PROFILE: dev
+      MULTIARENA_SERVER: true
       DISABLE_AUTO_HELPER: true
       JVM_OPTS: >
         -Xms2048M

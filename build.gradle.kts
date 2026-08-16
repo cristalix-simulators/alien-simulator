@@ -49,7 +49,7 @@ allprojects {
     if (name.endsWith("plugin")) {
         afterEvaluate {
             tasks {
-                val baseTag = "registry.gitlab.com/cristalix/butowka/matswuuu/simulators/alien-simulator/${project.ext["dockerName"]}"
+                val baseTag = "registry.gitlab.com/matswuuu_cristalix/simulators/alien-simulator/${project.ext["dockerName"]}"
                 val tagLatest = "$baseTag:latest"
 
                 register<Exec>("dockerBuild") {

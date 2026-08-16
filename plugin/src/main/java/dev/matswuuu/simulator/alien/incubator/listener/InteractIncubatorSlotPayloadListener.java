@@ -3,6 +3,7 @@ package dev.matswuuu.simulator.alien.incubator.listener;
 import dev.matswuuu.message.PayloadListener;
 import dev.matswuuu.simulator.alien.AlienChannel;
 import dev.matswuuu.simulator.alien.alien.Alien;
+import dev.matswuuu.simulator.alien.egg.GameEgg;
 import dev.matswuuu.simulator.alien.incubator.FactorySlot;
 import dev.matswuuu.simulator.alien.incubator.IncubatorSlot;
 import dev.matswuuu.simulator.alien.incubator.IncubatorSlotMenu;
@@ -11,6 +12,9 @@ import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NonNull;
+
+import java.util.LinkedHashSet;
+import java.util.Set;
 
 public class InteractIncubatorSlotPayloadListener
         implements PayloadListener<InteractIncubatorSlotPayload> {
@@ -29,27 +33,41 @@ public class InteractIncubatorSlotPayloadListener
     @Override
     public void onMessage(@NotNull Player player, @NonNull InteractIncubatorSlotPayload payload) {
         AlienSimulatorPlayer simulatorPlayer = player.getBungeePlayer();
-        IncubatorSlot incubatorSlot = simulatorPlayer.getIncubatorSlot(payload.getSlotId())
-                .orElseThrow(() -> new IllegalStateException("Unknow slot"));
+        IncubatorSlot incubatorSlot = simulatorPlayer.getIncubatorSlot(payload.getSlotId()).orElse(null);
+        FactorySlot factorySlot = simulatorPlayer.getFactorySlot(payload.getSlotId()).orElse(null);
 
-        if (incubatorSlot.getEgg() != null) {
+        if (incubatorSlot != null && incubatorSlot.getEgg() != null) {
             incubatorSlotMenu.openEggInfo(simulatorPlayer, incubatorSlot);
             return;
         }
 
-        Alien alien = incubatorSlot.getAlien();
-        if (alien == null) {
-            alien = simulatorPlayer.getFactorySlot(payload.getSlotId())
-                    .map(FactorySlot::getAlien)
-                    .orElse(null);
+        Alien alien = incubatorSlot != null ? incubatorSlot.getAlien() : null;
+        if (alien == null && factorySlot != null) {
+            alien = factorySlot.getAlien();
         }
         if (alien != null) {
-            incubatorSlotMenu.openAlienInfo(simulatorPlayer, incubatorSlot.getDisplayName(),
-                    incubatorSlot.getSlotId(), alien);
+            String displayName = incubatorSlot != null
+                    ? incubatorSlot.getDisplayName() : factorySlot.getDisplayName();
+            incubatorSlotMenu.openAlienInfo(simulatorPlayer, displayName,
+                    payload.getSlotId(), alien);
             return;
         }
 
-        incubatorSlotMenu.openPlace(simulatorPlayer, incubatorSlot);
+        Set<String> categories = new LinkedHashSet<>();
+        if (incubatorSlot != null) {
+            categories.add(GameEgg.TYPE);
+        }
+        if (factorySlot != null) {
+            categories.add(Alien.TYPE);
+        }
+        if (!categories.isEmpty()) {
+            String displayName = incubatorSlot != null
+                    ? incubatorSlot.getDisplayName() : factorySlot.getDisplayName();
+            incubatorSlotMenu.openPlace(simulatorPlayer, displayName, payload.getSlotId(), categories);
+            return;
+        }
+
+        throw new IllegalStateException("Unknow slot");
     }
 
 }

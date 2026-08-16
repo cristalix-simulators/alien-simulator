@@ -132,12 +132,16 @@ public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, In
         IncubatorSlot incubatorSlot = new IncubatorSlot(visualData);
 
         HoverBox hoverBox = new HoverBox()
-                .setColor(Palette.RED_28)
+                .setLabel("\uE3FF Открыть")
                 .setSizeRender(new V3(1.55, 2, 1.55));
         hoverBox.registerEvent(PreTickEvent.class, event -> {
             GameObject occupant = incubatorSlot.getData().getOccupant();
-            if (occupant == null) {
-                hoverBox.setLabel("\uE3FF Открыть");
+            if (occupant instanceof GameEgg) {
+                hoverBox.setColor(Palette.RED_28);
+            } else if (occupant instanceof Alien) {
+                hoverBox.setColor(Palette.BLUE_28);
+            } else {
+                hoverBox.setColor(Palette.GREEN_28);
             }
         });
 
@@ -160,7 +164,7 @@ public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, In
     public void update(IncubatorSlot visualObject, IncubatorSlotData visualData) {
         visualObject.applyData(visualData);
         HoverBox hoverBox = hoverBoxes.get(visualData.getId());
-        hoverBox.setPos(MessageUtils.from(visualData.getPos()));
+        hoverBox.setPos(MessageUtils.from(visualData.getPos()).addY(0.01));
     }
 
 }

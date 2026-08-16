@@ -73,7 +73,7 @@ public class EggHatchingService {
 
         SimulatorWorld simulatorWorld = worldService.requireWorld(incubatorSlot.getWorldId());
         Notification notification = new Notification()
-                .setMessage("§a%s§r вылупился из '§a%s§r' на локации §a%s".formatted(
+                .setMessage("§a%s§r вылупился из «§a%s§r» на локации §a%s".formatted(
                         alien.getDisplayName(), egg.getDisplayName(), simulatorWorld.getDisplayName()))
                 .setStoreInHistory(true);
         NotificationService.send(simulatorPlayer, notification);

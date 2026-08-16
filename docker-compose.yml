@@ -28,7 +28,7 @@ services:
 
   game-server:
     <<: *defaults
-    image: registry.gitlab.com/cristalix/butowka/matswuuu/simulators/alien-simulator/game-server:latest
+    image: registry.gitlab.com/matswuuu_cristalix/simulators/alien-simulator/game-server:latest
     secrets:
       - app_secrets
     volumes:
@@ -39,7 +39,7 @@ services:
 
   event-server:
     <<: *defaults
-    image: registry.gitlab.com/cristalix/butowka/matswuuu/simulators/alien-simulator/event-server:latest
+    image: registry.gitlab.com/matswuuu_cristalix/simulators/alien-simulator/event-server:latest
     secrets:
       - app_secrets
     volumes:

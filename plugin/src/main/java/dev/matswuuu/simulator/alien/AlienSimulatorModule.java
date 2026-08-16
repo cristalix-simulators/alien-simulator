@@ -75,6 +75,7 @@ import dev.matswuuu.simulator.util.TimeUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.PluginManager;
+import ru.cristalix.core.CoreApi;
 import ru.cristalix.core.commander.IBukkitCommanderService;
 import tools.jackson.databind.ObjectMapper;
 
@@ -225,8 +226,9 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
     }
 
     @Override
-    protected void registerEventListeners(PluginManager pluginManager) {
-        super.registerEventListeners(pluginManager);
+    protected void registerEventListeners() {
+        super.registerEventListeners();
+        PluginManager pluginManager = plugin.getServer().getPluginManager();
         pluginManager.registerEvents(new PlayerFlexibleNpcInteractShopEventListener(shopMenu), plugin);
         pluginManager.registerEvents(new PlayerFlexibleNpcInteractGlossaryEventListener(glossaryMenu), plugin);
         pluginManager.registerEvents(new PlayerStructureClickAutoGrowerEventListener(autoGrowerMenu), plugin);
@@ -238,8 +240,8 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
     }
 
     @Override
-    protected void registerMessageListeners(MessageService messageService) {
-        super.registerMessageListeners(messageService);
+    protected void registerMessageListeners() {
+        super.registerMessageListeners();
         messageService.registerListener(new DeleteItemsUpdatePayloadAlienListener((AlienSimulatorPlayerService) playerService));
         messageService.registerListener(new RequestLoadItemsAlienPayloadListener(inventoryMenu));
         messageService.registerListener(new InteractIncubatorSlotPayloadListener(incubatorSlotMenu));
@@ -251,8 +253,9 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
     }
 
     @Override
-    protected void registerCommands(IBukkitCommanderService commanderService) {
-        super.registerCommands(commanderService);
+    protected void registerCommands() {
+        super.registerCommands();
+        IBukkitCommanderService commanderService = CoreApi.get().getService(IBukkitCommanderService.class);
         commanderService.registerCommand(new OpenGlossaryMenuCommand(glossaryMenu));
     }
 

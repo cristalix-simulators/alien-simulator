@@ -3,6 +3,7 @@ package dev.matswuuu.simulator.alien.incubator.listener;
 import dev.matswuuu.message.MessageService;
 import dev.matswuuu.message.PayloadListener;
 import dev.matswuuu.simulator.alien.AlienChannel;
+import dev.matswuuu.simulator.alien.alien.Alien;
 import dev.matswuuu.simulator.alien.egg.GameEgg;
 import dev.matswuuu.simulator.alien.incubator.OpenSlotPlaceMenuPayload;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
@@ -13,14 +14,14 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NonNull;
 
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
 public class RequestIncubatorSlotItemsMenuPayloadListener
         implements PayloadListener<OpenSlotPlaceMenuPayload> {
 
-    private static final String EGG_CATEGORY = "egg";
+    private static final String EGG_CATEGORY = GameEgg.TYPE;
+    private static final String ALIEN_CATEGORY = Alien.TYPE;
     private static final int PAGE_SIZE = 50;
 
     private final MessageService messageService;
@@ -41,13 +42,14 @@ public class RequestIncubatorSlotItemsMenuPayloadListener
 
         String category = request.getKey();
         int offset = Math.max(request.getValue() == null ? 0 : request.getValue(), 0);
-        List<GameEgg> categoryItems = getCategoryItems(simulatorPlayer);
+        List<? extends GameObject> categoryItems = getCategoryItems(simulatorPlayer, category);
 
         OpenSlotPlaceMenuPayload response = new OpenSlotPlaceMenuPayload();
         response.setTotalCount(Map.of(
-                EGG_CATEGORY, categoryItems.size()
+                EGG_CATEGORY, getCategoryItems(simulatorPlayer, EGG_CATEGORY).size(),
+                ALIEN_CATEGORY, getCategoryItems(simulatorPlayer, ALIEN_CATEGORY).size()
         ));
-        response.setItems(Map.of(EGG_CATEGORY, LazyLoadingUtils.getBatch(categoryItems, PAGE_SIZE, offset)));
+        response.setItems(Map.of(category, LazyLoadingUtils.getBatch(categoryItems, PAGE_SIZE, offset)));
 
         messageService.send(player, AlienChannel.RESPONSE_INCUBATOR_SLOT_ITEMS_MENU, response);
     }
@@ -60,9 +62,12 @@ public class RequestIncubatorSlotItemsMenuPayloadListener
         return offset.entrySet().iterator().next();
     }
 
-    private List<GameEgg> getCategoryItems(AlienSimulatorPlayer simulatorPlayer) {
+    private List<? extends GameObject> getCategoryItems(AlienSimulatorPlayer simulatorPlayer, String category) {
         SimulatorPlayerInventory playerInventory = simulatorPlayer.getInventory();
-        return playerInventory.getItems(GameEgg.class);
+        return switch (category) {
+            case ALIEN_CATEGORY -> playerInventory.getItems(Alien.class);
+            default -> playerInventory.getItems(GameEgg.class);
+        };
     }
 
 }

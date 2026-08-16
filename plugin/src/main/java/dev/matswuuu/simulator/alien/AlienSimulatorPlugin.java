@@ -6,6 +6,10 @@ import dev.matswuuu.simulator.alien.alien.persistent.AlienDocument;
 import dev.matswuuu.simulator.alien.config.AlienConfigModule;
 import dev.matswuuu.simulator.alien.egg.GameEgg;
 import dev.matswuuu.simulator.alien.egg.persistent.GameEggDocument;
+import dev.matswuuu.simulator.alien.event.EggRescueProperties;
+import dev.matswuuu.simulator.alien.event.GalacticBossProperties;
+import dev.matswuuu.simulator.alien.event.MeteorShowerProperties;
+import dev.matswuuu.simulator.alien.event.StarExpeditionProperties;
 import dev.matswuuu.simulator.alien.mine.Ore;
 import dev.matswuuu.simulator.alien.mine.config.pickaxe.OrePickaxeDefinition;
 import dev.matswuuu.simulator.alien.mine.persistent.*;
@@ -50,14 +54,19 @@ public class AlienSimulatorPlugin extends SimulatorPlugin {
                             new NamedType(RawOreItemDocument.class, RawOreItem.TYPE),
                             new NamedType(OrePickaxeDocument.class, OrePickaxe.TYPE),
                             new NamedType(UfoDocument.class, Ufo.TYPE),
-                            new NamedType(EvoliteDocument.class, Evolite.TYPE)
+                            new NamedType(EvoliteDocument.class, Evolite.TYPE),
+
+                            new NamedType(EggRescueProperties.class, "egg-rescue"),
+                            new NamedType(GalacticBossProperties.class, "galactic-boss"),
+                            new NamedType(MeteorShowerProperties.class, "meteor-shower"),
+                            new NamedType(StarExpeditionProperties.class, "star-expedition")
                     );
                 });
         ObjectMapper objectMapper = objectMapperModule.buildMapper();
 
         AlienConfigModule configModule = registerModule(new AlienConfigModule(objectMapper));
         registerModule(new MongoModule(this, objectMapper, configModule.getMongoConfig()));
-        registerModule(new WadaModule(this));
+        registerModule(new WadaModule(this, true));
         registerModule(new AlienSimulatorModule(this, objectMapper, configModule));
     }
 

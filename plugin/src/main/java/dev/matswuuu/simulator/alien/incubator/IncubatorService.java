@@ -143,7 +143,7 @@ public class IncubatorService {
     public void normalizeFactorySlots(Collection<FactorySlot> factorySlots) {
         for (FactorySlot factorySlot : factorySlots) {
             SimulatorWorld simulatorWorld = worldService.requireWorld(factorySlot.getWorldId());
-            factorySlot.setDisplayName(simulatorWorld.getDisplayName() + ", Фабрика #" + (factorySlot.getIndex() + 1));
+            factorySlot.setDisplayName(simulatorWorld.getDisplayName() + ", Слот #" + (factorySlot.getIndex() + 1));
 
             if (factorySlot.getAlien() != null) {
                 gameObjectService.normalize(factorySlot.getAlien());
@@ -226,6 +226,11 @@ public class IncubatorService {
         if (factorySlot.getAlien() != null) {
             throw new IllegalStateException("Slot is already occupied");
         }
+        simulatorPlayer.getIncubatorSlot(factorySlot.getSlotId())
+                .filter(incubatorSlot -> incubatorSlot.getEgg() != null || incubatorSlot.getAlien() != null)
+                .ifPresent(_ -> {
+                    throw new IllegalStateException("Incubator slot is already occupied");
+                });
 
         playerService.takeItem(simulatorPlayer, alien);
         factorySlot.setAlien(alien);
@@ -242,7 +247,7 @@ public class IncubatorService {
         }
 
         Optional<FactorySlot> freeFactorySlot = simulatorPlayer.getFactorySlots(incubatorSlot.getWorldId()).stream()
-                .filter(factorySlot -> factorySlot.getId().equals(incubatorSlot.getId()))
+                .sorted(Comparator.comparingInt(Slot::getIndex))
                 .filter(factorySlot -> factorySlot.getAlien() == null)
                 .findFirst();
         if (freeFactorySlot.isEmpty()) {

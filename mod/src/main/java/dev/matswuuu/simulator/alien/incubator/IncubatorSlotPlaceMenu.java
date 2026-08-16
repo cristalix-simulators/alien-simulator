@@ -42,6 +42,7 @@ public class IncubatorSlotPlaceMenu extends AbstractMenu {
 
     private final Map<String, List<GameObject>> items = new HashMap<>();
     private final Map<String, Integer> totalCount = new HashMap<>();
+    private List<String> categoryKeys = new ArrayList<>();
     private int slotId;
     private String selectedCategory;
     private Comparator<GameObject> activeItemComparator;
@@ -74,7 +75,8 @@ public class IncubatorSlotPlaceMenu extends AbstractMenu {
         this.categorySwitcher = new Switcher("")
                 .setSize(new V3(scroll.getSizeX(), 38));
         categorySwitcher.registerEvent(SwitcherUpdateEvent.class, event -> {
-            selectCategory(event.getIndex() == 0 ? "egg" : "alien");
+            int index = Math.min(event.getIndex(), categoryKeys.size() - 1);
+            selectCategory(categoryKeys.get(index));
         });
 
         VerticalLayout topLayout = new VerticalLayout()
@@ -195,8 +197,9 @@ public class IncubatorSlotPlaceMenu extends AbstractMenu {
     public void open(Set<String> categories,
                      String slotDisplayName,
                      int slotId) {
+        this.categoryKeys = new ArrayList<>(categories);
         categorySwitcher.setNames(categories.stream()
-                .map(v -> v.equals("egg") ? "Яйца" : "Пришельцы")
+                .map(this::categoryLabel)
                 .collect(Collectors.toList()));
         categorySwitcher.setSelectedInstant(0, true);
         double sizeX = scroll.getSizeX() / categorySwitcher.getSwitcherElements().size();
@@ -208,6 +211,16 @@ public class IncubatorSlotPlaceMenu extends AbstractMenu {
         scroll.manualLoading();
         this.slotId = slotId;
         setHeader(slotDisplayName);
+    }
+
+    private String categoryLabel(String category) {
+        if ("egg".equals(category)) {
+            return "Яйца";
+        }
+        if ("alien".equals(category)) {
+            return "Пришельцы";
+        }
+        return category;
     }
 
 }
