@@ -1,8 +1,8 @@
 package dev.matswuuu.simulator.alien;
 
-import dev.matswuuu.simulator.EventPlugin;
 import dev.matswuuu.simulator.alien.config.AlienEventConfigModule;
 import dev.matswuuu.simulator.database.MongoModule;
+import dev.matswuuu.simulator.event.EventPlugin;
 import dev.matswuuu.simulator.jackson.ObjectMapperModule;
 import dev.matswuuu.simulator.wada.WadaModule;
 import tools.jackson.databind.ObjectMapper;

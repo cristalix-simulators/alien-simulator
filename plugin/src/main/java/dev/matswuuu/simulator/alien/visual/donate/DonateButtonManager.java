@@ -39,7 +39,7 @@ public class DonateButtonManager {
             donateButton.setPrice(button.getPrice());
             donateButton.setSize(button.getSize());
             donateButton.setDiscountProvider(donateService::getDiscount);
-            donateButton.setPurchaseStateProvider(simulatorPlayer ->
+            donateButton.<SimulatorPlayer>setPurchaseStateProvider(simulatorPlayer ->
                     simulatorPlayer.getPurchasedDonate().containsKey(button.getDonateItemKey()));
             donateButton.setOnClick(simulatorPlayer -> {
                 IDonateMenuModule donateMenu = WadaAddons.get().getMenuManager().getDonateMenu();

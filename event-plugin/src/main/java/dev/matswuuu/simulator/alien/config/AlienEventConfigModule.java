@@ -5,7 +5,7 @@ import dev.matswuuu.config.ConfigurationService;
 import dev.matswuuu.simulator.alien.meteorshower.MeteorShowerArena;
 import dev.matswuuu.simulator.alien.meteorshower.MeteorShowerConfigModule;
 import dev.matswuuu.simulator.config.ConfigModule;
-import dev.matswuuu.simulator.config.EventConfigModule;
+import dev.matswuuu.simulator.event.config.EventConfigModule;
 import lombok.Getter;
 import tools.jackson.databind.ObjectMapper;
 

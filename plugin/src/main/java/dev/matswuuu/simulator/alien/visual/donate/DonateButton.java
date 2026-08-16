@@ -5,6 +5,7 @@ import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.util.MessageUtils;
 import dev.matswuuu.simulator.visual.RotatableWorldObject;
 import dev.matswuuu.simulator.visual.VisualObjectData;
+import dev.matswuuu.simulator.visual.VisualViewer;
 import dev.matswuuu.simulator.visual.WorldVisualObject;
 import org.bukkit.Location;
 
@@ -15,9 +16,9 @@ import java.util.function.ToDoubleFunction;
 public class DonateButton extends WorldVisualObject implements RotatableWorldObject {
 
     private final DonateButtonData data;
-    private ToDoubleFunction<SimulatorPlayer> discountProvider = _ -> 0;
-    private Predicate<SimulatorPlayer> purchaseStateProvider = _ -> false;
-    private Consumer<SimulatorPlayer> onClick = _ -> {};
+    private ToDoubleFunction<VisualViewer> discountProvider = _ -> 0;
+    private Predicate<VisualViewer> purchaseStateProvider = _ -> false;
+    private Consumer<VisualViewer> onClick = _ -> {};
 
     public DonateButton(Location location) {
         this.data = new DonateButtonData();
@@ -26,10 +27,10 @@ public class DonateButton extends WorldVisualObject implements RotatableWorldObj
     }
 
     @Override
-    public VisualObjectData serialize(SimulatorPlayer simulatorPlayer) {
+    public VisualObjectData serialize(VisualViewer visualViewer) {
         DonateButtonData data = this.data.copy();
-        data.setDiscount(discountProvider.applyAsDouble(simulatorPlayer));
-        data.setPurchased(purchaseStateProvider.test(simulatorPlayer));
+        data.setDiscount(discountProvider.applyAsDouble(visualViewer));
+        data.setPurchased(purchaseStateProvider.test(visualViewer));
         return data;
     }
 
@@ -53,22 +54,22 @@ public class DonateButton extends WorldVisualObject implements RotatableWorldObj
     }
 
     @SuppressWarnings("unchecked")
-    public <T extends SimulatorPlayer> void setDiscountProvider(ToDoubleFunction<T> discountProvider) {
-        this.discountProvider = simulatorPlayer -> discountProvider.applyAsDouble((T) simulatorPlayer);
+    public <T extends VisualViewer> void setDiscountProvider(ToDoubleFunction<T> discountProvider) {
+        this.discountProvider = visualViewer -> discountProvider.applyAsDouble((T) visualViewer);
     }
 
     @SuppressWarnings("unchecked")
-    public <T extends SimulatorPlayer> void setPurchaseStateProvider(Predicate<T> purchaseStateProvider) {
-        this.purchaseStateProvider = simulatorPlayer -> purchaseStateProvider.test((T) simulatorPlayer);
+    public <T extends VisualViewer> void setPurchaseStateProvider(Predicate<T> purchaseStateProvider) {
+        this.purchaseStateProvider = visualViewer -> purchaseStateProvider.test((T) visualViewer);
     }
 
     @SuppressWarnings("unchecked")
-    public <T extends SimulatorPlayer> void setOnClick(Consumer<T> onClick) {
-        this.onClick = simulatorPlayer -> onClick.accept((T) simulatorPlayer);
+    public <T extends VisualViewer> void setOnClick(Consumer<T> onClick) {
+        this.onClick = visualViewer -> onClick.accept((T) visualViewer);
     }
 
-    public void click(SimulatorPlayer simulatorPlayer) {
-        onClick.accept(simulatorPlayer);
+    public void click(VisualViewer visualViewer) {
+        onClick.accept(visualViewer);
     }
 
 }

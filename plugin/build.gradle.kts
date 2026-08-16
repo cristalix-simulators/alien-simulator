@@ -1,4 +1,5 @@
 plugins {
+    `java-library`
     id("com.gradleup.shadow") version "9.2.2"
 }
 
@@ -11,18 +12,19 @@ ext {
 java {
     targetCompatibility = JavaVersion.VERSION_25
     sourceCompatibility = JavaVersion.VERSION_25
+    withSourcesJar()
     toolchain {
         languageVersion.set(JavaLanguageVersion.of(25))
     }
 }
 
 dependencies {
-    implementation(project(":commons"))
-    implementation("dev.matswuuu.simulator:plugin:1.0.0-SNAPSHOT") {
+    api(project(":commons"))
+    api("dev.matswuuu.simulator:plugin:1.0.0-SNAPSHOT") {
         exclude(group = "ru.cristalix.core", module = "custom-blocks")
     }
-    implementation("dev.matswuuu.simulator:pet-plugin:1.0.0-SNAPSHOT")
-    implementation("dev.matswuuu.simulator:aura-plugin:1.0.0-SNAPSHOT")
+    api("dev.matswuuu.simulator:pet-plugin:1.0.0-SNAPSHOT")
+    api("dev.matswuuu.simulator:aura-plugin:1.0.0-SNAPSHOT")
 }
 
 tasks {

@@ -4,6 +4,7 @@ import dev.matswuuu.simulator.alien.world.IncubatorSlotData;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.util.MessageUtils;
+import dev.matswuuu.simulator.visual.VisualViewer;
 import dev.matswuuu.simulator.visual.display.model.ModelDisplay;
 import dev.matswuuu.simulator.visual.VisualObjectData;
 import dev.matswuuu.simulator.visual.WorldVisualObject;
@@ -22,7 +23,7 @@ public class IncubatorSlotModel extends WorldVisualObject {
     }
 
     @Override
-    public VisualObjectData serialize(SimulatorPlayer simulatorPlayer) {
+    public VisualObjectData serialize(VisualViewer visualViewer) {
         return data;
     }
 

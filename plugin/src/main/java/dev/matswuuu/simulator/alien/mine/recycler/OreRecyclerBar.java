@@ -8,6 +8,7 @@ import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.util.MessageUtils;
 import dev.matswuuu.simulator.visual.VisualObjectData;
+import dev.matswuuu.simulator.visual.VisualViewer;
 import dev.matswuuu.simulator.visual.WorldVisualObject;
 import lombok.Setter;
 import org.bukkit.Location;
@@ -36,12 +37,12 @@ public class OreRecyclerBar extends WorldVisualObject {
     }
 
     @Override
-    public VisualObjectData serialize(SimulatorPlayer simulatorPlayer) {
+    public VisualObjectData serialize(VisualViewer visualViewer) {
         OreRecyclerBarData data = this.data.copy();
-        data.setInputCount(inputCountProvider.apply((AlienSimulatorPlayer) simulatorPlayer));
-        data.setOutputCount(outputCountProvider.apply((AlienSimulatorPlayer) simulatorPlayer));
-        data.setTotalProcessDuration(totalProcessDurationProvider.apply((AlienSimulatorPlayer) simulatorPlayer));
-        data.setRecyclingStartTime(recyclingStartTimeProvider.apply((AlienSimulatorPlayer) simulatorPlayer));
+        data.setInputCount(inputCountProvider.apply((AlienSimulatorPlayer) visualViewer));
+        data.setOutputCount(outputCountProvider.apply((AlienSimulatorPlayer) visualViewer));
+        data.setTotalProcessDuration(totalProcessDurationProvider.apply((AlienSimulatorPlayer) visualViewer));
+        data.setRecyclingStartTime(recyclingStartTimeProvider.apply((AlienSimulatorPlayer) visualViewer));
         return data;
     }
 

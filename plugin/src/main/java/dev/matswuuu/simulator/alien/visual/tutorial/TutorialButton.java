@@ -5,6 +5,7 @@ import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.util.MessageUtils;
 import dev.matswuuu.simulator.visual.RotatableWorldObject;
 import dev.matswuuu.simulator.visual.VisualObjectData;
+import dev.matswuuu.simulator.visual.VisualViewer;
 import dev.matswuuu.simulator.visual.WorldVisualObject;
 import org.bukkit.Location;
 
@@ -22,7 +23,7 @@ public class TutorialButton extends WorldVisualObject implements RotatableWorldO
     }
 
     @Override
-    public VisualObjectData serialize(SimulatorPlayer simulatorPlayer) {
+    public VisualObjectData serialize(VisualViewer visualViewer) {
         return data;
     }
 

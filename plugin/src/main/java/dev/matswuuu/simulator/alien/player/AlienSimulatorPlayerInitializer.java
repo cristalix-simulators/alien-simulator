@@ -20,6 +20,8 @@ import dev.matswuuu.simulator.world.SimulatorWorldService;
 
 public class AlienSimulatorPlayerInitializer extends SimulatorPlayerInitializer<AlienSimulatorPlayer> {
 
+    public static final String BIND_CATEGORY = "Alien Simulator";
+
     private final IncubatorService incubatorService;
     private final AutoGrowerService autoGrowerService;
     private final OreService oreService;
@@ -42,7 +44,7 @@ public class AlienSimulatorPlayerInitializer extends SimulatorPlayerInitializer<
                                            OreRecyclingService oreRecyclingService,
                                            AlienService alienService) {
         super(
-                "Alien Simulator",
+                BIND_CATEGORY,
                 worldService,
                 playerService,
                 resourcePackService,
