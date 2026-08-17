@@ -4,11 +4,13 @@ import dev.matswuuu.simulator.alien.eggrescue.player.EggRescuePlayerInitializer;
 import dev.matswuuu.simulator.alien.game.entity.EntityService;
 import dev.matswuuu.simulator.event.ArenaModule;
 import dev.matswuuu.simulator.event.player.EventPlayerInitializer;
+import ru.cristalix.core.event.EventContext;
 import tools.jackson.databind.ObjectMapper;
 
 public class EggRescueModule extends ArenaModule<EggRescueConfigModule, EggRescueArena> {
 
     private EntityService entityService;
+    private EggService eggService;
 
     public EggRescueModule(EggRescueArena arena,
                            ObjectMapper objectMapper,
@@ -29,12 +31,16 @@ public class EggRescueModule extends ArenaModule<EggRescueConfigModule, EggRescu
     public void preInit() {
         super.preInit();
         this.entityService = new EntityService(worldService, configModule.getEntityConfig());
+        this.eggService = new EggService(worldService, configModule.getEggConfig());
     }
 
     @Override
     protected void registerEventListeners() {
         super.registerEventListeners();
-        arena.getContext().every(20L, _ -> entityService.tickRespawns());
+        EventContext context = arena.getContext();
+        context.subscribe(new EggEventListener(eggService));
+        context.every(20L, _ -> entityService.tickRespawns());
+        context.every(20L, _ -> eggService.tickRespawns());
     }
 
 }
