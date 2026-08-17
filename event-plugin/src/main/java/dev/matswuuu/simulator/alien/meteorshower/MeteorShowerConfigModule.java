@@ -1,12 +1,17 @@
 package dev.matswuuu.simulator.alien.meteorshower;
 
+import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.config.ConfigurationService;
+import dev.matswuuu.simulator.alien.game.entity.config.EntityConfig;
+import dev.matswuuu.simulator.alien.meteorshower.ore.config.OreConfig;
 import dev.matswuuu.simulator.event.config.ArenaConfigModule;
+import lombok.Getter;
 
-import java.nio.file.Path;
-import java.util.function.Predicate;
-
+@Getter
 public class MeteorShowerConfigModule extends ArenaConfigModule {
+
+    private ConfigSupplier<OreConfig> oreConfig;
+    private ConfigSupplier<EntityConfig> entityConfig;
 
     @Override
     public String getPath() {
@@ -16,6 +21,8 @@ public class MeteorShowerConfigModule extends ArenaConfigModule {
     @Override
     public void registerConfigs(ConfigurationService service) {
         super.registerConfigs(service);
+        this.oreConfig = service.registerConfig(OreConfig.class, "simulator.event.meteorShower.ore");
+        this.entityConfig = service.registerConfig(EntityConfig.class, "simulator.event.meteorShower.entity");
     }
 
 }

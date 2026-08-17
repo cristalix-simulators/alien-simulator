@@ -1,11 +1,18 @@
 package dev.matswuuu.simulator.alien.meteorshower;
 
+import dev.matswuuu.simulator.alien.game.entity.EntityService;
+import dev.matswuuu.simulator.alien.meteorshower.ore.OreEventListener;
+import dev.matswuuu.simulator.alien.meteorshower.ore.OreService;
 import dev.matswuuu.simulator.alien.meteorshower.player.MeteorShowerPlayerInitializer;
 import dev.matswuuu.simulator.event.ArenaModule;
 import dev.matswuuu.simulator.event.player.EventPlayerInitializer;
+import ru.cristalix.core.event.EventContext;
 import tools.jackson.databind.ObjectMapper;
 
 public class MeteorShowerModule extends ArenaModule<MeteorShowerConfigModule, MeteorShowerArena> {
+
+    private OreService oreService;
+    private EntityService entityService;
 
     public MeteorShowerModule(MeteorShowerArena arena,
                               ObjectMapper objectMapper,
@@ -20,6 +27,22 @@ public class MeteorShowerModule extends ArenaModule<MeteorShowerConfigModule, Me
                 resourcePackService,
                 visualObjectService
         );
+    }
+
+    @Override
+    public void preInit() {
+        super.preInit();
+        this.oreService = new OreService(worldService, configModule.getOreConfig());
+        this.entityService = new EntityService(worldService, configModule.getEntityConfig());
+    }
+
+    @Override
+    protected void registerEventListeners() {
+        super.registerEventListeners();
+        EventContext context = arena.getContext();
+        context.subscribe(new OreEventListener(oreService));
+        context.every(20L, _ -> oreService.tickRespawns());
+        context.every(20L, _ -> entityService.tickRespawns());
     }
 
 }
