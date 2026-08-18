@@ -1,11 +1,14 @@
 package dev.matswuuu.simulator.alien.galacticboss;
 
+import dev.matswuuu.simulator.alien.game.gun.GunService;
 import dev.matswuuu.simulator.alien.galacticboss.player.GalacticBossPlayerInitializer;
 import dev.matswuuu.simulator.event.ArenaModule;
 import dev.matswuuu.simulator.event.player.EventPlayerInitializer;
 import tools.jackson.databind.ObjectMapper;
 
 public class GalacticBossModule extends ArenaModule<GalacticBossConfigModule, GalacticBossArena> {
+
+    private GunService gunService;
 
     public GalacticBossModule(GalacticBossArena arena,
                               ObjectMapper objectMapper,
@@ -20,6 +23,12 @@ public class GalacticBossModule extends ArenaModule<GalacticBossConfigModule, Ga
                 resourcePackService,
                 visualObjectService
         );
+    }
+
+    @Override
+    public void preInit() {
+        super.preInit();
+        this.gunService = new GunService(configModule.getGunConfig());
     }
 
 }

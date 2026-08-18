@@ -14,6 +14,7 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 public class EntityService {
 
@@ -36,7 +37,10 @@ public class EntityService {
 
     private void spawnAll() {
         for (RespawnableEntityDefinition definition : definitions.values()) {
-            List<WorldPoint> points = resolvePoints(definition.getSpawnPoint());
+            String pointName = definition.getName();
+            List<WorldPoint> points = worldService.getWorlds().stream()
+                    .flatMap(eventWorld -> eventWorld.getMap().getPoints(pointName).stream())
+                    .toList();;
             for (WorldPoint point : points) {
                 spawnEntity(definition, point.getLocation());
             }
@@ -66,15 +70,6 @@ public class EntityService {
         if (definition.getModelDisplay() != null) {
             ModelDisplayUtils.applyModel(entity, definition.getModelDisplay());
         }
-    }
-
-    private List<WorldPoint> resolvePoints(String pointName) {
-        List<WorldPoint> result = new ArrayList<>();
-        for (EventWorld eventWorld : worldService.getWorlds()) {
-            BaseWorld map = eventWorld.getMap();
-            result.addAll(map.getPoints(pointName));
-        }
-        return result;
     }
 
     public void tickRespawns() {

@@ -24,3 +24,6 @@ rootProject.name = "alien-simulator"
 listOf("plugin", "mod", "commons", "event-plugin")
     .filter { file(it).isDirectory }
     .forEach { include(it) }
+
+include("event-mod")
+include("event-commons")

@@ -140,6 +140,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
 
     @Override
     protected void registerBeans() {
+        super.registerBeans();
         GameObject.REGISTRY.registerSubtype(GameEgg.TYPE, GameEgg.class);
         GameObject.REGISTRY.registerSubtype(Alien.TYPE, Alien.class);
         GameObject.REGISTRY.registerSubtype(Ore.TYPE, Ore.class);

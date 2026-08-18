@@ -18,6 +18,7 @@ java {
 
 dependencies {
     implementation(project(":plugin"))
+    implementation(project(":event-commons"))
     implementation("dev.matswuuu.simulator:event-plugin:1.0.0-SNAPSHOT") {
         exclude(group = "ru.cristalix.core", module = "custom-blocks")
     }
