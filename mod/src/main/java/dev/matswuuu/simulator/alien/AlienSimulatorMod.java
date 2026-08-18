@@ -13,11 +13,8 @@ import dev.matswuuu.simulator.alien.ore.Ufo;
 import dev.matswuuu.simulator.alien.player.inventory.AlienPage;
 import dev.matswuuu.simulator.alien.player.inventory.OtherItemsPage;
 import dev.matswuuu.simulator.alien.shop.ShopMenuManager;
-import dev.matswuuu.simulator.alien.visual.donate.DonateButtonManager;
 import dev.matswuuu.simulator.alien.visual.incubator.IncubatorSlotManager;
 import dev.matswuuu.simulator.alien.visual.recycler.OreRecyclerBarManager;
-import dev.matswuuu.simulator.alien.visual.text.WorldTextManager;
-import dev.matswuuu.simulator.alien.visual.tutorial.TutorialButtonManager;
 import dev.matswuuu.simulator.alien.world.*;
 import dev.matswuuu.simulator.aura.Aura;
 import dev.matswuuu.simulator.aura.AuraPage;
@@ -71,9 +68,6 @@ public class AlienSimulatorMod extends SimulatorMod {
         registerBean(new ModelPreviewer());
         registerBean(new ShopMenuManager());
         registerBean(new GlossaryMenuManager());
-        DonateButtonManager donateButtonManager = registerBean(new DonateButtonManager());
-        WorldTextManager worldTextManager = registerBean(new WorldTextManager());
-        TutorialButtonManager tutorialButtonManager = registerBean(new TutorialButtonManager());
         IncubatorSlotManager incubatorSlotManager = registerBean(new IncubatorSlotManager());
         OreRecyclerBarManager oreRecyclerBarManager = registerBean(new OreRecyclerBarManager());
 
@@ -88,14 +82,8 @@ public class AlienSimulatorMod extends SimulatorMod {
         GameObject.REGISTRY.registerSubtype(Evolite.TYPE, Evolite.class);
 
         VisualObjectService visualObjectService = getBean(VisualObjectService.class);
-        visualObjectService.registerVisualType(DonateButtonData.TYPE, DonateButtonData.class);
-        visualObjectService.registerVisualType(WorldTextData.TYPE, WorldTextData.class);
-        visualObjectService.registerVisualType(TutorialButtonData.TYPE, TutorialButtonData.class);
         visualObjectService.registerVisualType(IncubatorSlotData.TYPE, IncubatorSlotData.class);
         visualObjectService.registerVisualType(OreRecyclerBarData.TYPE, OreRecyclerBarData.class);
-        visualObjectService.registerManager(donateButtonManager);
-        visualObjectService.registerManager(worldTextManager);
-        visualObjectService.registerManager(tutorialButtonManager);
         visualObjectService.registerManager(incubatorSlotManager);
         visualObjectService.registerManager(oreRecyclerBarManager);
     }

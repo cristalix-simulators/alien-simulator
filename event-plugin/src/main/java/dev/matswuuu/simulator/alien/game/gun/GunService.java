@@ -1,8 +1,10 @@
 package dev.matswuuu.simulator.alien.game.gun;
 
 import dev.matswuuu.config.ConfigSupplier;
+import dev.matswuuu.message.ArenaMessageService;
 import dev.matswuuu.simulator.alien.game.gun.config.GunConfig;
 import dev.matswuuu.simulator.alien.game.gun.config.GunDefinition;
+import dev.matswuuu.simulator.alien.gun.GunShootPayload;
 import gg.cristalix.wada.common.item.util.NbtUtil;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -18,9 +20,12 @@ import java.util.concurrent.ThreadLocalRandom;
 public class GunService {
 
     private static final double HITBOX_THRESHOLD = 1.0;
+    private final ArenaMessageService messageService;
     private final ConfigSupplier<GunConfig> gunConfig;
+    private final Map<UUID, Long> lastShot = new HashMap<>();
 
-    public GunService(ConfigSupplier<GunConfig> gunConfig) {
+    public GunService(ArenaMessageService messageService, ConfigSupplier<GunConfig> gunConfig) {
+        this.messageService = messageService;
         this.gunConfig = gunConfig;
     }
 
@@ -38,7 +43,11 @@ public class GunService {
         GunDefinition definition = getGunDefinition(gunId).orElse(null);
         if (definition == null) return;
 
-        launchBullet(player, definition);
+        long now = System.currentTimeMillis();
+        Long last = lastShot.get(player.getUniqueId());
+        long cooldownMs = Math.round(definition.getCooldown() * 1000);
+        if (last != null && cooldownMs > 0 && now - last < cooldownMs) return;
+        lastShot.put(player.getUniqueId(), now);
 
         Vector direction = player.getLocation().getDirection().clone();
         if (definition.getSpread() > 0) {
@@ -48,6 +57,8 @@ public class GunService {
             direction = rotateAroundX(direction, angleX);
             direction = rotateAroundY(direction, angleY);
         }
+
+        launchBullet(player, definition, direction);
 
         LivingEntity target = traceEntity(player, direction, definition.getRange());
         if (target != null) {
@@ -104,8 +115,31 @@ public class GunService {
         return closest;
     }
 
-    private void launchBullet(Player player, GunDefinition definition) {
-        // TODO: implement bullet projectile logic
+    private void launchBullet(Player player, GunDefinition definition, Vector direction) {
+        Location eye = player.getEyeLocation();
+        GunShootPayload payload = new GunShootPayload(
+                player.getUniqueId(),
+                definition.getId(),
+                eye.getX(), eye.getY(), eye.getZ(),
+                direction.getX(), direction.getY(), direction.getZ(),
+                definition.getRange(),
+                definition.getProjectileSpeed()
+        );
+        messageService.send(player.getWorld().getPlayers(), GunShootPayload.CHANNEL, payload);
+    }
+
+    public void giveGuns(Player player) {
+        int slot = 0;
+        for (GunDefinition definition : gunConfig.get().getGuns()) {
+            if (slot > 8) break;
+            ItemStack item = definition.getItemStack().getItemStack();
+            NbtUtil.setNBT(item, "gunId", definition.getId());
+            player.getInventory().setItem(slot++, item);
+        }
+    }
+
+    public void clearCooldown(Player player) {
+        lastShot.remove(player.getUniqueId());
     }
 
 }

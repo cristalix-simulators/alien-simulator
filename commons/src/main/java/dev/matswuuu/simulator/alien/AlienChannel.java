@@ -31,9 +31,6 @@ public class AlienChannel {
     public final String CLAIM_ALL_GROWER_ALIENS = register("claim-aw-al");
     public final String UPDATE_AUTO_GROWER = register("upd-auto-grow");
 
-    public final String CLICK_DONATE_BUTTON = register("click-donate");
-    public final String CLICK_TUTORIAL_BUTTON = register("click-tutorial");
-
     private String register(String name) {
         String channel = PREFIX + name;
         if (REGISTERED_CHANNELS.contains(channel)) {
