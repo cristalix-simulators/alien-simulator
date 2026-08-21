@@ -1,11 +1,12 @@
 package dev.matswuuu.simulator.alien.starexpedition;
 
+import dev.matswuuu.simulator.alien.event.starexpedition.StarExpeditionMetadata;
 import dev.matswuuu.simulator.event.EventPlugin;
 import dev.matswuuu.simulator.event.arena.EventArena;
 import ru.cristalix.core.multiarena.ArenaData;
 import tools.jackson.databind.ObjectMapper;
 
-public class StarExpeditionArena extends EventArena {
+public class StarExpeditionArena extends EventArena<StarExpeditionMetadata> {
 
     public static final String TYPE = "star-expedition";
 
@@ -16,7 +17,7 @@ public class StarExpeditionArena extends EventArena {
                                ArenaData data,
                                ObjectMapper objectMapper,
                                StarExpeditionConfigModule configModule) {
-        super(plugin, data);
+        super(plugin, data, objectMapper);
         this.objectMapper = objectMapper;
         this.configModule = configModule;
     }

@@ -1,6 +1,5 @@
-package dev.matswuuu.simulator.alien.event;
+package dev.matswuuu.simulator.alien.event.meteorshower;
 
-import com.fasterxml.jackson.annotation.JsonTypeName;
 import dev.matswuuu.simulator.event.config.EventProperties;
 import lombok.Data;
 import lombok.EqualsAndHashCode;

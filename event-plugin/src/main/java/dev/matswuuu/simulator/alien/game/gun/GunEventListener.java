@@ -5,7 +5,6 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
-import org.bukkit.event.player.PlayerQuitEvent;
 
 public class GunEventListener implements Listener {
 
@@ -24,12 +23,7 @@ public class GunEventListener implements Listener {
 
     @EventHandler
     public void onPlayerJoin(PlayerJoinEvent event) {
-        gunService.giveGuns(event.getPlayer());
-    }
-
-    @EventHandler
-    public void onPlayerQuit(PlayerQuitEvent event) {
-        gunService.clearCooldown(event.getPlayer());
+        gunService.giveGun(event.getPlayer());
     }
 
 }

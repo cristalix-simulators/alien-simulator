@@ -28,6 +28,7 @@ bundle {
 dependencies {
     implementation(project(":event-commons"))
     implementation("dev.matswuuu.simulator:mod-core:1.0.0-SNAPSHOT")
+    implementation("dev.matswuuu.simulator:mod:1.0.0-SNAPSHOT")
 }
 
 tasks {

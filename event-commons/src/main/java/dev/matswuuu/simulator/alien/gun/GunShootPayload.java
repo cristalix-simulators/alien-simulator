@@ -15,12 +15,8 @@ public class GunShootPayload {
 
     private UUID shooterId;
     private String gunId;
-    private double x;
-    private double y;
-    private double z;
-    private double dirX;
-    private double dirY;
-    private double dirZ;
+    private double[] pos;
+    private double[] dir;
     private double range;
     private double projectileSpeed;
 

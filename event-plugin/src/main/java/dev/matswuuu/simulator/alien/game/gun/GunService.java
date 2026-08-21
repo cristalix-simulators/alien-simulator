@@ -2,9 +2,12 @@ package dev.matswuuu.simulator.alien.game.gun;
 
 import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.message.ArenaMessageService;
+import dev.matswuuu.simulator.alien.galacticboss.config.GalacticBossConfig;
 import dev.matswuuu.simulator.alien.game.gun.config.GunConfig;
 import dev.matswuuu.simulator.alien.game.gun.config.GunDefinition;
 import dev.matswuuu.simulator.alien.gun.GunShootPayload;
+import dev.matswuuu.simulator.util.CooldownUtils;
+import dev.matswuuu.simulator.util.MessageUtils;
 import gg.cristalix.wada.common.item.util.NbtUtil;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -16,17 +19,21 @@ import org.bukkit.util.Vector;
 
 import java.util.*;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.concurrent.TimeUnit;
 
 public class GunService {
 
     private static final double HITBOX_THRESHOLD = 1.0;
     private final ArenaMessageService messageService;
     private final ConfigSupplier<GunConfig> gunConfig;
-    private final Map<UUID, Long> lastShot = new HashMap<>();
+    private final ConfigSupplier<GalacticBossConfig> galacticBossConfig;
 
-    public GunService(ArenaMessageService messageService, ConfigSupplier<GunConfig> gunConfig) {
+    public GunService(ArenaMessageService messageService,
+                      ConfigSupplier<GunConfig> gunConfig,
+                      ConfigSupplier<GalacticBossConfig> galacticBossConfig) {
         this.messageService = messageService;
         this.gunConfig = gunConfig;
+        this.galacticBossConfig = galacticBossConfig;
     }
 
     public Optional<GunDefinition> getGunDefinition(String gunId) {
@@ -43,12 +50,15 @@ public class GunService {
         GunDefinition definition = getGunDefinition(gunId).orElse(null);
         if (definition == null) return;
 
-        long now = System.currentTimeMillis();
-        Long last = lastShot.get(player.getUniqueId());
-        long cooldownMs = Math.round(definition.getCooldown() * 1000);
-        if (last != null && cooldownMs > 0 && now - last < cooldownMs) return;
-        lastShot.put(player.getUniqueId(), now);
+        CooldownUtils.execute(
+                "gun:" + definition.getId() + ":" + player.getUniqueId(),
+                () -> fire(player, definition),
+                definition.getCooldown().toMillis(),
+                TimeUnit.MILLISECONDS
+        );
+    }
 
+    private void fire(Player player, GunDefinition definition) {
         Vector direction = player.getLocation().getDirection().clone();
         if (definition.getSpread() > 0) {
             double spread = definition.getSpread();
@@ -120,26 +130,20 @@ public class GunService {
         GunShootPayload payload = new GunShootPayload(
                 player.getUniqueId(),
                 definition.getId(),
-                eye.getX(), eye.getY(), eye.getZ(),
-                direction.getX(), direction.getY(), direction.getZ(),
+                MessageUtils.toArray(eye),
+                MessageUtils.toArray(direction),
                 definition.getRange(),
                 definition.getProjectileSpeed()
         );
         messageService.send(player.getWorld().getPlayers(), GunShootPayload.CHANNEL, payload);
     }
 
-    public void giveGuns(Player player) {
-        int slot = 0;
-        for (GunDefinition definition : gunConfig.get().getGuns()) {
-            if (slot > 8) break;
-            ItemStack item = definition.getItemStack().getItemStack();
-            NbtUtil.setNBT(item, "gunId", definition.getId());
-            player.getInventory().setItem(slot++, item);
-        }
-    }
-
-    public void clearCooldown(Player player) {
-        lastShot.remove(player.getUniqueId());
+    public void giveGun(Player player) {
+        String gunId = galacticBossConfig.get().getGunId();
+        GunDefinition definition = getGunDefinition(gunId).orElseThrow();
+        ItemStack item = definition.getItemStack().getItemStack();
+        NbtUtil.setNBT(item, "gunId", definition.getId());
+        player.getInventory().setItem(0, item);
     }
 
 }

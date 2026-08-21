@@ -1,6 +1,5 @@
 package dev.matswuuu.simulator.alien.visual.recycler;
 
-import dev.matswuuu.simulator.alien.visual.text.WorldText;
 import dev.matswuuu.simulator.alien.world.OreRecyclerBarData;
 import dev.matswuuu.simulator.visual.VisualManager;
 import gg.cristalix.enginex.Enginex;

@@ -1,11 +1,12 @@
 package dev.matswuuu.simulator.alien.galacticboss;
 
+import dev.matswuuu.simulator.alien.event.galacticboss.GalacticBossMetadata;
 import dev.matswuuu.simulator.event.EventPlugin;
 import dev.matswuuu.simulator.event.arena.EventArena;
 import ru.cristalix.core.multiarena.ArenaData;
 import tools.jackson.databind.ObjectMapper;
 
-public class GalacticBossArena extends EventArena {
+public class GalacticBossArena extends EventArena<GalacticBossMetadata> {
 
     public static final String TYPE = "galactic-boss";
 
@@ -16,7 +17,7 @@ public class GalacticBossArena extends EventArena {
                              ArenaData data,
                              ObjectMapper objectMapper,
                              GalacticBossConfigModule configModule) {
-        super(plugin, data);
+        super(plugin, data, objectMapper);
         this.objectMapper = objectMapper;
         this.configModule = configModule;
     }

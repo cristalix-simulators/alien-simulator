@@ -20,13 +20,8 @@ public class LaserBeam extends AbstractElement<LaserBeam> {
     private final double dirY;
     private final double dirZ;
     private final Color color;
-    private final int lifetimeTicks;
 
     private int ticksAlive;
-
-    public LaserBeam(double length, double dirX, double dirY, double dirZ) {
-        this(length, dirX, dirY, dirZ, DEFAULT_LIFETIME_TICKS);
-    }
 
     public LaserBeam(double length, double dirX, double dirY, double dirZ, int lifetimeTicks) {
         this.length = length;
@@ -34,7 +29,7 @@ public class LaserBeam extends AbstractElement<LaserBeam> {
         this.dirY = dirY;
         this.dirZ = dirZ;
         this.color = new Color(1.0, 0.2, 0.1, 1.0);
-        this.lifetimeTicks = Math.max(1, lifetimeTicks);
+        setFrustumCulling(false);
 
         registerEvent(PreTickEvent.class, event -> {
             ticksAlive++;
@@ -54,7 +49,7 @@ public class LaserBeam extends AbstractElement<LaserBeam> {
         GlStateManager.disableLighting();
         GlStateManager.disableCull();
 
-        double endX = dirX * length * 16;
+        double endX = -dirX * length * 16;
         double endY = -dirY * length * 16;
         double endZ = dirZ * length * 16;
 

@@ -20,6 +20,7 @@ services:
       CONFIG_GIT_BRANCH: dev
       MONGO_PLAYER_COLLECTION: alien-players-dev
       PROFILE: dev
+      SIMULATOR_NAMESPACE: mtsw-simulator-dev
       DISABLE_AUTO_HELPER: true
       JVM_OPTS: >
         -Xms2048M
@@ -41,12 +42,13 @@ services:
       - alien-simulator-dev-network
     environment:
       SERVER_PORT: 50101
-      REALM_TYPE: YASE
+      REALM_TYPE: YAST
       REALM_ID: 1
       CONFIG_GIT_URL: https://config@gitlab.com/matswuuu_cristalix/simulators/configs.git
       CONFIG_GIT_BRANCH: dev
       MONGO_PLAYER_COLLECTION: alien-players-dev
       PROFILE: dev
+      SIMULATOR_NAMESPAC4E: mtsw-simulator-dev
       MULTIARENA_SERVER: true
       DISABLE_AUTO_HELPER: true
       JVM_OPTS: >
@@ -59,6 +61,23 @@ services:
       resources:
         limits:
           memory: 2560M
+
+  event-service:
+    container_name: alien-dev-event-service
+    restart: unless-stopped
+    networks:
+      - alien-simulator-dev-network
+    environment:
+      REALM_TYPE: YAST
+      REALM_ID: 1000
+      CONFIG_GIT_URL: https://config@gitlab.com/matswuuu_cristalix/simulators/configs.git
+      CONFIG_GIT_BRANCH: dev
+      MONGO_PLAYER_COLLECTION: alien-players-dev
+      PROFILE: dev
+      SIMULATOR_NAMESPACE: mtsw-simulator-dev
+      JVM_OPTS: >
+        -Xms128M
+        -Xmx128M
 
 networks:
   alien-simulator-dev-network:

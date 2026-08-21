@@ -30,7 +30,7 @@ public class GalacticBossModule extends ArenaModule<GalacticBossConfigModule, Ga
     @Override
     public void preInit() {
         super.preInit();
-        this.gunService = new GunService(messageService, configModule.getGunConfig());
+        this.gunService = new GunService(messageService, configModule.getGunConfig(), configModule.getGalacticBossConfig());
     }
 
     @Override

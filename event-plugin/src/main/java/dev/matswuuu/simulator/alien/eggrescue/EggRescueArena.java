@@ -1,11 +1,12 @@
 package dev.matswuuu.simulator.alien.eggrescue;
 
+import dev.matswuuu.simulator.alien.event.eggrescue.EggRescueMetadata;
 import dev.matswuuu.simulator.event.EventPlugin;
 import dev.matswuuu.simulator.event.arena.EventArena;
 import ru.cristalix.core.multiarena.ArenaData;
 import tools.jackson.databind.ObjectMapper;
 
-public class EggRescueArena extends EventArena {
+public class EggRescueArena extends EventArena<EggRescueMetadata> {
 
     public static final String TYPE = "egg-rescue";
 
@@ -16,7 +17,7 @@ public class EggRescueArena extends EventArena {
                           ArenaData data,
                           ObjectMapper objectMapper,
                           EggRescueConfigModule configModule) {
-        super(plugin, data);
+        super(plugin, data, objectMapper);
         this.objectMapper = objectMapper;
         this.configModule = configModule;
     }

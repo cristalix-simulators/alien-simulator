@@ -5,6 +5,8 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
+import java.time.Duration;
+
 @Data
 public class GunDefinition {
 
@@ -12,7 +14,7 @@ public class GunDefinition {
     private String id;
     private int damage;
     private double range;
-    private double cooldown;
+    private Duration cooldown;
     private double projectileSpeed;
     private double spread;
     @NotNull
