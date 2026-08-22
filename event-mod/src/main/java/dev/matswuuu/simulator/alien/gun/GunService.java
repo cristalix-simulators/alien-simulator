@@ -12,25 +12,21 @@ public class GunService implements Bean {
     public void init() {
         MessageService.registerListener(
                 GunShootPayload.class, GunShootPayload.CHANNEL,
-                this::renderLaser
+                this::renderBolt
         );
     }
 
-    private void renderLaser(GunShootPayload payload) {
-        double speed = payload.getProjectileSpeed();
-        int lifetimeTicks = speed > 0
-                ? Math.max(1, (int) Math.round(payload.getRange() / speed * 20))
-                : 6;
+    private void renderBolt(GunShootPayload payload) {
         V3 dir = MessageUtils.from(payload.getDir());
-        LaserBeam beam = new LaserBeam(
+        V3 pos = MessageUtils.from(payload.getPos());
+        BlasterBolt bolt = new BlasterBolt(
+                pos,
+                dir,
                 payload.getRange(),
-                dir.getX(), dir.getY(), dir.getZ(),
-                lifetimeTicks
+                payload.getProjectileSpeed(),
+                payload.getHitDistance()
         );
-        beam.setPos(MessageUtils.from(payload.getPos()))
-                .setRenderSize(new V3(payload.getRange(), 1, 1))
-                .setWorldRenderDistance(Math.max(payload.getRange(), 1));
-        WorldContext.add(beam);
+        WorldContext.add(bolt);
     }
 
 }

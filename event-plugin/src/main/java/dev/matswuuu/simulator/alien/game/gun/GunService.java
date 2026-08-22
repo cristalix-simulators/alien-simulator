@@ -11,6 +11,8 @@ import dev.matswuuu.simulator.util.MessageUtils;
 import gg.cristalix.wada.common.item.util.NbtUtil;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.World;
+import org.bukkit.block.Block;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
@@ -24,6 +26,7 @@ import java.util.concurrent.TimeUnit;
 public class GunService {
 
     private static final double HITBOX_THRESHOLD = 1.0;
+    private static final double OCCLUSION_STEP = 0.5;
     private final ArenaMessageService messageService;
     private final ConfigSupplier<GunConfig> gunConfig;
     private final ConfigSupplier<GalacticBossConfig> galacticBossConfig;
@@ -69,11 +72,6 @@ public class GunService {
         }
 
         launchBullet(player, definition, direction);
-
-        LivingEntity target = traceEntity(player, direction, definition.getRange());
-        if (target != null) {
-            target.damage(definition.getDamage());
-        }
     }
 
     private Vector rotateAroundX(Vector vector, double angle) {
@@ -92,7 +90,7 @@ public class GunService {
         return new Vector(x, vector.getY(), z);
     }
 
-    private LivingEntity traceEntity(Player player, Vector direction, double maxRange) {
+    private TraceResult traceEntity(Player player, Vector direction, double maxRange) {
         Location eyeLoc = player.getEyeLocation();
         Vector origin = eyeLoc.toVector();
         List<Entity> candidates = player.getNearbyEntities(maxRange, maxRange, maxRange);
@@ -115,6 +113,8 @@ public class GunService {
             double perpDist = closestPoint.distance(entityCenter);
             if (perpDist > HITBOX_THRESHOLD) continue;
 
+            if (isPathBlocked(eyeLoc.getWorld(), origin, closestPoint)) continue;
+
             double dist = origin.distanceSquared(closestPoint);
             if (dist < closestDist) {
                 closestDist = dist;
@@ -122,18 +122,44 @@ public class GunService {
             }
         }
 
-        return closest;
+        return new TraceResult(closest, closest == null ? -1 : Math.sqrt(closestDist));
+    }
+
+    /**
+     * Checks whether the segment between two points is blocked by occluding blocks
+     * (full opaque cubes). Glass and foliage do not stop blaster bolts.
+     */
+    private boolean isPathBlocked(World world, Vector from, Vector to) {
+        Vector delta = to.clone().subtract(from);
+        double length = delta.length();
+        if (length < 1.0E-4) return false;
+
+        int steps = (int) Math.ceil(length / OCCLUSION_STEP);
+        for (int i = 1; i < steps; i++) {
+            Vector point = from.clone().add(delta.clone().multiply(i / (double) steps));
+            Block block = world.getBlockAt(point.getBlockX(), point.getBlockY(), point.getBlockZ());
+            if (block.getType().isOccluding()) return true;
+        }
+        return false;
+    }
+
+    private record TraceResult(LivingEntity entity, double distance) {
     }
 
     private void launchBullet(Player player, GunDefinition definition, Vector direction) {
         Location eye = player.getEyeLocation();
+        TraceResult trace = traceEntity(player, direction, definition.getRange());
+        if (trace.entity() != null) {
+            trace.entity().damage(definition.getDamage());
+        }
         GunShootPayload payload = new GunShootPayload(
                 player.getUniqueId(),
                 definition.getId(),
                 MessageUtils.toArray(eye),
                 MessageUtils.toArray(direction),
                 definition.getRange(),
-                definition.getProjectileSpeed()
+                definition.getProjectileSpeed(),
+                trace.distance()
         );
         messageService.send(player.getWorld().getPlayers(), GunShootPayload.CHANNEL, payload);
     }

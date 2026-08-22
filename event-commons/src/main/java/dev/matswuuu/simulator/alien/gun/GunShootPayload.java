@@ -19,5 +19,10 @@ public class GunShootPayload {
     private double[] dir;
     private double range;
     private double projectileSpeed;
+    /**
+     * Distance from the shooter's eye along {@code dir} where the server-side hitscan
+     * hit an entity, or {@code -1} if nothing was hit.
+     */
+    private double hitDistance = -1;
 
 }
