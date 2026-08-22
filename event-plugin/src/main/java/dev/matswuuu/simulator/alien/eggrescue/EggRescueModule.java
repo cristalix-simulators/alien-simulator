@@ -1,5 +1,7 @@
 package dev.matswuuu.simulator.alien.eggrescue;
 
+import dev.matswuuu.simulator.alien.eggrescue.egg.EggEventListener;
+import dev.matswuuu.simulator.alien.eggrescue.egg.EggService;
 import dev.matswuuu.simulator.alien.eggrescue.player.EggRescuePlayerInitializer;
 import dev.matswuuu.simulator.alien.game.entity.EntityService;
 import dev.matswuuu.simulator.event.ArenaModule;

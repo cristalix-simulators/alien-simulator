@@ -1,4 +1,4 @@
-package dev.matswuuu.simulator.alien.eggrescue;
+package dev.matswuuu.simulator.alien.eggrescue.egg;
 
 import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.simulator.alien.eggrescue.config.EggConfig;

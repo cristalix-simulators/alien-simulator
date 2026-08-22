@@ -1,7 +1,6 @@
-package dev.matswuuu.simulator.alien.eggrescue;
+package dev.matswuuu.simulator.alien.eggrescue.egg;
 
 import dev.matswuuu.simulator.alien.eggrescue.player.EggRescuePlayer;
-import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;

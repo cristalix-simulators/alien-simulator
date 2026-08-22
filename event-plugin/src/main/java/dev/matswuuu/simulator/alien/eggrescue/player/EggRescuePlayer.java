@@ -1,6 +1,6 @@
 package dev.matswuuu.simulator.alien.eggrescue.player;
 
-import dev.matswuuu.simulator.alien.eggrescue.Egg;
+import dev.matswuuu.simulator.alien.eggrescue.egg.Egg;
 import dev.matswuuu.simulator.event.player.EventPlayer;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
