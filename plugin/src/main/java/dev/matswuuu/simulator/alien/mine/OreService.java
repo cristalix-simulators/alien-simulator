@@ -70,6 +70,9 @@ public class OreService {
         for (Ore ore : simulatorPlayer.getOres()) {
             if (ore.getNextRespawnTime() > current) continue;
 
+            CustomBlockData blockData = ore.getCurrentBlockData();
+            if (blockData == null || blockData.getTypeId() != Material.AIR.getId()) continue;
+
             randomizeOre(ore);
             ore.setNextRespawnTime(current + ore.getRespawnInterval().toMillis());
             toUpdate.add(ore);

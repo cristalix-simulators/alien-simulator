@@ -78,6 +78,8 @@ services:
       JVM_OPTS: >
         -Xms128M
         -Xmx128M
+    volumes:
+      - ./event-service/app.jar:/app/app.jar
 
 networks:
   alien-simulator-dev-network:

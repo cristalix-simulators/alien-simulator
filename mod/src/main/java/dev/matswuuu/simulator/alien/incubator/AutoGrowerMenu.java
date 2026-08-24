@@ -13,6 +13,8 @@ import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.element.scroll.LazyVerticalScroll;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.rare.HasRarity;
+import dev.matswuuu.simulator.tutorial.TutorialHintElement;
+import dev.matswuuu.simulator.tutorial.TutorialService;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.color.palette.ButtonColor;
 import gg.cristalix.enginex.color.palette.MinecraftColor;
@@ -51,6 +53,7 @@ public class AutoGrowerMenu extends AbstractMenu {
             OpenAutoGrowerMenuPayload.PLAYER_EGGS_CATEGORY,
             OpenAutoGrowerMenuPayload.INPUT_EGGS_CATEGORY
     );
+    private static final String TUTORIAL_ID = "alien.auto_grower";
 
     private final Map<String, LazyVerticalScroll> scrolls = new HashMap<>();
     private final Text incubatorSlotsText;
@@ -74,6 +77,16 @@ public class AutoGrowerMenu extends AbstractMenu {
         VerticalLayout eggLayout = eggLayout();
         VerticalLayout alienLayout = alienLayout();
 
+        TutorialHintElement inventoryHint = new TutorialHintElement(inventoryLayout)
+                .setText("%color%Здесь Ваши яйца из инвентаря.\n%color%Нажмите на яйцо, чтобы отправить его в авто-выращиватель")
+                .setTextOriginAndAlign(Relative.LEFT, Relative.RIGHT);
+        TutorialHintElement inputEggsHint = new TutorialHintElement(eggLayout)
+                .setText("%color%Яйца в авто-выращивателе - здесь они растут.\n%color%Нажмите на яйцо, чтобы забрать его обратно")
+                .setTextOriginAndAlign(Relative.RIGHT, Relative.LEFT);
+        TutorialHintElement outputAliensHint = new TutorialHintElement(alienLayout)
+                .setText("%color%Готовые пришельцы появляются здесь")
+                .setTextOriginAndAlign(Relative.LEFT, Relative.RIGHT);
+
         Text arrowText = new Text("\uE430")
                 .setScale(4)
                 .setOriginAndAlign(Relative.CENTER);
@@ -85,7 +98,7 @@ public class AutoGrowerMenu extends AbstractMenu {
         HorizontalLayout layout = new HorizontalLayout()
                 .setSpacing(14)
                 .setOriginAndAlign(Relative.CENTER)
-                .addChild(eggLayout, arrowContainer, alienLayout);
+                .addChild(inputEggsHint, arrowContainer, outputAliensHint);
 
         this.incubatorSlotsText = statisticsValueText();
         this.growingEggsText = statisticsValueText();
@@ -101,17 +114,34 @@ public class AutoGrowerMenu extends AbstractMenu {
                                 .build()
                 );
         CarvedRectangle alienStatistics = statisticsCarved(statisticsX, "Готово пришельцев", aliensText);
-        HorizontalLayout statisticsLayout = new HorizontalLayout()
+        HorizontalLayout statisticsBlock = new HorizontalLayout()
                 .setSpacing(8)
                 .addChild(slotStatistics, eggStatistics, alienStatistics);
 
         CarvedRectangle infoCarved = infoCarved()
                 .setSize(new V3(layout.getSizeX(), 14 + 38 + 14));
+
+        TutorialHintElement statisticsHint = new TutorialHintElement(statisticsBlock)
+                .setText("%color%Статистика инкубатора: занятые слоты,\n%color%растущие яйца и готовые пришельцы")
+                .setTextOriginAndAlign(Relative.RIGHT, Relative.LEFT);
+        TutorialHintElement controlsHint = new TutorialHintElement(infoCarved)
+                .setText("%color%Выключатель авто-выращивателя и быстрые действия:\n%color%заполнить слоты яйцами и забрать готовых пришельцев")
+                .setTextOriginAndAlign(Relative.RIGHT, Relative.LEFT);
+
         getRootElement()
-                .addChild(statisticsLayout, layout, infoCarved, inventoryLayout);
+                .addChild(statisticsHint, layout, controlsHint, inventoryHint);
         setHeader("Авто-выращиватель");
 
+        getTutorialSequence().addHint(
+                statisticsHint,
+                inventoryHint,
+                inputEggsHint,
+                outputAliensHint,
+                controlsHint
+        );
+
         setGrowerEnabled(true);
+        init();
     }
 
     private void configureScroll(String category, LazyVerticalScroll scroll) {
@@ -385,6 +415,20 @@ public class AutoGrowerMenu extends AbstractMenu {
         super.open();
         reset();
         manualLoadingAll();
+
+        if (!TutorialService.get().hasRead(TUTORIAL_ID)) {
+            getTutorialSequence().next(-1);
+        }
+    }
+
+    @Override
+    public String getTutorialId() {
+        return TUTORIAL_ID;
+    }
+
+    @Override
+    public boolean tryOpenTutorial() {
+        return false;
     }
 
     public void setGrowerEnabled(boolean growerEnabled) {

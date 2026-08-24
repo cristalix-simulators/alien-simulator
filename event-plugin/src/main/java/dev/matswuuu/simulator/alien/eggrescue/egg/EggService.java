@@ -1,14 +1,18 @@
 package dev.matswuuu.simulator.alien.eggrescue.egg;
 
 import dev.matswuuu.config.ConfigSupplier;
-import dev.matswuuu.simulator.alien.eggrescue.config.EggConfig;
-import dev.matswuuu.simulator.alien.eggrescue.config.EggDefinition;
+import dev.matswuuu.simulator.alien.eggrescue.egg.config.EggConfig;
+import dev.matswuuu.simulator.alien.eggrescue.egg.config.EggDefinition;
 import dev.matswuuu.simulator.alien.eggrescue.player.EggRescuePlayer;
+import dev.matswuuu.simulator.alien.player.AlienStatisticsKey;
 import dev.matswuuu.simulator.event.world.EventWorld;
 import dev.matswuuu.simulator.event.world.EventWorldService;
+import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.util.ModelDisplayUtils;
 import dev.matswuuu.simulator.util.WeightedRandomPicker;
 import gg.cristalix.wada.Wada;
+import gg.cristalix.wada.color.palette.Palette;
+import gg.cristalix.wada.component.alert.data.ToastMessage;
 import gg.cristalix.wada.component.patharrow.data.PathArrow;
 import gg.cristalix.wada.component.worldmarker.data.WorldMarker;
 import gg.cristalix.wada.component.zone.data.Zone;
@@ -26,7 +30,6 @@ import java.util.*;
 
 public class EggService {
 
-    private static final String EGG_POINT = "egg";
     private static final String EGG_INPUT_METADATA = "eggInput";
 
     private final Map<Long, Egg> eggs = new Long2ObjectOpenHashMap<>();
@@ -43,23 +46,20 @@ public class EggService {
     }
 
     private void spawnAll() {
-        var eggPicker = new WeightedRandomPicker<>(eggConfig.get().getEggs(), EggDefinition::getProbability);
+        EggConfig config = eggConfig.get();
+        String eggPoint = config.getEggPoint();
         worldService.getWorlds().stream()
                 .map(EventWorld::getMap)
-                .flatMap(map -> map.getPoints(EGG_POINT).stream())
-                .forEach(point -> spawnEgg(point.getLocation(), eggPicker.pick()));
+                .flatMap(map -> map.getPoints(eggPoint).stream())
+                .forEach(point -> spawnEgg(point.getAdjustedLocation()));
     }
 
-    private void spawnEgg(Location location, EggDefinition definition) {
+    private void spawnEgg(Location location) {
         Block block = location.getBlock();
-        ArmorStand armorStand = placeEgg(location, definition);
-
         long blockKey = block.getBlockKey();
-        UUID worldId = block.getWorld().getUID();
-        Egg egg = new Egg(blockKey, worldId);
-        egg.setDefinition(definition);
-        egg.setArmorStand(armorStand);
+        Egg egg = new Egg(location);
         eggs.put(blockKey, egg);
+        respawnEgg(egg);
     }
 
     private ArmorStand placeEgg(Location location, EggDefinition definition) {
@@ -67,57 +67,50 @@ public class EggService {
 
         ArmorStand armorStand = location.getWorld().spawn(location, ArmorStand.class, stand -> {
             stand.setGravity(false);
-            stand.setVisible(false);
             stand.setCanTick(false);
             stand.setCanMove(false);
             stand.setSmall(true);
             stand.setInvulnerable(true);
-            stand.setMarker(true);
         });
 
         ModelDisplayUtils.applyModel(armorStand, definition.getModelDisplay());
         return armorStand;
     }
 
-    public Optional<Egg> getEgg(Block block) {
-        return Optional.ofNullable(eggs.get(block.getBlockKey()));
+    private void removeEgg(Egg egg) {
+        Block block = egg.getLocation().getBlock();
+        block.setType(Material.AIR);
+
+        ArmorStand armorStand = egg.getArmorStand();
+        armorStand.remove();
     }
 
-    public void removeEgg(Block block) {
-        block.setType(Material.AIR);
-        long blockKey = block.getBlockKey();
-        Egg egg = eggs.remove(blockKey);
-        if (egg != null) {
-            ArmorStand armorStand = egg.getArmorStand();
-            if (armorStand.isValid() && !armorStand.isDead()) {
-                armorStand.remove();
-            }
-        }
+    public Optional<Egg> getEgg(Block block) {
+        return Optional.ofNullable(eggs.get(block.getBlockKey()));
     }
 
     public void tickRespawns() {
         long now = System.currentTimeMillis();
         for (Egg egg : eggs.values()) {
-            if (now >= egg.getNextRespawn()) {
+            if (!egg.isPlaced() && now >= egg.getNextRespawn()) {
                 respawnEgg(egg);
             }
         }
     }
 
     private void respawnEgg(Egg egg) {
-        World world = Bukkit.getWorld(egg.getWorldId());
-        Block block = world.getBlockAtKey(egg.getBlockKey());
-        Location location = block.getLocation();
+        Location location = egg.getLocation();
         var eggPicker = new WeightedRandomPicker<>(eggConfig.get().getEggs(), EggDefinition::getProbability);
         EggDefinition newDefinition = eggPicker.pick();
 
         egg.setDefinition(newDefinition);
         egg.setArmorStand(placeEgg(location, newDefinition));
-        egg.setNextRespawn(0);
+        egg.setPlaced(true);
     }
 
     private void initEggInputZones() {
-        for (Zone zone : Wada.get().getZoneManager().getZonesById().values()) {
+        Wada wada = Wada.get();
+        for (Zone zone : wada.getZoneManager().getZonesById().values()) {
             if (!zone.getMetadata(EGG_INPUT_METADATA, false)) continue;
 
             eggInputZones.add(zone);
@@ -125,34 +118,68 @@ public class EggService {
                 if (state != CollisionState.JOIN) return;
                 EggRescuePlayer eventPlayer = player.getBungeePlayer();
                 if (!eventPlayer.hasEgg()) return;
-                eventPlayer.setPoints(eventPlayer.getPoints() + eventPlayer.getCurrentEgg().getDefinition().getPoints());
+
+                Egg currentEgg = eventPlayer.getCurrentEgg();
+                EggDefinition eggDefinition = currentEgg.getDefinition();
+                eventPlayer.setPoints(eventPlayer.getPoints() + eggDefinition.getPoints());
                 eventPlayer.setCurrentEgg(null);
 
-                Wada wada = Wada.get();
+                for (int i = 0; i < 9; i++) {
+                    player.getInventory().setItem(i, null);
+                }
+
                 wada.getPathArrowManager().removeAll(player);
                 wada.getWorldMarkerManager().getMarkers(player).stream()
                         .filter(m -> EGG_INPUT_METADATA.equals(m.getKey()))
                         .forEach(m -> wada.getWorldMarkerManager().remove(m, player));
+
+                eventPlayer.addStatistic(AlienStatisticsKey.EGG_RESCUED, 1);
+
+                ToastMessage toastMessage = ToastMessage.builder()
+                        .message("§7Вы спасли яйцо и получили §a%s§7 очков!".formatted(eggDefinition.getPoints()))
+                        .build();
+                Wada.get().getAlertManager().sendToastMessage(toastMessage, player);
             });
         }
     }
 
-    public void indicateEggInputZone(Player player) {
-        Wada wada = Wada.get();
+    private void indicateEggInputZone(Player player) {
         for (Zone zone : eggInputZones) {
             Location location = zone.getLocation();
 
             PathArrow arrow = PathArrow.builder()
                     .endLocation(location)
+                        .color(Palette.GREEN)
                     .build();
-            wada.getPathArrowManager().show(arrow, player);
+            Wada.get().getPathArrowManager().show(arrow, player);
 
             WorldMarker marker = WorldMarker.builder()
-                    .location(location)
                     .key(EGG_INPUT_METADATA)
+                    .location(location)
+                    .emoji("\uE33E")
+                    .ownerName("Зона сдачи")
+                    .color(Palette.GREEN)
                     .build();
-            wada.getWorldMarkerManager().show(marker, player);
+            Wada.get().getWorldMarkerManager().show(marker, player);
         }
+    }
+
+    public void giveEgg(EggRescuePlayer eventPlayer, Egg egg) {
+        if (eventPlayer.hasEgg()) return;
+        if (egg.getNextRespawn() > 0) return;
+
+        eventPlayer.setCurrentEgg(egg);
+
+        Player player = eventPlayer.getPlayer();
+        EggDefinition eggDefinition = egg.getDefinition();
+        for (int i = 0; i < 9; i++) {
+            player.getInventory().setItem(i, eggDefinition.getItemStack().getItemStack());
+        }
+
+        egg.setNextRespawn(System.currentTimeMillis() + eggDefinition.getRespawnInterval().toMillis());
+        egg.setPlaced(false);
+        removeEgg(egg);
+        indicateEggInputZone(player);
     }
 
 }

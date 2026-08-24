@@ -54,6 +54,7 @@ import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayerFactory;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayerInitializer;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayerService;
+import dev.matswuuu.simulator.alien.player.JetpackDonateProcessor;
 import dev.matswuuu.simulator.alien.shop.ShopMenu;
 import dev.matswuuu.simulator.alien.shop.ShopService;
 import dev.matswuuu.simulator.alien.shop.handler.EggShopHandler;
@@ -114,6 +115,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
                 gameObjectService,
                 auraService,
                 petService,
+                eventService,
                 settingsService,
                 visualObjectService,
                 configModule.getGameResourceConfig(),
@@ -205,6 +207,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         donateService.registerProcessor(new DonatePickaxeDonateProcessor(gameObjectService, oreService));
         donateService.registerProcessor(new DonateUfoDonateProcessor(gameObjectService, ufoService));
         donateService.registerProcessor(new OfflineRecyclerDonateProcessor());
+        donateService.registerProcessor(new JetpackDonateProcessor());
 
         hudUpdater.<AlienSimulatorPlayer>registerDataProvider("ethereum",
                 simulatorPlayer -> simulatorPlayer.requireResource("ethereum").getValue().getFormatted());

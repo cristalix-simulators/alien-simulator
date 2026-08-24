@@ -2,7 +2,7 @@ package dev.matswuuu.simulator.alien.eggrescue;
 
 import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.config.ConfigurationService;
-import dev.matswuuu.simulator.alien.eggrescue.config.EggConfig;
+import dev.matswuuu.simulator.alien.eggrescue.egg.config.EggConfig;
 import dev.matswuuu.simulator.alien.game.entity.config.EntityConfig;
 import dev.matswuuu.simulator.event.config.ArenaConfigModule;
 import lombok.Getter;

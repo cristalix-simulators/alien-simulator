@@ -6,6 +6,7 @@ import dev.matswuuu.simulator.alien.incubator.IncubatorService;
 import dev.matswuuu.simulator.alien.incubator.autogrower.AutoGrowerService;
 import dev.matswuuu.simulator.alien.mine.OreService;
 import dev.matswuuu.simulator.alien.mine.recycler.OreRecyclingService;
+import dev.matswuuu.simulator.event.EventService;
 import dev.matswuuu.simulator.game.GameObjectService;
 import dev.matswuuu.simulator.game.aura.AuraService;
 import dev.matswuuu.simulator.game.pet.PetService;
@@ -35,6 +36,7 @@ public class AlienSimulatorPlayerInitializer extends SimulatorPlayerInitializer<
                                            GameObjectService gameObjectService,
                                            AuraService auraService,
                                            PetService petService,
+                                           EventService eventService,
                                            PlayerSettingsService settingsService,
                                            VisualObjectService visualObjectService,
                                            ConfigSupplier<GameResourceConfig> resourceConfig,
@@ -52,6 +54,7 @@ public class AlienSimulatorPlayerInitializer extends SimulatorPlayerInitializer<
                 gameObjectService,
                 auraService,
                 petService,
+                eventService,
                 settingsService,
                 visualObjectService,
                 resourceConfig
@@ -86,6 +89,9 @@ public class AlienSimulatorPlayerInitializer extends SimulatorPlayerInitializer<
     @Override
     public void initializePlayer(AlienSimulatorPlayer simulatorPlayer) {
         super.initializePlayer(simulatorPlayer);
+        if (simulatorPlayer.getPurchasedDonate().containsKey(JetpackDonateProcessor.DONATE_ID)) {
+            simulatorPlayer.getPlayer().setAllowFlight(true);
+        }
         incubatorService.initializeSlots(simulatorPlayer, simulatorPlayer.getIncubatorSlots().values());
         incubatorService.initializeFactorySlots(simulatorPlayer, simulatorPlayer.getFactorySlots().values());
     }

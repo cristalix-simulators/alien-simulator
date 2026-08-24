@@ -97,9 +97,9 @@ public class AlienService {
         GameResource ethereum = simulatorPlayer.addResource("ethereum", income);
         Notification notification = new Notification()
                 .setMessage(
-                        "Офлайн-доход: Вы получили §a%s§r %s эфира за §a%s§r".formatted(
-                                income.getFormatted(),
+                        "Офлайн-доход: Вы получили %s §a%s§r эфира за §a%s§r".formatted(
                                 ethereum.getTextDisplay().getText(),
+                                income.getFormatted(),
                                 TimeUtils.formatDuration(TimeUnit.MILLISECONDS, offlineMillis)
                         )
                 )
@@ -115,7 +115,10 @@ public class AlienService {
         BigNumber value = resource.getValue();
         if (value.lessThan(new BigNumber(1))) return;
 
-        simulatorPlayer.addResource("money", value);
+        GameResource money = simulatorPlayer.addResource("money", value);
+        NotificationService.send(simulatorPlayer,
+                "Вы продали весь эфир за %s §a%s§r".formatted(money.getTextDisplay().getText(), value.getFormatted()));
+
         value.set(BigNumber.ZERO);
     }
 

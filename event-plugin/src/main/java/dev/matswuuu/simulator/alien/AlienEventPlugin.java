@@ -11,10 +11,7 @@ public class AlienEventPlugin extends EventPlugin {
 
     @Override
     public void init() {
-        ObjectMapperModule objectMapperModule = registerModule(new ObjectMapperModule())
-                .configure(builder -> {
-
-                });
+        ObjectMapperModule objectMapperModule = registerModule(new ObjectMapperModule());
         ObjectMapper objectMapper = objectMapperModule.buildMapper();
 
         AlienEventConfigModule configModule = registerModule(new AlienEventConfigModule(objectMapper));

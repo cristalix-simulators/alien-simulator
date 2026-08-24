@@ -1,4 +1,4 @@
-package dev.matswuuu.simulator.alien.eggrescue.config;
+package dev.matswuuu.simulator.alien.eggrescue.egg.config;
 
 import dev.matswuuu.config.bukkit.itemstack.ItemStackProperties;
 import dev.matswuuu.simulator.visual.display.model.EntityModelDisplay;

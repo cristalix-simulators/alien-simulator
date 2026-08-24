@@ -20,23 +20,10 @@ public class EggEventListener implements Listener {
         if (event.getAction() != Action.RIGHT_CLICK_BLOCK) return;
         if (event.getClickedBlock() == null) return;
 
-        eggService.getEgg(event.getClickedBlock()).ifPresent(egg -> {
-            if (egg.getNextRespawn() > 0) return;
-
-            Player player = event.getPlayer();
-            EggRescuePlayer eventPlayer = player.getBungeePlayer();
-            if (eventPlayer.hasEgg()) return;
-
-            eventPlayer.setCurrentEgg(egg);
-
-            for (int i = 0; i < 9; i++) {
-                player.getInventory().setItem(i, egg.getDefinition().getItemStack().getItemStack());
-            }
-
-            egg.setNextRespawn(System.currentTimeMillis() + egg.getDefinition().getRespawnInterval().toMillis());
-            eggService.removeEgg(event.getClickedBlock());
-            eggService.indicateEggInputZone(player);
-        });
+        Player player = event.getPlayer();
+        EggRescuePlayer eventPlayer = player.getBungeePlayer();
+        eggService.getEgg(event.getClickedBlock())
+                .ifPresent(egg -> eggService.giveEgg(eventPlayer, egg));
     }
 
 }
