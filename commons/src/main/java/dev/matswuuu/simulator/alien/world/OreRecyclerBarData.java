@@ -16,6 +16,7 @@ public class OreRecyclerBarData implements VisualObjectData {
     public static final String TYPE = "ore-recycler-bar";
 
     private UUID id;
+    private String key = TYPE;
     private double[] size;
     private double[] pos;
     private double[] rotation;
@@ -35,9 +36,15 @@ public class OreRecyclerBarData implements VisualObjectData {
         return TYPE;
     }
 
+    @Override
+    public String getKey() {
+        return null;
+    }
+
     public OreRecyclerBarData copy() {
         OreRecyclerBarData data = new OreRecyclerBarData();
         data.setId(getId());
+        data.setKey(getKey());
         data.setSize(getSize());
         data.setPos(getPos());
         data.setRotation(getRotation());

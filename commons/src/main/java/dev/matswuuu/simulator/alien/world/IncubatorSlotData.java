@@ -13,6 +13,7 @@ public class IncubatorSlotData implements VisualObjectData {
     public static final String TYPE = "incubator";
 
     private UUID id;
+    private String key = TYPE;
     private int slotId;
     private ModelDisplay slotModelDisplay;
     private double[] pos;
@@ -28,6 +29,11 @@ public class IncubatorSlotData implements VisualObjectData {
     @Override
     public String getType() {
         return TYPE;
+    }
+
+    @Override
+    public String getKey() {
+        return null;
     }
 
 }
