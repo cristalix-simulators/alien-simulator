@@ -5,28 +5,32 @@ import dev.matswuuu.fakeentity.entity.FakeEntityType;
 import dev.matswuuu.fakeentity.entity.SimpleFakeLivingEntity;
 import dev.matswuuu.fakeentity.pathfinding.MovementType;
 import dev.matswuuu.simulator.visual.display.model.EntityModelDisplay;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.bukkit.Location;
 import org.bukkit.entity.EntityType;
 import ru.cristalix.core.model.BedrockModelParameters;
 import ru.cristalix.core.network.packages.autohelper.AutoHelperMessagePackage;
 
+@Slf4j
 public class UfoEntity extends SimpleFakeLivingEntity {
 
-    private static final int RETRY_DELAY_TICKS = 100;
-    private static final double FLYING_CLEARANCE = 4.0D;
+    public static final int RETRY_DELAY_TICKS = 100;
+    public static final double FLYING_CLEARANCE = 6.0D;
+    private static final double FLIGHT_SPEED = 60;
 
     private final EntityModelDisplay modelDisplay;
     private Location lastTarget;
     private boolean navigationRequested;
     private int navigationRetryTicks;
+    private boolean loggedPathfindingFailure;
 
     public UfoEntity(FakeEntityAPI api,
                      Location location,
                      EntityModelDisplay modelDisplay) {
         super(api, FakeEntityType.of(EntityType.ZOMBIE), location);
         this.modelDisplay = modelDisplay;
-        setSpeed(400);
+        setSpeed(FLIGHT_SPEED);
         setMovementType(MovementType.FLYING);
         setFlyingClearance(FLYING_CLEARANCE);
         setNoGravity(true);
@@ -58,6 +62,7 @@ public class UfoEntity extends SimpleFakeLivingEntity {
         if (getNavigator().isActive()) {
             navigationRequested = false;
             navigationRetryTicks = 0;
+            loggedPathfindingFailure = false;
         }
     }
 
@@ -71,6 +76,11 @@ public class UfoEntity extends SimpleFakeLivingEntity {
         }
         if (sameTarget && navigationRequested && navigationRetryTicks++ < RETRY_DELAY_TICKS) {
             return;
+        }
+        if (sameTarget && navigationRequested && !loggedPathfindingFailure) {
+            loggedPathfindingFailure = true;
+            log.warn("UFO pathfinding failed to start. entityId={}, location={}, target={}",
+                    getEntityId(), getLocation(), target);
         }
         lastTarget = target;
         navigationRequested = true;

@@ -27,8 +27,8 @@ import java.util.*;
 @Slf4j
 public class UfoService {
 
-    private static final double MINING_REACH = 2.0;
-    private static final double DEPOSIT_REACH = 3.0;
+    private static final double MINING_REACH = UfoEntity.FLYING_CLEARANCE + 2.0;
+    private static final double DEPOSIT_REACH = UfoEntity.FLYING_CLEARANCE + 2.0;
 
     private final Map<UUID, Location> depositLocations = new HashMap<>();
     private final OreService oreService;
@@ -119,7 +119,7 @@ public class UfoService {
 
             findNearestOre(player, serverUfo).ifPresent(serverUfo::setTargetOre);
         } else {
-            entity.navigateTo(oreLocation, serverUfo.getMovementSpeed());
+            entity.navigateTo(hoverAbove(oreLocation), serverUfo.getMovementSpeed());
         }
     }
 
@@ -141,7 +141,7 @@ public class UfoService {
             depositBag(player, serverUfo);
             serverUfo.setBehavior(UfoBehavior.IDLE);
         } else {
-            entity.navigateTo(depositLocation, serverUfo.getMovementSpeed());
+            entity.navigateTo(hoverAbove(depositLocation), serverUfo.getMovementSpeed());
         }
     }
 
@@ -150,11 +150,15 @@ public class UfoService {
         if (entity == null) return Optional.empty();
 
         Location entityLoc = entity.getLocation();
+        World world = entityLoc.getWorld();
+        if (world == null) return Optional.empty();
+
         long now = System.currentTimeMillis();
 
         return player.getOres().stream()
                 .filter(ore -> ore.getNextRespawnTime() <= now)
                 .filter(ore -> ore.getCurrentBlockData() != null)
+                .filter(ore -> world.getUID().equals(ore.getWorldId()))
                 .min(Comparator.comparingDouble(ore -> {
                     Location oreLoc = getOreLocation(ore);
                     if (oreLoc == null) return Double.MAX_VALUE;
@@ -170,6 +174,10 @@ public class UfoService {
 
         CustomBlockData blockData = ore.getCurrentBlockData();
         return new Location(world, blockData.getX(), blockData.getY(), blockData.getZ());
+    }
+
+    private Location hoverAbove(Location location) {
+        return location.clone().add(0, UfoEntity.FLYING_CLEARANCE, 0);
     }
 
     private void mineOre(AlienSimulatorPlayer player, ServerUfo serverUfo, Ore targetOre) {
@@ -224,19 +232,21 @@ public class UfoService {
     }
 
     public void spawnUfo(AlienSimulatorPlayer simulatorPlayer) {
-//        ServerUfo ufo = simulatorPlayer.getUfo();
-//        if (ufo == null) return;
-//        if (ufo.getEntity() != null) return;
-//
-//        Location spawnLocation = getDepositLocation(simulatorPlayer);
-//        UfoEntity entity = new UfoEntity(
-//                FakeEntityAPI.getInstance(),
-//                spawnLocation,
-//                (EntityModelDisplay) ufo.getModelDisplay()
-//        );
-//        entity.spawn();
-//
-//        ufo.setEntity(entity);
+        ServerUfo ufo = simulatorPlayer.getUfo();
+        if (ufo == null) return;
+        if (ufo.getEntity() != null) return;
+
+        Location spawnLocation = getDepositLocation(simulatorPlayer);
+        if (spawnLocation == null) return;
+
+        UfoEntity entity = new UfoEntity(
+                FakeEntityAPI.getInstance(),
+                hoverAbove(spawnLocation),
+                (EntityModelDisplay) ufo.getModelDisplay()
+        );
+        entity.spawn();
+
+        ufo.setEntity(entity);
     }
 
     public void despawnUfo(AlienSimulatorPlayer simulatorPlayer) {
