@@ -27,6 +27,8 @@ public class UfoFactory implements GameObjectFactory<UfoDefinition, Ufo> {
             ufo.setBagCapacity(definition.getBagCapacity());
             ufo.setMiningSpeed(definition.getMiningSpeed());
             ufo.setMovementSpeed(definition.getMovementSpeed());
+            ufo.setWidth(definition.getWidth());
+            ufo.setHeight(definition.getHeight());
         }
     }
 

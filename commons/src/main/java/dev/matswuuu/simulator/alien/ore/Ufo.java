@@ -18,6 +18,8 @@ public class Ufo implements GameObject {
     private int bagCapacity;
     private Duration miningSpeed;
     private double movementSpeed;
+    private float width = 0.6F;
+    private float height = 1.9F;
 
     @Override
     public String getName() {

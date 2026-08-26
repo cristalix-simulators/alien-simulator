@@ -25,11 +25,18 @@ import java.util.concurrent.TimeUnit;
 
 public class GunService {
 
+    public interface EntityHitHandler {
+
+        boolean onHit(Player shooter, LivingEntity target, double damage);
+
+    }
+
     private static final double HITBOX_THRESHOLD = 1.0;
     private static final double OCCLUSION_STEP = 0.5;
     private final ArenaMessageService messageService;
     private final ConfigSupplier<GunConfig> gunConfig;
     private final ConfigSupplier<GalacticBossConfig> galacticBossConfig;
+    private EntityHitHandler entityHitHandler;
 
     public GunService(ArenaMessageService messageService,
                       ConfigSupplier<GunConfig> gunConfig,
@@ -37,6 +44,10 @@ public class GunService {
         this.messageService = messageService;
         this.gunConfig = gunConfig;
         this.galacticBossConfig = galacticBossConfig;
+    }
+
+    public void setEntityHitHandler(EntityHitHandler entityHitHandler) {
+        this.entityHitHandler = entityHitHandler;
     }
 
     public Optional<GunDefinition> getGunDefinition(String gunId) {
@@ -149,7 +160,8 @@ public class GunService {
     private void launchBullet(Player player, GunDefinition definition, Vector direction) {
         Location eye = player.getEyeLocation();
         TraceResult trace = traceEntity(player, direction, definition.getRange());
-        if (trace.entity() != null) {
+        if (trace.entity() != null && (entityHitHandler == null
+                || !entityHitHandler.onHit(player, trace.entity(), definition.getDamage()))) {
             trace.entity().damage(definition.getDamage());
         }
         GunShootPayload payload = new GunShootPayload(

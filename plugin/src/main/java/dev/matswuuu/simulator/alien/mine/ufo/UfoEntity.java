@@ -16,8 +16,6 @@ import ru.cristalix.core.network.packages.autohelper.AutoHelperMessagePackage;
 public class UfoEntity extends SimpleFakeLivingEntity {
 
     public static final int RETRY_DELAY_TICKS = 100;
-    public static final double FLYING_CLEARANCE = 6.0D;
-    private static final double FLIGHT_SPEED = 60;
 
     private final EntityModelDisplay modelDisplay;
     private Location lastTarget;
@@ -30,9 +28,7 @@ public class UfoEntity extends SimpleFakeLivingEntity {
                      EntityModelDisplay modelDisplay) {
         super(api, FakeEntityType.of(EntityType.ZOMBIE), location);
         this.modelDisplay = modelDisplay;
-        setSpeed(FLIGHT_SPEED);
         setMovementType(MovementType.FLYING);
-        setFlyingClearance(FLYING_CLEARANCE);
         setNoGravity(true);
         setSilent(true);
         setNoAI(true);

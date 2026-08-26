@@ -3,54 +3,40 @@ package dev.matswuuu.simulator.alien.game.entity;
 import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.simulator.alien.game.entity.config.EntityConfig;
 import dev.matswuuu.simulator.alien.game.entity.config.RespawnableEntityDefinition;
-import dev.matswuuu.simulator.event.world.EventWorld;
 import dev.matswuuu.simulator.event.world.EventWorldService;
 import dev.matswuuu.simulator.util.ModelDisplayUtils;
-import dev.matswuuu.world.BaseWorld;
-import dev.matswuuu.world.WorldPoint;
 import org.bukkit.Location;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 
 import java.util.*;
-import java.util.stream.Collectors;
+import java.util.concurrent.ThreadLocalRandom;
 
 public class EntityService {
 
     private final EventWorldService worldService;
-    private final Map<String, RespawnableEntityDefinition> definitions = new LinkedHashMap<>();
+    private final ConfigSupplier<EntityConfig> entityConfig;
     private final List<SpawnedEntity> entities = new ArrayList<>();
 
     public EntityService(EventWorldService worldService,
                          ConfigSupplier<EntityConfig> entityConfig) {
         this.worldService = worldService;
-        init(entityConfig.get());
+        this.entityConfig = entityConfig;
     }
 
-    private void init(EntityConfig config) {
-        for (RespawnableEntityDefinition definition : config.getEntities()) {
-            definitions.put(definition.getId(), definition);
-        }
-        spawnAll();
+    public Optional<RespawnableEntityDefinition> getEntityDefinition(String entityId) {
+        return entityConfig.get().getEntities().stream()
+                .filter(entityDefinition -> entityDefinition.getId().equalsIgnoreCase(entityId))
+                .findFirst();
     }
 
-    private void spawnAll() {
-        for (RespawnableEntityDefinition definition : definitions.values()) {
-            String pointName = definition.getName();
-            List<WorldPoint> points = worldService.getWorlds().stream()
-                    .flatMap(eventWorld -> eventWorld.getMap().getPoints(pointName).stream())
-                    .toList();;
-            for (WorldPoint point : points) {
-                spawnEntity(definition, point.getLocation());
-            }
-        }
-    }
+    private Entity spawnEntity(RespawnableEntityDefinition definition, Location location) {
+        if (ThreadLocalRandom.current().nextDouble() >= definition.getProbability()) return null;
 
-    private void spawnEntity(RespawnableEntityDefinition definition, Location location) {
         Entity entity = location.getWorld().spawnEntity(location, definition.getType());
         applyAttributes(entity, definition);
-        entities.add(new SpawnedEntity(entity, definition, location));
+        return entity;
     }
 
     private void applyAttributes(Entity entity, RespawnableEntityDefinition definition) {
@@ -74,50 +60,56 @@ public class EntityService {
 
     public void tickRespawns() {
         long now = System.currentTimeMillis();
-        entities.forEach(spawned -> {
-            if (spawned.nextSpawnTime > 0 && now >= spawned.nextSpawnTime) {
-                spawnEntity(spawned.definition, spawned.spawnLocation);
+        for (SpawnedEntity spawned : entities) {
+            Entity entity = spawned.entity;
+            if (entity != null && entity.isValid() && !entity.isDead()) continue;
+
+            if (spawned.nextSpawnTime > 0) {
+                if (now < spawned.nextSpawnTime) continue;
                 spawned.nextSpawnTime = 0;
             }
-        });
-        entities.removeIf(spawned -> {
-            Entity entity = spawned.entity;
-            if (entity.isDead() || !entity.isValid()) {
+
+            spawned.entity = spawnEntity(spawned.definition, spawned.spawnLocation);
+            if (spawned.entity == null) {
                 long interval = spawned.definition.getRespawnInterval().toMillis();
                 if (interval > 0) {
-                    spawned.nextSpawnTime = System.currentTimeMillis() + interval;
-                } else {
-                    spawnEntity(spawned.definition, spawned.spawnLocation);
+                    spawned.nextSpawnTime = now + interval;
                 }
-                return true;
             }
-            return false;
-        });
+        }
+    }
+
+    public void spawnAll() {
+        for (RespawnableEntityDefinition definition : entityConfig.get().getEntities()) {
+            String pointName = definition.getName();
+            worldService.getWorlds().stream()
+                    .flatMap(eventWorld -> eventWorld.getMap().getPoints(pointName).stream())
+                    .forEach(point -> entities.add(new SpawnedEntity(definition, point.getAdjustedLocation())));
+        }
     }
 
     public void despawnAll() {
         for (SpawnedEntity spawned : entities) {
             Entity entity = spawned.entity;
-            if (entity.isValid() && !entity.isDead()) {
-                entity.remove();
-            }
+            if (entity == null || !entity.isValid() || entity.isDead()) continue;
+
+            entity.remove();
         }
         entities.clear();
     }
 
     private static class SpawnedEntity {
 
-        final Entity entity;
         final RespawnableEntityDefinition definition;
         final Location spawnLocation;
+        Entity entity;
         long nextSpawnTime;
 
-        SpawnedEntity(Entity entity,
-                      RespawnableEntityDefinition definition,
+        SpawnedEntity(RespawnableEntityDefinition definition,
                       Location spawnLocation) {
-            this.entity = entity;
             this.definition = definition;
             this.spawnLocation = spawnLocation;
+            this.entity = null;
             this.nextSpawnTime = 0;
         }
 

@@ -27,8 +27,9 @@ import java.util.*;
 @Slf4j
 public class UfoService {
 
-    private static final double MINING_REACH = UfoEntity.FLYING_CLEARANCE + 2.0;
-    private static final double DEPOSIT_REACH = UfoEntity.FLYING_CLEARANCE + 2.0;
+    private static final double MINING_REACH = 3;
+    private static final double DEPOSIT_REACH = 1;
+    private static final double ANCHOR_MAX_DISTANCE = 4;
 
     private final Map<UUID, Location> depositLocations = new HashMap<>();
     private final OreService oreService;
@@ -119,7 +120,7 @@ public class UfoService {
 
             findNearestOre(player, serverUfo).ifPresent(serverUfo::setTargetOre);
         } else {
-            entity.navigateTo(hoverAbove(oreLocation), serverUfo.getMovementSpeed());
+            entity.navigateTo(findNearbyAir(oreLocation), serverUfo.getMovementSpeed());
         }
     }
 
@@ -141,7 +142,7 @@ public class UfoService {
             depositBag(player, serverUfo);
             serverUfo.setBehavior(UfoBehavior.IDLE);
         } else {
-            entity.navigateTo(hoverAbove(depositLocation), serverUfo.getMovementSpeed());
+            entity.navigateTo(findNearbyAir(depositLocation), serverUfo.getMovementSpeed());
         }
     }
 
@@ -176,8 +177,53 @@ public class UfoService {
         return new Location(world, blockData.getX(), blockData.getY(), blockData.getZ());
     }
 
-    private Location hoverAbove(Location location) {
-        return location.clone().add(0, UfoEntity.FLYING_CLEARANCE, 0);
+    /**
+     * Finds the closest live-air block around the target so the UFO anchors
+     * just near it instead of forcing a position directly overhead. Falls back
+     * to climbing the target's column when nothing qualifies nearby.
+     */
+    private Location findNearbyAir(Location target) {
+        World world = target.getWorld();
+        double maxHeight = world == null ? target.getY() : world.getMaxHeight();
+        int baseX = target.getBlockX();
+        int baseY = target.getBlockY();
+        int baseZ = target.getBlockZ();
+
+        Location best = null;
+        double bestDistanceSq = ANCHOR_MAX_DISTANCE * ANCHOR_MAX_DISTANCE;
+        for (int dx = -2; dx <= 2; dx++) {
+            for (int dz = -2; dz <= 2; dz++) {
+                for (int dy = 0; dy <= 4; dy++) {
+                    int x = baseX + dx;
+                    int y = baseY + dy;
+                    int z = baseZ + dz;
+                    if (y >= maxHeight) {
+                        continue;
+                    }
+                    Location candidate = new Location(world, x, y, z);
+                    if (candidate.getBlock().getType().isSolid()) {
+                        continue;
+                    }
+                    double dxs = x - target.getX();
+                    double dys = y - target.getY();
+                    double dzs = z - target.getZ();
+                    double distanceSq = dxs * dxs + dys * dys + dzs * dzs;
+                    if (distanceSq < bestDistanceSq) {
+                        best = candidate;
+                        bestDistanceSq = distanceSq;
+                    }
+                }
+            }
+        }
+        return best != null ? best : climbColumn(target, maxHeight);
+    }
+
+    private Location climbColumn(Location target, double maxHeight) {
+        Location hover = target.clone().add(0, 1, 0);
+        while (hover.getY() < maxHeight && hover.getBlock().getType().isSolid()) {
+            hover.add(0, 1, 0);
+        }
+        return hover;
     }
 
     private void mineOre(AlienSimulatorPlayer player, ServerUfo serverUfo, Ore targetOre) {
@@ -241,9 +287,10 @@ public class UfoService {
 
         UfoEntity entity = new UfoEntity(
                 FakeEntityAPI.getInstance(),
-                hoverAbove(spawnLocation),
+                findNearbyAir(spawnLocation),
                 (EntityModelDisplay) ufo.getModelDisplay()
         );
+        entity.setDimensions(ufo.getWidth(), ufo.getHeight());
         entity.spawn();
 
         ufo.setEntity(entity);

@@ -28,7 +28,7 @@ public class OreRecyclerBar extends VerticalLayout implements VisualObject {
 
     public OreRecyclerBar() {
         this.text = new Text()
-                .setScale(0.48);
+                .setScale(0.36);
         Image inputImage = new Image(AlienTexture.CRYSTALS)
                 .setSize(new V3(16, 16));
         Image outputImage = new Image(AlienTexture.EVOLITE)

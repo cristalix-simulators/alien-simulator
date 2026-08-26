@@ -26,6 +26,10 @@ public class UfoDefinition implements GameObjectDefinition<Ufo> {
     private Duration miningSpeed;
     @Min(0)
     private double movementSpeed;
+    @Min(0)
+    private float width = 0.6F;
+    @Min(0)
+    private float height = 1.9F;
 
     @Override
     public String getName() {

@@ -16,7 +16,7 @@ public class ServerUfo extends Ufo {
     private UfoEntity entity;
     private Map<String, RawOreItem> bag = new HashMap<>();
     private UfoBehavior behavior = UfoBehavior.IDLE;
-    private long nextMineTime = 0;
+    private long nextMineTime;
     private Ore targetOre;
 
     public long getBagCount() {
