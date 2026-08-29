@@ -12,6 +12,7 @@ public class OrePickaxe implements GameObject {
 
     private String name;
     private String displayName;
+    private String description;
     private ItemDisplay display;
     private int radius;
 
@@ -27,7 +28,7 @@ public class OrePickaxe implements GameObject {
 
     @Override
     public String getDescription() {
-        return "";
+        return description;
     }
 
     @Override

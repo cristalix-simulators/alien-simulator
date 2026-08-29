@@ -2,10 +2,17 @@ package dev.matswuuu.simulator.alien.alien;
 
 import dev.matswuuu.simulator.alien.alien.config.AlienEvolutionDefinition;
 import dev.matswuuu.simulator.game.GameObjectFactory;
+import dev.matswuuu.simulator.stat.StatService;
 
 import java.util.UUID;
 
 public class AlienEvolutionFactory implements GameObjectFactory<AlienEvolutionDefinition, AlienEvolution> {
+
+    private final StatService statService;
+
+    public AlienEvolutionFactory(StatService statService) {
+        this.statService = statService;
+    }
 
     @Override
     public Class<?> getDefinitionType() {
@@ -27,6 +34,7 @@ public class AlienEvolutionFactory implements GameObjectFactory<AlienEvolutionDe
         if (definition.supports(evolution)) {
             evolution.setDisplayName(definition.getDisplayName());
             definition.getStats().normalize(evolution.getStats());
+            statService.enrich(evolution);
         }
     }
 

@@ -1,7 +1,7 @@
 package dev.matswuuu.simulator.alien.incubator.autogrower;
 
 import dev.matswuuu.simulator.alien.alien.Alien;
-import dev.matswuuu.simulator.alien.egg.GameEgg;
+import dev.matswuuu.simulator.alien.egg.AlienEgg;
 import lombok.Data;
 
 import java.util.*;
@@ -12,7 +12,7 @@ public class AutoGrower {
     public static final String DONATE_ID = "auto-grower";
 
     private final String worldId;
-    private List<GameEgg> inputEggs = new ArrayList<>();
+    private List<AlienEgg> inputEggs = new ArrayList<>();
     private List<Alien> outputAliens = new ArrayList<>();
     private Map<Integer, UUID> usedSlots = new HashMap<>();
     private boolean enabled = true;
@@ -37,7 +37,7 @@ public class AutoGrower {
         usedSlots.remove(slotId);
     }
 
-    public Optional<GameEgg> getInputEgg(UUID eggId) {
+    public Optional<AlienEgg> getInputEgg(UUID eggId) {
         return inputEggs.stream()
                 .filter(egg -> egg.getId().equals(eggId))
                 .findFirst();

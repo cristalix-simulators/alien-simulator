@@ -3,7 +3,7 @@ package dev.matswuuu.simulator.alien.visual.incubator;
 import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.alien.AlienChannel;
 import dev.matswuuu.simulator.alien.alien.Alien;
-import dev.matswuuu.simulator.alien.egg.GameEgg;
+import dev.matswuuu.simulator.alien.egg.AlienEgg;
 import dev.matswuuu.simulator.alien.incubator.*;
 import dev.matswuuu.simulator.alien.incubator.autogrower.OpenAutoGrowerMenuPayload;
 import dev.matswuuu.simulator.alien.incubator.autogrower.UpdateAutoGrowerPayload;
@@ -78,7 +78,7 @@ public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, In
                     String slotDisplayName = payload.getSlotDisplayName();
                     int slotId = payload.getSlotId();
                     double discount = payload.getDiscount();
-                    GameEgg egg =  payload.getEgg();
+                    AlienEgg egg =  payload.getEgg();
                     if (egg != null) {
                         eggInfoMenu.setEgg(slotDisplayName, slotId, discount, egg);
                         eggInfoMenu.open();
@@ -136,7 +136,7 @@ public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, In
                 .setSizeRender(new V3(1.55, 2, 1.55));
         hoverBox.registerEvent(PreTickEvent.class, event -> {
             GameObject occupant = incubatorSlot.getData().getOccupant();
-            if (occupant instanceof GameEgg) {
+            if (occupant instanceof AlienEgg) {
                 hoverBox.setColor(Palette.RED_28);
             } else if (occupant instanceof Alien) {
                 hoverBox.setColor(Palette.BLUE_28);

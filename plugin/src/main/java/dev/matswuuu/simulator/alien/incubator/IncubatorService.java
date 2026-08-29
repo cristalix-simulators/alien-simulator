@@ -4,7 +4,7 @@ import com.google.common.collect.HashBasedTable;
 import com.google.common.collect.Table;
 import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.simulator.alien.alien.Alien;
-import dev.matswuuu.simulator.alien.egg.GameEgg;
+import dev.matswuuu.simulator.alien.egg.AlienEgg;
 import dev.matswuuu.simulator.alien.incubator.config.IncubatorConfig;
 import dev.matswuuu.simulator.alien.incubator.config.IncubatorSlotDefinition;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
@@ -202,7 +202,7 @@ public class IncubatorService {
     }
 
     public void placeEgg(AlienSimulatorPlayer simulatorPlayer,
-                         GameEgg egg,
+                         AlienEgg egg,
                          IncubatorSlot incubatorSlot) {
         if (incubatorSlot.getEgg() != null) {
             throw new IllegalStateException("Slot is already occupied");
@@ -266,7 +266,7 @@ public class IncubatorService {
 
     public void removeOccupant(AlienSimulatorPlayer simulatorPlayer,
                                IncubatorSlot incubatorSlot) {
-        GameEgg egg = incubatorSlot.getEgg();
+        AlienEgg egg = incubatorSlot.getEgg();
         if (egg != null) {
             if (playerService.addItem(simulatorPlayer, egg)) {
                 incubatorSlot.removeGrowingEgg();
@@ -291,6 +291,19 @@ public class IncubatorService {
                 initializeFactorySlots(simulatorPlayer, Set.of(factorySlot));
             }
         });
+    }
+
+    public void removeOccupant(AlienSimulatorPlayer simulatorPlayer,
+                               FactorySlot factorySlot) {
+        Alien alien = factorySlot.getAlien();
+        if (alien != null) {
+            if (playerService.addItem(simulatorPlayer, alien)) {
+                factorySlot.setAlien(null);
+                initializeFactorySlots(simulatorPlayer, Set.of(factorySlot));
+                log.info("Removed alien from factory slot. playerId={}, factorySlot={}, alienId={}",
+                        simulatorPlayer.getId(), factorySlot.getSlotId(), alien.getId());
+            }
+        }
     }
 
     private record SlotData(String id, String worldId, Location location) {

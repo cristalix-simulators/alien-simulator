@@ -221,7 +221,7 @@ public class ModelPreviewer implements Bean {
         Enginex.sendChatMessage(PREFIX + "§aanimation§7 <animationId> - изменить анимацию");
         Enginex.sendChatMessage(PREFIX + "§arotation§7 <x> <y> <z> - изменить поворот");
         Enginex.sendChatMessage(PREFIX + "§abasesize§7 <size> - изменить размер, от которого отталкивается скейл");
-        Enginex.sendChatMessage(PREFIX + "§apos§7 <size> - изменить отступ модели");
+        Enginex.sendChatMessage(PREFIX + "§apos§7 <x> <y> - изменить отступ модели");
         Enginex.sendChatMessage(PREFIX + "§ascale§7 <scale> - изменить масштаб");
         Enginex.sendChatMessage(PREFIX + "§ainfo§7 - вывести информацию о моделе в JSON формате");
         Enginex.sendChatMessage(PREFIX + "§ahelp§7 - помогите мне!");

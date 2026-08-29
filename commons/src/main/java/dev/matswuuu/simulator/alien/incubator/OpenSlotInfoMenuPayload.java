@@ -1,7 +1,7 @@
 package dev.matswuuu.simulator.alien.incubator;
 
 import dev.matswuuu.simulator.alien.alien.Alien;
-import dev.matswuuu.simulator.alien.egg.GameEgg;
+import dev.matswuuu.simulator.alien.egg.AlienEgg;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -15,13 +15,13 @@ public class OpenSlotInfoMenuPayload {
     private int slotId;
     private double discount;
 
-    private GameEgg egg;
+    private AlienEgg egg;
     private Alien alien;
 
     public OpenSlotInfoMenuPayload(String slotDisplayName,
                                    int slotId,
                                    double discount,
-                                   GameEgg egg) {
+                                   AlienEgg egg) {
         this.slotDisplayName = slotDisplayName;
         this.slotId = slotId;
         this.discount = discount;

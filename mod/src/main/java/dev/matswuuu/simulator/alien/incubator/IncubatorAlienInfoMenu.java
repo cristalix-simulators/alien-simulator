@@ -4,6 +4,7 @@ import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.alien.AlienChannel;
 import dev.matswuuu.simulator.alien.alien.Alien;
 import dev.matswuuu.simulator.element.CompoundDisplay;
+import dev.matswuuu.simulator.element.StatsLayout;
 import dev.matswuuu.simulator.element.confirmation.ConfirmEvent;
 import dev.matswuuu.simulator.element.confirmation.ConfirmationElement;
 import dev.matswuuu.simulator.element.confirmation.ConfirmationModal;
@@ -12,7 +13,6 @@ import dev.matswuuu.simulator.stat.Stat;
 import dev.xdark.clientapi.render.font.Font;
 import gg.cristalix.enginex.color.palette.ButtonColor;
 import gg.cristalix.enginex.color.palette.Palette;
-import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.element.Rectangle;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.button.Button;
@@ -31,37 +31,25 @@ public class IncubatorAlienInfoMenu extends AbstractMenu {
 
     private CompoundDisplay display;
     private Text nameText;
-    private Text descriptionText;
-    private CarvedRectangle descriptionCarved;
-    private Text statsTitleText;
-    private VerticalLayout statsLayout;
+    private StatsLayout statsLayout;
 
     private int slotId;
 
     public IncubatorAlienInfoMenu() {
         HorizontalLayout topLayout = topLayout();
-        CarvedRectangle descriptionBlock = descriptionBlock(X);
-        VerticalLayout statsBlock = statsBlock(X);
+        this.statsLayout = new StatsLayout();
+        statsLayout.setMaxWidth(X);
         HorizontalLayout buttonsBlock = buttonsBlock(X);
 
         VerticalLayout layout = new VerticalLayout()
                 .setInset(14)
                 .setSpacing(14)
                 .setColor(AbstractMenu.BACKGROUND_COLOR)
-                .addChild(topLayout, descriptionBlock, statsBlock, buttonsBlock);
+                .addChild(topLayout, statsLayout, buttonsBlock);
 
         getRootElement()
                 .addChild(layout);
     }
-
-    private VerticalLayout block(double x,
-                                 String title,
-                                 AbstractElement<?> element) {
-        return new VerticalLayout()
-                .setSpacing(8)
-                .addChild(getTitleElement(title, x), element);
-    }
-
 
     private HorizontalLayout topLayout() {
         this.display = new CompoundDisplay()
@@ -73,28 +61,6 @@ public class IncubatorAlienInfoMenu extends AbstractMenu {
         return new HorizontalLayout()
                 .setSpacing(28)
                 .addChild(display, nameText);
-    }
-
-    private CarvedRectangle descriptionBlock(double x) {
-        this.descriptionText = new Text()
-                .setAutoSkip(x - 28)
-                .setPos(new V3(14, 14));
-        this.descriptionCarved = new CarvedRectangle()
-                .setSize(new V3(x, 0))
-                .setColor(AbstractMenu.BACKGROUND_COLOR)
-                .addChild(descriptionText);
-        return descriptionCarved;
-    }
-
-    private VerticalLayout statsBlock(double x) {
-        this.statsLayout = new VerticalLayout();
-        Mask statsMask = new Mask()
-                .setOutlineColor(Palette.getOutlineColor(AbstractMenu.BACKGROUND_COLOR))
-                .addChild(statsLayout);
-        statsLayout.registerEvent(LayoutRescaleEvent.class, event -> statsMask.setSize(statsLayout.getSize()));
-        VerticalLayout statsBlock = block(x, "", statsMask);
-        this.statsTitleText = statsBlock.getElementById("title_text", Text.class);
-        return statsBlock;
     }
 
     private HorizontalLayout buttonsBlock(double x) {
@@ -123,25 +89,7 @@ public class IncubatorAlienInfoMenu extends AbstractMenu {
 
         display.apply(alien);
         nameText.setValue(alien.getDisplayName());
-        descriptionText.setValue(alien.getDescription());
-        descriptionCarved.setSizeY(14 + (16 + 8) * descriptionText.getLines().length + 14);
-
-        statsTitleText.setValue("Статы");
-        int i = 0;
-        statsLayout.clearChildren();
-        for (Stat stat : alien.getStats()) {
-            Text keyText = new Text(stat.getDisplayName())
-                    .setPos(new V3(8, 0))
-                    .setOriginAndAlign(Relative.LEFT);
-            Text valueText = new Text(stat.getDisplayValue())
-                    .setPos(new V3(-8, 0))
-                    .setOriginAndAlign(Relative.RIGHT);
-            Rectangle container = new Rectangle()
-                    .setSize(new V3(X, 32))
-                    .setColor(i++ % 2 == 0 ? Palette.GRAY_DARK_62 : Palette.GRAY_62)
-                    .addChild(keyText, valueText);
-            statsLayout.addChild(container);
-        }
+        statsLayout.setStats(alien.getStats());
 
         setHeader(slotDisplayName);
     }

@@ -1,19 +1,15 @@
 package dev.matswuuu.simulator.alien.visual.incubator;
 
-import dev.matswuuu.simulator.alien.egg.GameEgg;
+import dev.matswuuu.simulator.alien.egg.AlienEgg;
 import dev.matswuuu.simulator.alien.util.VisualUtils;
-import dev.matswuuu.simulator.alien.visual.HoverBox;
 import dev.matswuuu.simulator.alien.world.IncubatorSlotData;
+import dev.matswuuu.simulator.element.WorldCompoundDisplay;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.util.MessageUtils;
-import dev.matswuuu.simulator.visual.display.model.ModelDisplay;
 import dev.matswuuu.simulator.visual.VisualObject;
 import gg.cristalix.enginex.Enginex;
-import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.AbstractElement;
-import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.carved.ProgressBar;
-import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 import gg.cristalix.enginex.element.model.type.WorldBedrockModel;
 import gg.cristalix.enginex.event.tick.PreTickEvent;
 import gg.cristalix.enginex.math.MutableV3;
@@ -24,8 +20,8 @@ import java.util.UUID;
 
 public class IncubatorSlot extends AbstractElement<IncubatorSlot> implements VisualObject {
 
-    private final WorldBedrockModel slotModel;
-    private WorldBedrockModel occupantModel;
+    private WorldBedrockModel slotModel;
+    private WorldCompoundDisplay occupantDisplay;
 
     @Getter
     private IncubatorSlotData data;
@@ -58,12 +54,12 @@ public class IncubatorSlot extends AbstractElement<IncubatorSlot> implements Vis
                 .setPosZ(-0.04);
         timerBar.registerEvent(PreTickEvent.class, event -> {
             GameObject occupant = data.getOccupant();
-            if (!(occupant instanceof GameEgg)) {
+            if (!(occupant instanceof AlienEgg)) {
                 timerBar.setEnabled(false);
                 return;
             }
 
-            GameEgg egg = (GameEgg) occupant;
+            AlienEgg egg = (AlienEgg) occupant;
             double progress = egg.getGrowProgress();
 
             timerBar.setProgressInstant(progress);
@@ -85,43 +81,25 @@ public class IncubatorSlot extends AbstractElement<IncubatorSlot> implements Vis
 
     public void applyData(IncubatorSlotData data) {
         this.data = data;
-        updateModel(slotModel, data.getSlotModelDisplay());
         setPos(MessageUtils.from(data.getPos()));
         setRotation(MessageUtils.from(data.getRotation()));
 
-        if (occupantModel != null) {
-            removeChild(occupantModel);
+        if (slotModel != null) {
+            removeChild(slotModel);
+        }
+        this.slotModel = WorldCompoundDisplay.createModel(data.getSlotModelDisplay());
+        addChild(slotModel);
+
+        if (occupantDisplay != null) {
+            removeChild(occupantDisplay);
         }
 
         GameObject occupant = data.getOccupant();
         if (occupant != null) {
-            ModelDisplay occupantModelDisplay = (ModelDisplay) occupant.getDisplay();
-            this.occupantModel = new WorldBedrockModel(occupantModelDisplay.getPath())
-                    .setAlign(new V3(0.5, 0.0, 0.5));
-            addChild(occupantModel);
-            updateModel(occupantModel, occupantModelDisplay);
-        }
-    }
-
-    private void updateModel(WorldBedrockModel bedrockModel,
-                             ModelDisplay modelDisplay) {
-        if (modelDisplay.getPath() != null) {
-            bedrockModel.setModelPath(modelDisplay.getPath());
-        }
-        if (modelDisplay.getTexturePath() != null) {
-            bedrockModel.setTexture(modelDisplay.getTexturePath());
-        }
-        if (modelDisplay.getAnimation() != null) {
-            bedrockModel.setAnimation(modelDisplay.getAnimation());
-        }
-        if (modelDisplay.getScale() > 0) {
-            bedrockModel.setScale(new V3(modelDisplay.getScale(), modelDisplay.getScale(), modelDisplay.getScale()));
-        }
-        if (modelDisplay.getPos() != null) {
-            bedrockModel.setPos(MessageUtils.from(modelDisplay.getPos()));
-        }
-        if (modelDisplay.getRotation() != null) {
-            bedrockModel.setRotation(MessageUtils.from(modelDisplay.getRotation()));
+            this.occupantDisplay = new WorldCompoundDisplay()
+                    .apply(occupant)
+                    .setPos(new V3(0, -2, 0));
+            addChild(occupantDisplay);
         }
     }
 

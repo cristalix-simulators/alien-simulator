@@ -12,7 +12,7 @@ import java.util.Set;
 public class GameEggConfig implements GameObjectConfig {
 
     @NotEmpty
-    private Set<GameEggDefinition> eggs;
+    private Set<AlienEggDefinition> eggs;
 
     @Override
     public Collection<? extends GameObjectDefinition<?>> getDefinitions() {

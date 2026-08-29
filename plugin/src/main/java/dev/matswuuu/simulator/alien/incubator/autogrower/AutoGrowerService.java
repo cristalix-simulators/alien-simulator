@@ -2,7 +2,7 @@ package dev.matswuuu.simulator.alien.incubator.autogrower;
 
 import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.simulator.alien.alien.Alien;
-import dev.matswuuu.simulator.alien.egg.GameEgg;
+import dev.matswuuu.simulator.alien.egg.AlienEgg;
 import dev.matswuuu.simulator.alien.incubator.IncubatorService;
 import dev.matswuuu.simulator.alien.incubator.IncubatorSlot;
 import dev.matswuuu.simulator.alien.incubator.config.AutoGrowerConfig;
@@ -15,7 +15,6 @@ import org.bukkit.entity.Player;
 
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 
 public class AutoGrowerService {
@@ -57,7 +56,7 @@ public class AutoGrowerService {
         if (!autoGrower.isEnabled()) return;
 
         String worldId = autoGrower.getWorldId();
-        List<GameEgg> inputEggs = autoGrower.getInputEggs();
+        List<AlienEgg> inputEggs = autoGrower.getInputEggs();
 
         Set<IncubatorSlot> incubatorSlots = simulatorPlayer.getIncubatorSlots(worldId);
         for (IncubatorSlot incubatorSlot : incubatorSlots) {
@@ -76,7 +75,7 @@ public class AutoGrowerService {
                 continue;
             }
 
-            GameEgg currentEgg = incubatorSlot.getEgg();
+            AlienEgg currentEgg = incubatorSlot.getEgg();
             if (currentEgg != null) {
                 if (autoGrower.isSlotTracked(slotId) && !autoGrower.isSlotUsed(slotId, currentEgg.getId())) {
                     autoGrower.removeUsedSlot(slotId);
@@ -85,7 +84,7 @@ public class AutoGrowerService {
             }
 
             if (!inputEggs.isEmpty()) {
-                GameEgg egg = inputEggs.removeFirst();
+                AlienEgg egg = inputEggs.removeFirst();
                 autoGrower.addUsedSlot(slotId, egg.getId());
                 incubatorSlot.placeGrowingEgg(egg);
                 incubatorService.initializeSlots(simulatorPlayer, Set.of(incubatorSlot));

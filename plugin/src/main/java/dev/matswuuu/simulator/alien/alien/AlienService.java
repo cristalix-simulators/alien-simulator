@@ -117,7 +117,7 @@ public class AlienService {
 
         GameResource money = simulatorPlayer.addResource("money", value);
         NotificationService.send(simulatorPlayer,
-                "Вы продали весь эфир за %s §a%s§r".formatted(money.getTextDisplay().getText(), value.getFormatted()));
+                "§7Вы продали весь эфир за §r%s§a%s§r".formatted(money.getTextDisplay().getText(), value.getFormatted()));
 
         value.set(BigNumber.ZERO);
     }

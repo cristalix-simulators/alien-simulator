@@ -4,13 +4,14 @@ import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.IdentifiableGameObject;
 import dev.matswuuu.simulator.rare.HasRarity;
 import dev.matswuuu.simulator.rare.Rarity;
+import dev.matswuuu.simulator.stat.HasStats;
 import dev.matswuuu.simulator.stat.Stat;
 import lombok.Data;
 
 import java.util.*;
 
 @Data
-public class AlienEvolution implements IdentifiableGameObject, HasRarity, Comparable<AlienEvolution> {
+public class AlienEvolution implements IdentifiableGameObject, HasRarity, HasStats, Comparable<AlienEvolution> {
 
     private UUID id;
     private String name;
@@ -42,12 +43,18 @@ public class AlienEvolution implements IdentifiableGameObject, HasRarity, Compar
     public List<String> getExtraDescription() {
         List<String> extraDescription = new ArrayList<>();
         extraDescription.addAll(HasRarity.super.getExtraDescription());
+        extraDescription.addAll(getDisplayStats());
         return extraDescription;
     }
 
     @Override
     public Rarity getRarity() {
         return rarity;
+    }
+
+    @Override
+    public Set<Stat> getStats() {
+        return stats;
     }
 
     @Override

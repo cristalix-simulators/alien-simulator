@@ -5,6 +5,8 @@ import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.SimulatorTexture;
 import dev.matswuuu.simulator.element.CompoundDisplay;
 import dev.matswuuu.simulator.element.HasRarityElement;
+import dev.matswuuu.simulator.element.RarityHighlight;
+import dev.matswuuu.simulator.element.StatsLayout;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.element.scroll.LazyVerticalScroll;
 import dev.matswuuu.simulator.glossary.GlossaryMenuPayload.ObjectData;
@@ -14,10 +16,8 @@ import dev.matswuuu.simulator.stat.range.StatRange;
 import dev.matswuuu.simulator.stat.range.StatRangeSet;
 import dev.xdark.clientapi.render.font.Font;
 import gg.cristalix.enginex.color.Color;
-import gg.cristalix.enginex.element.AbstractElement;
-import gg.cristalix.enginex.element.Container;
-import gg.cristalix.enginex.element.Image;
-import gg.cristalix.enginex.element.Text;
+import gg.cristalix.enginex.color.palette.Palette;
+import gg.cristalix.enginex.element.*;
 import gg.cristalix.enginex.element.carved.CarvedRectangle;
 import gg.cristalix.enginex.element.layout.LayoutPriority;
 import gg.cristalix.enginex.element.layout.type.GridLayout;
@@ -38,9 +38,8 @@ public class GlossaryPage extends Container {
     private Text nameText;
     private Text rarityText;
     private CompoundDisplay display;
-    private Image backgroundImage;
-    private AbstractElement<?> statsTitle;
-    private GridLayout statsLayout;
+    private RarityHighlight rarityHighlight;
+    private StatsLayout statsLayout;
 
     private final String pageId;
     private int totalCount;
@@ -107,26 +106,27 @@ public class GlossaryPage extends Container {
                 .setPos(new V3(14, -14))
                 .setOriginAndAlign(Relative.BOTTOM_LEFT)
                 .addChild(rarityText, nameText);
-        this.backgroundImage = new Image(SimulatorTexture.BACKGROUND_1)
-                .setColor(null)
-                .setSize(new V3(101, 40).multiply(6))
-                .setOriginAndAlign(Relative.CENTER);
-        Mask displayCarved = new Mask()
+
+        this.rarityHighlight = new RarityHighlight();
+        rarityHighlight.setTexture(SimulatorTexture.BACKGROUND_1, new V3(101, 40).multiply(6))
+                .setTextureOriginAndAlign(Relative.CENTER)
                 .setColor(AbstractMenu.BACKGROUND_COLOR)
                 .setSize(new V3(766, 250))
-                .addChild(backgroundImage, nameLayout, display);
+                .addChild(nameLayout, display);
 
-        this.statsTitle = AbstractMenu.getTitleElement("Характеристики", 766 - 28);
-        this.statsLayout = new GridLayout(LayoutPriority.HORIZONTAL)
-                .setSpacing(8)
-                .setColumns(1);
-        VerticalLayout statsBlock = AbstractMenu.getBlock(statsTitle, statsLayout)
+        this.statsLayout = new StatsLayout(){
+            @Override
+            protected AbstractElement<?> getEntry(StatRange<?> stat) {
+                return createStatElement(stat);
+            }
+        };
+        statsLayout.setMaxWidth(766 - 28)
                 .setInset(14)
                 .setColor(AbstractMenu.BACKGROUND_COLOR);
 
         VerticalScrollView<VerticalLayout> scroll = new VerticalScrollView<>(VerticalLayout.class)
                 .setSize(new V3(766, 552))
-                .addChild(displayCarved, statsBlock);
+                .addChild(rarityHighlight, statsLayout);
         scroll.getBar().setEnabled(false);
 
         return scroll;
@@ -227,7 +227,9 @@ public class GlossaryPage extends Container {
         return element;
     }
 
-    private CarvedRectangle createStatElement(StatRange<?> statRange) {
+    private AbstractElement<?> createStatElement(StatRange<?> statRange) {
+        int index = statsLayout.getLayout().getChildCount();
+
         CompoundDisplay display = new CompoundDisplay()
                 .setSize(new V3(32, 32))
                 .setPos(new V3(14, 0))
@@ -240,9 +242,9 @@ public class GlossaryPage extends Container {
                 .setPos(new V3(-14, 0))
                 .setOriginAndAlign(Relative.RIGHT);
 
-        return new CarvedRectangle()
-                .setColor(AbstractMenu.BACKGROUND_COLOR)
+        return new Rectangle()
                 .setSize(new V3(766 - 28, 48))
+                .setColor(index % 2 == 0 ? Palette.GRAY_DARK_62 : Palette.GRAY_62)
                 .addChild(display, nameText, valueText);
     }
 
@@ -261,19 +263,12 @@ public class GlossaryPage extends Container {
         if (rarity != null) {
             rarityText.setValue(rarity.getColoredDisplayName());
             Color rarityColor = HasRarityElement.fromRarity(rarity);
-            backgroundImage.setColor(rarityColor == null ? null : rarityColor.alpha(0.62));
+            rarityHighlight.setRarityColor(rarityColor == null ? null : rarityColor.alpha(0.62));
         } else {
             rarityText.setValue("");
         }
 
-        StatRangeSet stats = objectData.getStats();
-        IntRange statsCount = stats.getCount();
-        statsTitle.getElementById("title_text", Text.class)
-                .setValue(String.format("Статы (от %s до %s)", statsCount.getMin(), statsCount.getMax()));
-        statsLayout.clearChildren();
-        for (StatRange<?> statRange : stats.getStats()) {
-            statsLayout.addChild(createStatElement(statRange));
-        }
+        statsLayout.setStats(objectData.getStats());
     }
 
 }

@@ -3,6 +3,7 @@ package dev.matswuuu.simulator.glossary;
 import dev.matswuuu.simulator.SimulatorTexture;
 import dev.matswuuu.simulator.element.CompoundDisplay;
 import dev.matswuuu.simulator.element.HasRarityElement;
+import dev.matswuuu.simulator.element.RarityHighlight;
 import dev.matswuuu.simulator.glossary.GlossaryMenuPayload.ObjectData;
 import dev.matswuuu.simulator.rare.Rarity;
 import dev.xdark.clientapi.render.font.Font;
@@ -52,16 +53,13 @@ public class GlossaryPreviewElement extends Button {
         Rarity rarity = objectData.getRarity();
         if (rarity != null) {
             Color rarityColor = HasRarityElement.fromRarity(rarity);
-            Image backgroundImage = new Image(SimulatorTexture.BACKGROUND_2)
-                    .setColor(rarityColor == null ? null : rarityColor.alpha(0.62))
-                    .setSize(new V3(101, 40).multiply(4))
-                    .setPos(new V3(-28, 14))
-                    .setOrigin(Relative.CENTER)
-                    .setAlign(Relative.RIGHT);
-            Mask imageMask = new Mask()
-                    .setSize(PREVIEW_ELEMENT_SIZE)
-                    .addChild(backgroundImage);
-            addChild(imageMask);
+            RarityHighlight rarityHighlight = new RarityHighlight();
+            rarityHighlight.setTexture(SimulatorTexture.BACKGROUND_2, new V3(101, 40).multiply(4))
+                    .setRarityColor(rarityColor == null ? null : rarityColor.alpha(0.62))
+                    .setTextureOriginAndAlign(Relative.CENTER, Relative.RIGHT)
+                    .setTextureOffset(new V3(-28, 14))
+                    .setSize(PREVIEW_ELEMENT_SIZE);
+            addChild(rarityHighlight);
         }
 
         VerticalLayout layout = new VerticalLayout()
@@ -71,6 +69,15 @@ public class GlossaryPreviewElement extends Button {
                 .addChild(nameText, locationText);
 
         setButtonColor(HasRarityElement.COLOR);
+        setButtonColor(
+                ButtonColor.GRAY_62
+                        .withHoverColor(ButtonColor.GRAY_62.getDefaultColor())
+                        .withActiveColor(ButtonColor.GRAY_62.getDefaultColor())
+                        .withNonActiveColor(ButtonColor.GRAY_62.getDefaultColor())
+                        .withActiveOutlineColor(Palette.BLUE)
+                        .withHoverOutlineColor(Palette.BLUE_LIGHT)
+                        .withNonActiveOutlineColor(Palette.BLUE)
+        );
         setSize(PREVIEW_ELEMENT_SIZE);
         addChild(display, layout);
     }

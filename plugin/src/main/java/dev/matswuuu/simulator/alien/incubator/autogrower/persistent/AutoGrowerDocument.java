@@ -2,7 +2,7 @@ package dev.matswuuu.simulator.alien.incubator.autogrower.persistent;
 
 import dev.matswuuu.simulator.alien.alien.persistent.AlienDocument;
 import dev.matswuuu.simulator.alien.alien.Alien;
-import dev.matswuuu.simulator.alien.egg.GameEgg;
+import dev.matswuuu.simulator.alien.egg.AlienEgg;
 import dev.matswuuu.simulator.alien.egg.persistent.GameEggDocument;
 import dev.matswuuu.simulator.alien.incubator.autogrower.AutoGrower;
 import dev.matswuuu.simulator.game.persistent.GameObjectDocument;
@@ -28,7 +28,7 @@ public class AutoGrowerDocument {
         AutoGrowerDocument document = new AutoGrowerDocument();
         document.setWorldId(autoGrower.getWorldId());
         document.setInputEggs(autoGrower.getInputEggs().stream()
-                .map(GameObjectDocument::<GameEgg, GameEggDocument>from)
+                .map(GameObjectDocument::<AlienEgg, GameEggDocument>from)
                 .toList());
         document.setOutputAliens(autoGrower.getOutputAliens().stream()
                 .map(GameObjectDocument::<Alien, AlienDocument>from)

@@ -3,7 +3,7 @@ package dev.matswuuu.simulator.alien.incubator;
 import dev.matswuuu.message.LoggerUtils;
 import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.alien.AlienChannel;
-import dev.matswuuu.simulator.alien.egg.GameEgg;
+import dev.matswuuu.simulator.alien.egg.AlienEgg;
 import dev.matswuuu.simulator.alien.incubator.autogrower.AutoGrowerClaimAllPayload;
 import dev.matswuuu.simulator.alien.incubator.autogrower.AutoGrowerFillEggsPayload;
 import dev.matswuuu.simulator.alien.incubator.autogrower.OpenAutoGrowerMenuPayload;
@@ -15,13 +15,10 @@ import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.rare.HasRarity;
 import dev.matswuuu.simulator.tutorial.TutorialHintElement;
 import dev.matswuuu.simulator.tutorial.TutorialService;
-import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.color.palette.ButtonColor;
 import gg.cristalix.enginex.color.palette.MinecraftColor;
-import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.element.Container;
-import gg.cristalix.enginex.element.Rectangle;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.button.Button;
 import gg.cristalix.enginex.element.carved.CarvedRectangle;
@@ -78,13 +75,13 @@ public class AutoGrowerMenu extends AbstractMenu {
         VerticalLayout alienLayout = alienLayout();
 
         TutorialHintElement inventoryHint = new TutorialHintElement(inventoryLayout)
-                .setText("%color%Здесь Ваши яйца из инвентаря.\n%color%Нажмите на яйцо, чтобы отправить его в авто-выращиватель")
+                .setText("%color%Здесь показываются яйца из вашего инвентаря - нажав §r\uE3FE%color% ЛКМ на яйцо, вы поместите его в авто-выращиватель")
                 .setTextOriginAndAlign(Relative.LEFT, Relative.RIGHT);
         TutorialHintElement inputEggsHint = new TutorialHintElement(eggLayout)
-                .setText("%color%Яйца в авто-выращивателе - здесь они растут.\n%color%Нажмите на яйцо, чтобы забрать его обратно")
+                .setText("%color%Здесь находятся загруженные яйца - нажав §r\uE3FE%color% ЛКМ на яйцо, вы вернёте его в инвентарь")
                 .setTextOriginAndAlign(Relative.RIGHT, Relative.LEFT);
         TutorialHintElement outputAliensHint = new TutorialHintElement(alienLayout)
-                .setText("%color%Готовые пришельцы появляются здесь")
+                .setText("%color%Здесь появляются выращенные пришельцы, готовые к выдаче")
                 .setTextOriginAndAlign(Relative.LEFT, Relative.RIGHT);
 
         Text arrowText = new Text("\uE430")
@@ -122,10 +119,10 @@ public class AutoGrowerMenu extends AbstractMenu {
                 .setSize(new V3(layout.getSizeX(), 14 + 38 + 14));
 
         TutorialHintElement statisticsHint = new TutorialHintElement(statisticsBlock)
-                .setText("%color%Статистика инкубатора: занятые слоты,\n%color%растущие яйца и готовые пришельцы")
+                .setText("%color%Здесь показано сколько яиц загружено, сколько из них растёт и сколько пришельцев готово")
                 .setTextOriginAndAlign(Relative.RIGHT, Relative.LEFT);
         TutorialHintElement controlsHint = new TutorialHintElement(infoCarved)
-                .setText("%color%Выключатель авто-выращивателя и быстрые действия:\n%color%заполнить слоты яйцами и забрать готовых пришельцев")
+                .setText("%color%Нажав §r\uE3FE%color% ЛКМ на переключатель вы можете включить авто-выращиватель. Используйте кнопки, чтобы быстро заполнить свободные слоты яйцами или забрать готовых пришельцев")
                 .setTextOriginAndAlign(Relative.RIGHT, Relative.LEFT);
 
         getRootElement()
@@ -415,20 +412,11 @@ public class AutoGrowerMenu extends AbstractMenu {
         super.open();
         reset();
         manualLoadingAll();
-
-        if (!TutorialService.get().hasRead(TUTORIAL_ID)) {
-            getTutorialSequence().next(-1);
-        }
     }
 
     @Override
     public String getTutorialId() {
         return TUTORIAL_ID;
-    }
-
-    @Override
-    public boolean tryOpenTutorial() {
-        return false;
     }
 
     public void setGrowerEnabled(boolean growerEnabled) {
@@ -463,7 +451,7 @@ public class AutoGrowerMenu extends AbstractMenu {
         renderItems(OpenAutoGrowerMenuPayload.PLAYER_EGGS_CATEGORY);
 
         sendUpdateAutoGrower(
-                Collections.singletonList(((GameEgg) item).getId()),
+                Collections.singletonList(((AlienEgg) item).getId()),
                 Collections.emptyList(),
                 enableToggle.getBooleanStatus()
         );
@@ -482,7 +470,7 @@ public class AutoGrowerMenu extends AbstractMenu {
 
         sendUpdateAutoGrower(
                 Collections.emptyList(),
-                Collections.singletonList(((GameEgg) item).getId()),
+                Collections.singletonList(((AlienEgg) item).getId()),
                 enableToggle.getBooleanStatus()
         );
     }

@@ -3,7 +3,7 @@ package dev.matswuuu.simulator.alien.incubator.autogrower;
 import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.alien.AlienChannel;
 import dev.matswuuu.simulator.alien.alien.Alien;
-import dev.matswuuu.simulator.alien.egg.GameEgg;
+import dev.matswuuu.simulator.alien.egg.AlienEgg;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayerService;
 import dev.matswuuu.simulator.game.GameObject;
@@ -63,9 +63,9 @@ public class AutoGrowerMenu {
                 .orElseThrow(() -> new IllegalStateException("No auto grower found for %s".formatted(worldId)));
 
         Map<String, Integer> categoryOffsets = payload.getOffset();
-        List<GameEgg> inputEggs = autoGrower.getInputEggs();
+        List<AlienEgg> inputEggs = autoGrower.getInputEggs();
         List<Alien> outputAliens = autoGrower.getOutputAliens();
-        List<GameEgg> playerEggs = simulatorPlayer.getInventory().getItems(GameEgg.class);
+        List<AlienEgg> playerEggs = simulatorPlayer.getInventory().getItems(AlienEgg.class);
 
         Map<String, Integer> totalCount = Map.of(
                 OpenAutoGrowerMenuPayload.INPUT_EGGS_CATEGORY, inputEggs.size(),
@@ -123,9 +123,9 @@ public class AutoGrowerMenu {
         }
 
         SimulatorPlayerInventory inventory = simulatorPlayer.getInventory();
-        List<GameEgg> eggs = new ArrayList<>(inventory.getItems(GameEgg.class));
-        List<GameEgg> eggsToMove = LazyLoadingUtils.getBatch(eggs, availableSlots, 0);
-        for (GameEgg egg : eggsToMove) {
+        List<AlienEgg> eggs = new ArrayList<>(inventory.getItems(AlienEgg.class));
+        List<AlienEgg> eggsToMove = LazyLoadingUtils.getBatch(eggs, availableSlots, 0);
+        for (AlienEgg egg : eggsToMove) {
             playerService.takeItem(simulatorPlayer, egg);
             autoGrower.getInputEggs().add(egg);
         }
@@ -159,7 +159,7 @@ public class AutoGrowerMenu {
                 break;
             }
 
-            inventory.<GameEgg>getItem(eggId).ifPresent(egg -> {
+            inventory.<AlienEgg>getItem(eggId).ifPresent(egg -> {
                 playerService.takeItem(simulatorPlayer, egg);
                 autoGrower.getInputEggs().add(egg);
             });

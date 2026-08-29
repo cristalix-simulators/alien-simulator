@@ -16,6 +16,8 @@ public class OrePickaxeDefinition implements GameObjectDefinition<OrePickaxe> {
     private String name;
     @NotBlank
     private String displayName;
+    @NotBlank
+    private String description;
     @NotNull
     private ItemDisplay itemDisplay;
     @Min(0)
@@ -33,7 +35,7 @@ public class OrePickaxeDefinition implements GameObjectDefinition<OrePickaxe> {
 
     @Override
     public String getDescription() {
-        return "";
+        return description;
     }
 
     @Override

@@ -11,6 +11,9 @@ import dev.matswuuu.simulator.player.SimulatorPlayer;
 import lombok.extern.slf4j.Slf4j;
 import org.bukkit.entity.Player;
 
+import java.util.Set;
+import java.util.stream.Collectors;
+
 @Slf4j
 public class ShopMenu {
 
@@ -38,10 +41,11 @@ public class ShopMenu {
     }
 
     public void open(SimulatorPlayer simulatorPlayer, Shop shop) {
-        var payload = new OpenShopMenuPayload(
-                shop,
-                simulatorPlayer.getInventory().getItems(GameResource.class)
-        );
+        Set<GameResource> resources = simulatorPlayer.getInventory().getItems(GameResource.class).stream()
+                .filter(resource -> shop.getPaymentResources().contains(resource.getName()))
+                .collect(Collectors.toSet());
+
+        var payload = new OpenShopMenuPayload(shop, resources);
         messageService.send(simulatorPlayer.getPlayer(), AlienChannel.OPEN_SHOP_MENU, payload);
     }
 

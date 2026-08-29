@@ -3,7 +3,7 @@ package dev.matswuuu.simulator.alien.incubator.listener;
 import dev.matswuuu.message.PayloadListener;
 import dev.matswuuu.simulator.alien.AlienChannel;
 import dev.matswuuu.simulator.alien.alien.Alien;
-import dev.matswuuu.simulator.alien.egg.GameEgg;
+import dev.matswuuu.simulator.alien.egg.AlienEgg;
 import dev.matswuuu.simulator.alien.incubator.FactorySlot;
 import dev.matswuuu.simulator.alien.incubator.IncubatorSlot;
 import dev.matswuuu.simulator.alien.incubator.IncubatorSlotMenu;
@@ -55,7 +55,7 @@ public class InteractIncubatorSlotPayloadListener
 
         Set<String> categories = new LinkedHashSet<>();
         if (incubatorSlot != null) {
-            categories.add(GameEgg.TYPE);
+            categories.add(AlienEgg.TYPE);
         }
         if (factorySlot != null) {
             categories.add(Alien.TYPE);

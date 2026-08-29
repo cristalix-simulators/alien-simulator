@@ -1,16 +1,15 @@
 package dev.matswuuu.simulator.alien.egg;
 
 import dev.matswuuu.simulator.alien.alien.AlienEvolution;
-import dev.matswuuu.simulator.alien.alien.config.AlienDefinition;
 import dev.matswuuu.simulator.alien.alien.config.AlienEvolutionDefinition;
-import dev.matswuuu.simulator.alien.egg.config.GameEggDefinition;
+import dev.matswuuu.simulator.alien.egg.config.AlienEggDefinition;
 import dev.matswuuu.simulator.game.GameObjectFactory;
 import dev.matswuuu.simulator.game.GameObjectService;
 
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-public class GameEggFactory implements GameObjectFactory<GameEggDefinition, GameEgg> {
+public class GameEggFactory implements GameObjectFactory<AlienEggDefinition, AlienEgg> {
 
     private final GameObjectService gameObjectService;
 
@@ -20,29 +19,29 @@ public class GameEggFactory implements GameObjectFactory<GameEggDefinition, Game
 
     @Override
     public Class<?> getDefinitionType() {
-        return GameEggDefinition.class;
+        return AlienEggDefinition.class;
     }
 
     @Override
-    public GameEgg create(GameEggDefinition definition) {
-        GameEgg gameEgg = new GameEgg();
-        gameEgg.setId(UUID.randomUUID());
-        gameEgg.setName(definition.getName());
-        normalize(definition, gameEgg);
-        return gameEgg;
+    public AlienEgg create(AlienEggDefinition definition) {
+        AlienEgg alienEgg = new AlienEgg();
+        alienEgg.setId(UUID.randomUUID());
+        alienEgg.setName(definition.getName());
+        normalize(definition, alienEgg);
+        return alienEgg;
     }
 
     @Override
-    public void normalize(GameEggDefinition definition, GameEgg gameEgg) {
-        if (definition.supports(gameEgg)) {
-            gameEgg.setDisplayName(definition.getDisplayName());
-            gameEgg.setDescription(definition.getDescription());
-            gameEgg.setModelDisplay(definition.getModelDisplay());
-            gameEgg.setRarity(definition.getRarity());
-            gameEgg.setGrowDuration(definition.getGrowDuration());
-            gameEgg.setSkipGrowPrice(definition.getSkipGrowPrice());
-            gameEgg.setAlien(gameObjectService.requireDefinition(definition.getAlienId()));
-            gameEgg.setEvolutions(definition.getEvolutions().stream()
+    public void normalize(AlienEggDefinition definition, AlienEgg alienEgg) {
+        if (definition.supports(alienEgg)) {
+            alienEgg.setDisplayName(definition.getDisplayName());
+            alienEgg.setDescription(definition.getDescription());
+            alienEgg.setModelDisplay(definition.getModelDisplay());
+            alienEgg.setRarity(definition.getRarity());
+            alienEgg.setGrowDuration(definition.getGrowDuration());
+            alienEgg.setSkipGrowPrice(definition.getSkipGrowPrice());
+            alienEgg.setAlien(gameObjectService.requireDefinition(definition.getAlienId()));
+            alienEgg.setEvolutions(definition.getEvolutions().stream()
                     .map(gameObjectService::<AlienEvolution, AlienEvolutionDefinition>requireDefinition)
                     .collect(Collectors.toSet()));
         }

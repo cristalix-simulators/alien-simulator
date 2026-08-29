@@ -2,6 +2,7 @@ package dev.matswuuu.simulator.alien.shop;
 
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.resource.GameResource;
+import dev.matswuuu.simulator.number.BigNumber;
 import lombok.Data;
 
 import java.util.Collection;
@@ -13,6 +14,7 @@ import java.util.Set;
 public class ShopProduct {
 
     private GameObject gameObject;
+    private BigNumber quantity;
     private Set<GameResource> resourcePrice;
 
     @SuppressWarnings("unchecked")
@@ -26,7 +28,7 @@ public class ShopProduct {
                     .filter(resource -> Objects.equals(resource.getName(), priceResource.getName()))
                     .findFirst()
                     .orElse(null);
-//            if (gameResource == null || gameResource.getValue() < priceResource.getValue()) return false;
+            if (gameResource == null || gameResource.getValue().lessThan(priceResource.getValue())) return false;
         }
 
         return true;

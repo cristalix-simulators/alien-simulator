@@ -1,7 +1,7 @@
 package dev.matswuuu.simulator.alien.glossary;
 
 import dev.matswuuu.config.ConfigSupplier;
-import dev.matswuuu.simulator.alien.egg.config.GameEggDefinition;
+import dev.matswuuu.simulator.alien.egg.config.AlienEggDefinition;
 import dev.matswuuu.simulator.alien.shop.config.ShopCategoryDefinition;
 import dev.matswuuu.simulator.alien.shop.config.ShopConfig;
 import dev.matswuuu.simulator.alien.shop.config.ShopDefinition;
@@ -15,10 +15,7 @@ import gg.cristalix.wada.component.flexiblenpc.common.FlexibleNPC;
 import org.bukkit.World;
 
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 public class EggShopDetailsProvider implements GlossaryDetailsProvider {
 
@@ -38,7 +35,7 @@ public class EggShopDetailsProvider implements GlossaryDetailsProvider {
                             .build();
                     details.putIfAbsent(definition.getName(), objectDetails);
 
-                    if (definition instanceof GameEggDefinition eggDefinition) {
+                    if (definition instanceof AlienEggDefinition eggDefinition) {
                         details.putIfAbsent(eggDefinition.getAlienId(), objectDetails);
                     }
                 }

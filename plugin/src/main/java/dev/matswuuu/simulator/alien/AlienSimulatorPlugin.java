@@ -4,7 +4,7 @@ import dev.matswuuu.simulator.SimulatorPlugin;
 import dev.matswuuu.simulator.alien.alien.Alien;
 import dev.matswuuu.simulator.alien.alien.persistent.AlienDocument;
 import dev.matswuuu.simulator.alien.config.AlienConfigModule;
-import dev.matswuuu.simulator.alien.egg.GameEgg;
+import dev.matswuuu.simulator.alien.egg.AlienEgg;
 import dev.matswuuu.simulator.alien.egg.persistent.GameEggDocument;
 import dev.matswuuu.simulator.alien.event.eggrescue.EggRescueProperties;
 import dev.matswuuu.simulator.alien.event.galacticboss.GalacticBossProperties;
@@ -34,7 +34,7 @@ public class AlienSimulatorPlugin extends SimulatorPlugin {
                             new NamedType(IncubatorSlotData.class, IncubatorSlotData.TYPE),
                             new NamedType(OreRecyclerBarData.class, OreRecyclerBarData.TYPE),
 
-                            new NamedType(GameEgg.class, GameEgg.TYPE),
+                            new NamedType(AlienEgg.class, AlienEgg.TYPE),
                             new NamedType(Alien.class, Alien.TYPE),
                             new NamedType(Ore.class, Ore.TYPE),
                             new NamedType(RawOreItem.class, RawOreItem.TYPE),
@@ -43,7 +43,7 @@ public class AlienSimulatorPlugin extends SimulatorPlugin {
                             new NamedType(ServerUfo.class, Ufo.TYPE),
                             new NamedType(Evolite.class, Evolite.TYPE),
 
-                            new NamedType(GameEggDocument.class, GameEgg.TYPE),
+                            new NamedType(GameEggDocument.class, AlienEgg.TYPE),
                             new NamedType(AlienDocument.class, Alien.TYPE),
                             new NamedType(OreDocument.class, Ore.TYPE),
                             new NamedType(RawOreItemDocument.class, RawOreItem.TYPE),

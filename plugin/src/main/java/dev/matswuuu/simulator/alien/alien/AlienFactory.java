@@ -3,6 +3,7 @@ package dev.matswuuu.simulator.alien.alien;
 import dev.matswuuu.simulator.alien.alien.config.AlienDefinition;
 import dev.matswuuu.simulator.game.GameObjectFactory;
 import dev.matswuuu.simulator.game.GameObjectService;
+import dev.matswuuu.simulator.stat.StatService;
 
 import java.util.HashSet;
 import java.util.UUID;
@@ -10,9 +11,12 @@ import java.util.UUID;
 public class AlienFactory implements GameObjectFactory<AlienDefinition, Alien> {
 
     private final GameObjectService gameObjectService;
+    private final StatService statService;
 
-    public AlienFactory(GameObjectService gameObjectService) {
+    public AlienFactory(GameObjectService gameObjectService,
+                        StatService statService) {
         this.gameObjectService = gameObjectService;
+        this.statService = statService;
     }
 
     @Override
@@ -40,6 +44,7 @@ public class AlienFactory implements GameObjectFactory<AlienDefinition, Alien> {
             alien.setProductionAmount(definition.getProductionAmount());
             gameObjectService.normalize(alien.getEvolutions());
             definition.getStats().normalize(alien.getStats());
+            statService.enrich(alien);
         }
     }
 

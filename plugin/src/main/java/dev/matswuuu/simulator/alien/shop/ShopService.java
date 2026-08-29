@@ -40,6 +40,7 @@ public class ShopService {
             Shop shop = new Shop();
             shop.setId(shopDefinition.getId());
             shop.setDisplayName(shopDefinition.getDisplayName());
+            shop.setPaymentResources(shopDefinition.getPaymentResources());
             List<ShopCategory> categories = new ArrayList<>();
             shop.setCategories(categories);
 
@@ -59,6 +60,7 @@ public class ShopService {
 
                     GameObject gameObject = gameObjectService.create(productDefinition.getName());
                     shopProduct.setGameObject(gameObject);
+                    shopProduct.setQuantity(productDefinition.getQuantity());
                     Set<GameResource> resourcePrice = productDefinition.getPrice().entrySet().stream()
                             .map(e -> {
                                 GameResource resource = gameObjectService.create(e.getKey());

@@ -75,7 +75,7 @@ fun stripDebugAttributes(bytes: ByteArray): ByteArray {
             descriptor: String?,
             signature: String?,
             value: Any?
-        ): org.objectweb.asm.FieldVisitor {
+        ): FieldVisitor {
             val delegate = super.visitField(access, name, descriptor, signature, value)
             return object : FieldVisitor(Opcodes.ASM9, delegate) {
                 override fun visitAnnotation(descriptor: String?, visible: Boolean) = null

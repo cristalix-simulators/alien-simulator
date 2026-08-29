@@ -2,28 +2,22 @@ package dev.matswuuu.simulator.alien.incubator;
 
 import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.alien.AlienChannel;
-import dev.matswuuu.simulator.alien.alien.AlienEvolution;
 import dev.matswuuu.simulator.alien.alien.config.AlienEvolutionDefinition;
-import dev.matswuuu.simulator.alien.egg.GameEgg;
-import dev.matswuuu.simulator.alien.util.VisualUtils;
+import dev.matswuuu.simulator.alien.egg.AlienEgg;
 import dev.matswuuu.simulator.element.CompoundDisplay;
+import dev.matswuuu.simulator.element.StatsLayout;
 import dev.matswuuu.simulator.element.confirmation.ConfirmEvent;
 import dev.matswuuu.simulator.element.confirmation.ConfirmationElement;
 import dev.matswuuu.simulator.element.confirmation.ConfirmationModal;
 import dev.matswuuu.simulator.element.donate.DonateModal;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.element.tooltip.Tooltip;
-import dev.matswuuu.simulator.random.IntRange;
-import dev.matswuuu.simulator.stat.range.StatRange;
-import dev.matswuuu.simulator.stat.range.StatRangeSet;
 import dev.matswuuu.simulator.util.NumberUtils;
 import dev.xdark.clientapi.render.font.Font;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.color.palette.ButtonColor;
 import gg.cristalix.enginex.color.palette.Palette;
-import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.element.Container;
-import gg.cristalix.enginex.element.Rectangle;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.button.Button;
 import gg.cristalix.enginex.element.carved.CarvedRectangle;
@@ -32,9 +26,7 @@ import gg.cristalix.enginex.element.layout.LayoutPriority;
 import gg.cristalix.enginex.element.layout.type.Flex;
 import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
-import gg.cristalix.enginex.element.mask.Mask;
 import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
-import gg.cristalix.enginex.event.element.LayoutRescaleEvent;
 import gg.cristalix.enginex.event.tick.PreTickEvent;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
@@ -49,16 +41,13 @@ public class IncubatorEggInfoMenu extends AbstractMenu {
 
     private CompoundDisplay display;
     private Text nameText;
-    private Text descriptionText;
-    private CarvedRectangle descriptionCarved;
     private ProgressBar growBar;
     private Text growProgressText;
-    private Text statsTitleText;
-    private VerticalLayout statsLayout;
-    private Flex evolutionLayout;
+    private StatsLayout statsLayout;
+    private AlienEvolutionLayout evolutionLayout;
     private Button skipGrowButton;
 
-    private GameEgg egg;
+    private AlienEgg egg;
     private long startTime;
     private int slotId;
     private double discount;
@@ -67,29 +56,21 @@ public class IncubatorEggInfoMenu extends AbstractMenu {
         this.donateModal = new DonateModal();
 
         HorizontalLayout topLayout = topLayout();
-        CarvedRectangle descriptionBlock = descriptionBlock(X);
         Container growProgressBlock = growProgressBlock(X);
-        VerticalLayout statsBlock = statsBlock(X);
-        VerticalLayout evolutionBlock = evolutionsBlock(X);
+        this.statsLayout = new StatsLayout();
+        statsLayout.setMaxWidth(X);
+        this.evolutionLayout = new AlienEvolutionLayout(X);
         HorizontalLayout buttonsBlock = buttonsBlock(X);
 
         VerticalLayout layout = new VerticalLayout()
                 .setInset(14)
                 .setSpacing(14)
                 .setColor(AbstractMenu.BACKGROUND_COLOR)
-                .addChild(topLayout, descriptionBlock, growProgressBlock, statsBlock, evolutionBlock, buttonsBlock);
+                .addChild(topLayout, growProgressBlock, statsLayout, evolutionLayout, buttonsBlock);
 
         getRootElement()
                 .addChild(layout);
         addModals(donateModal);
-    }
-
-    private VerticalLayout block(double x,
-                                 String title,
-                                 AbstractElement<?> element) {
-        return new VerticalLayout()
-                .setSpacing(8)
-                .addChild(getTitleElement(title, x), element);
     }
 
     private HorizontalLayout topLayout() {
@@ -102,17 +83,6 @@ public class IncubatorEggInfoMenu extends AbstractMenu {
         return new HorizontalLayout()
                 .setSpacing(28)
                 .addChild(display, nameText);
-    }
-
-    private CarvedRectangle descriptionBlock(double x) {
-        this.descriptionText = new Text()
-                .setAutoSkip(x - 28)
-                .setPos(new V3(14, 14));
-        this.descriptionCarved = new CarvedRectangle()
-                .setSize(new V3(x, 0))
-                .setColor(AbstractMenu.BACKGROUND_COLOR)
-                .addChild(descriptionText);
-        return descriptionCarved;
     }
 
     private Container growProgressBlock(double x) {
@@ -147,23 +117,6 @@ public class IncubatorEggInfoMenu extends AbstractMenu {
                 .addChild(progressTitleText, growProgressText, growBar);
     }
 
-    private VerticalLayout statsBlock(double x) {
-        this.statsLayout = new VerticalLayout();
-        Mask statsMask = new Mask()
-                .setOutlineColor(Palette.getOutlineColor(AbstractMenu.BACKGROUND_COLOR))
-                .addChild(statsLayout);
-        statsLayout.registerEvent(LayoutRescaleEvent.class, Event -> statsMask.setSize(statsLayout.getSize()));
-        VerticalLayout statsBlock = block(x, "", statsMask);
-        this.statsTitleText = statsBlock.getElementById("title_text", Text.class);
-        return statsBlock;
-    }
-
-    private VerticalLayout evolutionsBlock(double x) {
-        this.evolutionLayout = new Flex(LayoutPriority.HORIZONTAL, x)
-                .setSpacing(10);
-        return block(x, "Возможные эволюции", evolutionLayout);
-    }
-
     private HorizontalLayout buttonsBlock(double x) {
         V3 buttonSize = new V3((x - 10) / 2, 38);
 
@@ -195,7 +148,7 @@ public class IncubatorEggInfoMenu extends AbstractMenu {
                 .addChild(removeButton, skipGrowButton);
     }
 
-    public void setEgg(String slotDisplayName, int slotId, double discount, GameEgg egg) {
+    public void setEgg(String slotDisplayName, int slotId, double discount, AlienEgg egg) {
         this.egg = egg;
         this.startTime = System.currentTimeMillis();
         this.slotId = slotId;
@@ -203,40 +156,8 @@ public class IncubatorEggInfoMenu extends AbstractMenu {
 
         display.apply(egg);
         nameText.setValue(egg.getDisplayName());
-        descriptionText.setValue(egg.getDescription());
-        descriptionCarved.setSizeY(14 + (16 + 8) * descriptionText.getLines().length + 14);
-
-        StatRangeSet statRangeSet = egg.getAlien().getStats();
-        IntRange statCount = statRangeSet.getCount();
-        statsTitleText.setValue(String.format("Статы (от %s до %s)", statCount.getMin(), statCount.getMax()));
-        int i = 0;
-        statsLayout.clearChildren();
-        for (StatRange<?> statRange : statRangeSet.getStats()) {
-            Text keyText = new Text(statRange.getDisplayName())
-                    .setPos(new V3(8, 0))
-                    .setOriginAndAlign(Relative.LEFT);
-            Text valueText = new Text(statRange.getDisplayValue())
-                    .setPos(new V3(-8, 0))
-                    .setOriginAndAlign(Relative.RIGHT);
-            Rectangle container = new Rectangle()
-                    .setSize(new V3(X, 32))
-                    .setColor(i++ % 2 == 0 ? Palette.GRAY_DARK_62 : Palette.GRAY_62)
-                    .addChild(keyText, valueText);
-            statsLayout.addChild(container);
-        }
-
-        evolutionLayout.clearChildren();
-        for (AlienEvolutionDefinition evolution : egg.getEvolutions()) {
-            Text evolutionText = new Text(evolution.getDisplayName());
-            VerticalLayout layout = new VerticalLayout()
-                    .setInset(6)
-                    .setCarveSize(2)
-                    .setColor(Palette.RED)
-                    .addChild(evolutionText);
-            Tooltip.add(layout, () -> Tooltip.update(
-                    evolution.getDisplayName(), Collections.emptyList(), evolution.getDescription()));
-            evolutionLayout.addChild(layout);
-        }
+        statsLayout.setStats(egg.getAlien().getStats());
+        evolutionLayout.setEvolutionDefinitions(egg.getEvolutions());
 
         setHeader(slotDisplayName);
     }

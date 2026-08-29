@@ -1,11 +1,11 @@
 package dev.matswuuu.simulator.alien.egg;
 
-import dev.matswuuu.simulator.alien.alien.AlienEvolution;
 import dev.matswuuu.simulator.alien.alien.config.AlienDefinition;
 import dev.matswuuu.simulator.alien.alien.config.AlienEvolutionDefinition;
 import dev.matswuuu.simulator.game.IdentifiableGameObject;
 import dev.matswuuu.simulator.random.IntRange;
 import dev.matswuuu.simulator.rare.HasRarity;
+import dev.matswuuu.simulator.rare.HasRarityDefinition;
 import dev.matswuuu.simulator.rare.Rarity;
 import dev.matswuuu.simulator.visual.display.Display;
 import dev.matswuuu.simulator.visual.display.model.ModelDisplay;
@@ -15,7 +15,7 @@ import java.time.Duration;
 import java.util.*;
 
 @Data
-public class GameEgg implements IdentifiableGameObject, HasRarity {
+public class AlienEgg implements IdentifiableGameObject, HasRarity {
 
     public static final String TYPE = "egg";
 
@@ -66,6 +66,7 @@ public class GameEgg implements IdentifiableGameObject, HasRarity {
     public List<String> getExtraDescription() {
         List<String> extraDescription = new ArrayList<>();
         extraDescription.addAll(HasRarity.super.getExtraDescription());
+        extraDescription.addAll(alien.getDisplayStats());
         return extraDescription;
     }
 

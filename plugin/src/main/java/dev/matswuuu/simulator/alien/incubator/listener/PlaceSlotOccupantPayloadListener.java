@@ -3,7 +3,7 @@ package dev.matswuuu.simulator.alien.incubator.listener;
 import dev.matswuuu.message.PayloadListener;
 import dev.matswuuu.simulator.alien.AlienChannel;
 import dev.matswuuu.simulator.alien.alien.Alien;
-import dev.matswuuu.simulator.alien.egg.GameEgg;
+import dev.matswuuu.simulator.alien.egg.AlienEgg;
 import dev.matswuuu.simulator.alien.incubator.FactorySlot;
 import dev.matswuuu.simulator.alien.incubator.IncubatorService;
 import dev.matswuuu.simulator.alien.incubator.IncubatorSlot;
@@ -38,7 +38,7 @@ public class PlaceSlotOccupantPayloadListener
         FactorySlot factorySlot = simulatorPlayer.getFactorySlot(payload.getSlotId()).orElse(null);
         UUID objectId = payload.getObjectId();
 
-        GameEgg egg = playerInventory.getItems(GameEgg.class).stream()
+        AlienEgg egg = playerInventory.getItems(AlienEgg.class).stream()
                 .filter(item -> item.getId().equals(objectId))
                 .findFirst()
                 .orElse(null);

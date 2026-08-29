@@ -1,36 +1,33 @@
 package dev.matswuuu.simulator.alien.egg.persistent;
 
-import dev.matswuuu.simulator.alien.alien.persistent.AlienEvolutionDocument;
-import dev.matswuuu.simulator.alien.egg.GameEgg;
+import dev.matswuuu.simulator.alien.egg.AlienEgg;
 import dev.matswuuu.simulator.game.persistent.IdentifiableGameObjectDocument;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
-import java.util.Set;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 @EqualsAndHashCode(callSuper = true)
 @Data
-public class GameEggDocument extends IdentifiableGameObjectDocument<GameEgg> {
+public class GameEggDocument extends IdentifiableGameObjectDocument<AlienEgg> {
 
     private UUID id;
     private String name;
     private long growMillis;
 
     @Override
-    protected GameEgg read() {
-        return new GameEgg();
+    protected AlienEgg read() {
+        return new AlienEgg();
     }
 
     @Override
-    protected void write(GameEgg object) {
+    protected void write(AlienEgg object) {
         super.write(object);
         setGrowMillis(object.getGrowMillis());
     }
 
     @Override
-    protected void bind(GameEgg egg) {
+    protected void bind(AlienEgg egg) {
         egg.setId(getId());
         egg.setName(getName());
         egg.setGrowMillis(getGrowMillis());

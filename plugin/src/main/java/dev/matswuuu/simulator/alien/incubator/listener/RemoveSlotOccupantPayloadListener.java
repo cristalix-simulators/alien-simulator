@@ -2,6 +2,7 @@ package dev.matswuuu.simulator.alien.incubator.listener;
 
 import dev.matswuuu.message.PayloadListener;
 import dev.matswuuu.simulator.alien.AlienChannel;
+import dev.matswuuu.simulator.alien.incubator.FactorySlot;
 import dev.matswuuu.simulator.alien.incubator.IncubatorService;
 import dev.matswuuu.simulator.alien.incubator.IncubatorSlot;
 import dev.matswuuu.simulator.alien.incubator.RemoveSlotOccupantPayload;
@@ -27,10 +28,19 @@ public class RemoveSlotOccupantPayloadListener
     @Override
     public void onMessage(@NotNull Player player, @NonNull RemoveSlotOccupantPayload payload) {
         AlienSimulatorPlayer simulatorPlayer = player.getBungeePlayer();
-        IncubatorSlot incubatorSlot = simulatorPlayer.getIncubatorSlot(payload.getSlotId())
-                .orElseThrow(() -> new IllegalStateException("Incubator slot not found"));
+        IncubatorSlot incubatorSlot = simulatorPlayer.getIncubatorSlot(payload.getSlotId()).orElse(null);
+        FactorySlot factorySlot = simulatorPlayer.getFactorySlot(payload.getSlotId()).orElse(null);
 
-        incubatorService.removeOccupant(simulatorPlayer, incubatorSlot);
+        if (incubatorSlot != null) {
+            incubatorService.removeOccupant(simulatorPlayer, incubatorSlot);
+            return;
+        }
+        if (factorySlot != null) {
+            incubatorService.removeOccupant(simulatorPlayer, factorySlot);
+            return;
+        }
+
+        throw new IllegalStateException("Slot not found");
     }
 
 }

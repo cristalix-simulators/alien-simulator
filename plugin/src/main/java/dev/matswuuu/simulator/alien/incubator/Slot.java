@@ -1,7 +1,5 @@
 package dev.matswuuu.simulator.alien.incubator;
 
-import dev.matswuuu.simulator.alien.alien.Alien;
-import dev.matswuuu.simulator.alien.egg.GameEgg;
 import lombok.Data;
 
 import java.util.Objects;

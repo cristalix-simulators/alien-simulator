@@ -1,6 +1,5 @@
 package dev.matswuuu.simulator.alien;
 
-import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.SimulatorModule;
 import dev.matswuuu.simulator.alien.alien.Alien;
 import dev.matswuuu.simulator.alien.alien.AlienEvolutionFactory;
@@ -13,7 +12,7 @@ import dev.matswuuu.simulator.alien.alien.listener.RequestLoadItemsAlienPayloadL
 import dev.matswuuu.simulator.alien.alien.persistent.AlienDocument;
 import dev.matswuuu.simulator.alien.config.AlienConfigModule;
 import dev.matswuuu.simulator.alien.egg.EggHatchingService;
-import dev.matswuuu.simulator.alien.egg.GameEgg;
+import dev.matswuuu.simulator.alien.egg.AlienEgg;
 import dev.matswuuu.simulator.alien.egg.GameEggFactory;
 import dev.matswuuu.simulator.alien.egg.persistent.GameEggDocument;
 import dev.matswuuu.simulator.alien.glossary.EggShopDetailsProvider;
@@ -135,7 +134,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
     @Override
     protected void registerBeans() {
         super.registerBeans();
-        GameObject.REGISTRY.registerSubtype(GameEgg.TYPE, GameEgg.class);
+        GameObject.REGISTRY.registerSubtype(AlienEgg.TYPE, AlienEgg.class);
         GameObject.REGISTRY.registerSubtype(Alien.TYPE, Alien.class);
         GameObject.REGISTRY.registerSubtype(Ore.TYPE, Ore.class);
         GameObject.REGISTRY.registerSubtype(RawOreItem.TYPE, RawOreItem.class);
@@ -143,7 +142,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         GameObject.REGISTRY.registerSubtype(Ufo.TYPE, ServerUfo.class);
         GameObject.REGISTRY.registerSubtype(Evolite.TYPE, Evolite.class);
 
-        GameObjectDocument.REGISTRY.registerSubtype(GameEgg.TYPE, GameEggDocument.class);
+        GameObjectDocument.REGISTRY.registerSubtype(AlienEgg.TYPE, GameEggDocument.class);
         GameObjectDocument.REGISTRY.registerSubtype(Alien.TYPE, AlienDocument.class);
         GameObjectDocument.REGISTRY.registerSubtype(Ore.TYPE, OreDocument.class);
         GameObjectDocument.REGISTRY.registerSubtype(RawOreItem.TYPE, RawOreItemDocument.class);
@@ -151,11 +150,11 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         GameObjectDocument.REGISTRY.registerSubtype(Ufo.TYPE, UfoDocument.class);
         GameObjectDocument.REGISTRY.registerSubtype(Evolite.TYPE, EvoliteDocument.class);
 
-        gameObjectService.registerConfig(configModule.getAlienConfig());
+        registerStatConfig(configModule.getAlienConfig());
         gameObjectService.registerConfig(configModule.getEggConfig());
         gameObjectService.registerConfig(configModule.getOreConfig());
-        gameObjectService.registerFactory(new AlienFactory(gameObjectService));
-        gameObjectService.registerFactory(new AlienEvolutionFactory());
+        gameObjectService.registerFactory(new AlienFactory(gameObjectService, statService));
+        gameObjectService.registerFactory(new AlienEvolutionFactory(statService));
         gameObjectService.registerFactory(new GameEggFactory(gameObjectService));
         gameObjectService.registerFactory(new OreFactory());
         gameObjectService.registerFactory(new RawOreItemFactory());
@@ -209,12 +208,12 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         donateService.registerProcessor(new OfflineRecyclerDonateProcessor());
         donateService.registerProcessor(new JetpackDonateProcessor());
 
-        hudUpdater.<AlienSimulatorPlayer>registerDataProvider("ethereum",
+        hudService.<AlienSimulatorPlayer>registerDataProvider("ethereum",
                 simulatorPlayer -> simulatorPlayer.requireResource("ethereum").getValue().getFormatted());
-        hudUpdater.<AlienSimulatorPlayer>registerDataProvider("money",
+        hudService.<AlienSimulatorPlayer>registerDataProvider("money",
                 simulatorPlayer -> simulatorPlayer.requireResource("money").getValue().getFormatted());
-        hudUpdater.registerDataProvider("rebirth", SimulatorPlayer::getRebirth);
-        hudUpdater.registerDataProvider(StatisticsKey.PLAYTIME,
+        hudService.registerDataProvider("rebirth", SimulatorPlayer::getRebirth);
+        hudService.registerDataProvider(StatisticsKey.PLAYTIME,
                 simulatorPlayer -> TimeUtils.formatDuration(TimeUnit.MILLISECONDS, simulatorPlayer.getStatistic(StatisticsKey.PLAYTIME).toLong()));
     }
 
@@ -228,7 +227,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         pluginManager.registerEvents(new PlayerTycoonPlateCollisionSellEventListener(alienService), plugin);
         pluginManager.registerEvents(new PlayerTycoonPlateCollisionOreInoutEventListener(oreRecyclingService), plugin);
         pluginManager.registerEvents(new FakeBlockBreakOreEventListener(oreService), plugin);
-        pluginManager.registerEvents(new PlayerZoneCollisionAfkEventListener(oreRecyclingService, configModule.getOreConfig()), plugin);
+        pluginManager.registerEvents(new PlayerZoneCollisionAfkEventListener(oreRecyclingService, hudService, configModule.getOreConfig()), plugin);
         pluginManager.registerEvents(new UfoWorldListener(ufoService), plugin);
     }
 

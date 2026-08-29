@@ -1,6 +1,6 @@
 package dev.matswuuu.simulator.alien.egg.config;
 
-import dev.matswuuu.simulator.alien.egg.GameEgg;
+import dev.matswuuu.simulator.alien.egg.AlienEgg;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.GameObjectDefinition;
 import dev.matswuuu.simulator.random.IntRange;
@@ -20,7 +20,7 @@ import java.util.Collections;
 import java.util.Set;
 
 @Data
-public class GameEggDefinition implements GameObjectDefinition<GameEgg>, HasRarityDefinition, HasStatsDefinition {
+public class AlienEggDefinition implements GameObjectDefinition<AlienEgg>, HasRarityDefinition {
 
     @NotBlank
     private String name;
@@ -34,8 +34,6 @@ public class GameEggDefinition implements GameObjectDefinition<GameEgg>, HasRari
     private Rarity rarity;
     @DurationMin
     private Duration growDuration;
-    @NotNull
-    private StatRangeSet statsRange;
     @NotBlank
     private String alienId;
     @NotNull
@@ -69,18 +67,13 @@ public class GameEggDefinition implements GameObjectDefinition<GameEgg>, HasRari
     }
 
     @Override
-    public StatRangeSet getStats() {
-        return statsRange;
-    }
-
-    @Override
     public boolean supports(GameObject object) {
-        if (object.getClass() != GameEgg.class) {
+        if (object.getClass() != AlienEgg.class) {
             return false;
         }
 
-        GameEgg gameEgg = (GameEgg) object;
-        return GameObjectDefinition.super.supports(gameEgg);
+        AlienEgg alienEgg = (AlienEgg) object;
+        return GameObjectDefinition.super.supports(alienEgg);
     }
 
 }

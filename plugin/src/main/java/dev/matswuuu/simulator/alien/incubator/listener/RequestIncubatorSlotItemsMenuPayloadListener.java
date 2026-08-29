@@ -4,7 +4,7 @@ import dev.matswuuu.message.MessageService;
 import dev.matswuuu.message.PayloadListener;
 import dev.matswuuu.simulator.alien.AlienChannel;
 import dev.matswuuu.simulator.alien.alien.Alien;
-import dev.matswuuu.simulator.alien.egg.GameEgg;
+import dev.matswuuu.simulator.alien.egg.AlienEgg;
 import dev.matswuuu.simulator.alien.incubator.OpenSlotPlaceMenuPayload;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
 import dev.matswuuu.simulator.game.GameObject;
@@ -20,7 +20,7 @@ import java.util.Map;
 public class RequestIncubatorSlotItemsMenuPayloadListener
         implements PayloadListener<OpenSlotPlaceMenuPayload> {
 
-    private static final String EGG_CATEGORY = GameEgg.TYPE;
+    private static final String EGG_CATEGORY = AlienEgg.TYPE;
     private static final String ALIEN_CATEGORY = Alien.TYPE;
     private static final int PAGE_SIZE = 50;
 
@@ -66,7 +66,7 @@ public class RequestIncubatorSlotItemsMenuPayloadListener
         SimulatorPlayerInventory playerInventory = simulatorPlayer.getInventory();
         return switch (category) {
             case ALIEN_CATEGORY -> playerInventory.getItems(Alien.class);
-            default -> playerInventory.getItems(GameEgg.class);
+            default -> playerInventory.getItems(AlienEgg.class);
         };
     }
 

@@ -1,11 +1,9 @@
 package dev.matswuuu.simulator.alien;
 
-import com.google.common.collect.Lists;
 import dev.matswuuu.simulator.SimulatorMod;
-import dev.matswuuu.simulator.SimulatorTexture;
 import dev.matswuuu.simulator.alien.admin.ModelPreviewer;
 import dev.matswuuu.simulator.alien.alien.Alien;
-import dev.matswuuu.simulator.alien.egg.GameEgg;
+import dev.matswuuu.simulator.alien.egg.AlienEgg;
 import dev.matswuuu.simulator.alien.ore.Evolite;
 import dev.matswuuu.simulator.alien.ore.OrePickaxe;
 import dev.matswuuu.simulator.alien.ore.RawOreItem;
@@ -18,10 +16,7 @@ import dev.matswuuu.simulator.alien.visual.recycler.OreRecyclerBarManager;
 import dev.matswuuu.simulator.alien.world.*;
 import dev.matswuuu.simulator.aura.Aura;
 import dev.matswuuu.simulator.aura.AuraPage;
-import dev.matswuuu.simulator.element.HasRarityElement;
 import dev.matswuuu.simulator.element.HudService;
-import dev.matswuuu.simulator.element.tree.DraggableContainer;
-import dev.matswuuu.simulator.element.tree.Node;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.resource.GameResource;
 import dev.matswuuu.simulator.glossary.GlossaryMenuManager;
@@ -35,24 +30,7 @@ import dev.matswuuu.simulator.player.hud.MainHud;
 import dev.matswuuu.simulator.player.hud.TopHud;
 import dev.matswuuu.simulator.player.hud.ValueElement;
 import dev.matswuuu.simulator.player.notification.NotificationHistoryPage;
-import dev.matswuuu.simulator.rare.Rarity;
 import dev.matswuuu.simulator.visual.VisualObjectService;
-import dev.xdark.clientapi.event.chat.ChatSend;
-import gg.cristalix.enginex.Enginex;
-import gg.cristalix.enginex.color.palette.Palette;
-import gg.cristalix.enginex.element.Image;
-import gg.cristalix.enginex.element.carved.CarvedRectangle;
-import gg.cristalix.enginex.element.layout.type.VerticalLayout;
-import gg.cristalix.enginex.element.model.type.WorldBedrockModel;
-import gg.cristalix.enginex.math.Relative;
-import gg.cristalix.enginex.math.V3;
-import gg.cristalix.enginex.render.context.type.Overlay;
-import gg.cristalix.enginex.render.context.type.WorldContext;
-import gg.cristalix.enginex.test.DebugScreen;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.concurrent.ThreadLocalRandom;
 
 public class AlienSimulatorMod extends SimulatorMod {
 
@@ -74,7 +52,7 @@ public class AlienSimulatorMod extends SimulatorMod {
         GameObject.REGISTRY.registerSubtype(GameResource.TYPE, GameResource.class);
         GameObject.REGISTRY.registerSubtype(Aura.TYPE, Aura.class);
         GameObject.REGISTRY.registerSubtype(Pet.TYPE, Pet.class);
-        GameObject.REGISTRY.registerSubtype(GameEgg.TYPE, GameEgg.class);
+        GameObject.REGISTRY.registerSubtype(AlienEgg.TYPE, AlienEgg.class);
         GameObject.REGISTRY.registerSubtype(Alien.TYPE, Alien.class);
         GameObject.REGISTRY.registerSubtype(OrePickaxe.TYPE, OrePickaxe.class);
         GameObject.REGISTRY.registerSubtype(Ufo.TYPE, Ufo.class);

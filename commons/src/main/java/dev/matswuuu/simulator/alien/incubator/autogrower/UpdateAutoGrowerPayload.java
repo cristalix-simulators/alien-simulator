@@ -1,6 +1,5 @@
 package dev.matswuuu.simulator.alien.incubator.autogrower;
 
-import dev.matswuuu.simulator.alien.egg.GameEgg;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
