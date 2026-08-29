@@ -203,6 +203,7 @@ public class IncubatorService {
         model.setModelDisplay(slotDefinition.getModelDisplay());
         model.setSlotId(playerSlot.getSlotId());
         model.setOccupant(occupant);
+        model.setFactorySlot(playerSlot instanceof FactorySlot);
     }
 
     public void placeEgg(AlienSimulatorPlayer simulatorPlayer,

@@ -20,6 +20,7 @@ public class IncubatorSlotData implements VisualObjectData {
     private double[] rotation;
 
     private GameObject occupant;
+    private boolean factorySlot;
 
     @Override
     public UUID getId() {

@@ -67,4 +67,8 @@ public class IncubatorSlotModel extends WorldVisualObject {
         data.setOccupant(occupant);
     }
 
+    public void setFactorySlot(boolean factorySlot) {
+        data.setFactorySlot(factorySlot);
+    }
+
 }
