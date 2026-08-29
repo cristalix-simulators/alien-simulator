@@ -97,6 +97,7 @@ public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, In
                 payload -> {
                     String worldId = payload.getWorldId();
                     int maximumInputEggs = payload.getMaximumInputEggs();
+                    autoGrowerMenu.setAvailable(payload.isAvailable());
                     autoGrowerMenu.setWorldId(worldId);
                     autoGrowerMenu.setMaximumInputEggs(maximumInputEggs);
                     autoGrowerMenu.open();

@@ -23,15 +23,17 @@ public class OpenAutoGrowerMenuPayload {
     private int maximumInputEggs;
 
     private boolean enabled;
+    private boolean available;
     private int growingEggs;
 
     private Map<String, Integer> offset;
     private Map<String, Integer> totalCount;
     private Map<String, List<? extends GameObject>> items;
 
-    public OpenAutoGrowerMenuPayload(String worldId, int maximumInputEggs) {
+    public OpenAutoGrowerMenuPayload(String worldId, int maximumInputEggs, boolean available) {
         this.worldId = worldId;
         this.maximumInputEggs = maximumInputEggs;
+        this.available = available;
     }
 
     public OpenAutoGrowerMenuPayload(String worldId, String category, int offset) {

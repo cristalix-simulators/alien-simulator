@@ -55,7 +55,7 @@ public class ShopMenu extends AbstractMenu {
         this.rightBlockWrapper = new Container()
                 .setSize(ShopInfoElement.SIZE);
         this.infoHint = new TutorialHintElement(rightBlockWrapper)
-                .setText("%color%Здесь можете увидеть все характеристики товара")
+                .setText("%color%Здесь вы можете увидеть все характеристики товара")
                 .setTextOriginAndAlign(Relative.LEFT, Relative.RIGHT);
 
         VerticalLayout rightLayout = new VerticalLayout()

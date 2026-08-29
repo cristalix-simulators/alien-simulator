@@ -59,6 +59,8 @@ public class AutoGrowerMenu extends AbstractMenu {
     private Toggle enableToggle;
 
     @Setter
+    private boolean available;
+    @Setter
     @Getter
     private String worldId;
     @Setter

@@ -49,8 +49,9 @@ public class AutoGrowerMenu {
         AutoGrower autoGrower = simulatorPlayer.getAutoGrower(worldId)
                 .orElseThrow(() -> new IllegalStateException("No auto grower found for %s".formatted(worldId)));
 
+        boolean available = autoGrowerService.isAutoGrowerAvailable(simulatorPlayer);
         int maximumInputEggs = autoGrowerService.getInputEggsLimit();
-        OpenAutoGrowerMenuPayload payload = new OpenAutoGrowerMenuPayload(worldId, maximumInputEggs);
+        OpenAutoGrowerMenuPayload payload = new OpenAutoGrowerMenuPayload(worldId, maximumInputEggs, available);
         messageService.send(simulatorPlayer.getPlayer(), AlienChannel.OPEN_AUTO_GROWER_MENU, payload);
 
         updateAutoGrower(simulatorPlayer, autoGrower);
@@ -58,6 +59,7 @@ public class AutoGrowerMenu {
 
     public void loadItems(Player player, OpenAutoGrowerMenuPayload payload) {
         AlienSimulatorPlayer simulatorPlayer = player.getBungeePlayer();
+        if (!autoGrowerService.isAutoGrowerAvailable(simulatorPlayer)) return;
         String worldId = payload.getWorldId();
         AutoGrower autoGrower = simulatorPlayer.getAutoGrower(worldId)
                 .orElseThrow(() -> new IllegalStateException("No auto grower found for %s".formatted(worldId)));
@@ -113,6 +115,7 @@ public class AutoGrowerMenu {
 
     public void fillEggs(Player player, AutoGrowerFillEggsPayload payload) {
         AlienSimulatorPlayer simulatorPlayer = player.getBungeePlayer();
+        if (!autoGrowerService.isAutoGrowerAvailable(simulatorPlayer)) return;
         String worldId = payload.getWorldId();
         AutoGrower autoGrower = simulatorPlayer.getAutoGrower(worldId)
                 .orElseThrow(() -> new IllegalStateException("No auto grower found for %s".formatted(worldId)));
@@ -135,6 +138,7 @@ public class AutoGrowerMenu {
 
     public void claimAliens(Player player, AutoGrowerClaimAllPayload payload) {
         AlienSimulatorPlayer simulatorPlayer = player.getBungeePlayer();
+        if (!autoGrowerService.isAutoGrowerAvailable(simulatorPlayer)) return;
         String worldId = payload.getWorldId();
         AutoGrower autoGrower = simulatorPlayer.getAutoGrower(worldId)
                 .orElseThrow(() -> new IllegalStateException("No auto grower found for %s".formatted(worldId)));
@@ -145,6 +149,7 @@ public class AutoGrowerMenu {
 
     public void updateAutoGrower(Player player, UpdateAutoGrowerPayload payload) {
         AlienSimulatorPlayer simulatorPlayer = player.getBungeePlayer();
+        if (!autoGrowerService.isAutoGrowerAvailable(simulatorPlayer)) return;
         String worldId = payload.getWorldId();
         AutoGrower autoGrower = simulatorPlayer.getAutoGrower(worldId)
                 .orElseThrow(() -> new IllegalStateException("No auto grower found for %s".formatted(worldId)));
