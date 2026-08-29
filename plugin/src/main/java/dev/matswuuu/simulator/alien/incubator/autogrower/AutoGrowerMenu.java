@@ -54,7 +54,9 @@ public class AutoGrowerMenu {
         OpenAutoGrowerMenuPayload payload = new OpenAutoGrowerMenuPayload(worldId, maximumInputEggs, available);
         messageService.send(simulatorPlayer.getPlayer(), AlienChannel.OPEN_AUTO_GROWER_MENU, payload);
 
-        updateAutoGrower(simulatorPlayer, autoGrower);
+        if (available) {
+            updateAutoGrower(simulatorPlayer, autoGrower);
+        }
     }
 
     public void loadItems(Player player, OpenAutoGrowerMenuPayload payload) {

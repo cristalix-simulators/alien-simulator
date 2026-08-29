@@ -9,12 +9,12 @@ import dev.matswuuu.simulator.alien.incubator.autogrower.AutoGrowerFillEggsPaylo
 import dev.matswuuu.simulator.alien.incubator.autogrower.OpenAutoGrowerMenuPayload;
 import dev.matswuuu.simulator.alien.incubator.autogrower.UpdateAutoGrowerPayload;
 import dev.matswuuu.simulator.element.HasRarityElement;
+import dev.matswuuu.simulator.element.donate.DonateModal;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.element.scroll.LazyVerticalScroll;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.rare.HasRarity;
 import dev.matswuuu.simulator.tutorial.TutorialHintElement;
-import dev.matswuuu.simulator.tutorial.TutorialService;
 import gg.cristalix.enginex.color.palette.ButtonColor;
 import gg.cristalix.enginex.color.palette.MinecraftColor;
 import gg.cristalix.enginex.element.AbstractElement;
@@ -53,9 +53,11 @@ public class AutoGrowerMenu extends AbstractMenu {
     private static final String TUTORIAL_ID = "alien.auto_grower";
 
     private final Map<String, LazyVerticalScroll> scrolls = new HashMap<>();
+    private final DonateModal donateModal = new DonateModal();
     private final Text incubatorSlotsText;
     private final Text growingEggsText;
     private final Text aliensText;
+    private Text enableText;
     private Toggle enableToggle;
 
     @Setter
@@ -69,7 +71,6 @@ public class AutoGrowerMenu extends AbstractMenu {
     private final Map<String, Integer> totalCount = new HashMap<>();
 
     private int requestGeneration;
-    private boolean updatingGrowerEnabled;
 
     public AutoGrowerMenu() {
         VerticalLayout inventoryLayout = inventoryLayout();
@@ -140,6 +141,7 @@ public class AutoGrowerMenu extends AbstractMenu {
         );
 
         setGrowerEnabled(true);
+        addModals(donateModal);
         init();
     }
 
@@ -210,19 +212,25 @@ public class AutoGrowerMenu extends AbstractMenu {
         return block(alienScroll.getSizeX(), "Пришельцы", alienScroll);
     }
 
+    private void updateEnableText() {
+        boolean enabled = enableToggle.getBooleanStatus();
+        enableText.setValue(enabled ? "Включено" : "Выключено");
+    }
+
     private CarvedRectangle infoCarved() {
-        Text enableText = new Text();
+        this.enableText = new Text();
         this.enableToggle = new Toggle();
         enableToggle.registerEvent(ToggleUpdateEvent.class, event -> {
-            boolean enabled = enableToggle.getBooleanStatus();
-            enableText.setValue(enabled ? "Включено" : "Выключено");
-            if (!updatingGrowerEnabled) {
-                sendUpdateAutoGrower(
-                        Collections.emptyList(),
-                        Collections.emptyList(),
-                        enabled
-                );
+            if (!openModalIfNotAvailable()) {
+                enableToggle.setStatusInstant(!enableToggle.isActive(), false);
+                return;
             }
+            updateEnableText();
+            sendUpdateAutoGrower(
+                    Collections.emptyList(),
+                    Collections.emptyList(),
+                    enabled
+            );
         });
 
         HorizontalLayout toggleLayout = new HorizontalLayout()
@@ -233,18 +241,22 @@ public class AutoGrowerMenu extends AbstractMenu {
 
         Button fillEggButton = new Button("Заполнить яйцами");
         fillEggButton.registerEvent(ButtonLeftActionEvent.class, event -> {
-            MessageService.get().sendJson(
-                    AlienChannel.FILL_AUTO_GROWER_EGGS,
-                    new AutoGrowerFillEggsPayload(worldId)
-            );
+            if (openModalIfNotAvailable()) {
+                MessageService.get().sendJson(
+                        AlienChannel.FILL_AUTO_GROWER_EGGS,
+                        new AutoGrowerFillEggsPayload(worldId)
+                );
+            }
         });
         Button claimAllButton = new Button("Забрать готовых")
                 .setButtonColor(ButtonColor.GREEN);
         claimAllButton.registerEvent(ButtonLeftActionEvent.class, event -> {
-            MessageService.get().sendJson(
-                    AlienChannel.CLAIM_ALL_GROWER_ALIENS,
-                    new AutoGrowerClaimAllPayload(worldId)
-            );
+            if (openModalIfNotAvailable()) {
+                MessageService.get().sendJson(
+                        AlienChannel.CLAIM_ALL_GROWER_ALIENS,
+                        new AutoGrowerClaimAllPayload(worldId)
+                );
+            }
         });
 
         HorizontalLayout buttonLayout = new HorizontalLayout()
@@ -266,6 +278,15 @@ public class AutoGrowerMenu extends AbstractMenu {
                 .setSpacing(8);
         configureScroll(OpenAutoGrowerMenuPayload.PLAYER_EGGS_CATEGORY, inventoryScroll);
         return block(inventoryScroll.getSizeX(), "Инвентарь", inventoryScroll);
+    }
+
+    private boolean openModalIfNotAvailable() {
+        if (available) return true;
+
+        donateModal.load("auto-grower");
+        donateModal.setOnSuccessPurchase(() -> available = true);
+        donateModal.open();
+        return false;
     }
 
     private void load(String category, int offset) {
@@ -422,9 +443,8 @@ public class AutoGrowerMenu extends AbstractMenu {
     }
 
     public void setGrowerEnabled(boolean growerEnabled) {
-        updatingGrowerEnabled = true;
-        enableToggle.setStatusInstant(growerEnabled);
-        updatingGrowerEnabled = false;
+        enableToggle.setStatusInstant(growerEnabled, false);
+        updateEnableText();
     }
 
     public void updateStatics(int incubatorSlots,
@@ -436,6 +456,8 @@ public class AutoGrowerMenu extends AbstractMenu {
     }
 
     private void addInputEgg(HasRarityElement element) {
+        if (!openModalIfNotAvailable()) return;
+
         int inputEggs = getTotalItemCount(OpenAutoGrowerMenuPayload.INPUT_EGGS_CATEGORY);
         if (inputEggs >= maximumInputEggs) {
             raiseError(String.format("Максимум яиц (%s) уже находится в авто-выращивателе", maximumInputEggs));
@@ -460,6 +482,8 @@ public class AutoGrowerMenu extends AbstractMenu {
     }
 
     private void removeInputEgg(HasRarityElement element) {
+        if (!openModalIfNotAvailable()) return;
+
         totalCount.merge(OpenAutoGrowerMenuPayload.INPUT_EGGS_CATEGORY, -1, Integer::sum);
         totalCount.merge(OpenAutoGrowerMenuPayload.PLAYER_EGGS_CATEGORY, 1, Integer::sum);
 
