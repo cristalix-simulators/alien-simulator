@@ -2,6 +2,7 @@ package dev.matswuuu.simulator.alien.incubator.autogrower;
 
 import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.simulator.alien.alien.Alien;
+import dev.matswuuu.simulator.alien.alien.AlienService;
 import dev.matswuuu.simulator.alien.egg.AlienEgg;
 import dev.matswuuu.simulator.alien.incubator.IncubatorService;
 import dev.matswuuu.simulator.alien.incubator.IncubatorSlot;
@@ -22,15 +23,18 @@ public class AutoGrowerService {
     private final SimulatorWorldService worldService;
     private final GameObjectService gameObjectService;
     private final IncubatorService incubatorService;
+    private final AlienService alienService;
     private final ConfigSupplier<AutoGrowerConfig> autoGrowerConfig;
 
     public AutoGrowerService(SimulatorWorldService worldService,
                              GameObjectService gameObjectService,
                              IncubatorService incubatorService,
+                             AlienService alienService,
                              ConfigSupplier<AutoGrowerConfig> autoGrowerConfig) {
         this.worldService = worldService;
         this.gameObjectService = gameObjectService;
         this.incubatorService = incubatorService;
+        this.alienService = alienService;
         this.autoGrowerConfig = autoGrowerConfig;
     }
 
@@ -90,6 +94,33 @@ public class AutoGrowerService {
                 incubatorService.initializeSlots(simulatorPlayer, Set.of(incubatorSlot));
             }
         }
+
+        if (isAutoMergeAvailable(simulatorPlayer) && autoGrower.isAutoMerge()) {
+            mergeOutputAliens(autoGrower);
+        }
+    }
+
+    private void mergeOutputAliens(AutoGrower autoGrower) {
+        List<Alien> outputAliens = autoGrower.getOutputAliens();
+        boolean merged;
+        do {
+            merged = false;
+            for (int i = 0; i < outputAliens.size(); i++) {
+                Alien first = outputAliens.get(i);
+                for (int j = i + 1; j < outputAliens.size(); j++) {
+                    Alien second = outputAliens.get(j);
+                    Alien mergedAlien = alienService.mergeAliens(first, second);
+                    if (mergedAlien == null) continue;
+
+                    outputAliens.remove(j);
+                    outputAliens.remove(i);
+                    outputAliens.add(mergedAlien);
+                    merged = true;
+                    break;
+                }
+                if (merged) break;
+            }
+        } while (merged);
     }
 
     public void initializeAutoGrowers(AlienSimulatorPlayer simulatorPlayer) {
@@ -106,10 +137,18 @@ public class AutoGrowerService {
         return simulatorPlayer.getPurchasedDonate().containsKey(AutoGrower.DONATE_ID);
     }
 
+    public boolean isAutoMergeAvailable(AlienSimulatorPlayer simulatorPlayer) {
+        return simulatorPlayer.getPurchasedDonate().containsKey(AutoMergeDonateProcessor.DONATE_ID);
+    }
+
     public void enableAutoGrower(AlienSimulatorPlayer simulatorPlayer,
                                  AutoGrower autoGrower,
                                  boolean enabled) {
         autoGrower.setEnabled(enabled);
+    }
+
+    public void enableAutoMerge(AutoGrower autoGrower, boolean enabled) {
+        autoGrower.setAutoMerge(enabled);
     }
 
 }

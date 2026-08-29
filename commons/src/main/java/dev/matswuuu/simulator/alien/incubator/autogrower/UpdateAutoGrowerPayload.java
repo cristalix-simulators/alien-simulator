@@ -17,6 +17,7 @@ public class UpdateAutoGrowerPayload {
     private List<UUID> addInputsEggs = Collections.emptyList();
     private List<UUID> removeInputEggs = Collections.emptyList();
     private boolean enabled;
+    private boolean autoMerge;
     private int incubatorSlots;
     private int growingEggs;
     private int aliensDone;
@@ -24,20 +25,24 @@ public class UpdateAutoGrowerPayload {
     public UpdateAutoGrowerPayload(String worldId,
                                    List<UUID> addInputsEggs,
                                    List<UUID> removeInputEggs,
-                                   boolean enabled) {
+                                   boolean enabled,
+                                   boolean autoMerge) {
         this.worldId = worldId;
         this.addInputsEggs = addInputsEggs;
         this.removeInputEggs = removeInputEggs;
         this.enabled = enabled;
+        this.autoMerge = autoMerge;
     }
 
     public UpdateAutoGrowerPayload(String worldId,
                                    boolean enabled,
+                                   boolean autoMerge,
                                    int incubatorSlots,
                                    int growingEggs,
                                    int aliensDone) {
         this.worldId = worldId;
         this.enabled = enabled;
+        this.autoMerge = autoMerge;
         this.incubatorSlots = incubatorSlots;
         this.growingEggs = growingEggs;
         this.aliensDone = aliensDone;

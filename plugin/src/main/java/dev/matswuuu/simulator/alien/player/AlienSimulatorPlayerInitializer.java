@@ -9,6 +9,7 @@ import dev.matswuuu.simulator.alien.mine.recycler.OreRecyclingService;
 import dev.matswuuu.simulator.event.EventService;
 import dev.matswuuu.simulator.game.GameObjectService;
 import dev.matswuuu.simulator.game.aura.AuraService;
+import dev.matswuuu.simulator.game.perk.PerkService;
 import dev.matswuuu.simulator.game.pet.PetService;
 import dev.matswuuu.simulator.game.resource.config.GameResourceConfig;
 import dev.matswuuu.simulator.player.SimulatorPlayerInitializer;
@@ -36,6 +37,7 @@ public class AlienSimulatorPlayerInitializer extends SimulatorPlayerInitializer<
                                            GameObjectService gameObjectService,
                                            AuraService auraService,
                                            PetService petService,
+                                           PerkService perkService,
                                            EventService eventService,
                                            PlayerSettingsService settingsService,
                                            VisualObjectService visualObjectService,
@@ -54,6 +56,7 @@ public class AlienSimulatorPlayerInitializer extends SimulatorPlayerInitializer<
                 gameObjectService,
                 auraService,
                 petService,
+                perkService,
                 eventService,
                 settingsService,
                 visualObjectService,

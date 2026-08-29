@@ -16,6 +16,7 @@ public class AutoGrower {
     private List<Alien> outputAliens = new ArrayList<>();
     private Map<Integer, UUID> usedSlots = new HashMap<>();
     private boolean enabled = true;
+    private boolean autoMerge = false;
 
     public AutoGrower(String worldId) {
         this.worldId = worldId;

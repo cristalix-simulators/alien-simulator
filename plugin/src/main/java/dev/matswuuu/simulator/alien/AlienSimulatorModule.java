@@ -6,6 +6,7 @@ import dev.matswuuu.simulator.alien.alien.AlienEvolutionFactory;
 import dev.matswuuu.simulator.alien.alien.AlienFactory;
 import dev.matswuuu.simulator.alien.alien.AlienService;
 import dev.matswuuu.simulator.alien.alien.OfflineIncomeDonateProcessor;
+import dev.matswuuu.simulator.alien.alien.listener.AlienMergeZoneIntersectionListener;
 import dev.matswuuu.simulator.alien.alien.listener.DeleteItemsUpdatePayloadAlienListener;
 import dev.matswuuu.simulator.alien.alien.listener.PlayerTycoonPlateCollisionSellEventListener;
 import dev.matswuuu.simulator.alien.alien.listener.RequestLoadItemsAlienPayloadListener;
@@ -23,6 +24,7 @@ import dev.matswuuu.simulator.alien.glossary.command.OpenGlossaryMenuCommand;
 import dev.matswuuu.simulator.alien.glossary.listener.PlayerFlexibleNpcInteractGlossaryEventListener;
 import dev.matswuuu.simulator.alien.incubator.IncubatorService;
 import dev.matswuuu.simulator.alien.incubator.IncubatorSlotMenu;
+import dev.matswuuu.simulator.alien.incubator.autogrower.AutoMergeDonateProcessor;
 import dev.matswuuu.simulator.alien.incubator.autogrower.AutoGrowerDonateProcessor;
 import dev.matswuuu.simulator.alien.incubator.autogrower.AutoGrowerMenu;
 import dev.matswuuu.simulator.alien.incubator.autogrower.AutoGrowerService;
@@ -114,6 +116,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
                 gameObjectService,
                 auraService,
                 petService,
+                perkService,
                 eventService,
                 settingsService,
                 visualObjectService,
@@ -169,11 +172,12 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
                 worldService,
                 gameObjectService,
                 (AlienSimulatorPlayerService) playerService,
+                alienService,
                 configModule.getIncubatorConfig()
         );
         this.eggHatchingService = new EggHatchingService(gameObjectService, worldService, incubatorService);
         Bukkit.getScheduler().runTaskTimer(plugin, eggHatchingService::hatch, 0, 20);
-        this.autoGrowerService = new AutoGrowerService(worldService, gameObjectService, incubatorService, configModule.getAutoGrowerConfig());
+        this.autoGrowerService = new AutoGrowerService(worldService, gameObjectService, incubatorService, alienService, configModule.getAutoGrowerConfig());
         Bukkit.getScheduler().runTaskTimer(plugin, autoGrowerService::process, 0, 20 * 3);
 
         this.oreService = new OreService(worldService, (AlienSimulatorPlayerService) playerService, gameObjectService, configModule.getOreConfig());
@@ -201,7 +205,10 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         glossaryService.registerDetailsProvider(new LootBoxDetailsProvider(lootBoxService, worldService));
         this.glossaryMenu = new GlossaryMenu(gameObjectService, worldService, messageService, glossaryService);
 
+        zoneIntersectionService.addListener(new AlienMergeZoneIntersectionListener(hudService, worldService));
+
         donateService.registerProcessor(new AutoGrowerDonateProcessor());
+        donateService.registerProcessor(new AutoMergeDonateProcessor());
         donateService.registerProcessor(new OfflineIncomeDonateProcessor());
         donateService.registerProcessor(new DonatePickaxeDonateProcessor(gameObjectService, oreService));
         donateService.registerProcessor(new DonateUfoDonateProcessor(gameObjectService, ufoService));

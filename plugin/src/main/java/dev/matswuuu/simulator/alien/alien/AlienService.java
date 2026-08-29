@@ -13,6 +13,7 @@ import dev.matswuuu.simulator.stat.FlatStat;
 import dev.matswuuu.simulator.stat.PercentStat;
 import dev.matswuuu.simulator.stat.Stat;
 import dev.matswuuu.simulator.util.TimeUtils;
+import dev.matswuuu.simulator.world.zone.ZoneIntersectionService;
 import lombok.extern.slf4j.Slf4j;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -122,8 +123,8 @@ public class AlienService {
         value.set(BigNumber.ZERO);
     }
 
-    public void mergeAliens(Alien first, Alien second) {
-        if (!first.canMerge(second)) return;
+    public Alien mergeAliens(Alien first, Alien second) {
+        if (!canMerge(first, second)) return null;
 
         AlienConfig config = alienConfig.get();
         double evolutionPercent = 1 + config.getEvolutionTierUpgradeStatPercent();
@@ -141,17 +142,7 @@ public class AlienService {
                 .collect(Collectors.toMap(
                         Stat::getName,
                         Function.identity(),
-                        BinaryOperator.maxBy(
-                                Comparator.comparingDouble(stat -> {
-                                    if (stat instanceof FlatStat flatStat) {
-                                        return flatStat.getValue();
-                                    } else if (stat instanceof PercentStat percentStat) {
-                                        return percentStat.getValue();
-                                    }
-
-                                    throw new IllegalStateException();
-                                })
-                        )
+                        BinaryOperator.maxBy(Comparator.comparingDouble(Stat::getValue))
                 ))
                 .values()
         );
@@ -174,6 +165,12 @@ public class AlienService {
                 ))
                 .values());
         newAlien.setEvolutions(evolutions);
+        return newAlien;
+    }
+
+    public boolean canMerge(Alien first, Alien second) {
+        if (!first.canMerge(second)) return false;
+        return first.getTier() + 1 <= alienConfig.get().getMaxTier();
     }
 
 }

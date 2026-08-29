@@ -24,16 +24,18 @@ public class OpenAutoGrowerMenuPayload {
 
     private boolean enabled;
     private boolean available;
+    private boolean autoMergeAvailable;
     private int growingEggs;
 
     private Map<String, Integer> offset;
     private Map<String, Integer> totalCount;
     private Map<String, List<? extends GameObject>> items;
 
-    public OpenAutoGrowerMenuPayload(String worldId, int maximumInputEggs, boolean available) {
+    public OpenAutoGrowerMenuPayload(String worldId, int maximumInputEggs, boolean available, boolean autoMergeAvailable) {
         this.worldId = worldId;
         this.maximumInputEggs = maximumInputEggs;
         this.available = available;
+        this.autoMergeAvailable = autoMergeAvailable;
     }
 
     public OpenAutoGrowerMenuPayload(String worldId, String category, int offset) {

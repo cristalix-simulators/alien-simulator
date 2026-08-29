@@ -50,8 +50,9 @@ public class AutoGrowerMenu {
                 .orElseThrow(() -> new IllegalStateException("No auto grower found for %s".formatted(worldId)));
 
         boolean available = autoGrowerService.isAutoGrowerAvailable(simulatorPlayer);
+        boolean autoMergeAvailable = autoGrowerService.isAutoMergeAvailable(simulatorPlayer);
         int maximumInputEggs = autoGrowerService.getInputEggsLimit();
-        OpenAutoGrowerMenuPayload payload = new OpenAutoGrowerMenuPayload(worldId, maximumInputEggs, available);
+        OpenAutoGrowerMenuPayload payload = new OpenAutoGrowerMenuPayload(worldId, maximumInputEggs, available, autoMergeAvailable);
         messageService.send(simulatorPlayer.getPlayer(), AlienChannel.OPEN_AUTO_GROWER_MENU, payload);
 
         if (available) {
@@ -101,6 +102,7 @@ public class AutoGrowerMenu {
     private void updateAutoGrower(AlienSimulatorPlayer simulatorPlayer, AutoGrower autoGrower) {
         String worldId = autoGrower.getWorldId();
         boolean enabled = autoGrower.isEnabled();
+        boolean autoMerge = autoGrower.isAutoMerge();
         int incubatorSlots = simulatorPlayer.getIncubatorSlots(worldId).size();
         int growingEggs = autoGrower.getUsedSlots().size();
         int aliensDone = autoGrower.getOutputAliens().size();
@@ -108,6 +110,7 @@ public class AutoGrowerMenu {
         UpdateAutoGrowerPayload response = new UpdateAutoGrowerPayload(
                 worldId,
                 enabled,
+                autoMerge,
                 incubatorSlots,
                 growingEggs,
                 aliensDone
@@ -158,6 +161,7 @@ public class AutoGrowerMenu {
 
         SimulatorPlayerInventory inventory = simulatorPlayer.getInventory();
         autoGrowerService.enableAutoGrower(simulatorPlayer, autoGrower, payload.isEnabled());
+        autoGrowerService.enableAutoMerge(autoGrower, payload.isAutoMerge());
 
         List<UUID> addInputEggs = payload.getAddInputsEggs() == null
                 ? Collections.emptyList() : payload.getAddInputsEggs();

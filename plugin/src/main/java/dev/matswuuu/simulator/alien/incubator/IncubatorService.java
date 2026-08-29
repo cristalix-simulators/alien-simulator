@@ -4,6 +4,7 @@ import com.google.common.collect.HashBasedTable;
 import com.google.common.collect.Table;
 import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.simulator.alien.alien.Alien;
+import dev.matswuuu.simulator.alien.alien.AlienService;
 import dev.matswuuu.simulator.alien.egg.AlienEgg;
 import dev.matswuuu.simulator.alien.incubator.config.IncubatorConfig;
 import dev.matswuuu.simulator.alien.incubator.config.IncubatorSlotDefinition;
@@ -31,17 +32,20 @@ public class IncubatorService {
     private final SimulatorWorldService worldService;
     private final GameObjectService gameObjectService;
     private final AlienSimulatorPlayerService playerService;
+    private final AlienService alienService;
     private final ConfigSupplier<IncubatorConfig> incubatorConfig;
 
     public IncubatorService(VisualObjectService visualObjectService,
                             SimulatorWorldService worldService,
                             GameObjectService gameObjectService,
                             AlienSimulatorPlayerService playerService,
+                            AlienService alienService,
                             ConfigSupplier<IncubatorConfig> incubatorSlotConfig) {
         this.visualObjectService = visualObjectService;
         this.worldService = worldService;
         this.gameObjectService = gameObjectService;
         this.playerService = playerService;
+        this.alienService = alienService;
         this.incubatorConfig = incubatorSlotConfig;
         init(incubatorSlotConfig.get());
     }
@@ -262,6 +266,40 @@ public class IncubatorService {
         log.info("Moved hatched alien to factory slot. playerId={}, incubatorSlot={}, factorySlot={}, alienId={}",
                 simulatorPlayer.getId(), incubatorSlot.getSlotId(), factorySlot.getSlotId(), alien.getId());
         return true;
+    }
+
+    public void mergeFactoryAliens(AlienSimulatorPlayer simulatorPlayer, String worldId) {
+        List<FactorySlot> factorySlots = simulatorPlayer.getFactorySlots(worldId).stream()
+                .sorted(Comparator.comparingInt(Slot::getIndex))
+                .toList();
+
+        boolean merged;
+        do {
+            merged = false;
+            for (int i = 0; i < factorySlots.size(); i++) {
+                Alien first = factorySlots.get(i).getAlien();
+                if (first == null) continue;
+
+                for (int j = i + 1; j < factorySlots.size(); j++) {
+                    Alien second = factorySlots.get(j).getAlien();
+                    if (second == null) continue;
+
+                    Alien mergedAlien = alienService.mergeAliens(first, second);
+                    if (mergedAlien == null) continue;
+
+                    FactorySlot target = factorySlots.get(i);
+                    FactorySlot consumed = factorySlots.get(j);
+                    consumed.setAlien(null);
+                    target.setAlien(mergedAlien);
+                    initializeFactorySlots(simulatorPlayer, Set.of(target, consumed));
+                    log.info("Auto-merged factory aliens. playerId={}, factorySlot={}, alienId={}",
+                            simulatorPlayer.getId(), target.getSlotId(), mergedAlien.getId());
+                    merged = true;
+                    break;
+                }
+                if (merged) break;
+            }
+        } while (merged);
     }
 
     public void removeOccupant(AlienSimulatorPlayer simulatorPlayer,

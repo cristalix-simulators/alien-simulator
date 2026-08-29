@@ -67,7 +67,7 @@ public class IncubatorAlienInfoMenu extends AbstractMenu {
         V3 buttonSize = new V3(x, 38);
 
         ConfirmationElement removeElement = new ConfirmationElement()
-                .setMessage("§cВы уверены, что хотите забрать инопланетянина?");
+                .setMessage("§cВы уверены, что хотите забрать пришельца?");
         removeElement.registerEvent(ConfirmEvent.class, event -> {
             MessageService.get().sendJson(AlienChannel.REMOVE_SLOT_OCCUPANT, new RemoveSlotOccupantPayload(slotId));
             close();

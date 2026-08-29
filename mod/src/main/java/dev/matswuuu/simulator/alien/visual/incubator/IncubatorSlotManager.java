@@ -98,6 +98,7 @@ public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, In
                     String worldId = payload.getWorldId();
                     int maximumInputEggs = payload.getMaximumInputEggs();
                     autoGrowerMenu.setAvailable(payload.isAvailable());
+                    autoGrowerMenu.setAutoMergeAvailable(payload.isAutoMergeAvailable());
                     autoGrowerMenu.setWorldId(worldId);
                     autoGrowerMenu.setMaximumInputEggs(maximumInputEggs);
                     autoGrowerMenu.open();
@@ -111,6 +112,7 @@ public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, In
                     }
 
                     autoGrowerMenu.setGrowerEnabled(payload.isEnabled());
+                    autoGrowerMenu.setAutoMerge(payload.isAutoMerge());
                     autoGrowerMenu.updateStatics(payload.getIncubatorSlots(), payload.getGrowingEggs(), payload.getAliensDone());
                     autoGrowerMenu.reset();
                     autoGrowerMenu.manualLoadingAll();

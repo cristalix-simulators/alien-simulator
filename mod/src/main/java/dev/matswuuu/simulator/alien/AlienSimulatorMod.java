@@ -49,7 +49,6 @@ public class AlienSimulatorMod extends SimulatorMod {
         IncubatorSlotManager incubatorSlotManager = registerBean(new IncubatorSlotManager());
         OreRecyclerBarManager oreRecyclerBarManager = registerBean(new OreRecyclerBarManager());
 
-        GameObject.REGISTRY.registerSubtype(GameResource.TYPE, GameResource.class);
         GameObject.REGISTRY.registerSubtype(Aura.TYPE, Aura.class);
         GameObject.REGISTRY.registerSubtype(Pet.TYPE, Pet.class);
         GameObject.REGISTRY.registerSubtype(AlienEgg.TYPE, AlienEgg.class);

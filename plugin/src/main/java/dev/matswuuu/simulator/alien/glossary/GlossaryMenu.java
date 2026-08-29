@@ -31,7 +31,7 @@ public class GlossaryMenu {
         Map<String, String> categories = new LinkedHashMap<>();
         categories.put(PET_CATEGORY, "Питомцы");
         categories.put(AURA_CATEGORY, "Ауры");
-        categories.put(ALIEN_CATEGORY, "Инопланетяне");
+        categories.put(ALIEN_CATEGORY, "Пришельцы");
         return categories;
     }
 

@@ -57,11 +57,13 @@ public class AutoGrowerMenu extends AbstractMenu {
     private final Text incubatorSlotsText;
     private final Text growingEggsText;
     private final Text aliensText;
-    private Text enableText;
     private Toggle enableToggle;
+    private Toggle autoMergeToggle;
 
     @Setter
     private boolean available;
+    @Setter
+    private boolean autoMergeAvailable;
     @Setter
     @Getter
     private String worldId;
@@ -119,7 +121,7 @@ public class AutoGrowerMenu extends AbstractMenu {
                 .addChild(slotStatistics, eggStatistics, alienStatistics);
 
         CarvedRectangle infoCarved = infoCarved()
-                .setSize(new V3(layout.getSizeX(), 14 + 38 + 14));
+                .setSize(new V3(layout.getSizeX(), 14 + 38 + 10 + 38 + 14));
 
         TutorialHintElement statisticsHint = new TutorialHintElement(statisticsBlock)
                 .setText("%color%Здесь показано сколько яиц загружено, сколько из них растёт и сколько пришельцев готово")
@@ -212,32 +214,48 @@ public class AutoGrowerMenu extends AbstractMenu {
         return block(alienScroll.getSizeX(), "Пришельцы", alienScroll);
     }
 
-    private void updateEnableText() {
-        boolean enabled = enableToggle.getBooleanStatus();
-        enableText.setValue(enabled ? "Включено" : "Выключено");
-    }
-
     private CarvedRectangle infoCarved() {
-        this.enableText = new Text();
+        Text enableText = new Text("Авто-выращивание");
         this.enableToggle = new Toggle();
         enableToggle.registerEvent(ToggleUpdateEvent.class, event -> {
             if (!openModalIfNotAvailable()) {
                 enableToggle.setStatusInstant(!enableToggle.isActive(), false);
                 return;
             }
-            updateEnableText();
             sendUpdateAutoGrower(
                     Collections.emptyList(),
                     Collections.emptyList(),
-                    enabled
+                    enableToggle.getBooleanStatus(),
+                    autoMergeToggle.getBooleanStatus()
             );
         });
+        HorizontalLayout enableLayout = new HorizontalLayout()
+                .setSpacing(10)
+                .addChild(enableText, enableToggle);
 
-        HorizontalLayout toggleLayout = new HorizontalLayout()
-                .setSpacing(8)
+        Text autoMergeText = new Text("Авто-скрещивание");
+        this.autoMergeToggle = new Toggle();
+        autoMergeToggle.registerEvent(ToggleUpdateEvent.class, event -> {
+            if (!openAutoMergeModalIfNotAvailable()) {
+                autoMergeToggle.setStatusInstant(!autoMergeToggle.isActive(), false);
+                return;
+            }
+            sendUpdateAutoGrower(
+                    Collections.emptyList(),
+                    Collections.emptyList(),
+                    enableToggle.getBooleanStatus(),
+                    autoMergeToggle.getBooleanStatus()
+            );
+        });
+        HorizontalLayout mergeLayout = new HorizontalLayout()
+                .setSpacing(10)
+                .addChild(autoMergeText, autoMergeToggle);
+
+        VerticalLayout toggleLayout = new VerticalLayout()
+                .setSpacing(14)
                 .setPos(new V3(14, 0))
                 .setOriginAndAlign(Relative.LEFT)
-                .addChild(enableText, enableToggle);
+                .addChild(enableLayout, mergeLayout);
 
         Button fillEggButton = new Button("Заполнить яйцами");
         fillEggButton.registerEvent(ButtonLeftActionEvent.class, event -> {
@@ -259,7 +277,7 @@ public class AutoGrowerMenu extends AbstractMenu {
             }
         });
 
-        HorizontalLayout buttonLayout = new HorizontalLayout()
+        VerticalLayout buttonLayout = new VerticalLayout()
                 .setSpacing(10)
                 .setPos(new V3(-14, 0))
                 .setOriginAndAlign(Relative.RIGHT)
@@ -285,6 +303,15 @@ public class AutoGrowerMenu extends AbstractMenu {
 
         donateModal.load("auto-grower");
         donateModal.setOnSuccessPurchase(() -> available = true);
+        donateModal.open();
+        return false;
+    }
+
+    private boolean openAutoMergeModalIfNotAvailable() {
+        if (autoMergeAvailable) return true;
+
+        donateModal.load("auto-merge");
+        donateModal.setOnSuccessPurchase(() -> autoMergeAvailable = true);
         donateModal.open();
         return false;
     }
@@ -444,7 +471,10 @@ public class AutoGrowerMenu extends AbstractMenu {
 
     public void setGrowerEnabled(boolean growerEnabled) {
         enableToggle.setStatusInstant(growerEnabled, false);
-        updateEnableText();
+    }
+
+    public void setAutoMerge(boolean autoMerge) {
+        autoMergeToggle.setStatusInstant(autoMerge, false);
     }
 
     public void updateStatics(int incubatorSlots,
@@ -477,7 +507,8 @@ public class AutoGrowerMenu extends AbstractMenu {
         sendUpdateAutoGrower(
                 Collections.singletonList(((AlienEgg) item).getId()),
                 Collections.emptyList(),
-                enableToggle.getBooleanStatus()
+                enableToggle.getBooleanStatus(),
+                autoMergeToggle.getBooleanStatus()
         );
     }
 
@@ -497,18 +528,20 @@ public class AutoGrowerMenu extends AbstractMenu {
         sendUpdateAutoGrower(
                 Collections.emptyList(),
                 Collections.singletonList(((AlienEgg) item).getId()),
-                enableToggle.getBooleanStatus()
+                enableToggle.getBooleanStatus(),
+                autoMergeToggle.getBooleanStatus()
         );
     }
 
-    private void sendUpdateAutoGrower(List<UUID> addInputEggs, List<UUID> removeInputEggs, boolean enabled) {
+    private void sendUpdateAutoGrower(List<UUID> addInputEggs, List<UUID> removeInputEggs, boolean enabled, boolean autoMerge) {
         MessageService.get().sendJson(
                 AlienChannel.UPDATE_AUTO_GROWER,
                 new UpdateAutoGrowerPayload(
                         worldId,
                         addInputEggs,
                         removeInputEggs,
-                        enabled
+                        enabled,
+                        autoMerge
                 )
         );
     }

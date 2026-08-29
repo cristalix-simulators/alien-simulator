@@ -23,6 +23,7 @@ public class AutoGrowerDocument {
     private List<AlienDocument> outputAliens = new ArrayList<>();
     private Map<Integer, UUID> usedSlots = new HashMap<>();
     private boolean enabled = true;
+    private boolean autoMerge = false;
 
     public static AutoGrowerDocument from(AutoGrower autoGrower) {
         AutoGrowerDocument document = new AutoGrowerDocument();
@@ -35,6 +36,7 @@ public class AutoGrowerDocument {
                 .toList());
         document.setUsedSlots(new HashMap<>(autoGrower.getUsedSlots()));
         document.setEnabled(autoGrower.isEnabled());
+        document.setAutoMerge(autoGrower.isAutoMerge());
         return document;
     }
 
@@ -48,6 +50,7 @@ public class AutoGrowerDocument {
                 .collect(Collectors.toList()));
         autoGrower.setUsedSlots(new HashMap<>(document.getUsedSlots()));
         autoGrower.setEnabled(document.isEnabled());
+        autoGrower.setAutoMerge(document.isAutoMerge());
         return autoGrower;
     }
 
