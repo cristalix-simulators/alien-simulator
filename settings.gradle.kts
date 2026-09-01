@@ -1,4 +1,8 @@
 pluginManagement {
+    plugins {
+        id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
+    }
+
     fun getValue(key: String): String {
         return providers.gradleProperty(key)
             .map { it.split(",") }.get()
