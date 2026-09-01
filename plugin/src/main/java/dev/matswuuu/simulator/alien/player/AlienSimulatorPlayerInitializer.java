@@ -6,6 +6,7 @@ import dev.matswuuu.simulator.alien.incubator.IncubatorService;
 import dev.matswuuu.simulator.alien.incubator.autogrower.AutoGrowerService;
 import dev.matswuuu.simulator.alien.mine.OreService;
 import dev.matswuuu.simulator.alien.mine.recycler.OreRecyclingService;
+import dev.matswuuu.simulator.alien.mine.ufo.UfoService;
 import dev.matswuuu.simulator.event.EventService;
 import dev.matswuuu.simulator.game.GameObjectService;
 import dev.matswuuu.simulator.game.aura.AuraService;
@@ -29,6 +30,7 @@ public class AlienSimulatorPlayerInitializer extends SimulatorPlayerInitializer<
     private final OreService oreService;
     private final OreRecyclingService oreRecyclingService;
     private final AlienService alienService;
+    private final UfoService ufoService;
 
     public AlienSimulatorPlayerInitializer(SimulatorWorldService worldService,
                                            SimulatorPlayerService<?> playerService,
@@ -46,7 +48,8 @@ public class AlienSimulatorPlayerInitializer extends SimulatorPlayerInitializer<
                                            AutoGrowerService autoGrowerService,
                                            OreService oreService,
                                            OreRecyclingService oreRecyclingService,
-                                           AlienService alienService) {
+                                           AlienService alienService,
+                                           UfoService ufoService) {
         super(
                 BIND_CATEGORY,
                 worldService,
@@ -67,6 +70,7 @@ public class AlienSimulatorPlayerInitializer extends SimulatorPlayerInitializer<
         this.oreService = oreService;
         this.oreRecyclingService = oreRecyclingService;
         this.alienService = alienService;
+        this.ufoService = ufoService;
     }
 
     @Override
@@ -97,11 +101,21 @@ public class AlienSimulatorPlayerInitializer extends SimulatorPlayerInitializer<
         }
         incubatorService.initializeSlots(simulatorPlayer, simulatorPlayer.getIncubatorSlots().values());
         incubatorService.initializeFactorySlots(simulatorPlayer, simulatorPlayer.getFactorySlots().values());
+
+        if (ufoService.isInMiningWorld(simulatorPlayer)) {
+            ufoService.spawnUfo(simulatorPlayer);
+        }
     }
 
     @Override
     public void initializeMods(AlienSimulatorPlayer simulatorPlayer) {
         super.initializeMods(simulatorPlayer);
+    }
+
+    @Override
+    public void destroy(AlienSimulatorPlayer simulatorPlayer) {
+        super.destroy(simulatorPlayer);
+        ufoService.despawnUfo(simulatorPlayer);
     }
 
 }

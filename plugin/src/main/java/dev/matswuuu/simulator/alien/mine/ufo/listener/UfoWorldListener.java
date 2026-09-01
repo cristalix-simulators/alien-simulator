@@ -19,22 +19,6 @@ public class UfoWorldListener implements Listener {
     }
 
     @EventHandler
-    public void onPlayerJoin(PlayerJoinEvent event) {
-        Player player = event.getPlayer();
-        AlienSimulatorPlayer simulatorPlayer = player.getBungeePlayer();
-        if (ufoService.isInMiningWorld(simulatorPlayer)) {
-            ufoService.spawnUfo(simulatorPlayer);
-        }
-    }
-
-    @EventHandler
-    public void onPlayerQuit(PlayerQuitEvent event) {
-        Player player = event.getPlayer();
-        AlienSimulatorPlayer simulatorPlayer = player.getBungeePlayer();
-        ufoService.despawnUfo(simulatorPlayer);
-    }
-
-    @EventHandler
     public void onPlayerChangedWorld(PlayerChangedWorldEvent event) {
         Player player = event.getPlayer();
         AlienSimulatorPlayer simulatorPlayer = player.getBungeePlayer();

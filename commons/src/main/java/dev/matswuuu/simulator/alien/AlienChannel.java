@@ -23,6 +23,7 @@ public class AlienChannel {
     public final String INTERACT_INCUBATOR_SLOT = register("intr-inc-slot");
     public final String PLACE_SLOT_OCCUPANT = register("place-inc-occ");
     public final String REMOVE_SLOT_OCCUPANT = register("rem-inc-occ");
+    public final String MERGE_FACTORY_ALIENS = register("mrg-fac-aliens");
 
     public final String OPEN_AUTO_GROWER_MENU = register("o-auto-grow");
     public final String REQUEST_AUTO_GROWER_MENU = register("req-auto-grow");

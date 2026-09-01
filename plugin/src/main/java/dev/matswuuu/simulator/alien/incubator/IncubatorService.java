@@ -12,6 +12,9 @@ import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayerService;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.GameObjectService;
+import dev.matswuuu.simulator.notification.Notification;
+import dev.matswuuu.simulator.notification.NotificationService;
+import dev.matswuuu.simulator.util.NumberUtils;
 import dev.matswuuu.simulator.util.TableUtils;
 import dev.matswuuu.simulator.visual.VisualObjectService;
 import dev.matswuuu.simulator.world.SimulatorWorld;
@@ -204,6 +207,7 @@ public class IncubatorService {
         model.setSlotId(playerSlot.getSlotId());
         model.setOccupant(occupant);
         model.setFactorySlot(playerSlot instanceof FactorySlot);
+        model.setMaxTier(alienService.getMaxTier());
     }
 
     public void placeEgg(AlienSimulatorPlayer simulatorPlayer,
@@ -301,6 +305,33 @@ public class IncubatorService {
                 if (merged) break;
             }
         } while (merged);
+    }
+
+    public boolean mergeFactorySlots(AlienSimulatorPlayer simulatorPlayer,
+                                     FactorySlot target,
+                                     FactorySlot source) {
+        Alien first = target.getAlien();
+        Alien second = source.getAlien();
+        if (first == null || second == null || !alienService.canMerge(first, second)) {
+            return false;
+        }
+
+        source.setAlien(null);
+        target.setAlien(alienService.mergeAliens(first, second));
+        initializeFactorySlots(simulatorPlayer, Set.of(target, source));
+
+        Alien merged = target.getAlien();
+        Notification notification = new Notification()
+                .setMessage(
+                        "§aСкрещивание успешно! Вы получили пришельца §r«%s»§a (тир %s)§r"
+                                .formatted(merged.getDisplayName(), NumberUtils.toRoman(merged.getTier()))
+                )
+                .setStoreInHistory(true);
+        NotificationService.send(simulatorPlayer, notification);
+
+        log.info("Manually merged factory aliens. playerId={}, targetFactorySlot={}, sourceFactorySlot={}, alienId={}",
+                simulatorPlayer.getId(), target.getSlotId(), source.getSlotId(), merged.getId());
+        return true;
     }
 
     public void removeOccupant(AlienSimulatorPlayer simulatorPlayer,

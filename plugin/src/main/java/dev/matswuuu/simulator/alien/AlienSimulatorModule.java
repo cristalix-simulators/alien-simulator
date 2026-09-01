@@ -29,6 +29,7 @@ import dev.matswuuu.simulator.alien.incubator.autogrower.AutoGrowerDonateProcess
 import dev.matswuuu.simulator.alien.incubator.autogrower.AutoGrowerMenu;
 import dev.matswuuu.simulator.alien.incubator.autogrower.AutoGrowerService;
 import dev.matswuuu.simulator.alien.incubator.listener.InteractIncubatorSlotPayloadListener;
+import dev.matswuuu.simulator.alien.incubator.listener.MergeFactoryAliensPayloadListener;
 import dev.matswuuu.simulator.alien.incubator.listener.PlaceSlotOccupantPayloadListener;
 import dev.matswuuu.simulator.alien.incubator.listener.RemoveSlotOccupantPayloadListener;
 import dev.matswuuu.simulator.alien.incubator.listener.RequestIncubatorSlotItemsMenuPayloadListener;
@@ -56,6 +57,7 @@ import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayerFactory;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayerInitializer;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayerService;
 import dev.matswuuu.simulator.alien.player.JetpackDonateProcessor;
+import dev.matswuuu.simulator.alien.rebirth.AlienRebornHandler;
 import dev.matswuuu.simulator.alien.shop.ShopMenu;
 import dev.matswuuu.simulator.alien.shop.ShopService;
 import dev.matswuuu.simulator.alien.shop.handler.EggShopHandler;
@@ -125,7 +127,8 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
                 autoGrowerService,
                 oreService,
                 oreRecyclingService,
-                alienService
+                alienService,
+                ufoService
         );
     }
 
@@ -206,6 +209,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         this.glossaryMenu = new GlossaryMenu(gameObjectService, worldService, messageService, glossaryService);
 
         zoneIntersectionService.addListener(new AlienMergeZoneIntersectionListener(hudService, worldService));
+        rebirthService.setRebornHandler(new AlienRebornHandler());
 
         donateService.registerProcessor(new AutoGrowerDonateProcessor());
         donateService.registerProcessor(new AutoMergeDonateProcessor());
@@ -247,6 +251,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         messageService.registerListener(new RequestIncubatorSlotItemsMenuPayloadListener(messageService));
         messageService.registerListener(new PlaceSlotOccupantPayloadListener(incubatorService));
         messageService.registerListener(new RemoveSlotOccupantPayloadListener(incubatorService));
+        messageService.registerListener(new MergeFactoryAliensPayloadListener(incubatorService));
     }
 
     @Override

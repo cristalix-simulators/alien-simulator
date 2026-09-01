@@ -70,13 +70,15 @@ public class ShopProductElement extends Button {
                 .setSizeX(2);
 
         Text nameText = new Text(gameObject.getDisplayName())
-                .setScale(1.24)
+                .setScale(1.16)
                 .setFont(Font.MINECRAFT_FIVE);
         Text descriptionText = new Text(gameObject.getDescription())
+                .setLineHeight(18)
+                .setClientAutoSkip(200)
                 .setColor(MinecraftColor.MINECRAFT_7);
         this.textLayout = new VerticalLayout()
                 .setSpacing(8)
-                .setPos(new V3(10, 14))
+                .setPos(new V3(10, 10))
                 .addChild(nameText, descriptionText);
 
         this.priceLayout = new ResourceLayout();

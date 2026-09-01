@@ -40,7 +40,7 @@ public class AlienMergeZoneIntersectionListener extends ZoneIntersectionListener
 
     @Override
     public void onEnter(AlienSimulatorPlayer simulatorPlayer) {
-        hudService.setHudInfo(simulatorPlayer, null, "");
+        hudService.setHudInfo(simulatorPlayer, null, "§aНажмите §rЛКМ \uE3FE§a по пришельцу в слоте, чтобы объединить его с подходящим пришельцем");
     }
 
     @Override

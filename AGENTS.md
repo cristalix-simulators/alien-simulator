@@ -41,10 +41,16 @@ Key env variables: `REPO_USERNAME`, `REPO_PASSWORD` (private Maven repo at `repo
 ./gradlew uploadToDev              # SSH copy to remote dev server
 ./gradlew uploadToTest             # SSH copy to remote test server
 ./gradlew uploadToProd             # SSH copy to remote prod server
-./gradlew :plugin:dockerPush       # Docker build + push to GitLab registry
 ```
 
-Docker image tag: `registry.gitlab.com/cristalix/butowka/matswuuu/simulators/alien-simulator/game-server:latest`
+Docker images are built and pushed by GitLab CI/CD (`.gitlab-ci.yml`) on every push. Images land in the GitLab Container Registry:
+
+- `registry.gitlab.com/matswuuu_cristalix/simulators/alien-simulator/game-server:latest`
+- `registry.gitlab.com/matswuuu_cristalix/simulators/alien-simulator/event-server:latest`
+
+Required CI/CD variables: `REPO_USERNAME`, `REPO_PASSWORD` (private Maven repo at `repo.c7x.dev`).
+
+The Dockerfile (`docker/plugin/Dockerfile`) builds the plugin jar internally via a Gradle multi-stage build.
 
 Docker compose profiles use env vars `SERVER_PORT`, `REALM_TYPE`, `REALM_ID`, `CONFIG_GIT_URL`, `CONFIG_GIT_BRANCH`, etc.
 

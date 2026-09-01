@@ -31,6 +31,7 @@ public class AlienFactory implements GameObjectFactory<AlienDefinition, Alien> {
         alien.setName(definition.getName());
         alien.setStats(definition.getStats().random());
         alien.setEvolutions(new HashSet<>());
+        alien.setTier(1);
         normalize(definition, alien);
         return alien;
     }

@@ -173,4 +173,8 @@ public class AlienService {
         return first.getTier() + 1 <= alienConfig.get().getMaxTier();
     }
 
+    public int getMaxTier() {
+        return alienConfig.get().getMaxTier();
+    }
+
 }

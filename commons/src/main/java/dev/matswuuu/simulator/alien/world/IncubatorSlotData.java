@@ -21,6 +21,7 @@ public class IncubatorSlotData implements VisualObjectData {
 
     private GameObject occupant;
     private boolean factorySlot;
+    private int maxTier;
 
     @Override
     public UUID getId() {

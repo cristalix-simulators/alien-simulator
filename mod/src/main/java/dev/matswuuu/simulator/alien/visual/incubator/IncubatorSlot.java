@@ -1,14 +1,20 @@
 package dev.matswuuu.simulator.alien.visual.incubator;
 
+import dev.matswuuu.simulator.alien.alien.Alien;
 import dev.matswuuu.simulator.alien.egg.AlienEgg;
 import dev.matswuuu.simulator.alien.util.VisualUtils;
 import dev.matswuuu.simulator.alien.world.IncubatorSlotData;
 import dev.matswuuu.simulator.element.WorldCompoundDisplay;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.util.MessageUtils;
+import dev.matswuuu.simulator.util.NumberUtils;
 import dev.matswuuu.simulator.visual.VisualObject;
+import dev.xdark.clientapi.render.font.Font;
 import gg.cristalix.enginex.Enginex;
+import gg.cristalix.enginex.color.Color;
+import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.AbstractElement;
+import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.carved.ProgressBar;
 import gg.cristalix.enginex.element.model.type.WorldBedrockModel;
 import gg.cristalix.enginex.event.tick.PreTickEvent;
@@ -22,6 +28,7 @@ public class IncubatorSlot extends AbstractElement<IncubatorSlot> implements Vis
 
     private WorldBedrockModel slotModel;
     private WorldCompoundDisplay occupantDisplay;
+    private final Text tierText;
 
     @Getter
     private IncubatorSlotData data;
@@ -31,11 +38,19 @@ public class IncubatorSlot extends AbstractElement<IncubatorSlot> implements Vis
         this.slotModel = new WorldBedrockModel(data.getSlotModelDisplay().getPath())
                 .setAlign(new V3(0.5, 0.0, 0.5));
 
+        this.tierText = new Text()
+                .setFont(Font.MINECRAFT_FIVE)
+                .setScale(0.48)
+                .setPos(new V3(0, -36, 0))
+                .setOrigin(new V3(0.5, 0.5, 0.5));
+        VisualUtils.registerRotation(tierText);
+
         ProgressBar timerBar = timerBar();
 
         setSize(new V3(1.55, 2, 1.55));
         setOrigin(new V3(0.5, 0, 0.5));
-        addChild(slotModel, timerBar);
+        addChild(slotModel, timerBar, tierText);
+        updateTierText();
     }
 
     private ProgressBar timerBar() {
@@ -101,6 +116,28 @@ public class IncubatorSlot extends AbstractElement<IncubatorSlot> implements Vis
                     .setPos(new V3(0, -2, 0));
             addChild(occupantDisplay);
         }
+
+        setTierHighlightColor(Palette.WHITE);
+        updateTierText();
+    }
+
+    private void updateTierText() {
+        GameObject occupant = data.getOccupant();
+        if (occupant instanceof Alien) {
+            Alien alien = (Alien) occupant;
+            int tier = alien.getTier();
+            try {
+                tierText.setValue(NumberUtils.toRoman(tier));
+            } catch (IllegalArgumentException e) {
+                tierText.setValue("");
+            }
+        } else {
+            tierText.setValue("");
+        }
+    }
+
+    public void setTierHighlightColor(Color color) {
+        tierText.setColor(color);
     }
 
     @Override
