@@ -1,4 +1,5 @@
 ARG MODULE
+ARG MOD
 ARG REPO_ID=c7x-repo
 
 FROM maven:3.9-eclipse-temurin-25-alpine AS dependencies-pull
@@ -23,6 +24,7 @@ RUN mvn dependency:copy-dependencies -DoutputDirectory=libs -DstripVersion=true 
 
 FROM gradle:9-jdk25 AS build
 ARG MODULE
+ARG MOD
 WORKDIR /plugin
 COPY gradle/ gradle/
 COPY gradlew gradlew
@@ -37,11 +39,12 @@ COPY event-plugin/ event-plugin/
 RUN chmod +x gradlew
 RUN --mount=type=secret,id=repo_user,env=C7X_USERNAME \
     --mount=type=secret,id=repo_password,env=C7X_PASSWORD \
-    ./gradlew :${MODULE}:build --no-daemon --parallel
+    ./gradlew :${MODULE}:build :${MOD}:bundle --no-daemon --parallel
 
 FROM eclipse-temurin:25-jre-alpine AS runtime
 
 ARG MODULE
+ARG MOD
 
 RUN apk add --no-cache libgcc
 
@@ -52,6 +55,7 @@ COPY ${MODULE}/server-config/ ./
 COPY --from=dependencies-pull /dependencies/libs/diamondpaper-*.jar paper.jar
 COPY --from=dependencies-pull /dependencies/libs/bukkit-api-*.jar ./plugins/CoreAPI.jar
 COPY --from=build /plugin/${MODULE}/build/libs/*.jar ./plugins/app-plugin.jar
+COPY --from=build /plugin/${MOD}/build/libs/${MOD}-bundle-*.jar ./mods/Simulator-mod.jar
 
 RUN chmod +x entrypoint.sh
 

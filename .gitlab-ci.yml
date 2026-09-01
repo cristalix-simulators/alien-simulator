@@ -17,7 +17,7 @@ build:
   image: gradle:9-jdk25
   <<: *maven-cache
   script:
-    - ./gradlew :plugin:shadowJar :event-plugin:shadowJar --no-daemon --parallel
+    - ./gradlew :plugin:shadowJar :event-plugin:shadowJar :mod:bundle :event-mod:bundle --no-daemon --parallel
 
 .docker-build: &docker-build
   stage: push
@@ -36,6 +36,7 @@ push-game-server:
         -t $CI_REGISTRY_IMAGE/game-server:latest
         -f docker/plugin/Dockerfile
         --build-arg MODULE=plugin
+        --build-arg MOD=mod
         --build-arg REPO_ID=c7x-repo
         --secret id=repo_user,env=C7X_USERNAME
         --secret id=C7X_PASSWORD,env=C7X_PASSWORD
@@ -49,6 +50,7 @@ push-event-server:
         -t $CI_REGISTRY_IMAGE/event-server:latest
         -f docker/plugin/Dockerfile
         --build-arg MODULE=event-plugin
+        --build-arg MOD=event-mod
         --build-arg REPO_ID=c7x-repo
         --secret id=repo_user,env=C7X_USERNAME
         --secret id=C7X_PASSWORD,env=C7X_PASSWORD
