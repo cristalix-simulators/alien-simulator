@@ -93,13 +93,17 @@ public class AlienSimulatorMod extends SimulatorMod {
                 .addValueElements(
                         new ValueElement("playtime", "\uE0C3", "Время, проведенное в игре", true),
                         new ValueElement("top", "\uE120", "Ваше место в топе", true)
+                )
+                .addValueElements(
+                        new ValueElement("location", "\uE1F0", "Текущая локация", true)
                 );
 
         hudService.registerHudUpdater("ethereum", String.class, data -> mainHud.updateText("ethereum", data));
         hudService.registerHudUpdater("money", String.class, data -> mainHud.updateText("money", data));
         hudService.registerHudUpdater("rebirth", int.class, data -> mainHud.updateText("rebirth", String.valueOf(data)));
         hudService.registerHudUpdater("playtime", String.class, data -> topHud.updateText("playtime", data));
-        hudService.registerHudUpdater("top", int.class, data -> topHud.updateText("top", String.valueOf(data)));
+        hudService.registerHudUpdater("top", String.class, data -> topHud.updateText("top", data));
+        hudService.registerHudUpdater("location", String.class, data -> topHud.updateText("location", data));
     }
 
 }

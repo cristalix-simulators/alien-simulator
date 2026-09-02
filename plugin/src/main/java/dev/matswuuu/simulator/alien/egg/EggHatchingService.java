@@ -1,6 +1,8 @@
 package dev.matswuuu.simulator.alien.egg;
 
 import dev.matswuuu.simulator.alien.alien.Alien;
+import dev.matswuuu.simulator.alien.alien.AlienEvolution;
+import dev.matswuuu.simulator.alien.alien.config.AlienEvolutionDefinition;
 import dev.matswuuu.simulator.alien.incubator.IncubatorService;
 import dev.matswuuu.simulator.alien.incubator.IncubatorSlot;
 import dev.matswuuu.simulator.alien.incubator.Slot;
@@ -9,12 +11,15 @@ import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
 import dev.matswuuu.simulator.game.GameObjectService;
 import dev.matswuuu.simulator.notification.Notification;
 import dev.matswuuu.simulator.notification.NotificationService;
+import dev.matswuuu.simulator.util.WeightedRandomPicker;
 import dev.matswuuu.simulator.world.SimulatorWorld;
 import dev.matswuuu.simulator.world.SimulatorWorldService;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
+import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 public class EggHatchingService {
 
@@ -76,14 +81,26 @@ public class EggHatchingService {
         AlienEgg egg = incubatorSlot.getEgg();
         Alien alien = gameObjectService.create(egg.getAlien());
 
+        int evolutionsCount = egg.getEvolutionRange().random();
+        var picker = new WeightedRandomPicker<>(egg.getEvolutions(), AlienEvolutionDefinition::getProbability);
+        Set<AlienEvolution> evolutions = picker.pick(evolutionsCount).stream()
+                .map(gameObjectService::<AlienEvolutionDefinition, AlienEvolution>create)
+                .collect(Collectors.toSet());
+        alien.setEvolutions(evolutions);
+
         simulatorPlayer.getAutoGrower(incubatorSlot.getWorldId())
                 .filter(autoGrower -> autoGrower.isSlotUsed(incubatorSlot.getSlotId(), egg.getId()))
                 .ifPresent(autoGrower -> autoGrower.addUsedSlot(incubatorSlot.getSlotId(), alien.getId()));
 
         SimulatorWorld simulatorWorld = worldService.requireWorld(incubatorSlot.getWorldId());
         Notification notification = new Notification()
-                .setMessage("§a%s§r вылупился из §a«%s»§r на локации §a«%s»".formatted(
-                        alien.getDisplayName(), egg.getDisplayName(), simulatorWorld.getDisplayName()))
+                .setMessage("%s%s§r вылупился из %s«%s»§r на локации §a«%s»".formatted(
+                        alien.getRarity().getTextColor(),
+                        alien.getDisplayName(),
+                        egg.getRarity().getTextColor(),
+                        egg.getDisplayName(),
+                        simulatorWorld.getDisplayName()
+                ))
                 .setStoreInHistory(true);
         NotificationService.send(simulatorPlayer, notification);
 

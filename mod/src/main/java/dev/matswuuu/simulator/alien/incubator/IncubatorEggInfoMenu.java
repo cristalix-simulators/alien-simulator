@@ -2,7 +2,6 @@ package dev.matswuuu.simulator.alien.incubator;
 
 import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.alien.AlienChannel;
-import dev.matswuuu.simulator.alien.alien.config.AlienEvolutionDefinition;
 import dev.matswuuu.simulator.alien.egg.AlienEgg;
 import dev.matswuuu.simulator.element.CompoundDisplay;
 import dev.matswuuu.simulator.element.StatsLayout;
@@ -11,27 +10,20 @@ import dev.matswuuu.simulator.element.confirmation.ConfirmationElement;
 import dev.matswuuu.simulator.element.confirmation.ConfirmationModal;
 import dev.matswuuu.simulator.element.donate.DonateModal;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
-import dev.matswuuu.simulator.element.tooltip.Tooltip;
 import dev.matswuuu.simulator.util.NumberUtils;
 import dev.xdark.clientapi.render.font.Font;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.color.palette.ButtonColor;
-import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.Container;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.button.Button;
-import gg.cristalix.enginex.element.carved.CarvedRectangle;
 import gg.cristalix.enginex.element.carved.ProgressBar;
-import gg.cristalix.enginex.element.layout.LayoutPriority;
-import gg.cristalix.enginex.element.layout.type.Flex;
 import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
 import gg.cristalix.enginex.event.tick.PreTickEvent;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
-
-import java.util.Collections;
 
 public class IncubatorEggInfoMenu extends AbstractMenu {
 
@@ -78,7 +70,7 @@ public class IncubatorEggInfoMenu extends AbstractMenu {
                 .setSize(new V3(128, 128));
         this.nameText = new Text()
                 .setFont(Font.MINECRAFT_FIVE)
-                .setAutoSkip(300)
+                .setClientAutoSkip(80)
                 .setScale(2);
         return new HorizontalLayout()
                 .setSpacing(28)
@@ -157,7 +149,7 @@ public class IncubatorEggInfoMenu extends AbstractMenu {
         display.apply(egg);
         nameText.setValue(egg.getDisplayName());
         statsLayout.setStats(egg.getAlien().getStats());
-        evolutionLayout.setEvolutionDefinitions(egg.getEvolutions());
+        evolutionLayout.setEvolutionDefinitions(egg.getEvolutions(), egg.getEvolutionRange());
 
         setHeader(slotDisplayName);
     }

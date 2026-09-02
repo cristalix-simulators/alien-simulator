@@ -32,7 +32,7 @@ public class EggInfoElement extends ShopInfoElement {
         super.select(product);
         AlienEgg alienEgg = product.getGameObject();
         statsLayout.setStats(alienEgg.getAlien().getStats());
-        evolutionLayout.setEvolutionDefinitions(alienEgg.getEvolutions());
+        evolutionLayout.setEvolutionDefinitions(alienEgg.getEvolutions(), alienEgg.getEvolutionRange());
     }
 
 }

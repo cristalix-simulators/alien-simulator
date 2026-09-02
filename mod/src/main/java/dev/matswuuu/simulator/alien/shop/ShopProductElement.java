@@ -2,6 +2,7 @@ package dev.matswuuu.simulator.alien.shop;
 
 import dev.matswuuu.simulator.SimulatorTexture;
 import dev.matswuuu.simulator.element.*;
+import dev.matswuuu.simulator.element.tooltip.Tooltip;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.resource.GameResource;
 import dev.matswuuu.simulator.number.BigNumber;
@@ -22,6 +23,7 @@ import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
+import gg.cristalix.enginex.util.TextUtil;
 import lombok.Getter;
 
 import java.util.Collection;
@@ -50,6 +52,8 @@ public class ShopProductElement extends Button {
                 .setPos(new V3(0, 10))
                 .setOriginAndAlign(Relative.TOP)
                 .apply(gameObject);
+        Tooltip.add(display, () -> Tooltip.update(gameObject));
+
         Text quantityText = new Text(BigNumber.format(product.getQuantity()))
                 .setTooltip("Количество")
                 .setOriginAndAlign(Relative.CENTER);
@@ -72,7 +76,7 @@ public class ShopProductElement extends Button {
         Text nameText = new Text(gameObject.getDisplayName())
                 .setScale(1.16)
                 .setFont(Font.MINECRAFT_FIVE);
-        Text descriptionText = new Text(gameObject.getDescription())
+        Text descriptionText = new Text(TextUtil.truncateMessage(gameObject.getDescription(), 360, false))
                 .setLineHeight(18)
                 .setClientAutoSkip(200)
                 .setColor(MinecraftColor.MINECRAFT_7);

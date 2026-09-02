@@ -2,6 +2,7 @@ package dev.matswuuu.simulator.alien.alien.config;
 
 import dev.matswuuu.simulator.game.GameObjectConfig;
 import dev.matswuuu.simulator.game.GameObjectDefinition;
+import dev.matswuuu.simulator.random.IntRange;
 import dev.matswuuu.simulator.rare.Rarity;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotEmpty;
@@ -19,7 +20,7 @@ public class AlienConfig implements GameObjectConfig {
     @Min(0)
     private double evolutionTierUpgradeStatPercent;
     @NotEmpty
-    private Map<Rarity, Integer> maxEvolutionsByRarity;
+    private Map<Rarity, IntRange> maxEvolutionsByRarity;
     @NotEmpty
     private Set<AlienDefinition> aliens;
     @NotEmpty

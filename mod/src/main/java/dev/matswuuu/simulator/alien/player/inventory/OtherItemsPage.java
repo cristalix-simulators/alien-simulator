@@ -2,7 +2,9 @@ package dev.matswuuu.simulator.alien.player.inventory;
 
 import dev.matswuuu.simulator.alien.AlienTexture;
 import dev.matswuuu.simulator.alien.alien.Alien;
+import dev.matswuuu.simulator.alien.ore.Evolite;
 import dev.matswuuu.simulator.game.GameObject;
+import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.InventoryMenu;
 import dev.matswuuu.simulator.player.SelectableItemElement;
 import dev.matswuuu.simulator.player.SelectablePage;

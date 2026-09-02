@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.alien.egg;
 
 import dev.matswuuu.simulator.alien.alien.AlienEvolution;
+import dev.matswuuu.simulator.alien.alien.AlienService;
 import dev.matswuuu.simulator.alien.alien.config.AlienEvolutionDefinition;
 import dev.matswuuu.simulator.alien.egg.config.AlienEggDefinition;
 import dev.matswuuu.simulator.game.GameObjectFactory;
@@ -12,9 +13,12 @@ import java.util.stream.Collectors;
 public class GameEggFactory implements GameObjectFactory<AlienEggDefinition, AlienEgg> {
 
     private final GameObjectService gameObjectService;
+    private final AlienService alienService;
 
-    public GameEggFactory(GameObjectService gameObjectService) {
+    public GameEggFactory(GameObjectService gameObjectService,
+                          AlienService alienService) {
         this.gameObjectService = gameObjectService;
+        this.alienService = alienService;
     }
 
     @Override
@@ -44,6 +48,7 @@ public class GameEggFactory implements GameObjectFactory<AlienEggDefinition, Ali
             alienEgg.setEvolutions(definition.getEvolutions().stream()
                     .map(gameObjectService::<AlienEvolution, AlienEvolutionDefinition>requireDefinition)
                     .collect(Collectors.toSet()));
+            alienEgg.setEvolutionRange(alienService.getEvolutionsRange(definition.getRarity()));
         }
     }
 

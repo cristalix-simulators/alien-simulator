@@ -13,11 +13,11 @@ public class IncubatorSlotData implements VisualObjectData {
     public static final String TYPE = "incubator";
 
     private UUID id;
-    private String key = TYPE;
     private int slotId;
     private ModelDisplay slotModelDisplay;
     private double[] pos;
     private double[] rotation;
+    private String displayName;
 
     private GameObject occupant;
     private boolean factorySlot;

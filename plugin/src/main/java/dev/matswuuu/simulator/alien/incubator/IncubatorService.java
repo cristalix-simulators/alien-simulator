@@ -26,6 +26,8 @@ import org.apache.commons.lang.ArrayUtils;
 import org.bukkit.Location;
 
 import java.util.*;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Slf4j
 public class IncubatorService {
@@ -133,10 +135,14 @@ public class IncubatorService {
         });
     }
 
+    private String getDisplayName(Slot slot) {
+        SimulatorWorld simulatorWorld = worldService.requireWorld(slot.getWorldId());
+        return simulatorWorld.getDisplayName() + ", Слот #" + (slot.getIndex() + 1);
+    }
+
     public void normalizeSlots(Collection<IncubatorSlot> incubatorSlots) {
         for (IncubatorSlot incubatorSlot : incubatorSlots) {
-            SimulatorWorld simulatorWorld = worldService.requireWorld(incubatorSlot.getWorldId());
-            incubatorSlot.setDisplayName(simulatorWorld.getDisplayName() + ", Слот #" + (incubatorSlot.getIndex() + 1));
+            incubatorSlot.setDisplayName(getDisplayName(incubatorSlot));
 
             if (incubatorSlot.getEgg() != null) {
                 gameObjectService.normalize(incubatorSlot.getEgg());
@@ -149,8 +155,7 @@ public class IncubatorService {
 
     public void normalizeFactorySlots(Collection<FactorySlot> factorySlots) {
         for (FactorySlot factorySlot : factorySlots) {
-            SimulatorWorld simulatorWorld = worldService.requireWorld(factorySlot.getWorldId());
-            factorySlot.setDisplayName(simulatorWorld.getDisplayName() + ", Слот #" + (factorySlot.getIndex() + 1));
+            factorySlot.setDisplayName(getDisplayName(factorySlot));
 
             if (factorySlot.getAlien() != null) {
                 gameObjectService.normalize(factorySlot.getAlien());
@@ -205,9 +210,18 @@ public class IncubatorService {
         model.setLocationAndRotation(location);
         model.setModelDisplay(slotDefinition.getModelDisplay());
         model.setSlotId(playerSlot.getSlotId());
+        model.setDisplayName(playerSlot.getDisplayName());
         model.setOccupant(occupant);
         model.setFactorySlot(playerSlot instanceof FactorySlot);
         model.setMaxTier(alienService.getMaxTier());
+    }
+
+    public void destroySlots(AlienSimulatorPlayer simulatorPlayer) {
+        Set<IncubatorSlotModel> models = Stream.concat(
+                simulatorPlayer.getIncubatorSlots().values().stream(),
+                simulatorPlayer.getFactorySlots().values().stream()
+        ).map(Slot::getCurrentModel).filter(Objects::nonNull).collect(Collectors.toSet());
+        visualObjectService.removeVisualObjects(models);
     }
 
     public void placeEgg(AlienSimulatorPlayer simulatorPlayer,
@@ -322,10 +336,11 @@ public class IncubatorService {
 
         Alien merged = target.getAlien();
         Notification notification = new Notification()
-                .setMessage(
-                        "§aСкрещивание успешно! Вы получили пришельца §r«%s»§a (тир %s)§r"
-                                .formatted(merged.getDisplayName(), NumberUtils.toRoman(merged.getTier()))
-                )
+                .setMessage("Скрещивание успешно! Вы получили пришельца %s«%s»§r (тир §a%s§r)§r".formatted(
+                        merged.getDisplayName(),
+                        merged.getRarity().getTextColor(),
+                        NumberUtils.toRoman(merged.getTier())
+                ))
                 .setStoreInHistory(true);
         NotificationService.send(simulatorPlayer, notification);
 

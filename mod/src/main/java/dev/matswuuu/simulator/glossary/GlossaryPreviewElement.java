@@ -68,7 +68,6 @@ public class GlossaryPreviewElement extends Button {
                 .setOriginAndAlign(Relative.LEFT)
                 .addChild(nameText, locationText);
 
-        setButtonColor(HasRarityElement.COLOR);
         setButtonColor(
                 ButtonColor.GRAY_62
                         .withHoverColor(ButtonColor.GRAY_62.getDefaultColor())

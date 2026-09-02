@@ -2,6 +2,8 @@ package dev.matswuuu.simulator.alien.mine.config.evolite;
 
 import dev.matswuuu.simulator.alien.ore.Evolite;
 import dev.matswuuu.simulator.game.GameObjectDefinition;
+import dev.matswuuu.simulator.rare.HasRarityDefinition;
+import dev.matswuuu.simulator.rare.Rarity;
 import dev.matswuuu.simulator.visual.display.Display;
 import dev.matswuuu.simulator.visual.display.texture.TextureDisplay;
 import jakarta.validation.constraints.Min;
@@ -10,7 +12,7 @@ import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 @Data
-public class EvoliteDefinition implements GameObjectDefinition<Evolite> {
+public class EvoliteDefinition implements GameObjectDefinition<Evolite>, HasRarityDefinition {
 
     @NotBlank
     private String name;
@@ -20,6 +22,8 @@ public class EvoliteDefinition implements GameObjectDefinition<Evolite> {
     private String description;
     @NotNull
     private TextureDisplay textureDisplay;
+    @NotNull
+    private Rarity rarity;
     @Min(0)
     private double increaseProbability;
 
@@ -41,6 +45,11 @@ public class EvoliteDefinition implements GameObjectDefinition<Evolite> {
     @Override
     public Display getDisplay() {
         return textureDisplay;
+    }
+
+    @Override
+    public Rarity getRarity() {
+        return rarity;
     }
 
 }

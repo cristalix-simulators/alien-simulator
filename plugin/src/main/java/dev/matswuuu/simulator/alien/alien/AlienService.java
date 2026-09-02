@@ -3,12 +3,15 @@ package dev.matswuuu.simulator.alien.alien;
 import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.simulator.alien.AlienStat;
 import dev.matswuuu.simulator.alien.alien.config.AlienConfig;
+import dev.matswuuu.simulator.alien.alien.config.AlienEvolutionDefinition;
 import dev.matswuuu.simulator.alien.incubator.FactorySlot;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
 import dev.matswuuu.simulator.game.resource.GameResource;
 import dev.matswuuu.simulator.notification.Notification;
 import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.number.BigNumber;
+import dev.matswuuu.simulator.random.IntRange;
+import dev.matswuuu.simulator.rare.Rarity;
 import dev.matswuuu.simulator.stat.FlatStat;
 import dev.matswuuu.simulator.stat.PercentStat;
 import dev.matswuuu.simulator.stat.Stat;
@@ -118,7 +121,7 @@ public class AlienService {
 
         GameResource money = simulatorPlayer.addResource("money", value);
         NotificationService.send(simulatorPlayer,
-                "§7Вы продали весь эфир за §r%s§a%s§r".formatted(money.getTextDisplay().getText(), value.getFormatted()));
+                "Вы продали весь эфир за §r%s§a%s§r".formatted(money.getTextDisplay().getText(), value.getFormatted()));
 
         value.set(BigNumber.ZERO);
     }
@@ -127,6 +130,7 @@ public class AlienService {
         if (!canMerge(first, second)) return null;
 
         AlienConfig config = alienConfig.get();
+        double statPercent = 1 + config.getAlienTierUpgradeStatPercent();
         double evolutionPercent = 1 + config.getEvolutionTierUpgradeStatPercent();
 
         Alien newAlien = new Alien();
@@ -146,6 +150,9 @@ public class AlienService {
                 ))
                 .values()
         );
+        for (Stat newStat : newStats) {
+            newStat.setValue(newStat.getValue() * statPercent);
+        }
         newAlien.setStats(newStats);
 
         Set<AlienEvolution> evolutions = new HashSet<>(Stream.concat(first.getEvolutions().stream(), second.getEvolutions().stream())
@@ -154,11 +161,7 @@ public class AlienService {
                         Function.identity(),
                         (existing, _) -> {
                             for (Stat stat : existing.getStats()) {
-                                if (stat instanceof FlatStat flatStat) {
-                                    flatStat.setValue(flatStat.getValue() * evolutionPercent);
-                                } else if (stat instanceof PercentStat percentStat) {
-                                    percentStat.setValue(percentStat.getValue() * evolutionPercent);
-                                }
+                                stat.setValue(stat.getValue() * evolutionPercent);
                             }
                             return existing;
                         }
@@ -175,6 +178,16 @@ public class AlienService {
 
     public int getMaxTier() {
         return alienConfig.get().getMaxTier();
+    }
+
+    public IntRange getEvolutionsRange(Rarity rarity) {
+        return alienConfig.get().getMaxEvolutionsByRarity().getOrDefault(rarity, new IntRange());
+    }
+
+    public Set<AlienEvolutionDefinition> getEvolutions(Rarity rarity) {
+        return alienConfig.get().getEvolutions().stream()
+                .filter(evolution -> evolution.getRarity() == rarity)
+                .collect(Collectors.toSet());
     }
 
 }

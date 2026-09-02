@@ -10,6 +10,8 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NonNull;
 
+import java.util.Objects;
+
 public class MergeFactoryAliensPayloadListener
         implements PayloadListener<MergeFactoryAliensPayload> {
 
@@ -35,7 +37,8 @@ public class MergeFactoryAliensPayloadListener
 
         FactorySlot first = simulatorPlayer.getFactorySlot(firstSlotId).orElse(null);
         FactorySlot second = simulatorPlayer.getFactorySlot(secondSlotId).orElse(null);
-        if (first == null || second == null || !java.util.Objects.equals(first.getWorldId(), second.getWorldId())) {
+        if (first == null || second == null
+                || !Objects.equals(first.getWorldId(), second.getWorldId())) {
             return;
         }
 

@@ -156,20 +156,21 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         GameObjectDocument.REGISTRY.registerSubtype(Ufo.TYPE, UfoDocument.class);
         GameObjectDocument.REGISTRY.registerSubtype(Evolite.TYPE, EvoliteDocument.class);
 
+        this.alienService = new AlienService(configModule.getAlienConfig());
+        Bukkit.getScheduler().runTaskTimer(plugin, () -> alienService.produceResources(), 0, 20);
+
         registerStatConfig(configModule.getAlienConfig());
         gameObjectService.registerConfig(configModule.getEggConfig());
         gameObjectService.registerConfig(configModule.getOreConfig());
         gameObjectService.registerFactory(new AlienFactory(gameObjectService, statService));
         gameObjectService.registerFactory(new AlienEvolutionFactory(statService));
-        gameObjectService.registerFactory(new GameEggFactory(gameObjectService));
+        gameObjectService.registerFactory(new GameEggFactory(gameObjectService, alienService));
         gameObjectService.registerFactory(new OreFactory());
         gameObjectService.registerFactory(new RawOreItemFactory());
         gameObjectService.registerFactory(new OrePickaxeFactory());
         gameObjectService.registerFactory(new UfoFactory());
         gameObjectService.registerFactory(new EvoliteFactory());
 
-        this.alienService = new AlienService(configModule.getAlienConfig());
-        Bukkit.getScheduler().runTaskTimer(plugin, () -> alienService.produceResources(), 0, 20);
         this.incubatorService = new IncubatorService(
                 visualObjectService,
                 worldService,
@@ -224,8 +225,11 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         hudService.<AlienSimulatorPlayer>registerDataProvider("money",
                 simulatorPlayer -> simulatorPlayer.requireResource("money").getValue().getFormatted());
         hudService.registerDataProvider("rebirth", SimulatorPlayer::getRebirth);
+        hudService.registerDataProvider("top", simulatorPlayer -> "#?"); // or #number
         hudService.registerDataProvider(StatisticsKey.PLAYTIME,
                 simulatorPlayer -> TimeUtils.formatDuration(TimeUnit.MILLISECONDS, simulatorPlayer.getStatistic(StatisticsKey.PLAYTIME).toLong()));
+        hudService.registerDataProvider("location",
+                simulatorPlayer -> simulatorPlayer.getCurrentWorld().getDisplayName());
     }
 
     @Override

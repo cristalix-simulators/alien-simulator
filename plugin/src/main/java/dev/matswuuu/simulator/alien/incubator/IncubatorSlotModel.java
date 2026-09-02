@@ -63,6 +63,10 @@ public class IncubatorSlotModel extends WorldVisualObject {
         data.setSlotId(slotId);
     }
 
+    public void setDisplayName(String displayName) {
+        data.setDisplayName(displayName);
+    }
+
     public void setOccupant(GameObject occupant) {
         data.setOccupant(occupant);
     }

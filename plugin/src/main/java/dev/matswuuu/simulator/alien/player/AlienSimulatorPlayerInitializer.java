@@ -116,6 +116,7 @@ public class AlienSimulatorPlayerInitializer extends SimulatorPlayerInitializer<
     public void destroy(AlienSimulatorPlayer simulatorPlayer) {
         super.destroy(simulatorPlayer);
         ufoService.despawnUfo(simulatorPlayer);
+        incubatorService.destroySlots(simulatorPlayer);
     }
 
 }

@@ -11,7 +11,6 @@ import dev.matswuuu.simulator.alien.ore.RawOreItem;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayerService;
 import dev.matswuuu.simulator.game.GameObjectService;
-import dev.matswuuu.simulator.game.resource.GameResource;
 import dev.matswuuu.simulator.notification.Notification;
 import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.number.BigNumber;
@@ -105,10 +104,10 @@ public class OreRecyclingService {
         String outputItemName = oreRecyclerRecipe.getOutputItemName();
         Optional<Evolite> existingEvolite = playerInventory.getItem(outputItemName);
         if (existingEvolite.isPresent()) {
-            existingEvolite.get().getAmount().add(oreRecyclerRecipe.getOutputItemCount());
+            existingEvolite.get().getQuantity().add(oreRecyclerRecipe.getOutputItemCount());
         } else {
             Evolite evolite = gameObjectService.create(outputItemName);
-            evolite.setAmount(oreRecyclerRecipe.getOutputItemCount().copy());
+            evolite.setQuantity(oreRecyclerRecipe.getOutputItemCount().copy());
             playerService.addItem(simulatorPlayer, evolite);
         }
 
@@ -170,10 +169,10 @@ public class OreRecyclingService {
             Evolite evolite;
             if (existingEvolite.isPresent()) {
                 evolite = existingEvolite.get();
-                evolite.getAmount().add(outputCount);
+                evolite.getQuantity().add(outputCount);
             } else {
                 evolite = gameObjectService.create(oreRecyclerRecipe.getOutputItemName());
-                evolite.setAmount(outputCount);
+                evolite.setQuantity(outputCount);
                 playerService.addItem(simulatorPlayer, evolite);
             }
 

@@ -9,6 +9,8 @@ import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.util.MessageUtils;
 import dev.matswuuu.simulator.util.NumberUtils;
 import dev.matswuuu.simulator.visual.VisualObject;
+import dev.matswuuu.simulator.visual.display.Display;
+import dev.matswuuu.simulator.visual.display.model.ModelDisplay;
 import dev.xdark.clientapi.render.font.Font;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.color.Color;
@@ -41,13 +43,11 @@ public class IncubatorSlot extends AbstractElement<IncubatorSlot> implements Vis
         this.tierText = new Text()
                 .setFont(Font.MINECRAFT_FIVE)
                 .setScale(0.48)
-                .setPos(new V3(0, -36, 0))
                 .setOrigin(new V3(0.5, 0.5, 0.5));
         VisualUtils.registerRotation(tierText);
 
         ProgressBar timerBar = timerBar();
 
-        setSize(new V3(1.55, 2, 1.55));
         setOrigin(new V3(0.5, 0, 0.5));
         addChild(slotModel, timerBar, tierText);
         updateTierText();
@@ -111,10 +111,21 @@ public class IncubatorSlot extends AbstractElement<IncubatorSlot> implements Vis
 
         GameObject occupant = data.getOccupant();
         if (occupant != null) {
+            Display display = occupant.getDisplay();
             this.occupantDisplay = new WorldCompoundDisplay()
                     .apply(occupant)
                     .setPos(new V3(0, -2, 0));
-            addChild(occupantDisplay);
+//            addChild(occupantDisplay);
+
+            if (display instanceof ModelDisplay) {
+                ModelDisplay modelDisplay = (ModelDisplay) display;
+                double[] modelSize = modelDisplay.getSize();
+                setSize(new V3(1.55, modelSize.length > 1 ? modelSize[1] : 1, 1.55));
+            } else {
+                setSize(new V3(1.55, 1, 1.55));
+            }
+        } else {
+            setSize(new V3(1.55, 1, 1.55));
         }
 
         setTierHighlightColor(Palette.WHITE);
@@ -142,6 +153,7 @@ public class IncubatorSlot extends AbstractElement<IncubatorSlot> implements Vis
 
     @Override
     public IncubatorSlot setSize(V3 size) {
+        tierText.setPos(new V3(0, -(size.getY() * 16 + 8), 0));
         setRenderSize(new V3(size.getX(), size.getY(), size.getZ()).multiply(16));
         return super.setSize(size);
     }

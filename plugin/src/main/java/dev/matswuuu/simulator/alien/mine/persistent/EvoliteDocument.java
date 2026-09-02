@@ -20,13 +20,13 @@ public class EvoliteDocument extends GameObjectDocument<Evolite> {
     @Override
     protected void write(Evolite object) {
         super.write(object);
-        setAmount(BigNumberDocument.from(object.getAmount()));
+        setAmount(BigNumberDocument.from(object.getQuantity()));
     }
 
     @Override
     protected void bind(Evolite object) {
         object.setName(getName());
-        object.setAmount(BigNumberDocument.to(getAmount()));
+        object.setQuantity(BigNumberDocument.to(getAmount()));
     }
 
 }

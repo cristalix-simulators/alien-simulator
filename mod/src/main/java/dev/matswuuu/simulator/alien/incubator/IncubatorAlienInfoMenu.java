@@ -32,6 +32,7 @@ public class IncubatorAlienInfoMenu extends AbstractMenu {
     private CompoundDisplay display;
     private Text nameText;
     private StatsLayout statsLayout;
+    private AlienEvolutionLayout evolutionLayout;
 
     private int slotId;
 
@@ -39,13 +40,14 @@ public class IncubatorAlienInfoMenu extends AbstractMenu {
         HorizontalLayout topLayout = topLayout();
         this.statsLayout = new StatsLayout();
         statsLayout.setMaxWidth(X);
+        this.evolutionLayout = new AlienEvolutionLayout(X);
         HorizontalLayout buttonsBlock = buttonsBlock(X);
 
         VerticalLayout layout = new VerticalLayout()
                 .setInset(14)
                 .setSpacing(14)
                 .setColor(AbstractMenu.BACKGROUND_COLOR)
-                .addChild(topLayout, statsLayout, buttonsBlock);
+                .addChild(topLayout, statsLayout, evolutionLayout, buttonsBlock);
 
         getRootElement()
                 .addChild(layout);
@@ -56,7 +58,7 @@ public class IncubatorAlienInfoMenu extends AbstractMenu {
                 .setSize(new V3(128, 128));
         this.nameText = new Text()
                 .setFont(Font.MINECRAFT_FIVE)
-                .setAutoSkip(300)
+                .setClientAutoSkip(80)
                 .setScale(2);
         return new HorizontalLayout()
                 .setSpacing(28)
@@ -90,6 +92,7 @@ public class IncubatorAlienInfoMenu extends AbstractMenu {
         display.apply(alien);
         nameText.setValue(alien.getDisplayName());
         statsLayout.setStats(alien.getStats());
+        evolutionLayout.setEvolutions(alien.getEvolutions());
 
         setHeader(slotDisplayName);
     }
