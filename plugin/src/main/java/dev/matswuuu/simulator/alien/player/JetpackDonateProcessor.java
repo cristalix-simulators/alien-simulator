@@ -11,12 +11,13 @@ public class JetpackDonateProcessor implements DonateProcessor<AlienSimulatorPla
     @Override
     public boolean process(AlienSimulatorPlayer simulatorPlayer,
                            PurchaseData<Void> purchaseData) {
-        if (!purchaseData.id().equals(DONATE_ID)) return false;
+        return purchaseData.id().equals(DONATE_ID);
+    }
 
+    @Override
+    public void postProcess(AlienSimulatorPlayer simulatorPlayer, PurchaseData<Void> purchaseData) {
         Player player = simulatorPlayer.getPlayer();
         player.setAllowFlight(true);
-
-        return true;
     }
 
 }

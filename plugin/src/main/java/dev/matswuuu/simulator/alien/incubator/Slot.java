@@ -12,7 +12,7 @@ public abstract class Slot {
     private final int index;
 
     private String displayName;
-    private IncubatorSlotModel currentModel;
+    private boolean available;
 
     protected Slot(String id, String worldId, int index) {
         this.id = id;

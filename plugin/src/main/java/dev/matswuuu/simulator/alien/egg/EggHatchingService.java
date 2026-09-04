@@ -6,7 +6,7 @@ import dev.matswuuu.simulator.alien.alien.config.AlienEvolutionDefinition;
 import dev.matswuuu.simulator.alien.incubator.IncubatorService;
 import dev.matswuuu.simulator.alien.incubator.IncubatorSlot;
 import dev.matswuuu.simulator.alien.incubator.Slot;
-import dev.matswuuu.simulator.alien.incubator.autogrower.AutoMergeDonateProcessor;
+import dev.matswuuu.simulator.alien.incubator.AutoMergeDonateProcessor;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
 import dev.matswuuu.simulator.game.GameObjectService;
 import dev.matswuuu.simulator.notification.Notification;
@@ -17,7 +17,6 @@ import dev.matswuuu.simulator.world.SimulatorWorldService;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
-import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -106,7 +105,7 @@ public class EggHatchingService {
 
         incubatorSlot.removeGrowingEgg();
         incubatorSlot.setAlien(alien);
-        incubatorService.initializeSlots(simulatorPlayer, Set.of(incubatorSlot));
+        incubatorService.updateSlots(Set.of(incubatorSlot));
     }
 
 }

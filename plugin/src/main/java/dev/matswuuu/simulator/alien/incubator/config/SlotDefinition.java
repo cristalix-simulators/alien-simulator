@@ -9,15 +9,18 @@ import lombok.Data;
 import java.util.Set;
 
 @Data
-public class IncubatorSlotDefinition {
+public class SlotDefinition {
 
     public static final String SPAWN_POINT = "incubator";
 
     @NotBlank
     private String id;
+    @NotBlank
+    private String displayName;
     @NotEmpty
     private Set<String> allowedPlaceTypes;
     @NotNull
     private ModelDisplay modelDisplay;
+    private boolean free;
 
 }

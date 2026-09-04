@@ -22,9 +22,10 @@ import dev.matswuuu.simulator.alien.glossary.GlossaryService;
 import dev.matswuuu.simulator.alien.glossary.LootBoxDetailsProvider;
 import dev.matswuuu.simulator.alien.glossary.command.OpenGlossaryMenuCommand;
 import dev.matswuuu.simulator.alien.glossary.listener.PlayerFlexibleNpcInteractGlossaryEventListener;
+import dev.matswuuu.simulator.alien.incubator.AdditionalSlotsDonateProcessor;
 import dev.matswuuu.simulator.alien.incubator.IncubatorService;
 import dev.matswuuu.simulator.alien.incubator.IncubatorSlotMenu;
-import dev.matswuuu.simulator.alien.incubator.autogrower.AutoMergeDonateProcessor;
+import dev.matswuuu.simulator.alien.incubator.AutoMergeDonateProcessor;
 import dev.matswuuu.simulator.alien.incubator.autogrower.AutoGrowerDonateProcessor;
 import dev.matswuuu.simulator.alien.incubator.autogrower.AutoGrowerMenu;
 import dev.matswuuu.simulator.alien.incubator.autogrower.AutoGrowerService;
@@ -202,7 +203,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         Bukkit.getScheduler().runTaskTimer(plugin, oreService::updateOres, 0, 20);
 
         this.shopMenu = new ShopMenu(shopService, menuService, messageService);
-        this.incubatorSlotMenu = new IncubatorSlotMenu(incubatorService, donateService, messageService);
+        this.incubatorSlotMenu = new IncubatorSlotMenu(donateService, messageService);
         this.autoGrowerMenu = new AutoGrowerMenu(autoGrowerService, (AlienSimulatorPlayerService) playerService, messageService);
         GlossaryService glossaryService = new GlossaryService();
         glossaryService.registerDetailsProvider(new EggShopDetailsProvider(gameObjectService, configModule.getShopConfig(), worldService));
@@ -214,6 +215,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
 
         donateService.registerProcessor(new AutoGrowerDonateProcessor());
         donateService.registerProcessor(new AutoMergeDonateProcessor());
+        donateService.registerProcessor(new AdditionalSlotsDonateProcessor(incubatorService));
         donateService.registerProcessor(new OfflineIncomeDonateProcessor());
         donateService.registerProcessor(new DonatePickaxeDonateProcessor(gameObjectService, oreService));
         donateService.registerProcessor(new DonateUfoDonateProcessor(gameObjectService, ufoService));

@@ -1,4 +1,4 @@
-package dev.matswuuu.simulator.alien.incubator.autogrower;
+package dev.matswuuu.simulator.alien.incubator;
 
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
 import dev.matswuuu.simulator.donate.DonateProcessor;

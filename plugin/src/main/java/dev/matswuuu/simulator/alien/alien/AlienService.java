@@ -5,6 +5,7 @@ import dev.matswuuu.simulator.alien.AlienStat;
 import dev.matswuuu.simulator.alien.alien.config.AlienConfig;
 import dev.matswuuu.simulator.alien.alien.config.AlienEvolutionDefinition;
 import dev.matswuuu.simulator.alien.incubator.FactorySlot;
+import dev.matswuuu.simulator.alien.player.AlienPlayerSettings;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
 import dev.matswuuu.simulator.game.resource.GameResource;
 import dev.matswuuu.simulator.notification.Notification;
@@ -65,7 +66,12 @@ public class AlienService {
             amount.multiply(2);
         }
 
-        simulatorPlayer.addResource("ethereum", amount);
+        if (simulatorPlayer.hasPerk("auto-sell")
+                && simulatorPlayer.<AlienPlayerSettings>getSettings().isEnableAutoSell()) {
+            sellResources(simulatorPlayer, amount);
+        } else {
+            simulatorPlayer.addResource("ethereum", amount);
+        }
     }
 
     public void giveOfflineIncome(AlienSimulatorPlayer simulatorPlayer) {
@@ -114,16 +120,20 @@ public class AlienService {
                 simulatorPlayer.getId(), offlineSeconds, income);
     }
 
+    private void sellResources(AlienSimulatorPlayer simulatorPlayer, BigNumber value) {
+        if (value.lessThan(new BigNumber(1))) return;
+        simulatorPlayer.addResource("money", value);
+    }
+
     public void sellResources(AlienSimulatorPlayer simulatorPlayer) {
         GameResource resource = simulatorPlayer.requireResource("ethereum");
         BigNumber value = resource.getValue();
-        if (value.lessThan(new BigNumber(1))) return;
+        sellResources(simulatorPlayer, value);
+        value.set(BigNumber.ZERO);
 
-        GameResource money = simulatorPlayer.addResource("money", value);
+        GameResource money = simulatorPlayer.requireResource("money");
         NotificationService.send(simulatorPlayer,
                 "Вы продали весь эфир за §r%s§a%s§r".formatted(money.getTextDisplay().getText(), value.getFormatted()));
-
-        value.set(BigNumber.ZERO);
     }
 
     public Alien mergeAliens(Alien first, Alien second) {

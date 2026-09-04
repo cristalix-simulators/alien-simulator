@@ -7,10 +7,9 @@ import dev.matswuuu.simulator.alien.alien.Alien;
 import dev.matswuuu.simulator.alien.alien.AlienService;
 import dev.matswuuu.simulator.alien.egg.AlienEgg;
 import dev.matswuuu.simulator.alien.incubator.config.IncubatorConfig;
-import dev.matswuuu.simulator.alien.incubator.config.IncubatorSlotDefinition;
+import dev.matswuuu.simulator.alien.incubator.config.SlotDefinition;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayerService;
-import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.GameObjectService;
 import dev.matswuuu.simulator.notification.Notification;
 import dev.matswuuu.simulator.notification.NotificationService;
@@ -27,7 +26,6 @@ import org.bukkit.Location;
 
 import java.util.*;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 @Slf4j
 public class IncubatorService {
@@ -58,7 +56,7 @@ public class IncubatorService {
     private void init(IncubatorConfig incubatorConfig) {
         for (SimulatorWorld simulatorWorld : worldService.getWorlds()) {
             BaseWorld map = simulatorWorld.getMap();
-            map.getPoints(IncubatorSlotDefinition.SPAWN_POINT).stream()
+            map.getPoints(SlotDefinition.SPAWN_POINT).stream()
                     .sorted(
                             Comparator.<WorldPoint>comparingDouble(point -> point.getLocation().getX())
                                     .thenComparingDouble(point -> point.getLocation().getZ())
@@ -67,25 +65,46 @@ public class IncubatorService {
         }
     }
 
-    public Optional<IncubatorSlotDefinition> getSlotDefinition(String id) {
-        return incubatorConfig.get().getSlots().stream()
-                .filter(slotDefinition -> slotDefinition.getId().equals(id))
-                .findFirst();
-    }
-
     private void addSlot(WorldPoint point) {
         SimulatorWorld simulatorWorld = worldService.requireWorld(point.getWorld());
         String worldId = simulatorWorld.getId();
         String[] tag = point.getTag().split(" ");
 
         String id = tag[0];
-        if (getSlotDefinition(id).isEmpty()) {
-            throw new IllegalStateException("Unknown slot id on %s:%s".formatted(worldId, point.getLocation().toVector()));
-        }
+        SlotDefinition slotDefinition = getSlotDefinition(id)
+                .orElseThrow(() -> new IllegalStateException("Unknown slot id on %s:%s".formatted(worldId, point.getLocation().toVector())));
 
         String[] coordinates = (String[]) ArrayUtils.subarray(tag, 1, tag.length);
         Location location = point.getAdjustedLocation(coordinates);
-        TableUtils.listAdd(slots, worldId, id, new SlotData(id, worldId, location));
+        int index = Objects.requireNonNullElse(slots.get(worldId, id), List.of()).size();
+        int slotId = Slot.getSlotId(worldId, id, index);
+
+        IncubatorSlotModel model = new IncubatorSlotModel(location);
+        model.setLocationAndRotation(location);
+        model.setModelDisplay(slotDefinition.getModelDisplay());
+        model.setSlotId(slotId);
+        model.setDisplayName(getDisplayName(slotDefinition, worldId, index));
+        model.setFactorySlot(incubatorConfig.get().isFactorySlot(id));
+        model.setMaxTier(alienService.getMaxTier());
+        model.setOccupantProvider(viewer ->
+                viewer.getIncubatorSlot(slotId)
+                        .map(slot -> slot.getEgg() == null ? slot.getAlien() : slot.getEgg())
+                        .or(() -> viewer.getFactorySlot(slotId).map(FactorySlot::getAlien))
+                        .orElse(null)
+        );
+        visualObjectService.addVisualObjects(model);
+        TableUtils.listAdd(slots, worldId, id, new SlotData(id, worldId, location, model));
+    }
+
+    public Optional<SlotDefinition> getSlotDefinition(String id) {
+        return incubatorConfig.get().getSlots().stream()
+                .filter(slotDefinition -> slotDefinition.getId().equals(id))
+                .findFirst();
+    }
+
+    public SlotDefinition requireSlotDefinition(String id) {
+        return getSlotDefinition(id)
+                .orElseThrow(() -> new IllegalStateException("Slot not found for id: %s".formatted(id)));
     }
 
     public void initializeInitialSlots(AlienSimulatorPlayer simulatorPlayer) {
@@ -135,14 +154,26 @@ public class IncubatorService {
         });
     }
 
-    private String getDisplayName(Slot slot) {
-        SimulatorWorld simulatorWorld = worldService.requireWorld(slot.getWorldId());
-        return simulatorWorld.getDisplayName() + ", Слот #" + (slot.getIndex() + 1);
+    private String getDisplayName(SlotDefinition slotDefinition, String worldId, int index) {
+        SimulatorWorld simulatorWorld = worldService.requireWorld(worldId);
+        return slotDefinition.getDisplayName()
+                .replace("%location%", simulatorWorld.getDisplayName())
+                .replace("%index%", String.valueOf(index + 1));
     }
 
-    public void normalizeSlots(Collection<IncubatorSlot> incubatorSlots) {
-        for (IncubatorSlot incubatorSlot : incubatorSlots) {
-            incubatorSlot.setDisplayName(getDisplayName(incubatorSlot));
+    private boolean isAvailable(AlienSimulatorPlayer simulatorPlayer,
+                                SlotDefinition slotDefinition) {
+        return slotDefinition.isFree()
+                || simulatorPlayer.hasPerk(AdditionalSlotsDonateProcessor.DONATE_ID);
+    }
+
+    public void normalizeSlots(AlienSimulatorPlayer simulatorPlayer) {
+        for (IncubatorSlot incubatorSlot : simulatorPlayer.getIncubatorSlots().values()) {
+            SlotDefinition slotDefinition = requireSlotDefinition(incubatorSlot.getId());
+
+            incubatorSlot.setDisplayName(getDisplayName(
+                    slotDefinition, incubatorSlot.getWorldId(), incubatorSlot.getIndex()));
+            incubatorSlot.setAvailable(isAvailable(simulatorPlayer, slotDefinition));
 
             if (incubatorSlot.getEgg() != null) {
                 gameObjectService.normalize(incubatorSlot.getEgg());
@@ -151,11 +182,13 @@ public class IncubatorService {
                 gameObjectService.normalize(incubatorSlot.getAlien());
             }
         }
-    }
 
-    public void normalizeFactorySlots(Collection<FactorySlot> factorySlots) {
-        for (FactorySlot factorySlot : factorySlots) {
-            factorySlot.setDisplayName(getDisplayName(factorySlot));
+        for (FactorySlot factorySlot : simulatorPlayer.getFactorySlots().values()) {
+            SlotDefinition slotDefinition = requireSlotDefinition(factorySlot.getId());
+
+            factorySlot.setDisplayName(getDisplayName(
+                    slotDefinition, factorySlot.getWorldId(), factorySlot.getIndex()));
+            factorySlot.setAvailable(isAvailable(simulatorPlayer, slotDefinition));
 
             if (factorySlot.getAlien() != null) {
                 gameObjectService.normalize(factorySlot.getAlien());
@@ -163,65 +196,20 @@ public class IncubatorService {
         }
     }
 
-    public void initializeSlots(AlienSimulatorPlayer simulatorPlayer,
-                                Collection<IncubatorSlot> playerSlots) {
-        Set<IncubatorSlotModel> addModels = new HashSet<>();
-        Set<IncubatorSlotModel> updateModels = new HashSet<>();
-        for (IncubatorSlot playerSlot : playerSlots) {
-            GameObject occupant = playerSlot.getEgg() != null ? playerSlot.getEgg() : playerSlot.getAlien();
-            initializeSlotModel(simulatorPlayer, playerSlot, occupant, addModels, updateModels);
-        }
-
-        visualObjectService.addVisualObjects(addModels);
+    public void updateSlots(Collection<Slot> playerSlots) {
+        Set<IncubatorSlotModel> updateModels = playerSlots.stream()
+                .map(this::getSlotModel)
+                .collect(Collectors.toSet());
         visualObjectService.updateVisualObjects(updateModels);
     }
 
-    public void initializeFactorySlots(AlienSimulatorPlayer simulatorPlayer,
-                                       Collection<FactorySlot> playerSlots) {
-        Set<IncubatorSlotModel> addModels = new HashSet<>();
-        Set<IncubatorSlotModel> updateModels = new HashSet<>();
-        for (FactorySlot playerSlot : playerSlots) {
-            initializeSlotModel(simulatorPlayer, playerSlot, playerSlot.getAlien(), addModels, updateModels);
+    private IncubatorSlotModel getSlotModel(Slot playerSlot) {
+        List<SlotData> slots = this.slots.get(playerSlot.getWorldId(), playerSlot.getId());
+        if (slots == null || playerSlot.getIndex() >= slots.size()) {
+            throw new IllegalStateException("No slot slots found for %s:%s:%s"
+                    .formatted(playerSlot.getWorldId(), playerSlot.getId(), playerSlot.getIndex()));
         }
-
-        visualObjectService.addVisualObjects(addModels);
-        visualObjectService.updateVisualObjects(updateModels);
-    }
-
-    private void initializeSlotModel(AlienSimulatorPlayer simulatorPlayer,
-                                     Slot playerSlot,
-                                     GameObject occupant,
-                                     Set<IncubatorSlotModel> addModels,
-                                     Set<IncubatorSlotModel> updateModels) {
-        IncubatorSlotDefinition slotDefinition = getSlotDefinition(playerSlot.getId())
-                .orElseThrow(() -> new IllegalStateException("Incubator slot definition not found"));
-        SlotData slotData = slots.get(playerSlot.getWorldId(), playerSlot.getId()).get(playerSlot.getIndex());
-        Location location = slotData.location();
-
-        IncubatorSlotModel model = playerSlot.getCurrentModel();
-        if (model == null) {
-            model = new IncubatorSlotModel(location);
-            playerSlot.setCurrentModel(model);
-            addModels.add(model);
-        } else {
-            updateModels.add(model);
-        }
-        model.setWhoCanView(Set.of(simulatorPlayer.getId()));
-        model.setLocationAndRotation(location);
-        model.setModelDisplay(slotDefinition.getModelDisplay());
-        model.setSlotId(playerSlot.getSlotId());
-        model.setDisplayName(playerSlot.getDisplayName());
-        model.setOccupant(occupant);
-        model.setFactorySlot(playerSlot instanceof FactorySlot);
-        model.setMaxTier(alienService.getMaxTier());
-    }
-
-    public void destroySlots(AlienSimulatorPlayer simulatorPlayer) {
-        Set<IncubatorSlotModel> models = Stream.concat(
-                simulatorPlayer.getIncubatorSlots().values().stream(),
-                simulatorPlayer.getFactorySlots().values().stream()
-        ).map(Slot::getCurrentModel).filter(Objects::nonNull).collect(Collectors.toSet());
-        visualObjectService.removeVisualObjects(models);
+        return slots.get(playerSlot.getIndex()).model;
     }
 
     public void placeEgg(AlienSimulatorPlayer simulatorPlayer,
@@ -238,7 +226,7 @@ public class IncubatorService {
 
         playerService.takeItem(simulatorPlayer, egg);
         incubatorSlot.placeGrowingEgg(egg);
-        initializeSlots(simulatorPlayer, Set.of(incubatorSlot));
+        updateSlots(Set.of(incubatorSlot));
         log.info("Placed egg in incubator slot. playerId={}, incubatorSlot={}, eggId={}",
                 simulatorPlayer.getId(), incubatorSlot.getSlotId(), egg.getId());
     }
@@ -257,7 +245,7 @@ public class IncubatorService {
 
         playerService.takeItem(simulatorPlayer, alien);
         factorySlot.setAlien(alien);
-        initializeFactorySlots(simulatorPlayer, Set.of(factorySlot));
+        updateSlots(Set.of(factorySlot));
         log.info("Placed alien in factory slot. playerId={}, factorySlot={}, alienId={}",
                 simulatorPlayer.getId(), factorySlot.getSlotId(), alien.getId());
     }
@@ -271,6 +259,7 @@ public class IncubatorService {
 
         Optional<FactorySlot> freeFactorySlot = simulatorPlayer.getFactorySlots(incubatorSlot.getWorldId()).stream()
                 .sorted(Comparator.comparingInt(Slot::getIndex))
+                .filter(Slot::isAvailable)
                 .filter(factorySlot -> factorySlot.getAlien() == null)
                 .findFirst();
         if (freeFactorySlot.isEmpty()) {
@@ -280,8 +269,7 @@ public class IncubatorService {
         FactorySlot factorySlot = freeFactorySlot.get();
         incubatorSlot.setAlien(null);
         factorySlot.setAlien(alien);
-        initializeSlots(simulatorPlayer, Set.of(incubatorSlot));
-        initializeFactorySlots(simulatorPlayer, Set.of(factorySlot));
+        updateSlots(Set.of(incubatorSlot, factorySlot));
         log.info("Moved hatched alien to factory slot. playerId={}, incubatorSlot={}, factorySlot={}, alienId={}",
                 simulatorPlayer.getId(), incubatorSlot.getSlotId(), factorySlot.getSlotId(), alien.getId());
         return true;
@@ -310,7 +298,7 @@ public class IncubatorService {
                     FactorySlot consumed = factorySlots.get(j);
                     consumed.setAlien(null);
                     target.setAlien(mergedAlien);
-                    initializeFactorySlots(simulatorPlayer, Set.of(target, consumed));
+                    updateSlots(Set.of(target, consumed));
                     log.info("Auto-merged factory aliens. playerId={}, factorySlot={}, alienId={}",
                             simulatorPlayer.getId(), target.getSlotId(), mergedAlien.getId());
                     merged = true;
@@ -332,7 +320,7 @@ public class IncubatorService {
 
         source.setAlien(null);
         target.setAlien(alienService.mergeAliens(first, second));
-        initializeFactorySlots(simulatorPlayer, Set.of(target, source));
+        updateSlots(Set.of(target, source));
 
         Alien merged = target.getAlien();
         Notification notification = new Notification()
@@ -355,7 +343,7 @@ public class IncubatorService {
         if (egg != null) {
             if (playerService.addItem(simulatorPlayer, egg)) {
                 incubatorSlot.removeGrowingEgg();
-                initializeSlots(simulatorPlayer, Set.of(incubatorSlot));
+                updateSlots(Set.of(incubatorSlot));
             }
             return;
         }
@@ -364,7 +352,7 @@ public class IncubatorService {
         if (alien != null) {
             if (playerService.addItem(simulatorPlayer, alien)) {
                 incubatorSlot.setAlien(null);
-                initializeSlots(simulatorPlayer, Set.of(incubatorSlot));
+                updateSlots(Set.of(incubatorSlot));
             }
             return;
         }
@@ -373,7 +361,7 @@ public class IncubatorService {
             Alien factoryAlien = factorySlot.getAlien();
             if (factoryAlien != null && playerService.addItem(simulatorPlayer, factoryAlien)) {
                 factorySlot.setAlien(null);
-                initializeFactorySlots(simulatorPlayer, Set.of(factorySlot));
+                updateSlots(Set.of(factorySlot));
             }
         });
     }
@@ -384,14 +372,17 @@ public class IncubatorService {
         if (alien != null) {
             if (playerService.addItem(simulatorPlayer, alien)) {
                 factorySlot.setAlien(null);
-                initializeFactorySlots(simulatorPlayer, Set.of(factorySlot));
+                updateSlots(Set.of(factorySlot));
                 log.info("Removed alien from factory slot. playerId={}, factorySlot={}, alienId={}",
                         simulatorPlayer.getId(), factorySlot.getSlotId(), alien.getId());
             }
         }
     }
 
-    private record SlotData(String id, String worldId, Location location) {
+    private record SlotData(String id,
+                            String worldId,
+                            Location location,
+                            IncubatorSlotModel model) {
 
     }
 

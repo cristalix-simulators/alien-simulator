@@ -85,8 +85,7 @@ public class AlienSimulatorPlayerInitializer extends SimulatorPlayerInitializer<
         }
 
         incubatorService.initializeInitialSlots(simulatorPlayer);
-        incubatorService.normalizeSlots(simulatorPlayer.getIncubatorSlots().values());
-        incubatorService.normalizeFactorySlots(simulatorPlayer.getFactorySlots().values());
+        incubatorService.normalizeSlots(simulatorPlayer);
         autoGrowerService.initializeAutoGrowers(simulatorPlayer);
         oreService.initializeOres(simulatorPlayer);
         alienService.giveOfflineIncome(simulatorPlayer);
@@ -99,8 +98,6 @@ public class AlienSimulatorPlayerInitializer extends SimulatorPlayerInitializer<
         if (simulatorPlayer.getPurchasedDonate().containsKey(JetpackDonateProcessor.DONATE_ID)) {
             simulatorPlayer.getPlayer().setAllowFlight(true);
         }
-        incubatorService.initializeSlots(simulatorPlayer, simulatorPlayer.getIncubatorSlots().values());
-        incubatorService.initializeFactorySlots(simulatorPlayer, simulatorPlayer.getFactorySlots().values());
 
         if (ufoService.isInMiningWorld(simulatorPlayer)) {
             ufoService.spawnUfo(simulatorPlayer);
@@ -116,7 +113,6 @@ public class AlienSimulatorPlayerInitializer extends SimulatorPlayerInitializer<
     public void destroy(AlienSimulatorPlayer simulatorPlayer) {
         super.destroy(simulatorPlayer);
         ufoService.despawnUfo(simulatorPlayer);
-        incubatorService.destroySlots(simulatorPlayer);
     }
 
 }

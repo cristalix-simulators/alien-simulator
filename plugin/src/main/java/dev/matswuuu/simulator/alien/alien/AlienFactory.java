@@ -40,6 +40,7 @@ public class AlienFactory implements GameObjectFactory<AlienDefinition, Alien> {
     public void normalize(AlienDefinition definition, Alien alien) {
         if (definition.supports(alien)) {
             alien.setDisplayName(definition.getDisplayName());
+            alien.setDescription(definition.getDescription());
             alien.setModelDisplay(definition.getModelDisplay());
             alien.setRarity(definition.getRarity());
             alien.setProductionAmount(definition.getProductionAmount());

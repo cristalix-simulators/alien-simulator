@@ -4,6 +4,7 @@ import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.simulator.alien.alien.Alien;
 import dev.matswuuu.simulator.alien.alien.AlienService;
 import dev.matswuuu.simulator.alien.egg.AlienEgg;
+import dev.matswuuu.simulator.alien.incubator.AutoMergeDonateProcessor;
 import dev.matswuuu.simulator.alien.incubator.IncubatorService;
 import dev.matswuuu.simulator.alien.incubator.IncubatorSlot;
 import dev.matswuuu.simulator.alien.incubator.config.AutoGrowerConfig;
@@ -62,7 +63,7 @@ public class AutoGrowerService {
         String worldId = autoGrower.getWorldId();
         List<AlienEgg> inputEggs = autoGrower.getInputEggs();
 
-        Set<IncubatorSlot> incubatorSlots = simulatorPlayer.getIncubatorSlots(worldId);
+        Set<IncubatorSlot> incubatorSlots = simulatorPlayer.getAvailableIncubatorSlots(worldId);
         for (IncubatorSlot incubatorSlot : incubatorSlots) {
             int slotId = incubatorSlot.getSlotId();
 
@@ -72,7 +73,7 @@ public class AutoGrowerService {
                     autoGrower.removeUsedSlot(slotId);
                     autoGrower.getOutputAliens().add(alien);
                     incubatorSlot.setAlien(null);
-                    incubatorService.initializeSlots(simulatorPlayer, Set.of(incubatorSlot));
+                    incubatorService.updateSlots(Set.of(incubatorSlot));
                 } else if (autoGrower.isSlotTracked(slotId)) {
                     autoGrower.removeUsedSlot(slotId);
                 }
@@ -91,7 +92,7 @@ public class AutoGrowerService {
                 AlienEgg egg = inputEggs.removeFirst();
                 autoGrower.addUsedSlot(slotId, egg.getId());
                 incubatorSlot.placeGrowingEgg(egg);
-                incubatorService.initializeSlots(simulatorPlayer, Set.of(incubatorSlot));
+                incubatorService.updateSlots(Set.of(incubatorSlot));
             }
         }
 
@@ -141,9 +142,7 @@ public class AutoGrowerService {
         return simulatorPlayer.getPurchasedDonate().containsKey(AutoMergeDonateProcessor.DONATE_ID);
     }
 
-    public void enableAutoGrower(AlienSimulatorPlayer simulatorPlayer,
-                                 AutoGrower autoGrower,
-                                 boolean enabled) {
+    public void enableAutoGrower(AutoGrower autoGrower, boolean enabled) {
         autoGrower.setEnabled(enabled);
     }
 

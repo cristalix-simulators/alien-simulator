@@ -17,6 +17,7 @@ import dev.matswuuu.simulator.alien.ore.Evolite;
 import dev.matswuuu.simulator.alien.ore.OrePickaxe;
 import dev.matswuuu.simulator.alien.ore.RawOreItem;
 import dev.matswuuu.simulator.alien.ore.Ufo;
+import dev.matswuuu.simulator.alien.player.persistence.AlienPlayerSettingsDocument;
 import dev.matswuuu.simulator.alien.world.*;
 import dev.matswuuu.simulator.database.MongoModule;
 import dev.matswuuu.simulator.jackson.ObjectMapperModule;
@@ -43,6 +44,7 @@ public class AlienSimulatorPlugin extends SimulatorPlugin {
                             new NamedType(ServerUfo.class, Ufo.TYPE),
                             new NamedType(Evolite.class, Evolite.TYPE),
 
+                            new NamedType(AlienPlayerSettingsDocument.class, "alien"),
                             new NamedType(GameEggDocument.class, AlienEgg.TYPE),
                             new NamedType(AlienDocument.class, Alien.TYPE),
                             new NamedType(OreDocument.class, Ore.TYPE),

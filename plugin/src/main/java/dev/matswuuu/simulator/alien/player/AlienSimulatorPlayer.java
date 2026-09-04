@@ -1,16 +1,17 @@
 package dev.matswuuu.simulator.alien.player;
 
 import dev.matswuuu.simulator.alien.incubator.FactorySlot;
+import dev.matswuuu.simulator.alien.incubator.Slot;
 import dev.matswuuu.simulator.alien.incubator.autogrower.AutoGrower;
 import dev.matswuuu.simulator.alien.incubator.IncubatorSlot;
 import dev.matswuuu.simulator.alien.mine.Ore;
 import dev.matswuuu.simulator.alien.mine.recycler.OreRecycler;
 import dev.matswuuu.simulator.alien.mine.ufo.ServerUfo;
 import dev.matswuuu.simulator.alien.ore.OrePickaxe;
-import dev.matswuuu.simulator.alien.ore.Ufo;
 import dev.matswuuu.simulator.alien.player.persistence.AlienSimulatorPlayerDocument;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.player.SimulatorPlayerInventory;
+import dev.matswuuu.simulator.player.SimulatorPlayerSettings;
 import dev.matswuuu.simulator.player.persistence.SimulatorPlayerDocument;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
@@ -42,6 +43,11 @@ public class AlienSimulatorPlayer extends SimulatorPlayer {
     }
 
     @Override
+    public SimulatorPlayerSettings createSettings() {
+        return new AlienPlayerSettings();
+    }
+
+    @Override
     public SimulatorPlayerDocument<? extends SimulatorPlayer> toDocument() {
         AlienSimulatorPlayerDocument document = new AlienSimulatorPlayerDocument();
         document.write(this);
@@ -56,8 +62,9 @@ public class AlienSimulatorPlayer extends SimulatorPlayer {
         return Optional.ofNullable(factorySlots.get(slotId));
     }
 
-    public Set<IncubatorSlot> getIncubatorSlots(String worldId) {
+    public Set<IncubatorSlot> getAvailableIncubatorSlots(String worldId) {
         return incubatorSlots.values().stream()
+                .filter(Slot::isAvailable)
                 .filter(incubatorSlot -> incubatorSlot.getWorldId().equals(worldId))
                 .collect(Collectors.toSet());
     }

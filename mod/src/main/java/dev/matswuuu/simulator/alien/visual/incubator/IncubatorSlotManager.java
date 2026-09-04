@@ -83,6 +83,8 @@ public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, In
             if (event.getState()) return;
 
             IncubatorSlot slot = getHoverSlot();
+            if (slot == null) return;
+
             IncubatorSlotData data = slot.getData();
 
             if (event.getButton() == 0) {
@@ -99,7 +101,7 @@ public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, In
         AutoGrowerMenu autoGrowerMenu = new AutoGrowerMenu();
 
         MessageService.registerListener(
-                OpenSlotPlaceMenuPayload.class, AlienChannel.OPEN_INCUBATOR_SLOT_PLACE_MENU,
+                OpenSlotPlaceMenuPayload.class, AlienChannel.OPEN_SLOT_PLACE_MENU,
                 payload -> {
                     Set<String> categories = payload.getCategories();
                     String slotDisplayName = payload.getSlotDisplayName();
@@ -108,7 +110,7 @@ public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, In
                 }
         );
         MessageService.registerListener(
-                OpenSlotInfoMenuPayload.class, AlienChannel.OPEN_INCUBATOR_SLOT_INFO_MENU,
+                OpenSlotInfoMenuPayload.class, AlienChannel.OPEN_SLOT_INFO_MENU,
                 payload -> {
                     String slotDisplayName = payload.getSlotDisplayName();
                     int slotId = payload.getSlotId();
@@ -242,7 +244,12 @@ public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, In
             IncubatorSlot slot = entry.getValue();
             IncubatorSlotData data = slot.getData();
 
-            if (selected == null || !data.isFactorySlot() || Objects.equals(slotId, selectedSlotId)) {
+            if (selected != null && Objects.equals(slotId, selectedSlotId)) {
+                slot.setTierHighlightColor(Palette.BLUE);
+                continue;
+            }
+
+            if (selected == null || !data.isFactorySlot()) {
                 slot.setTierHighlightColor(Palette.WHITE);
                 continue;
             }

@@ -115,7 +115,7 @@ public class IncubatorSlot extends AbstractElement<IncubatorSlot> implements Vis
             this.occupantDisplay = new WorldCompoundDisplay()
                     .apply(occupant)
                     .setPos(new V3(0, -2, 0));
-//            addChild(occupantDisplay);
+            addChild(occupantDisplay);
 
             if (display instanceof ModelDisplay) {
                 ModelDisplay modelDisplay = (ModelDisplay) display;

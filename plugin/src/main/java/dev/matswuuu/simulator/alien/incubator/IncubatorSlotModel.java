@@ -1,20 +1,23 @@
 package dev.matswuuu.simulator.alien.incubator;
 
+import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
 import dev.matswuuu.simulator.alien.world.IncubatorSlotData;
 import dev.matswuuu.simulator.game.GameObject;
-import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.util.MessageUtils;
 import dev.matswuuu.simulator.visual.VisualViewer;
 import dev.matswuuu.simulator.visual.display.model.ModelDisplay;
 import dev.matswuuu.simulator.visual.VisualObjectData;
 import dev.matswuuu.simulator.visual.WorldVisualObject;
+import lombok.Setter;
 import org.bukkit.Location;
 
-import java.awt.image.PackedColorModel;
+import java.util.function.Function;
 
+@Setter
 public class IncubatorSlotModel extends WorldVisualObject {
 
     private final IncubatorSlotData data;
+    private Function<AlienSimulatorPlayer, GameObject> occupantProvider;
 
     public IncubatorSlotModel(Location location) {
         this.data = new IncubatorSlotData();
@@ -24,6 +27,9 @@ public class IncubatorSlotModel extends WorldVisualObject {
 
     @Override
     public VisualObjectData serialize(VisualViewer visualViewer) {
+        AlienSimulatorPlayer player = (AlienSimulatorPlayer) visualViewer;
+        IncubatorSlotData data = this.data.copy();
+        data.setOccupant(occupantProvider.apply(player));
         return data;
     }
 
@@ -65,10 +71,6 @@ public class IncubatorSlotModel extends WorldVisualObject {
 
     public void setDisplayName(String displayName) {
         data.setDisplayName(displayName);
-    }
-
-    public void setOccupant(GameObject occupant) {
-        data.setOccupant(occupant);
     }
 
     public void setFactorySlot(boolean factorySlot) {

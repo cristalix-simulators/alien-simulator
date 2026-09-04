@@ -24,6 +24,8 @@ public class AlienDefinition implements GameObjectDefinition<Alien>, HasRarityDe
     private String name;
     @NotBlank
     private String displayName;
+    @NotBlank
+    private String description;
     @NotNull
     private ModelDisplay modelDisplay;
     @NotNull

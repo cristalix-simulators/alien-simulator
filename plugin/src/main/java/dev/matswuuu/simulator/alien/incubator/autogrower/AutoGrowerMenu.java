@@ -102,7 +102,7 @@ public class AutoGrowerMenu {
         String worldId = autoGrower.getWorldId();
         boolean enabled = autoGrower.isEnabled();
         boolean autoMerge = autoGrower.isAutoMerge();
-        int incubatorSlots = simulatorPlayer.getIncubatorSlots(worldId).size();
+        int incubatorSlots = simulatorPlayer.getAvailableIncubatorSlots(worldId).size();
         int growingEggs = autoGrower.getUsedSlots().size();
         int aliensDone = autoGrower.getOutputAliens().size();
 
@@ -159,7 +159,7 @@ public class AutoGrowerMenu {
                 .orElseThrow(() -> new IllegalStateException("No auto grower found for %s".formatted(worldId)));
 
         SimulatorPlayerInventory inventory = simulatorPlayer.getInventory();
-        autoGrowerService.enableAutoGrower(simulatorPlayer, autoGrower, payload.isEnabled());
+        autoGrowerService.enableAutoGrower(autoGrower, payload.isEnabled());
         autoGrowerService.enableAutoMerge(autoGrower, payload.isAutoMerge());
 
         List<UUID> addInputEggs = payload.getAddInputsEggs() == null
