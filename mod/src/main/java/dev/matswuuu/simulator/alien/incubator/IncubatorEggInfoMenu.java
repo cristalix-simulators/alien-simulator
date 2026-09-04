@@ -102,7 +102,7 @@ public class IncubatorEggInfoMenu extends AbstractMenu {
 
             int skipPrice = egg.getCurrentSkipGrowPrice(startTime);
             skipGrowButton.setText(String.format("Ускорить за %s", NumberUtils.formatPrice(skipPrice, discount)));
-            donateModal.setData(donateModal.getDisplayName(), skipPrice, donateModal.getDiscount(), donateModal.getPlayerBalance());
+            donateModal.setData(donateModal.getDisplayName(), skipPrice, donateModal.getDiscount(), donateModal.getPlayerBalance(), null);
         });
         return new Container()
                 .setSize(new V3(x, 16 + 8 + 24))

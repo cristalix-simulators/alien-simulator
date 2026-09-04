@@ -36,6 +36,8 @@ services:
       - ./game-server/dumps:/server/dumps
       - ./game-server/crash_logs:/server/crash_logs
       - ./game-server/logs:/server/logs
+    cap_add:
+      - SYS_PTRACE
 
   event-server:
     <<: *defaults
@@ -47,6 +49,8 @@ services:
       - ./game-server/dumps:/server/dumps
       - ./game-server/crash_logs:/server/crash_logs
       - ./game-server/logs:/server/logs
+    cap_add:
+      - SYS_PTRACE
 
   event-service:
     <<: *defaults
@@ -55,6 +59,8 @@ services:
       - app_secrets
     volumes:
       - ./event-service/dumps:/dumps
+    cap_add:
+      - SYS_PTRACE
 
 secrets:
   app_secrets:

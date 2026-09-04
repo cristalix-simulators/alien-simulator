@@ -8,6 +8,7 @@ import dev.matswuuu.simulator.alien.incubator.IncubatorSlot;
 import dev.matswuuu.simulator.alien.incubator.Slot;
 import dev.matswuuu.simulator.alien.incubator.AutoMergeDonateProcessor;
 import dev.matswuuu.simulator.alien.incubator.autogrower.AutoGrower;
+import dev.matswuuu.simulator.alien.player.AlienPlayerSettings;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
 import dev.matswuuu.simulator.game.GameObjectService;
 import dev.matswuuu.simulator.notification.Notification;
@@ -57,7 +58,8 @@ public class EggHatchingService {
             incubatorService.moveAlienToFactory(simulatorPlayer, incubatorSlot);
         }
 
-        if (simulatorPlayer.getPurchasedDonate().containsKey(AutoMergeDonateProcessor.DONATE_ID)) {
+        if (simulatorPlayer.getPurchasedDonate().containsKey(AutoMergeDonateProcessor.DONATE_ID)
+                && simulatorPlayer.<AlienPlayerSettings>getSettings().isEnableAutoMerge()) {
             simulatorPlayer.getFactorySlots().values().stream()
                     .map(Slot::getWorldId)
                     .distinct()

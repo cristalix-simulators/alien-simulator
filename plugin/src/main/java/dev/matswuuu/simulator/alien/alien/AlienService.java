@@ -128,11 +128,12 @@ public class AlienService {
         if (value.lessThan(new BigNumber(1))) return;
 
         sellResources(simulatorPlayer, value);
-        value.set(BigNumber.ZERO);
 
         GameResource money = simulatorPlayer.requireResource("money");
         NotificationService.send(simulatorPlayer,
                 "Вы продали весь эфир за §r%s§a%s§r".formatted(money.getTextDisplay().getText(), value.getFormatted()));
+
+        value.set(BigNumber.ZERO);
     }
 
     public Alien mergeAliens(Alien first, Alien second) {

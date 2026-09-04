@@ -80,6 +80,10 @@ services:
         -Xmx128M
     volumes:
       - ./event-service/app.jar:/app/app.jar
+    deploy:
+      resources:
+        limits:
+          memory: 512M
 
 networks:
   alien-simulator-dev-network:

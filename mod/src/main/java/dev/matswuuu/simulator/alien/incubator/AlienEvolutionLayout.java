@@ -59,17 +59,6 @@ public class AlienEvolutionLayout extends BlockElement<Flex> {
         for (AlienEvolution evolution : evolutions) {
             layout.addChild(getEntry(evolution.getDisplayName(), () -> Tooltip.update(evolution)));
         }
-
-        if (evolutions.isEmpty()) {
-            Text text = new Text("Нет эволюций")
-                    .setOriginAndAlign(Relative.CENTER);
-            CarvedRectangle carvedRectangle = new CarvedRectangle()
-                    .setColor(AbstractMenu.BACKGROUND_COLOR)
-                    .setSize(new V3(titleElement.getMaxWidth(), 32))
-                    .setOriginAndAlign(Relative.CENTER)
-                    .addChild(text);
-            layout.addChild(carvedRectangle);
-        }
     }
 
 }

@@ -107,4 +107,9 @@ public class AlienSimulatorPlayer extends SimulatorPlayer {
                 .collect(Collectors.toSet());
     }
 
+    @Override
+    public int hashCode() {
+        return Objects.hash(id);
+    }
+
 }

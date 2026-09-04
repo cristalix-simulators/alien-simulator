@@ -8,6 +8,7 @@ import dev.matswuuu.simulator.element.StatsLayout;
 import dev.matswuuu.simulator.element.confirmation.ConfirmEvent;
 import dev.matswuuu.simulator.element.confirmation.ConfirmationElement;
 import dev.matswuuu.simulator.element.confirmation.ConfirmationModal;
+import dev.matswuuu.simulator.element.donate.DonateModal;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.stat.Stat;
 import dev.xdark.clientapi.render.font.Font;
@@ -29,28 +30,36 @@ public class IncubatorAlienInfoMenu extends AbstractMenu {
 
     private static final double X = 500;
 
+    private final ApplyEvoliteModal applyEvoliteModal;
+
     private CompoundDisplay display;
     private Text nameText;
     private StatsLayout statsLayout;
     private AlienEvolutionLayout evolutionLayout;
+    private Button applyEvoliteButton;
+    private Button clearEvolutionButton;
 
     private int slotId;
 
     public IncubatorAlienInfoMenu() {
+        this.applyEvoliteModal = new ApplyEvoliteModal();
+
         HorizontalLayout topLayout = topLayout();
         this.statsLayout = new StatsLayout();
         statsLayout.setMaxWidth(X);
         this.evolutionLayout = new AlienEvolutionLayout(X);
+        HorizontalLayout evolutionButtons = evolutionButtonsBlock(X);
         HorizontalLayout buttonsBlock = buttonsBlock(X);
 
         VerticalLayout layout = new VerticalLayout()
                 .setInset(14)
                 .setSpacing(14)
                 .setColor(AbstractMenu.BACKGROUND_COLOR)
-                .addChild(topLayout, statsLayout, evolutionLayout, buttonsBlock);
+                .addChild(topLayout, statsLayout, evolutionLayout, evolutionButtons, buttonsBlock);
 
         getRootElement()
                 .addChild(layout);
+        addModals(applyEvoliteModal);
     }
 
     private HorizontalLayout topLayout() {
@@ -63,6 +72,28 @@ public class IncubatorAlienInfoMenu extends AbstractMenu {
         return new HorizontalLayout()
                 .setSpacing(28)
                 .addChild(display, nameText);
+    }
+
+    private HorizontalLayout evolutionButtonsBlock(double x) {
+        V3 buttonSize = new V3((x - 10) / 2, 38);
+        this.applyEvoliteButton = new Button()
+                .setButtonColorInstant(ButtonColor.BLUE)
+                .setText("Применить эволит")
+                .setSize(buttonSize);
+        applyEvoliteButton.registerEvent(ButtonLeftActionEvent.class, event -> {
+            applyEvoliteModal.open();
+        });
+
+        this.clearEvolutionButton = new Button("Очистить эволюцию")
+                .setButtonColorInstant(ButtonColor.PURPLE)
+                .setSize(buttonSize);
+        clearEvolutionButton.registerEvent(ButtonLeftActionEvent.class, event -> {
+
+        });
+
+        return new HorizontalLayout()
+                .setSpacing(10)
+                .addChild(applyEvoliteButton, clearEvolutionButton);
     }
 
     private HorizontalLayout buttonsBlock(double x) {
@@ -93,6 +124,8 @@ public class IncubatorAlienInfoMenu extends AbstractMenu {
         nameText.setValue(alien.getDisplayName());
         statsLayout.setStats(alien.getStats());
         evolutionLayout.setEvolutions(alien.getEvolutions());
+
+//        DonateModal.requestProduct()
 
         setHeader(slotDisplayName);
     }
