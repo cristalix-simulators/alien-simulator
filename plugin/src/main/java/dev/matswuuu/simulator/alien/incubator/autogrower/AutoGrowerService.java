@@ -8,6 +8,7 @@ import dev.matswuuu.simulator.alien.incubator.AutoMergeDonateProcessor;
 import dev.matswuuu.simulator.alien.incubator.IncubatorService;
 import dev.matswuuu.simulator.alien.incubator.IncubatorSlot;
 import dev.matswuuu.simulator.alien.incubator.config.AutoGrowerConfig;
+import dev.matswuuu.simulator.alien.player.AlienPlayerSettings;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
 import dev.matswuuu.simulator.game.GameObjectService;
 import dev.matswuuu.simulator.world.SimulatorWorld;
@@ -96,7 +97,9 @@ public class AutoGrowerService {
             }
         }
 
-        if (isAutoMergeAvailable(simulatorPlayer) && autoGrower.isAutoMerge()) {
+        if (isAutoMergeAvailable(simulatorPlayer)
+                && autoGrower.isAutoMerge()
+                && simulatorPlayer.<AlienPlayerSettings>getSettings().isEnableAutoMerge()) {
             mergeOutputAliens(autoGrower);
         }
     }

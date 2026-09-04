@@ -2,7 +2,6 @@ package dev.matswuuu.simulator.alien.player.persistence;
 
 import dev.matswuuu.simulator.alien.player.AlienPlayerSettings;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
-import dev.matswuuu.simulator.player.SimulatorPlayerSettings;
 import dev.matswuuu.simulator.settings.persistence.PlayerSettingsDocument;
 import lombok.Data;
 import lombok.EqualsAndHashCode;

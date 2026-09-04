@@ -9,6 +9,7 @@ import dev.matswuuu.simulator.alien.ore.OrePickaxe;
 import dev.matswuuu.simulator.alien.ore.RawOreItem;
 import dev.matswuuu.simulator.alien.ore.Ufo;
 import dev.matswuuu.simulator.alien.player.inventory.AlienPage;
+import dev.matswuuu.simulator.alien.player.inventory.AlienSettingsPage;
 import dev.matswuuu.simulator.alien.player.inventory.OtherItemsPage;
 import dev.matswuuu.simulator.alien.shop.ShopMenuManager;
 import dev.matswuuu.simulator.alien.visual.incubator.IncubatorSlotManager;
@@ -80,7 +81,7 @@ public class AlienSimulatorMod extends SimulatorMod {
         inventoryMenu.addPage(new AuraPage(inventoryMenu));
         inventoryMenu.addPage(new OtherItemsPage(inventoryMenu));
         inventoryMenu.addPage(new NotificationHistoryPage(inventoryMenu));
-        inventoryMenu.addPage(new SettingsPage(inventoryMenu));
+        inventoryMenu.addPage(new AlienSettingsPage(inventoryMenu));
 
         HudService hudService = getBean(HudService.class);
         MainHud mainHud = hudService.getMainHud()

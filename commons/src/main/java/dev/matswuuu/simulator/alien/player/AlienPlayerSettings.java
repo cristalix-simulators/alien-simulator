@@ -10,6 +10,7 @@ import lombok.ToString;
 @Data
 public class AlienPlayerSettings extends SimulatorPlayerSettings {
 
-    private boolean enableAutoSell;
+    private boolean enableAutoSell = true;
+    private boolean enableAutoMerge = true;
 
 }

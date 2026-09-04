@@ -13,11 +13,8 @@ import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.random.IntRange;
 import dev.matswuuu.simulator.rare.Rarity;
-import dev.matswuuu.simulator.stat.FlatStat;
-import dev.matswuuu.simulator.stat.PercentStat;
 import dev.matswuuu.simulator.stat.Stat;
 import dev.matswuuu.simulator.util.TimeUtils;
-import dev.matswuuu.simulator.world.zone.ZoneIntersectionService;
 import lombok.extern.slf4j.Slf4j;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -66,7 +63,7 @@ public class AlienService {
             amount.multiply(2);
         }
 
-        if (simulatorPlayer.hasPerk("auto-sell")
+        if (simulatorPlayer.hasPerk(AutoSellDonateProcessor.DONATE_ID)
                 && simulatorPlayer.<AlienPlayerSettings>getSettings().isEnableAutoSell()) {
             sellResources(simulatorPlayer, amount);
         } else {

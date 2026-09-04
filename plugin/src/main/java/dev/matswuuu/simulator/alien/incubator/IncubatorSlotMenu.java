@@ -26,12 +26,12 @@ public class IncubatorSlotMenu {
 
     private boolean openDonateIfNotAvailable(SimulatorPlayer simulatorPlayer, Slot slot) {
         if (slot.isAvailable() || simulatorPlayer.hasPerk(AdditionalSlotsDonateProcessor.DONATE_ID)) {
-            return true;
+            return false;
         }
 
         IDonateMenuModule donateMenu = WadaAddons.get().getMenuManager().getDonateMenu();
         donateMenu.openItem(AdditionalSlotsDonateProcessor.DONATE_ID, simulatorPlayer.getPlayer());
-        return false;
+        return true;
     }
 
     public void openPlace(AlienSimulatorPlayer simulatorPlayer, Slot slot) {

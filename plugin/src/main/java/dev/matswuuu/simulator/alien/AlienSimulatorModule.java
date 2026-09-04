@@ -1,11 +1,7 @@
 package dev.matswuuu.simulator.alien;
 
 import dev.matswuuu.simulator.SimulatorModule;
-import dev.matswuuu.simulator.alien.alien.Alien;
-import dev.matswuuu.simulator.alien.alien.AlienEvolutionFactory;
-import dev.matswuuu.simulator.alien.alien.AlienFactory;
-import dev.matswuuu.simulator.alien.alien.AlienService;
-import dev.matswuuu.simulator.alien.alien.OfflineIncomeDonateProcessor;
+import dev.matswuuu.simulator.alien.alien.*;
 import dev.matswuuu.simulator.alien.alien.listener.AlienMergeZoneIntersectionListener;
 import dev.matswuuu.simulator.alien.alien.listener.DeleteItemsUpdatePayloadAlienListener;
 import dev.matswuuu.simulator.alien.alien.listener.PlayerTycoonPlateCollisionSellEventListener;
@@ -53,11 +49,7 @@ import dev.matswuuu.simulator.alien.ore.Evolite;
 import dev.matswuuu.simulator.alien.ore.OrePickaxe;
 import dev.matswuuu.simulator.alien.ore.RawOreItem;
 import dev.matswuuu.simulator.alien.ore.Ufo;
-import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
-import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayerFactory;
-import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayerInitializer;
-import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayerService;
-import dev.matswuuu.simulator.alien.player.JetpackDonateProcessor;
+import dev.matswuuu.simulator.alien.player.*;
 import dev.matswuuu.simulator.alien.rebirth.AlienRebornHandler;
 import dev.matswuuu.simulator.alien.shop.ShopMenu;
 import dev.matswuuu.simulator.alien.shop.ShopService;
@@ -71,6 +63,7 @@ import dev.matswuuu.simulator.player.SimulatorPlayerFactory;
 import dev.matswuuu.simulator.player.SimulatorPlayerInitializer;
 import dev.matswuuu.simulator.player.SimulatorPlayerService;
 import dev.matswuuu.simulator.player.statistics.StatisticsKey;
+import dev.matswuuu.simulator.settings.listener.PlayerSettingsUpdateListener;
 import dev.matswuuu.simulator.util.TimeUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.Plugin;
@@ -217,6 +210,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         donateService.registerProcessor(new AutoMergeDonateProcessor());
         donateService.registerProcessor(new AdditionalSlotsDonateProcessor(incubatorService));
         donateService.registerProcessor(new OfflineIncomeDonateProcessor());
+        donateService.registerProcessor(new AutoSellDonateProcessor());
         donateService.registerProcessor(new DonatePickaxeDonateProcessor(gameObjectService, oreService));
         donateService.registerProcessor(new DonateUfoDonateProcessor(gameObjectService, ufoService));
         donateService.registerProcessor(new OfflineRecyclerDonateProcessor());
@@ -251,6 +245,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
     @Override
     protected void registerMessageListeners() {
         super.registerMessageListeners();
+        messageService.registerListener(new PlayerSettingsUpdateListener<>(settingsService, AlienPlayerSettings.class));
         messageService.registerListener(new DeleteItemsUpdatePayloadAlienListener((AlienSimulatorPlayerService) playerService));
         messageService.registerListener(new RequestLoadItemsAlienPayloadListener(inventoryMenu));
         messageService.registerListener(new InteractIncubatorSlotPayloadListener(incubatorSlotMenu));

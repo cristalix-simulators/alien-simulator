@@ -7,6 +7,7 @@ import dev.matswuuu.simulator.alien.incubator.IncubatorService;
 import dev.matswuuu.simulator.alien.incubator.IncubatorSlot;
 import dev.matswuuu.simulator.alien.incubator.Slot;
 import dev.matswuuu.simulator.alien.incubator.AutoMergeDonateProcessor;
+import dev.matswuuu.simulator.alien.incubator.autogrower.AutoGrower;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
 import dev.matswuuu.simulator.game.GameObjectService;
 import dev.matswuuu.simulator.notification.Notification;
@@ -17,6 +18,7 @@ import dev.matswuuu.simulator.world.SimulatorWorldService;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -89,19 +91,22 @@ public class EggHatchingService {
 
         simulatorPlayer.getAutoGrower(incubatorSlot.getWorldId())
                 .filter(autoGrower -> autoGrower.isSlotUsed(incubatorSlot.getSlotId(), egg.getId()))
-                .ifPresent(autoGrower -> autoGrower.addUsedSlot(incubatorSlot.getSlotId(), alien.getId()));
-
-        SimulatorWorld simulatorWorld = worldService.requireWorld(incubatorSlot.getWorldId());
-        Notification notification = new Notification()
-                .setMessage("%s%s§r вылупился из %s«%s»§r на локации §a«%s»".formatted(
-                        alien.getRarity().getTextColor(),
-                        alien.getDisplayName(),
-                        egg.getRarity().getTextColor(),
-                        egg.getDisplayName(),
-                        simulatorWorld.getDisplayName()
-                ))
-                .setStoreInHistory(true);
-        NotificationService.send(simulatorPlayer, notification);
+                .ifPresentOrElse(
+                        autoGrower -> autoGrower.addUsedSlot(incubatorSlot.getSlotId(), alien.getId()),
+                        () -> {
+                            SimulatorWorld simulatorWorld = worldService.requireWorld(incubatorSlot.getWorldId());
+                            Notification notification = new Notification()
+                                    .setMessage("%s%s§r вылупился из %s«%s»§r на локации §a«%s»".formatted(
+                                            alien.getRarity().getTextColor(),
+                                            alien.getDisplayName(),
+                                            egg.getRarity().getTextColor(),
+                                            egg.getDisplayName(),
+                                            simulatorWorld.getDisplayName()
+                                    ))
+                                    .setStoreInHistory(true);
+                            NotificationService.send(simulatorPlayer, notification);
+                        }
+                );
 
         incubatorSlot.removeGrowingEgg();
         incubatorSlot.setAlien(alien);
