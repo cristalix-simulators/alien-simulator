@@ -207,14 +207,14 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         rebirthService.setRebornHandler(new AlienRebornHandler());
 
         donateService.registerProcessor(new AutoGrowerDonateProcessor());
-        donateService.registerProcessor(new AutoMergeDonateProcessor());
+        donateService.registerProcessor(new AutoMergeDonateProcessor(perkService));
         donateService.registerProcessor(new AdditionalSlotsDonateProcessor(incubatorService));
-        donateService.registerProcessor(new OfflineIncomeDonateProcessor());
-        donateService.registerProcessor(new AutoSellDonateProcessor());
+        donateService.registerProcessor(new OfflineIncomeDonateProcessor(perkService));
+        donateService.registerProcessor(new AutoSellDonateProcessor(perkService));
         donateService.registerProcessor(new DonatePickaxeDonateProcessor(gameObjectService, oreService));
         donateService.registerProcessor(new DonateUfoDonateProcessor(gameObjectService, ufoService));
-        donateService.registerProcessor(new OfflineRecyclerDonateProcessor());
-        donateService.registerProcessor(new JetpackDonateProcessor());
+        donateService.registerProcessor(new OfflineRecyclerDonateProcessor(perkService));
+        donateService.registerProcessor(new JetpackDonateProcessor(perkService));
 
         hudService.<AlienSimulatorPlayer>registerDataProvider("ethereum",
                 simulatorPlayer -> simulatorPlayer.requireResource("ethereum").getValue().getFormatted());
