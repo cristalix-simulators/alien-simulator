@@ -125,6 +125,8 @@ public class AlienService {
     public void sellResources(AlienSimulatorPlayer simulatorPlayer) {
         GameResource resource = simulatorPlayer.requireResource("ethereum");
         BigNumber value = resource.getValue();
+        if (value.lessThan(new BigNumber(1))) return;
+
         sellResources(simulatorPlayer, value);
         value.set(BigNumber.ZERO);
 
