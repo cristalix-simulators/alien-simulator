@@ -8,6 +8,8 @@ import dev.matswuuu.simulator.alien.shop.config.ShopDefinition;
 import dev.matswuuu.simulator.alien.shop.config.ShopProductDefinition;
 import dev.matswuuu.simulator.game.GameObjectDefinition;
 import dev.matswuuu.simulator.game.GameObjectService;
+import dev.matswuuu.simulator.glossary.GlossaryDetailsProvider;
+import dev.matswuuu.simulator.glossary.GlossaryObjectDetails;
 import dev.matswuuu.simulator.world.SimulatorWorld;
 import dev.matswuuu.simulator.world.SimulatorWorldService;
 import gg.cristalix.wada.Wada;

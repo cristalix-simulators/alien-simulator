@@ -20,7 +20,7 @@ import dev.matswuuu.simulator.aura.AuraPage;
 import dev.matswuuu.simulator.element.HudService;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.resource.GameResource;
-import dev.matswuuu.simulator.glossary.GlossaryMenuManager;
+
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.pet.Pet;
 import dev.matswuuu.simulator.pet.PetPage;
@@ -54,7 +54,6 @@ public class AlienSimulatorMod extends SimulatorMod {
         registerBean(new PetService());
         registerBean(new ModelPreviewer());
         registerBean(new ShopMenuManager());
-        registerBean(new GlossaryMenuManager());
         IncubatorSlotManager incubatorSlotManager = registerBean(new IncubatorSlotManager());
         OreRecyclerBarManager oreRecyclerBarManager = registerBean(new OreRecyclerBarManager());
 

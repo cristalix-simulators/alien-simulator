@@ -3,11 +3,13 @@ package dev.matswuuu.simulator.alien.player.inventory;
 import dev.matswuuu.simulator.alien.AlienTexture;
 import dev.matswuuu.simulator.alien.alien.Alien;
 import dev.matswuuu.simulator.alien.ore.Evolite;
+import dev.matswuuu.simulator.element.HasRarityElement;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.InventoryMenu;
 import dev.matswuuu.simulator.player.SelectableItemElement;
 import dev.matswuuu.simulator.player.SelectablePage;
+import dev.matswuuu.simulator.rare.HasRarity;
 import gg.cristalix.enginex.math.V3;
 
 import java.util.Collection;
@@ -40,7 +42,8 @@ public class OtherItemsPage extends SelectablePage<GameObject> {
     @Override
     protected List<GameObject> sort(Collection<GameObject> items) {
         return items.stream()
-                .sorted(Comparator.comparing(o -> o.getClass().getName()))
+                .sorted(Comparator.comparing(o -> o.getClass().getName())
+                        .thenComparing(o -> o instanceof HasRarity ? ((HasRarity) o).getRarity().ordinal() : 0))
                 .collect(Collectors.toList());
     }
 
