@@ -21,7 +21,6 @@ import lombok.EqualsAndHashCode;
 import java.util.*;
 import java.util.stream.Collectors;
 
-@EqualsAndHashCode(callSuper = true)
 @Data
 public class AlienSimulatorPlayer extends SimulatorPlayer {
 

@@ -115,6 +115,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
                 perkService,
                 eventService,
                 settingsService,
+                notificationService,
                 visualObjectService,
                 configModule.getGameResourceConfig(),
                 incubatorService,

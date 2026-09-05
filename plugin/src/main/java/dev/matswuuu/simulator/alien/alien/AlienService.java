@@ -72,7 +72,7 @@ public class AlienService {
     }
 
     public void giveOfflineIncome(AlienSimulatorPlayer simulatorPlayer) {
-        if (!simulatorPlayer.getPurchasedDonate().containsKey(OfflineIncomeDonateProcessor.DONATE_ID)) return;
+        if (!simulatorPlayer.hasPerk(OfflineIncomeDonateProcessor.DONATE_ID)) return;
 
         long now = System.currentTimeMillis();
         long offlineMillis = now - simulatorPlayer.getLastJoinTime();
@@ -104,7 +104,7 @@ public class AlienService {
         GameResource ethereum = simulatorPlayer.addResource("ethereum", income);
         Notification notification = new Notification()
                 .setMessage(
-                        "Офлайн-доход: Вы получили %s §a%s§r эфира за §a%s§r".formatted(
+                        "§dОфлайн-доход§r: Вы получили %s §a%s§r эфира за §a%s§r".formatted(
                                 ethereum.getTextDisplay().getText(),
                                 income.getFormatted(),
                                 TimeUtils.formatDuration(TimeUnit.MILLISECONDS, offlineMillis)

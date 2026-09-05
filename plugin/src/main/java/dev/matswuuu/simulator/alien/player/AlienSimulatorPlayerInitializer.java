@@ -13,6 +13,7 @@ import dev.matswuuu.simulator.game.aura.AuraService;
 import dev.matswuuu.simulator.game.perk.PerkService;
 import dev.matswuuu.simulator.game.pet.PetService;
 import dev.matswuuu.simulator.game.resource.config.GameResourceConfig;
+import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.player.SimulatorPlayerInitializer;
 import dev.matswuuu.simulator.player.SimulatorPlayerService;
 import dev.matswuuu.simulator.resourcepack.ResourcePackService;
@@ -42,6 +43,7 @@ public class AlienSimulatorPlayerInitializer extends SimulatorPlayerInitializer<
                                            PerkService perkService,
                                            EventService eventService,
                                            PlayerSettingsService settingsService,
+                                           NotificationService notificationService,
                                            VisualObjectService visualObjectService,
                                            ConfigSupplier<GameResourceConfig> resourceConfig,
                                            IncubatorService incubatorService,
@@ -62,6 +64,7 @@ public class AlienSimulatorPlayerInitializer extends SimulatorPlayerInitializer<
                 perkService,
                 eventService,
                 settingsService,
+                notificationService,
                 visualObjectService,
                 resourceConfig
         );
@@ -95,7 +98,7 @@ public class AlienSimulatorPlayerInitializer extends SimulatorPlayerInitializer<
     @Override
     public void initializePlayer(AlienSimulatorPlayer simulatorPlayer) {
         super.initializePlayer(simulatorPlayer);
-        if (simulatorPlayer.getPurchasedDonate().containsKey(JetpackDonateProcessor.DONATE_ID)) {
+        if (simulatorPlayer.hasPerk(JetpackDonateProcessor.DONATE_ID)) {
             simulatorPlayer.getPlayer().setAllowFlight(true);
         }
 

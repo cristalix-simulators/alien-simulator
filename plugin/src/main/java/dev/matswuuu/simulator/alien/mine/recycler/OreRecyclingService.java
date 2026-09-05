@@ -185,7 +185,7 @@ public class OreRecyclingService {
         if (totalOutput.greaterThan(BigNumber.ZERO)) {
             Notification notification = new Notification()
                     .setMessage(
-                            "Офлайн-переработка: Вы получили §a%s§r эволита за §a%s§r".formatted(
+                            "§dОфлайн-переработка§r: Вы получили §a%s§r эволита за §a%s§r".formatted(
                                     totalOutput.getFormatted(),
                                     TimeUtils.formatDuration(TimeUnit.MILLISECONDS, offlineMillis)
                             )

@@ -6,6 +6,7 @@ import dev.matswuuu.simulator.random.IntRange;
 import dev.matswuuu.simulator.rare.Rarity;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.Positive;
 import lombok.Data;
 
 import java.util.*;
@@ -15,18 +16,18 @@ public class AlienConfig implements GameObjectConfig {
 
     @Min(1)
     private int maxTier;
-    @Min(0)
+    @Positive
     private double alienTierUpgradeStatPercent;
-    @Min(0)
+    @Positive
     private double evolutionTierUpgradeStatPercent;
+    @Positive
+    private double offlineProductionPercent;
     @NotEmpty
     private Map<Rarity, IntRange> maxEvolutionsByRarity;
     @NotEmpty
     private Set<AlienDefinition> aliens;
     @NotEmpty
     private Set<AlienEvolutionDefinition> evolutions;
-    @Min(0)
-    private double offlineProductionPercent;
 
     @Override
     public Collection<? extends GameObjectDefinition<?>> getDefinitions() {
