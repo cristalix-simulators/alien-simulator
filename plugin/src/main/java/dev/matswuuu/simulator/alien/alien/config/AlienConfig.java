@@ -6,6 +6,7 @@ import dev.matswuuu.simulator.random.IntRange;
 import dev.matswuuu.simulator.rare.Rarity;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import lombok.Data;
 
@@ -28,12 +29,18 @@ public class AlienConfig implements GameObjectConfig {
     private Set<AlienDefinition> aliens;
     @NotEmpty
     private Set<AlienEvolutionDefinition> evolutions;
+    @NotNull
+    private Set<EvolutionCleanserDefinition> evolutionCleansers = Collections.emptySet();
+    @NotNull
+    private Set<EvolutionSelectorDefinition> evolutionSelectors = Collections.emptySet();
 
     @Override
     public Collection<? extends GameObjectDefinition<?>> getDefinitions() {
         List<GameObjectDefinition<?>> definitions = new ArrayList<>();
         definitions.addAll(aliens);
         definitions.addAll(evolutions);
+        definitions.addAll(evolutionCleansers);
+        definitions.addAll(evolutionSelectors);
         return definitions;
     }
 

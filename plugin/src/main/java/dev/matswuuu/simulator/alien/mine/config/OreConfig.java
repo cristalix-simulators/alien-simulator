@@ -7,9 +7,7 @@ import dev.matswuuu.simulator.alien.mine.config.recycler.OreRecyclerProperties;
 import dev.matswuuu.simulator.alien.mine.config.ufo.UfoDefinition;
 import dev.matswuuu.simulator.game.GameObjectConfig;
 import dev.matswuuu.simulator.game.GameObjectDefinition;
-import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.NotEmpty;
-import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.*;
 import lombok.Data;
 
 import java.util.*;
@@ -28,9 +26,14 @@ public class OreConfig implements GameObjectConfig {
     @NotNull
     private Set<EvoliteDefinition> evolites = Collections.emptySet();
     @NotNull
+    private Set<MineRefresherDefinition> mineRefreshers = Collections.emptySet();
+    @NotNull
     private OreRecyclerProperties recycler;
-    @Min(0)
+    @Positive
     private double offlineRecyclingPercent;
+    @Max(1)
+    @Positive
+    private double mineralDoublerChance;
 
     @Override
     public Collection<? extends GameObjectDefinition<?>> getDefinitions() {
@@ -40,6 +43,7 @@ public class OreConfig implements GameObjectConfig {
         definitions.addAll(pickaxes);
         definitions.addAll(ufos);
         definitions.addAll(evolites);
+        definitions.addAll(mineRefreshers);
         return definitions;
     }
 

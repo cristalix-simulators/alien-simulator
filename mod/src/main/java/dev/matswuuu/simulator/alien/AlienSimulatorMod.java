@@ -3,7 +3,10 @@ package dev.matswuuu.simulator.alien;
 import dev.matswuuu.simulator.SimulatorMod;
 import dev.matswuuu.simulator.alien.admin.ModelPreviewer;
 import dev.matswuuu.simulator.alien.alien.Alien;
+import dev.matswuuu.simulator.alien.alien.EvolutionCleanser;
+import dev.matswuuu.simulator.alien.alien.EvolutionSelector;
 import dev.matswuuu.simulator.alien.egg.AlienEgg;
+import dev.matswuuu.simulator.alien.mine.MineRefresher;
 import dev.matswuuu.simulator.alien.ore.Evolite;
 import dev.matswuuu.simulator.alien.ore.OrePickaxe;
 import dev.matswuuu.simulator.alien.ore.RawOreItem;
@@ -65,6 +68,9 @@ public class AlienSimulatorMod extends SimulatorMod {
         GameObject.REGISTRY.registerSubtype(Ufo.TYPE, Ufo.class);
         GameObject.REGISTRY.registerSubtype(RawOreItem.TYPE, RawOreItem.class);
         GameObject.REGISTRY.registerSubtype(Evolite.TYPE, Evolite.class);
+        GameObject.REGISTRY.registerSubtype(EvolutionCleanser.TYPE, EvolutionCleanser.class);
+        GameObject.REGISTRY.registerSubtype(EvolutionSelector.TYPE, EvolutionSelector.class);
+        GameObject.REGISTRY.registerSubtype(MineRefresher.TYPE, MineRefresher.class);
 
         VisualObjectService visualObjectService = getBean(VisualObjectService.class);
         visualObjectService.registerVisualType(IncubatorSlotData.TYPE, IncubatorSlotData.class);

@@ -7,6 +7,8 @@ import dev.matswuuu.simulator.alien.alien.listener.DeleteItemsUpdatePayloadAlien
 import dev.matswuuu.simulator.alien.alien.listener.PlayerTycoonPlateCollisionSellEventListener;
 import dev.matswuuu.simulator.alien.alien.listener.RequestLoadItemsAlienPayloadListener;
 import dev.matswuuu.simulator.alien.alien.persistent.AlienDocument;
+import dev.matswuuu.simulator.alien.alien.persistent.EvolutionCleanserDocument;
+import dev.matswuuu.simulator.alien.alien.persistent.EvolutionSelectorDocument;
 import dev.matswuuu.simulator.alien.config.AlienConfigModule;
 import dev.matswuuu.simulator.alien.egg.EggHatchingService;
 import dev.matswuuu.simulator.alien.egg.AlienEgg;
@@ -28,6 +30,7 @@ import dev.matswuuu.simulator.alien.incubator.listener.RequestIncubatorSlotItems
 import dev.matswuuu.simulator.alien.incubator.listener.autogrower.PlayerStructureClickAutoGrowerEventListener;
 import dev.matswuuu.simulator.alien.mine.*;
 import dev.matswuuu.simulator.alien.mine.config.OreFactory;
+import dev.matswuuu.simulator.alien.mine.config.MineRefresherFactory;
 import dev.matswuuu.simulator.alien.mine.config.evolite.EvoliteFactory;
 import dev.matswuuu.simulator.alien.mine.config.pickaxe.OrePickaxeFactory;
 import dev.matswuuu.simulator.alien.mine.config.rawitem.RawOreItemFactory;
@@ -134,6 +137,9 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         GameObject.REGISTRY.registerSubtype(OrePickaxe.TYPE, OrePickaxe.class);
         GameObject.REGISTRY.registerSubtype(Ufo.TYPE, ServerUfo.class);
         GameObject.REGISTRY.registerSubtype(Evolite.TYPE, Evolite.class);
+        GameObject.REGISTRY.registerSubtype(EvolutionCleanser.TYPE, EvolutionCleanser.class);
+        GameObject.REGISTRY.registerSubtype(EvolutionSelector.TYPE, EvolutionSelector.class);
+        GameObject.REGISTRY.registerSubtype(MineRefresher.TYPE, MineRefresher.class);
 
         GameObjectDocument.REGISTRY.registerSubtype(AlienEgg.TYPE, GameEggDocument.class);
         GameObjectDocument.REGISTRY.registerSubtype(Alien.TYPE, AlienDocument.class);
@@ -142,6 +148,9 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         GameObjectDocument.REGISTRY.registerSubtype(OrePickaxe.TYPE, OrePickaxeDocument.class);
         GameObjectDocument.REGISTRY.registerSubtype(Ufo.TYPE, UfoDocument.class);
         GameObjectDocument.REGISTRY.registerSubtype(Evolite.TYPE, EvoliteDocument.class);
+        GameObjectDocument.REGISTRY.registerSubtype(EvolutionCleanser.TYPE, EvolutionCleanserDocument.class);
+        GameObjectDocument.REGISTRY.registerSubtype(EvolutionSelector.TYPE, EvolutionSelectorDocument.class);
+        GameObjectDocument.REGISTRY.registerSubtype(MineRefresher.TYPE, MineRefresherDocument.class);
 
         this.alienService = new AlienService(configModule.getAlienConfig());
         Bukkit.getScheduler().runTaskTimer(plugin, () -> alienService.produceResources(), 0, 20);
@@ -157,6 +166,9 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         gameObjectService.registerFactory(new OrePickaxeFactory());
         gameObjectService.registerFactory(new UfoFactory());
         gameObjectService.registerFactory(new EvoliteFactory());
+        gameObjectService.registerFactory(new EvolutionCleanserFactory());
+        gameObjectService.registerFactory(new EvolutionSelectorFactory());
+        gameObjectService.registerFactory(new MineRefresherFactory());
 
         this.incubatorService = new IncubatorService(
                 visualObjectService,
@@ -204,6 +216,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         donateService.registerProcessor(new DonatePickaxeDonateProcessor(gameObjectService, oreService));
         donateService.registerProcessor(new DonateUfoDonateProcessor(gameObjectService, ufoService));
         donateService.registerProcessor(new OfflineRecyclerDonateProcessor(perkService));
+        donateService.registerProcessor(new MineralDoublerDonateProcessor(perkService));
         donateService.registerProcessor(new JetpackDonateProcessor(perkService));
 
         hudService.<AlienSimulatorPlayer>registerDataProvider("ethereum",

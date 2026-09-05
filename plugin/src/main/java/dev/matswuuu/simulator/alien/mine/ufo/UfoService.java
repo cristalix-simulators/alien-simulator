@@ -239,13 +239,14 @@ public class UfoService {
         oreService.breakOres(player, oresToMine);
 
         for (Ore ore : oresToMine) {
+            double multiplier = oreService.getLootMultiplier(player);
             ore.getLoot().forEach((name, amount) -> {
                 RawOreItem item = serverUfo.getBag().get(name);
                 if (item == null) {
                     item = gameObjectService.create(name);
                     serverUfo.getBag().put(name, item);
                 }
-                item.getAmount().add(amount);
+                item.getAmount().add(amount.copy().multiply(multiplier));
             });
         }
     }

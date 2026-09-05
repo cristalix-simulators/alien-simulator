@@ -232,6 +232,7 @@ public class OreService {
 
     public void mineOre(AlienSimulatorPlayer simulatorPlayer, Set<Ore> ores) {
         for (Ore ore : ores) {
+            double multiplier = getLootMultiplier(simulatorPlayer);
             SimulatorPlayerInventory playerInventory = simulatorPlayer.getInventory();
             ore.getLoot().forEach((name, amount) -> {
                 RawOreItem rawOreItem = playerInventory.<RawOreItem>getItem(name)
@@ -240,11 +241,17 @@ public class OreService {
                             playerService.addItem(simulatorPlayer, item);
                             return item;
                         });
-                rawOreItem.getAmount().add(amount);
+                rawOreItem.getAmount().add(amount.copy().multiply(multiplier));
             });
         }
 
         breakOres(simulatorPlayer, ores);
+    }
+
+    public double getLootMultiplier(AlienSimulatorPlayer simulatorPlayer) {
+        double chance = oreConfig.get().getMineralDoublerChance();
+        if (chance <= 0 || !simulatorPlayer.hasPerk(MineralDoublerDonateProcessor.DONATE_ID)) return 1;
+        return ThreadLocalRandom.current().nextDouble() < chance ? 2 : 1;
     }
 
     private record WorldOreDefinition(String worldName,

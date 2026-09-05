@@ -2,7 +2,11 @@ package dev.matswuuu.simulator.alien;
 
 import dev.matswuuu.simulator.SimulatorPlugin;
 import dev.matswuuu.simulator.alien.alien.Alien;
+import dev.matswuuu.simulator.alien.alien.EvolutionCleanser;
+import dev.matswuuu.simulator.alien.alien.EvolutionSelector;
 import dev.matswuuu.simulator.alien.alien.persistent.AlienDocument;
+import dev.matswuuu.simulator.alien.alien.persistent.EvolutionCleanserDocument;
+import dev.matswuuu.simulator.alien.alien.persistent.EvolutionSelectorDocument;
 import dev.matswuuu.simulator.alien.config.AlienConfigModule;
 import dev.matswuuu.simulator.alien.egg.AlienEgg;
 import dev.matswuuu.simulator.alien.egg.persistent.GameEggDocument;
@@ -10,6 +14,7 @@ import dev.matswuuu.simulator.alien.event.eggrescue.EggRescueProperties;
 import dev.matswuuu.simulator.alien.event.galacticboss.GalacticBossProperties;
 import dev.matswuuu.simulator.alien.event.meteorshower.MeteorShowerProperties;
 import dev.matswuuu.simulator.alien.event.starexpedition.StarExpeditionProperties;
+import dev.matswuuu.simulator.alien.mine.MineRefresher;
 import dev.matswuuu.simulator.alien.mine.Ore;
 import dev.matswuuu.simulator.alien.mine.persistent.*;
 import dev.matswuuu.simulator.alien.mine.ufo.ServerUfo;
@@ -43,6 +48,9 @@ public class AlienSimulatorPlugin extends SimulatorPlugin {
                             new NamedType(Ufo.class, Ufo.TYPE),
                             new NamedType(ServerUfo.class, Ufo.TYPE),
                             new NamedType(Evolite.class, Evolite.TYPE),
+                            new NamedType(EvolutionCleanser.class, EvolutionCleanser.TYPE),
+                            new NamedType(EvolutionSelector.class, EvolutionSelector.TYPE),
+                            new NamedType(MineRefresher.class, MineRefresher.TYPE),
 
                             new NamedType(AlienPlayerSettingsDocument.class, "alien"),
                             new NamedType(GameEggDocument.class, AlienEgg.TYPE),
@@ -52,6 +60,9 @@ public class AlienSimulatorPlugin extends SimulatorPlugin {
                             new NamedType(OrePickaxeDocument.class, OrePickaxe.TYPE),
                             new NamedType(UfoDocument.class, Ufo.TYPE),
                             new NamedType(EvoliteDocument.class, Evolite.TYPE),
+                            new NamedType(EvolutionCleanserDocument.class, EvolutionCleanser.TYPE),
+                            new NamedType(EvolutionSelectorDocument.class, EvolutionSelector.TYPE),
+                            new NamedType(MineRefresherDocument.class, MineRefresher.TYPE),
 
                             new NamedType(EggRescueProperties.class, "egg-rescue"),
                             new NamedType(GalacticBossProperties.class, "galactic-boss"),
