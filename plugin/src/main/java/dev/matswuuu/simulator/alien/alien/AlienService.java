@@ -15,6 +15,7 @@ import dev.matswuuu.simulator.random.IntRange;
 import dev.matswuuu.simulator.rare.Rarity;
 import dev.matswuuu.simulator.stat.Stat;
 import dev.matswuuu.simulator.util.TimeUtils;
+import dev.matswuuu.simulator.util.WeightedRandomPicker;
 import lombok.extern.slf4j.Slf4j;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -198,6 +199,11 @@ public class AlienService {
         return alienConfig.get().getEvolutions().stream()
                 .filter(evolution -> evolution.getRarity() == rarity)
                 .collect(Collectors.toSet());
+    }
+
+    public AlienEvolutionDefinition pickRandomEvolution(Rarity rarity) {
+        Set<AlienEvolutionDefinition> evolutions = getEvolutions(rarity);
+        return new WeightedRandomPicker<>(evolutions, AlienEvolutionDefinition::getProbability).pick();
     }
 
 }

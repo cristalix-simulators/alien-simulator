@@ -2,6 +2,7 @@ package dev.matswuuu.simulator.alien.incubator;
 
 import dev.matswuuu.message.LoggerUtils;
 import dev.matswuuu.message.MessageService;
+import dev.matswuuu.simulator.alien.AlienChannel;
 import dev.matswuuu.simulator.alien.alien.EvolutionSelector;
 import dev.matswuuu.simulator.alien.alien.config.AlienEvolutionDefinition;
 import dev.matswuuu.simulator.alien.incubator.slot.AlienInfoPayload;
@@ -22,6 +23,7 @@ import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
 import gg.cristalix.enginex.event.input.MouseLeftClickEvent;
 import gg.cristalix.enginex.math.V3;
+import lombok.Setter;
 
 import java.util.*;
 import java.util.function.Function;
@@ -43,6 +45,9 @@ public class ApplyEvoliteModal extends AbstractModal {
     private AlienEvolutionDefinition selectedEvolution;
     private HasRarityElement selectedEvoliteElement;
     private AbstractButton<?> selectedEvolutionElement;
+
+    @Setter
+    private int slotId;
 
     public ApplyEvoliteModal(DonateModal donateModal) {
         this.evoliteLayout = new GridLayout(LayoutPriority.HORIZONTAL)
@@ -84,7 +89,9 @@ public class ApplyEvoliteModal extends AbstractModal {
             getMenu().confirm(String.format("Вы уверены, что хотите использовать %s«%s»§r?",
                     selectedEvolite.getRarity().getTextColor(), selectedEvolite.getDisplayName()), confirmed -> {
                 if (confirmed) {
-                    // TODO: Send payload to server, process it (do not forget about server side checks)
+                    MessageService.get().sendJson(AlienChannel.APPLY_EVOLITE,
+                            new ApplyEvolitePayload(slotId, selectedEvolite.getName(), null));
+                    close();
                 }
             });
         });
@@ -98,13 +105,17 @@ public class ApplyEvoliteModal extends AbstractModal {
             if (evolutionSelector == null) {
                 donateModal.load("evolution-selector");
                 donateModal.setOnSuccessPurchase(() -> {
-                    // TODO: Send payload to server, process it (do not forget about server side checks)
+                    MessageService.get().sendJson(AlienChannel.APPLY_EVOLITE,
+                            new ApplyEvolitePayload(slotId, selectedEvolite.getName(), selectedEvolution.getName()));
+                    close();
                 });
                 donateModal.open();
             } else {
-                getMenu().confirm("Вы уверены, что хотите использовать §d«Выборщик эволюции»? Выбранный эволит также будет потрачен", confirmed -> {
+                getMenu().confirm("Вы уверены, что хотите использовать §d«Выборщик эволюции»§r? Выбранный эволит также будет потрачен", confirmed -> {
                     if (confirmed) {
-                        // TODO: Send payload to server, process it (do not forget about server side checks)
+                        MessageService.get().sendJson(AlienChannel.APPLY_EVOLITE,
+                                new ApplyEvolitePayload(slotId, selectedEvolite.getName(), selectedEvolution.getName()));
+                        close();
                     }
                 });
             }

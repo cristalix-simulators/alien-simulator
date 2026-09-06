@@ -24,8 +24,8 @@ public class AlienEvolutionFactory implements GameObjectFactory<AlienEvolutionDe
         AlienEvolution evolution = new AlienEvolution();
         evolution.setId(UUID.randomUUID());
         evolution.setName(definition.getName());
-        evolution.setDisplayName(definition.getDisplayName());
         evolution.setStats(definition.getStats().random());
+        normalize(definition, evolution);
         return evolution;
     }
 
@@ -33,6 +33,7 @@ public class AlienEvolutionFactory implements GameObjectFactory<AlienEvolutionDe
     public void normalize(AlienEvolutionDefinition definition, AlienEvolution evolution) {
         if (definition.supports(evolution)) {
             evolution.setDisplayName(definition.getDisplayName());
+            evolution.setRarity(definition.getRarity());
             definition.getStats().normalize(evolution.getStats());
             statService.enrich(evolution);
         }

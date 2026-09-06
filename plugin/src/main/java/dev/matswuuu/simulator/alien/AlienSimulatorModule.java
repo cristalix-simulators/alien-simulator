@@ -13,12 +13,14 @@ import dev.matswuuu.simulator.alien.egg.GameEggFactory;
 import dev.matswuuu.simulator.alien.egg.persistent.GameEggDocument;
 import dev.matswuuu.simulator.alien.glossary.EggShopDetailsProvider;
 import dev.matswuuu.simulator.alien.incubator.AdditionalSlotsDonateProcessor;
+import dev.matswuuu.simulator.alien.incubator.EvolutionSelectorDonateProcessor;
 import dev.matswuuu.simulator.alien.incubator.IncubatorService;
 import dev.matswuuu.simulator.alien.incubator.IncubatorSlotMenu;
 import dev.matswuuu.simulator.alien.incubator.AutoMergeDonateProcessor;
 import dev.matswuuu.simulator.alien.incubator.autogrower.AutoGrowerDonateProcessor;
 import dev.matswuuu.simulator.alien.incubator.autogrower.AutoGrowerMenu;
 import dev.matswuuu.simulator.alien.incubator.autogrower.AutoGrowerService;
+import dev.matswuuu.simulator.alien.incubator.listener.ApplyEvolitePayloadListener;
 import dev.matswuuu.simulator.alien.incubator.listener.InteractIncubatorSlotPayloadListener;
 import dev.matswuuu.simulator.alien.incubator.listener.MergeFactoryAliensPayloadListener;
 import dev.matswuuu.simulator.alien.incubator.listener.PlaceSlotOccupantPayloadListener;
@@ -173,6 +175,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
                 gameObjectService,
                 (AlienSimulatorPlayerService) playerService,
                 alienService,
+                menuService,
                 configModule.getIncubatorConfig()
         );
         this.eggHatchingService = new EggHatchingService(gameObjectService, worldService, incubatorService);
@@ -208,6 +211,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         donateService.registerProcessor(new AutoGrowerDonateProcessor());
         donateService.registerProcessor(new AutoMergeDonateProcessor(perkService));
         donateService.registerProcessor(new AdditionalSlotsDonateProcessor(incubatorService));
+        donateService.registerProcessor(new EvolutionSelectorDonateProcessor(gameObjectService, (AlienSimulatorPlayerService) playerService));
         donateService.registerProcessor(new OfflineIncomeDonateProcessor(perkService));
         donateService.registerProcessor(new AutoSellDonateProcessor(perkService));
         donateService.registerProcessor(new DonatePickaxeDonateProcessor(gameObjectService, oreService));
@@ -252,6 +256,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         messageService.registerListener(new PlaceSlotOccupantPayloadListener(incubatorService));
         messageService.registerListener(new RemoveSlotOccupantPayloadListener(incubatorService));
         messageService.registerListener(new MergeFactoryAliensPayloadListener(incubatorService));
+        messageService.registerListener(new ApplyEvolitePayloadListener(incubatorService, incubatorSlotMenu, alienService, menuService));
         messageService.registerListener(new MineRefresherUseItemHandler((AlienSimulatorPlayerService) playerService, oreService));
         messageService.registerListener(new AlienInfoPayloadListener(alienService, gameObjectService, messageService));
     }

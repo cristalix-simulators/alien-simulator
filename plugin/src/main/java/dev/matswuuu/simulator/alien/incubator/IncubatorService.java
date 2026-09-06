@@ -4,15 +4,21 @@ import com.google.common.collect.HashBasedTable;
 import com.google.common.collect.Table;
 import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.simulator.alien.alien.Alien;
+import dev.matswuuu.simulator.alien.alien.AlienEvolution;
 import dev.matswuuu.simulator.alien.alien.AlienService;
+import dev.matswuuu.simulator.alien.alien.EvolutionSelector;
+import dev.matswuuu.simulator.alien.alien.config.AlienEvolutionDefinition;
 import dev.matswuuu.simulator.alien.egg.AlienEgg;
 import dev.matswuuu.simulator.alien.incubator.config.IncubatorConfig;
 import dev.matswuuu.simulator.alien.incubator.config.SlotDefinition;
+import dev.matswuuu.simulator.alien.ore.Evolite;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayerService;
 import dev.matswuuu.simulator.game.GameObjectService;
+import dev.matswuuu.simulator.menu.MenuService;
 import dev.matswuuu.simulator.notification.Notification;
 import dev.matswuuu.simulator.notification.NotificationService;
+import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.util.NumberUtils;
 import dev.matswuuu.simulator.util.TableUtils;
 import dev.matswuuu.simulator.visual.VisualObjectService;
@@ -36,6 +42,7 @@ public class IncubatorService {
     private final GameObjectService gameObjectService;
     private final AlienSimulatorPlayerService playerService;
     private final AlienService alienService;
+    private final MenuService menuService;
     private final ConfigSupplier<IncubatorConfig> incubatorConfig;
 
     public IncubatorService(VisualObjectService visualObjectService,
@@ -43,12 +50,14 @@ public class IncubatorService {
                             GameObjectService gameObjectService,
                             AlienSimulatorPlayerService playerService,
                             AlienService alienService,
+                            MenuService menuService,
                             ConfigSupplier<IncubatorConfig> incubatorSlotConfig) {
         this.visualObjectService = visualObjectService;
         this.worldService = worldService;
         this.gameObjectService = gameObjectService;
         this.playerService = playerService;
         this.alienService = alienService;
+        this.menuService = menuService;
         this.incubatorConfig = incubatorSlotConfig;
         init(incubatorSlotConfig.get());
     }
@@ -377,6 +386,54 @@ public class IncubatorService {
                         simulatorPlayer.getId(), factorySlot.getSlotId(), alien.getId());
             }
         }
+    }
+
+    public boolean applyEvolution(AlienSimulatorPlayer simulatorPlayer,
+                                  Slot slot,
+                                  Alien alien,
+                                  Evolite evolite,
+                                  AlienEvolutionDefinition evolutionDefinition,
+                                  boolean consumeSelector) {
+        if (alien.getEvolutions().size() >= alienService.getEvolutionsRange(alien.getRarity()).getMax()) {
+            menuService.showError(simulatorPlayer, "У пришельца максимальное количество эволюций");
+            return false;
+        }
+
+        boolean alreadyHasEvolution = alien.getEvolutions().stream()
+                .anyMatch(evolution -> evolution.getName().equals(evolutionDefinition.getName()));
+        if (alreadyHasEvolution) {
+            menuService.showError(simulatorPlayer,
+                    "У пришельца уже есть эволюция «%s»".formatted(evolutionDefinition.getDisplayName()));
+            return false;
+        }
+
+        if (consumeSelector) {
+            EvolutionSelector selector = simulatorPlayer.getInventory()
+                    .<EvolutionSelector>getItem(EvolutionSelector.TYPE)
+                    .orElse(null);
+            if (selector == null) {
+                menuService.showError(simulatorPlayer, "У вас нет «Выборщика эволюции»");
+                return false;
+            }
+            playerService.takeItem(simulatorPlayer, selector);
+        }
+
+        AlienEvolution evolution = gameObjectService.create(evolutionDefinition);
+        alien.getEvolutions().add(evolution);
+        gameObjectService.normalize(alien);
+
+        BigNumber quantity = evolite.getQuantity().copy().subtract(new BigNumber(1));
+        if (quantity.greaterThanOrEqual(1)) {
+            evolite.setQuantity(quantity);
+        } else {
+            playerService.takeItem(simulatorPlayer, evolite);
+        }
+
+        updateSlots(Set.of(slot));
+        NotificationService.success(simulatorPlayer, "Эволюция «%s» применена", evolutionDefinition.getDisplayName());
+        log.info("Applied evolution. playerId={}, slotId={}, alienId={}, evolution={}",
+                simulatorPlayer.getId(), slot.getSlotId(), alien.getId(), evolution.getName());
+        return true;
     }
 
     private record SlotData(String id,

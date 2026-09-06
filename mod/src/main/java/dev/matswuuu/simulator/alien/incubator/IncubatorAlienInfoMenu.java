@@ -83,6 +83,7 @@ public class IncubatorAlienInfoMenu extends AbstractMenu {
                 .setText("Применить эволит")
                 .setSize(buttonSize);
         applyEvoliteButton.registerEvent(ButtonLeftActionEvent.class, event -> {
+            applyEvoliteModal.setSlotId(slotId);
             applyEvoliteModal.open();
         });
 
