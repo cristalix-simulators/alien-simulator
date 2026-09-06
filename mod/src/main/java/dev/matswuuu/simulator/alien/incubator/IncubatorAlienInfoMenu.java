@@ -42,7 +42,8 @@ public class IncubatorAlienInfoMenu extends AbstractMenu {
     private int slotId;
 
     public IncubatorAlienInfoMenu() {
-        this.applyEvoliteModal = new ApplyEvoliteModal();
+        DonateModal donateModal = new DonateModal();
+        this.applyEvoliteModal = new ApplyEvoliteModal(donateModal);
 
         HorizontalLayout topLayout = topLayout();
         this.statsLayout = new StatsLayout();
@@ -59,7 +60,7 @@ public class IncubatorAlienInfoMenu extends AbstractMenu {
 
         getRootElement()
                 .addChild(layout);
-        addModals(applyEvoliteModal);
+        addModals(donateModal, applyEvoliteModal);
     }
 
     private HorizontalLayout topLayout() {

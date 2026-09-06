@@ -85,8 +85,8 @@ ssh {
 
 sshHosts.each { name, cfg ->
     tasks.register("uploadTo${name.capitalize()}") {
-        group "deployment"
-        dependsOn "build"
+        group = "deployment"
+        dependsOn("build")
         doLast {
             def from = project.layout.buildDirectory.file("libs/${project.ext.sourcePath}").get().asFile
             def into = "${cfg.dest}/${project.ext.outputPath}"
@@ -102,7 +102,7 @@ sshHosts.each { name, cfg ->
 
     if (project == rootProject) {
         tasks.register("uploadDockerFilesTo${name.capitalize()}") {
-            group "deployment"
+            group = "deployment"
             doLast {
                 def dockerAssets = [
                         rootProject.file("docker-compose.yml"),

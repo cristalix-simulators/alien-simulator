@@ -2,10 +2,12 @@ package dev.matswuuu.simulator.alien.incubator;
 
 import dev.matswuuu.simulator.alien.alien.AlienEvolution;
 import dev.matswuuu.simulator.alien.alien.config.AlienEvolutionDefinition;
+import dev.matswuuu.simulator.element.HasRarityElement;
 import dev.matswuuu.simulator.element.block.BlockElement;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.element.tooltip.Tooltip;
 import dev.matswuuu.simulator.random.IntRange;
+import dev.matswuuu.simulator.rare.Rarity;
 import gg.cristalix.enginex.color.palette.ButtonColor;
 import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.AbstractElement;
@@ -30,9 +32,11 @@ public class AlienEvolutionLayout extends BlockElement<Flex> {
                 .setSpacing(8);
     }
 
-    private AbstractElement<?> getEntry(String displayName, Runnable tooltipUpdater) {
+    private AbstractElement<?> getEntry(String displayName,
+                                        Rarity rarity,
+                                        Runnable tooltipUpdater) {
         Button button = new Button(displayName)
-                .setButtonColorInstant(ButtonColor.RED)
+                .setButtonColorInstant(HasRarityElement.buttonFromRarity(rarity))
                 .setCarveSize(2);
         button.setSize(new V3(6 + button.getTextElement().getScaledSizeX() + 6, 6 + 16 + 6));
         Tooltip.add(button, tooltipUpdater);
@@ -41,13 +45,21 @@ public class AlienEvolutionLayout extends BlockElement<Flex> {
 
     public void setEvolutionDefinitions(Collection<AlienEvolutionDefinition> evolutions,
                                         IntRange evolutionRange) {
-        getTitleElement()
-                .setTitle(String.format("Возможные эволюции (от %s до %s)", evolutionRange.getMin(), evolutionRange.getMax()));
+        if (evolutionRange == null) {
+            getTitleElement()
+                    .setTitle("Возможные эволюции");
+        } else {
+            getTitleElement()
+                    .setTitle(String.format("Возможные эволюции (от %s до %s)", evolutionRange.getMin(), evolutionRange.getMax()));
+        }
 
         Flex layout = getContent().clearChildren();
         for (AlienEvolutionDefinition evolution : evolutions) {
-            layout.addChild(getEntry(evolution.getDisplayName(),
-                    () -> Tooltip.update(evolution.getDisplayName(), evolution.getDisplayStats(), evolution.getDescription())));
+            layout.addChild(getEntry(
+                    evolution.getDisplayName(),
+                    evolution.getRarity(),
+                    () -> Tooltip.update(evolution.getDisplayName(), evolution.getDisplayStats(), evolution.getDescription())
+            ));
         }
     }
 
@@ -57,7 +69,11 @@ public class AlienEvolutionLayout extends BlockElement<Flex> {
 
         Flex layout = getContent().clearChildren();
         for (AlienEvolution evolution : evolutions) {
-            layout.addChild(getEntry(evolution.getDisplayName(), () -> Tooltip.update(evolution)));
+            layout.addChild(getEntry(
+                    evolution.getDisplayName(),
+                    evolution.getRarity(),
+                    () -> Tooltip.update(evolution)
+            ));
         }
     }
 

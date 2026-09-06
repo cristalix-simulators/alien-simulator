@@ -55,7 +55,7 @@ public class OtherItemsPage extends SelectablePage<GameObject> {
                 confirmationElement.setMessage(String.format("Вы уверены, что хотите использовать §a«%s?»§r", gameObject.getDisplay()));
                 confirmationElement.setOnClick(confirmed -> {
                     if (confirmed) {
-                        UseItemPayload payload = new UseItemPayload(gameObject.getName(), 1);
+                        UseItemPayload payload = new UseItemPayload(gameObject.getName(), new BigNumber(1));
                         MessageService.get().sendJson(UseItemPayload.CHANNEL, payload);
                     }
                 });

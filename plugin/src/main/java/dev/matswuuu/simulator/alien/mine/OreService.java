@@ -19,6 +19,7 @@ import dev.matswuuu.simulator.world.SimulatorWorldService;
 import dev.matswuuu.world.BaseWorld;
 import dev.matswuuu.world.WorldPoint;
 import dev.matswuuu.world.zone.WorldZone;
+import lombok.extern.slf4j.Slf4j;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.World;
@@ -30,6 +31,7 @@ import java.util.*;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Collectors;
 
+@Slf4j
 public class OreService {
 
     public static final String ORE_POINT = "ore";
@@ -136,6 +138,8 @@ public class OreService {
     private void cacheOres() {
         for (SimulatorWorld world : worldService.getWorlds()) {
             BaseWorld map = world.getMap();
+
+            int count = 0;
             for (WorldPoint point : map.getPoints(ORE_POINT)) {
                 OreDefinition oreDefinition = randomOreDefinition();
                 Material material = randomMaterial(oreDefinition);
@@ -152,7 +156,10 @@ public class OreService {
                         .hardness(oreDefinition.getHardness())
                         .build();
                 presetOres.add(new WorldOreDefinition(worldName, worldId, blockData, oreDefinition));
+                count++;
             }
+
+            log.info("Cached ores. worldId={}, count={}", world.getId(), count);
         }
     }
 
@@ -215,6 +222,20 @@ public class OreService {
         }
 
         updateOreBlocks(simulatorPlayer, simulatorPlayer.getOres());
+    }
+
+    public void refreshMine(AlienSimulatorPlayer simulatorPlayer) {
+        long current = System.currentTimeMillis();
+        Set<Ore> toUpdate = new HashSet<>();
+        for (Ore ore : simulatorPlayer.getOres()) {
+            CustomBlockData blockData = ore.getCurrentBlockData();
+            if (blockData == null || blockData.getTypeId() != Material.AIR.getId()) continue;
+
+            randomizeOre(ore);
+            ore.setNextRespawnTime(current + ore.getRespawnInterval().toMillis());
+            toUpdate.add(ore);
+        }
+        updateOreBlocks(simulatorPlayer, toUpdate);
     }
 
     public void breakOres(AlienSimulatorPlayer simulatorPlayer, Set<Ore> ores) {

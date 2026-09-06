@@ -2,10 +2,7 @@ package dev.matswuuu.simulator.alien;
 
 import dev.matswuuu.simulator.SimulatorModule;
 import dev.matswuuu.simulator.alien.alien.*;
-import dev.matswuuu.simulator.alien.alien.listener.AlienMergeZoneIntersectionListener;
-import dev.matswuuu.simulator.alien.alien.listener.DeleteItemsUpdatePayloadAlienListener;
-import dev.matswuuu.simulator.alien.alien.listener.PlayerTycoonPlateCollisionSellEventListener;
-import dev.matswuuu.simulator.alien.alien.listener.RequestLoadItemsAlienPayloadListener;
+import dev.matswuuu.simulator.alien.alien.listener.*;
 import dev.matswuuu.simulator.alien.alien.persistent.AlienDocument;
 import dev.matswuuu.simulator.alien.alien.persistent.EvolutionCleanserDocument;
 import dev.matswuuu.simulator.alien.alien.persistent.EvolutionSelectorDocument;
@@ -255,6 +252,8 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         messageService.registerListener(new PlaceSlotOccupantPayloadListener(incubatorService));
         messageService.registerListener(new RemoveSlotOccupantPayloadListener(incubatorService));
         messageService.registerListener(new MergeFactoryAliensPayloadListener(incubatorService));
+        messageService.registerListener(new MineRefresherUseItemHandler((AlienSimulatorPlayerService) playerService, oreService));
+        messageService.registerListener(new AlienInfoPayloadListener(alienService, gameObjectService, messageService));
     }
 
 }

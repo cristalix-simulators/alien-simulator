@@ -7,14 +7,19 @@ import dev.matswuuu.simulator.player.SimulatorPlayerService;
 
 public class MineRefresherUseItemHandler extends UseItemHandler<AlienSimulatorPlayer, MineRefresher> {
 
-    public MineRefresherUseItemHandler(SimulatorPlayerService<AlienSimulatorPlayer> playerService) {
+    private final OreService oreService;
+
+    public MineRefresherUseItemHandler(SimulatorPlayerService<AlienSimulatorPlayer> playerService,
+                                       OreService oreService) {
         super(playerService);
+        this.oreService = oreService;
     }
 
     @Override
     protected BigNumber onUseItem(AlienSimulatorPlayer simulatorPlayer,
                                   MineRefresher mineRefresher,
                                   BigNumber quantity) {
+        oreService.refreshMine(simulatorPlayer);
         return new BigNumber(1);
     }
 
