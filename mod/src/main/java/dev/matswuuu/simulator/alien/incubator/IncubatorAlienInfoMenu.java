@@ -60,7 +60,8 @@ public class IncubatorAlienInfoMenu extends AbstractMenu {
 
         getRootElement()
                 .addChild(layout);
-        addModals(donateModal, applyEvoliteModal);
+        addTopLevelModals(donateModal);
+        addModals(applyEvoliteModal);
     }
 
     private HorizontalLayout topLayout() {
@@ -125,8 +126,6 @@ public class IncubatorAlienInfoMenu extends AbstractMenu {
         nameText.setValue(alien.getDisplayName());
         statsLayout.setStats(alien.getStats());
         evolutionLayout.setEvolutions(alien.getEvolutions());
-
-//        DonateModal.requestProduct()
 
         setHeader(slotDisplayName);
     }

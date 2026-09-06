@@ -13,12 +13,14 @@ import dev.matswuuu.simulator.element.menu.AbstractModal;
 import dev.matswuuu.simulator.rare.Rarity;
 import gg.cristalix.enginex.color.palette.ButtonColor;
 import gg.cristalix.enginex.element.Text;
+import gg.cristalix.enginex.element.button.AbstractButton;
 import gg.cristalix.enginex.element.button.Button;
 import gg.cristalix.enginex.element.layout.LayoutPriority;
 import gg.cristalix.enginex.element.layout.type.GridLayout;
 import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
+import gg.cristalix.enginex.event.input.MouseLeftClickEvent;
 import gg.cristalix.enginex.math.V3;
 
 import java.util.*;
@@ -30,7 +32,6 @@ public class ApplyEvoliteModal extends AbstractModal {
     private static final double X = 622 - 28;
     private final GridLayout evoliteLayout;
     private final AlienEvolutionLayout evolutionLayout;
-    private final Text descriptionText;
     private final Button applyButton;
     private final Button applySelectedButton;
 
@@ -39,15 +40,39 @@ public class ApplyEvoliteModal extends AbstractModal {
     private EvolutionSelector evolutionSelector;
 
     private Evolite selectedEvolite;
+    private AlienEvolutionDefinition selectedEvolution;
     private HasRarityElement selectedEvoliteElement;
+    private AbstractButton<?> selectedEvolutionElement;
 
     public ApplyEvoliteModal(DonateModal donateModal) {
         this.evoliteLayout = new GridLayout(LayoutPriority.HORIZONTAL)
                 .setColumns(7)
                 .setSpacing(8);
-        this.evolutionLayout = new AlienEvolutionLayout(X);
+        this.evolutionLayout = new AlienEvolutionLayout(X){
+            @Override
+            protected AbstractButton<?> getEntry(AlienEvolutionDefinition evolution) {
+                AbstractButton<?> button = super.getEntry(evolution);
+                button.registerEvent(MouseLeftClickEvent.class, event -> {
+                    if (selectedEvolutionElement == button) {
+                        button.setActiveInstant(true);
+                        selectedEvolutionElement = null;
+                        selectedEvolution = null;
+                    } else {
+                        if (selectedEvolutionElement != null) {
+                            selectedEvolutionElement.setActiveInstant(true);
+                        }
+                        button.setActiveInstant(false);
+                        selectedEvolutionElement = button;
+                        selectedEvolution = evolution;
+                    }
 
-        this.descriptionText = new Text("\uE385 §7Используйте §eэволит§7, чтобы наложить §eслучайную§7 эволюцию. §dОпределенную§7 эволюцию можно выбрать при использовании §d«Выборщик эволюции»§7")
+                    updateButtons();
+                });
+                return button;
+            }
+        };
+
+        Text descriptionText = new Text("\uE385 §7Используйте §eэволит§7, чтобы наложить §eслучайную§7 эволюцию. §dОпределенную§7 эволюцию можно выбрать при использовании §d«Выборщик эволюции»§7")
                 .setClientAutoSkip(X / 2);
 
         V3 buttonSize = new V3((X - 10) / 2, 38);
@@ -56,7 +81,8 @@ public class ApplyEvoliteModal extends AbstractModal {
                 .setSize(buttonSize);
         applyButton.registerEvent(ButtonLeftActionEvent.class, event -> {
             if (selectedEvolite == null) return;
-            getMenu().confirm(String.format("Вы уверены, что хотите использовать §a«%s»", selectedEvolite.getDisplayName()), confirmed -> {
+            getMenu().confirm(String.format("Вы уверены, что хотите использовать %s«%s»§r?",
+                    selectedEvolite.getRarity().getTextColor(), selectedEvolite.getDisplayName()), confirmed -> {
                 if (confirmed) {
                     // TODO: Send payload to server, process it (do not forget about server side checks)
                 }
@@ -111,6 +137,8 @@ public class ApplyEvoliteModal extends AbstractModal {
 
     private void setSelectedEvolite(Evolite displayEvolite, HasRarityElement element) {
         this.selectedEvolite = displayEvolite;
+        this.selectedEvolution = null;
+        this.selectedEvolutionElement = null;
 
         if (selectedEvoliteElement != null) {
             selectedEvoliteElement.setActiveInstant(true);
@@ -119,14 +147,18 @@ public class ApplyEvoliteModal extends AbstractModal {
         this.selectedEvoliteElement = element;
 
         evolutionLayout.setEvolutionDefinitions(evolutions.get(displayEvolite.getRarity()), null);
+        updateButtons();
+    }
 
-        Evolite playerEvolite = playerEvolites.get(displayEvolite.getName());
-        boolean active = playerEvolite != null;
-        String tooltip = active ? null : "\uE311 §cНет выбранного эволита";
-        applyButton.setActiveInstant(active)
+    private void updateButtons() {
+        Evolite playerEvolite = playerEvolites.get(selectedEvolite.getName());
+        boolean hasEvolite = playerEvolite != null;
+        String tooltip = hasEvolite ? null : "\uE311 §cНет выбранного эволита";
+
+        applyButton.setActiveInstant(hasEvolite)
                 .setTooltip(tooltip);
-        applySelectedButton.setActiveInstant(active)
-                .setTooltip(tooltip);
+        applySelectedButton.setActiveInstant(hasEvolite && selectedEvolution != null)
+                .setTooltip(hasEvolite && selectedEvolution == null ? "\uE311 §cНе выбрана эволюция" : tooltip);
     }
 
     @Override

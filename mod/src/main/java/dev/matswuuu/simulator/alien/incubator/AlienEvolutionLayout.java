@@ -12,6 +12,7 @@ import gg.cristalix.enginex.color.palette.ButtonColor;
 import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.element.Text;
+import gg.cristalix.enginex.element.button.AbstractButton;
 import gg.cristalix.enginex.element.button.Button;
 import gg.cristalix.enginex.element.carved.CarvedRectangle;
 import gg.cristalix.enginex.element.layout.LayoutPriority;
@@ -32,15 +33,23 @@ public class AlienEvolutionLayout extends BlockElement<Flex> {
                 .setSpacing(8);
     }
 
-    private AbstractElement<?> getEntry(String displayName,
-                                        Rarity rarity,
-                                        Runnable tooltipUpdater) {
+    protected AbstractButton<?> getEntry(String displayName,
+                                         Rarity rarity,
+                                         Runnable tooltipUpdater) {
         Button button = new Button(displayName)
                 .setButtonColorInstant(HasRarityElement.buttonFromRarity(rarity))
                 .setCarveSize(2);
         button.setSize(new V3(6 + button.getTextElement().getScaledSizeX() + 6, 6 + 16 + 6));
         Tooltip.add(button, tooltipUpdater);
         return button;
+    }
+
+    protected AbstractButton<?> getEntry(AlienEvolutionDefinition evolution) {
+        return getEntry(
+                evolution.getDisplayName(),
+                evolution.getRarity(),
+                () -> Tooltip.update(evolution.getDisplayName(), evolution.getDisplayStats(), evolution.getDescription())
+        );
     }
 
     public void setEvolutionDefinitions(Collection<AlienEvolutionDefinition> evolutions,
@@ -55,11 +64,7 @@ public class AlienEvolutionLayout extends BlockElement<Flex> {
 
         Flex layout = getContent().clearChildren();
         for (AlienEvolutionDefinition evolution : evolutions) {
-            layout.addChild(getEntry(
-                    evolution.getDisplayName(),
-                    evolution.getRarity(),
-                    () -> Tooltip.update(evolution.getDisplayName(), evolution.getDisplayStats(), evolution.getDescription())
-            ));
+            layout.addChild(getEntry(evolution));
         }
     }
 
@@ -74,6 +79,17 @@ public class AlienEvolutionLayout extends BlockElement<Flex> {
                     evolution.getRarity(),
                     () -> Tooltip.update(evolution)
             ));
+        }
+
+        if (evolutions.isEmpty()) {
+            Text text = new Text("Нет эволюций")
+                    .setOriginAndAlign(Relative.CENTER);
+            CarvedRectangle carvedRectangle = new CarvedRectangle()
+                    .setColor(AbstractMenu.BACKGROUND_COLOR)
+                    .setSize(new V3(titleElement.getMaxWidth(), 32))
+                    .setOriginAndAlign(Relative.CENTER)
+                    .addChild(text);
+            layout.addChild(carvedRectangle);
         }
     }
 
