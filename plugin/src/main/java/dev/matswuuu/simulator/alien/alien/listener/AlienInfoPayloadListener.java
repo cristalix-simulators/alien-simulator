@@ -3,6 +3,7 @@ package dev.matswuuu.simulator.alien.alien.listener;
 import dev.matswuuu.message.MessageService;
 import dev.matswuuu.message.PayloadListener;
 import dev.matswuuu.simulator.alien.alien.AlienService;
+import dev.matswuuu.simulator.alien.alien.EvolutionCleanser;
 import dev.matswuuu.simulator.alien.alien.EvolutionSelector;
 import dev.matswuuu.simulator.alien.alien.config.AlienEvolutionDefinition;
 import dev.matswuuu.simulator.alien.incubator.slot.AlienInfoPayload;
@@ -52,6 +53,7 @@ public class AlienInfoPayloadListener implements PayloadListener<AlienInfoPayloa
         payload.setEvolutions(Arrays.stream(Rarity.values())
                 .collect(Collectors.toMap(Function.identity(), alienService::getEvolutions)));
         payload.setEvolutionSelector(inventory.<EvolutionSelector>getItem("evolution-selector").orElse(null));
+        payload.setEvolutionCleanser(inventory.<EvolutionCleanser>getItem("evolution-cleanser").orElse(null));
         messageService.send(player, AlienInfoPayload.RESPONSE, payload);
     }
 

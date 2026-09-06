@@ -143,7 +143,7 @@ public class ApplyEvoliteModal extends AbstractModal {
                 );
         root.addChild(layout, layout2);
 
-        setHeader("Эволит");
+        setHeader("Применить эволит");
     }
 
     private void setSelectedEvolite(Evolite displayEvolite, HasRarityElement element) {

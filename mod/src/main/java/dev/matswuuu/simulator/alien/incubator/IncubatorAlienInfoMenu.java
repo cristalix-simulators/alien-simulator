@@ -3,6 +3,7 @@ package dev.matswuuu.simulator.alien.incubator;
 import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.alien.AlienChannel;
 import dev.matswuuu.simulator.alien.alien.Alien;
+import dev.matswuuu.simulator.alien.alien.AlienEvolution;
 import dev.matswuuu.simulator.element.CompoundDisplay;
 import dev.matswuuu.simulator.element.StatsLayout;
 import dev.matswuuu.simulator.element.confirmation.ConfirmEvent;
@@ -11,6 +12,7 @@ import dev.matswuuu.simulator.element.confirmation.ConfirmationModal;
 import dev.matswuuu.simulator.element.donate.DonateModal;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.stat.Stat;
+import dev.matswuuu.simulator.tutorial.TutorialHintElement;
 import dev.xdark.clientapi.render.font.Font;
 import gg.cristalix.enginex.color.palette.ButtonColor;
 import gg.cristalix.enginex.color.palette.Palette;
@@ -26,11 +28,15 @@ import gg.cristalix.enginex.event.element.LayoutRescaleEvent;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
 
+import java.util.Collection;
+
 public class IncubatorAlienInfoMenu extends AbstractMenu {
 
     private static final double X = 500;
+    private static final String TUTORIAL_ID = "alien.incubator.info";
 
     private final ApplyEvoliteModal applyEvoliteModal;
+    private final ClearEvolutionModal clearEvolutionModal;
 
     private CompoundDisplay display;
     private Text nameText;
@@ -38,17 +44,31 @@ public class IncubatorAlienInfoMenu extends AbstractMenu {
     private AlienEvolutionLayout evolutionLayout;
     private Button applyEvoliteButton;
     private Button clearEvolutionButton;
+    private Collection<AlienEvolution> alienEvolutions;
+
+    private TutorialHintElement statsHint;
+    private TutorialHintElement evolutionHint;
+    private TutorialHintElement applyEvoliteHint;
+    private TutorialHintElement clearEvolutionHint;
+    private TutorialHintElement removeHint;
 
     private int slotId;
 
     public IncubatorAlienInfoMenu() {
         DonateModal donateModal = new DonateModal();
         this.applyEvoliteModal = new ApplyEvoliteModal(donateModal);
+        this.clearEvolutionModal = new ClearEvolutionModal(donateModal);
 
         HorizontalLayout topLayout = topLayout();
         this.statsLayout = new StatsLayout();
         statsLayout.setMaxWidth(X);
         this.evolutionLayout = new AlienEvolutionLayout(X);
+        this.statsHint = new TutorialHintElement(statsLayout)
+                .setText("%color%Здесь вы можете увидеть характеристики пришельца")
+                .setTextOriginAndAlign(Relative.LEFT, Relative.RIGHT);
+        this.evolutionHint = new TutorialHintElement(evolutionLayout)
+                .setText("%color%Здесь показаны доступные эволюции пришельца")
+                .setTextOriginAndAlign(Relative.LEFT, Relative.RIGHT);
         HorizontalLayout evolutionButtons = evolutionButtonsBlock(X);
         HorizontalLayout buttonsBlock = buttonsBlock(X);
 
@@ -56,12 +76,21 @@ public class IncubatorAlienInfoMenu extends AbstractMenu {
                 .setInset(14)
                 .setSpacing(14)
                 .setColor(AbstractMenu.BACKGROUND_COLOR)
-                .addChild(topLayout, statsLayout, evolutionLayout, evolutionButtons, buttonsBlock);
+                .addChild(topLayout, statsHint, evolutionHint, evolutionButtons, buttonsBlock);
 
         getRootElement()
                 .addChild(layout);
         addTopLevelModals(donateModal);
-        addModals(applyEvoliteModal);
+        addModals(applyEvoliteModal, clearEvolutionModal);
+
+        getTutorialSequence().addHint(
+                statsHint,
+                evolutionHint,
+                applyEvoliteHint,
+                clearEvolutionHint,
+                removeHint
+        );
+        init();
     }
 
     private HorizontalLayout topLayout() {
@@ -91,12 +120,21 @@ public class IncubatorAlienInfoMenu extends AbstractMenu {
                 .setButtonColorInstant(ButtonColor.PURPLE)
                 .setSize(buttonSize);
         clearEvolutionButton.registerEvent(ButtonLeftActionEvent.class, event -> {
-
+            clearEvolutionModal.setSlotId(slotId);
+            clearEvolutionModal.setEvolutions(alienEvolutions);
+            clearEvolutionModal.open();
         });
+
+        this.applyEvoliteHint = new TutorialHintElement(applyEvoliteButton)
+                .setText("%color%Нажмите §r\uE3FE%color% ЛКМ на кнопку, чтобы применить эволит и провести эволюцию")
+                .setTextOriginAndAlign(Relative.RIGHT, Relative.LEFT);
+        this.clearEvolutionHint = new TutorialHintElement(clearEvolutionButton)
+                .setText("%color%Нажав §r\uE3FE%color% ЛКМ на кнопку, вы очистите текущую эволюцию пришельца")
+                .setTextOriginAndAlign(Relative.LEFT, Relative.RIGHT);
 
         return new HorizontalLayout()
                 .setSpacing(10)
-                .addChild(applyEvoliteButton, clearEvolutionButton);
+                .addChild(applyEvoliteHint, clearEvolutionHint);
     }
 
     private HorizontalLayout buttonsBlock(double x) {
@@ -116,12 +154,22 @@ public class IncubatorAlienInfoMenu extends AbstractMenu {
                 .setSize(buttonSize);
         removeButton.registerEvent(ButtonLeftActionEvent.class, event -> removeModal.open());
 
+        this.removeHint = new TutorialHintElement(removeButton)
+                .setText("%color%Нажав §r\uE3FE%color% ЛКМ на кнопку, вы заберёте пришельца из инкубатора")
+                .setTextOriginAndAlign(Relative.TOP, Relative.BOTTOM);
+
         return new HorizontalLayout()
-                .addChild(removeButton);
+                .addChild(removeHint);
+    }
+
+    @Override
+    public String getTutorialId() {
+        return TUTORIAL_ID;
     }
 
     public void setAlien(String slotDisplayName, int slotId, Alien alien) {
         this.slotId = slotId;
+        this.alienEvolutions = alien.getEvolutions();
 
         display.apply(alien);
         nameText.setValue(alien.getDisplayName());

@@ -52,6 +52,14 @@ public class AlienEvolutionLayout extends BlockElement<Flex> {
         );
     }
 
+    protected AbstractButton<?> getEntry(AlienEvolution evolution) {
+        return getEntry(
+                evolution.getDisplayName(),
+                evolution.getRarity(),
+                () -> Tooltip.update(evolution)
+        );
+    }
+
     public void setEvolutionDefinitions(Collection<AlienEvolutionDefinition> evolutions,
                                         IntRange evolutionRange) {
         if (evolutionRange == null) {
@@ -74,11 +82,7 @@ public class AlienEvolutionLayout extends BlockElement<Flex> {
 
         Flex layout = getContent().clearChildren();
         for (AlienEvolution evolution : evolutions) {
-            layout.addChild(getEntry(
-                    evolution.getDisplayName(),
-                    evolution.getRarity(),
-                    () -> Tooltip.update(evolution)
-            ));
+            layout.addChild(getEntry(evolution));
         }
 
         if (evolutions.isEmpty()) {

@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.alien.incubator.slot;
 
+import dev.matswuuu.simulator.alien.alien.EvolutionCleanser;
 import dev.matswuuu.simulator.alien.alien.EvolutionSelector;
 import dev.matswuuu.simulator.alien.alien.config.AlienEvolutionDefinition;
 import dev.matswuuu.simulator.alien.ore.Evolite;
@@ -19,5 +20,6 @@ public class AlienInfoPayload {
     private Collection<Evolite> playerEvolites;
     private Map<Rarity, Collection<AlienEvolutionDefinition>> evolutions;
     private EvolutionSelector evolutionSelector;
+    private EvolutionCleanser evolutionCleanser;
 
 }

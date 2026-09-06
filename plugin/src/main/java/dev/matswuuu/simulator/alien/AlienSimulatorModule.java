@@ -21,6 +21,7 @@ import dev.matswuuu.simulator.alien.incubator.autogrower.AutoGrowerDonateProcess
 import dev.matswuuu.simulator.alien.incubator.autogrower.AutoGrowerMenu;
 import dev.matswuuu.simulator.alien.incubator.autogrower.AutoGrowerService;
 import dev.matswuuu.simulator.alien.incubator.listener.ApplyEvolitePayloadListener;
+import dev.matswuuu.simulator.alien.incubator.listener.ClearEvolutionPayloadListener;
 import dev.matswuuu.simulator.alien.incubator.listener.InteractIncubatorSlotPayloadListener;
 import dev.matswuuu.simulator.alien.incubator.listener.MergeFactoryAliensPayloadListener;
 import dev.matswuuu.simulator.alien.incubator.listener.PlaceSlotOccupantPayloadListener;
@@ -203,6 +204,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         this.shopMenu = new ShopMenu(shopService, menuService, messageService);
         this.incubatorSlotMenu = new IncubatorSlotMenu(donateService, messageService);
         this.autoGrowerMenu = new AutoGrowerMenu(autoGrowerService, (AlienSimulatorPlayerService) playerService, messageService);
+
         glossaryService.registerDetailsProvider(new EggShopDetailsProvider(gameObjectService, configModule.getShopConfig(), worldService));
 
         zoneIntersectionService.addListener(new AlienMergeZoneIntersectionListener(hudService, worldService));
@@ -218,6 +220,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         donateService.registerProcessor(new DonateUfoDonateProcessor(gameObjectService, ufoService));
         donateService.registerProcessor(new OfflineRecyclerDonateProcessor(perkService));
         donateService.registerProcessor(new MineralDoublerDonateProcessor(perkService));
+        donateService.registerProcessor(new MineRefresherDonateProcessor(gameObjectService, (AlienSimulatorPlayerService) playerService));
         donateService.registerProcessor(new JetpackDonateProcessor(perkService));
 
         hudService.<AlienSimulatorPlayer>registerDataProvider("ethereum",
@@ -257,6 +260,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         messageService.registerListener(new RemoveSlotOccupantPayloadListener(incubatorService));
         messageService.registerListener(new MergeFactoryAliensPayloadListener(incubatorService));
         messageService.registerListener(new ApplyEvolitePayloadListener(incubatorService, incubatorSlotMenu, alienService, menuService));
+        messageService.registerListener(new ClearEvolutionPayloadListener(incubatorService, incubatorSlotMenu, menuService));
         messageService.registerListener(new MineRefresherUseItemHandler((AlienSimulatorPlayerService) playerService, oreService));
         messageService.registerListener(new AlienInfoPayloadListener(alienService, gameObjectService, messageService));
     }

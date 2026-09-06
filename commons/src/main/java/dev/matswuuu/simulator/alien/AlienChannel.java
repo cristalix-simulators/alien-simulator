@@ -25,6 +25,7 @@ public class AlienChannel {
     public final String REMOVE_SLOT_OCCUPANT = register("rem-inc-occ");
     public final String MERGE_FACTORY_ALIENS = register("mrg-fac-aliens");
     public final String APPLY_EVOLITE = register("apply-evolite");
+    public final String CLEAR_EVOLUTION = register("clear-evolution");
 
     public final String OPEN_AUTO_GROWER_MENU = register("o-auto-grow");
     public final String REQUEST_AUTO_GROWER_MENU = register("req-auto-grow");

@@ -6,6 +6,7 @@ import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.simulator.alien.alien.Alien;
 import dev.matswuuu.simulator.alien.alien.AlienEvolution;
 import dev.matswuuu.simulator.alien.alien.AlienService;
+import dev.matswuuu.simulator.alien.alien.EvolutionCleanser;
 import dev.matswuuu.simulator.alien.alien.EvolutionSelector;
 import dev.matswuuu.simulator.alien.alien.config.AlienEvolutionDefinition;
 import dev.matswuuu.simulator.alien.egg.AlienEgg;
@@ -432,6 +433,41 @@ public class IncubatorService {
         updateSlots(Set.of(slot));
         NotificationService.success(simulatorPlayer, "Эволюция «%s» применена", evolutionDefinition.getDisplayName());
         log.info("Applied evolution. playerId={}, slotId={}, alienId={}, evolution={}",
+                simulatorPlayer.getId(), slot.getSlotId(), alien.getId(), evolution.getName());
+        return true;
+    }
+
+    public boolean clearEvolution(AlienSimulatorPlayer simulatorPlayer,
+                                  Slot slot,
+                                  Alien alien,
+                                  AlienEvolution evolution) {
+        if (!alien.getEvolutions().contains(evolution)) {
+            menuService.showError(simulatorPlayer,
+                    "У пришельца нет эволюции «%s»".formatted(evolution.getDisplayName()));
+            return false;
+        }
+
+        EvolutionCleanser cleanser = simulatorPlayer.getInventory()
+                .<EvolutionCleanser>getItem(EvolutionCleanser.TYPE)
+                .orElse(null);
+        if (cleanser == null) {
+            menuService.showError(simulatorPlayer, "У вас нет «Очистителя эволюции»");
+            return false;
+        }
+
+        alien.getEvolutions().remove(evolution);
+
+        BigNumber quantity = cleanser.getQuantity().copy().subtract(new BigNumber(1));
+        if (quantity.greaterThanOrEqual(1)) {
+            cleanser.setQuantity(quantity);
+        } else {
+            playerService.takeItem(simulatorPlayer, cleanser);
+        }
+
+        gameObjectService.normalize(alien);
+        updateSlots(Set.of(slot));
+        NotificationService.success(simulatorPlayer, "Эволюция «%s» удалена", evolution.getDisplayName());
+        log.info("Cleared evolution. playerId={}, slotId={}, alienId={}, evolution={}",
                 simulatorPlayer.getId(), slot.getSlotId(), alien.getId(), evolution.getName());
         return true;
     }
