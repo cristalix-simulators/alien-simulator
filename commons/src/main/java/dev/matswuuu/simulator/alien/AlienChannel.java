@@ -12,10 +12,6 @@ public class AlienChannel {
     public final String NAMESPACE = "sim";
     public final String PREFIX = NAMESPACE + ":";
 
-
-    public final String OPEN_SHOP_MENU = register("o-shop-menu");
-    public final String BUY_SHOP_PRODUCT = register("buy-shop-p");
-
     public final String OPEN_SLOT_PLACE_MENU = register("op-inc-p-slot");
     public final String REQUEST_INCUBATOR_SLOT_ITEMS_MENU = register("req-op-inc-p-sl");
     public final String RESPONSE_INCUBATOR_SLOT_ITEMS_MENU = register("res-op-inc-p-sl");

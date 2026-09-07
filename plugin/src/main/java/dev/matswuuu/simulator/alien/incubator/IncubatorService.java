@@ -10,6 +10,8 @@ import dev.matswuuu.simulator.alien.alien.EvolutionCleanser;
 import dev.matswuuu.simulator.alien.alien.EvolutionSelector;
 import dev.matswuuu.simulator.alien.alien.config.AlienEvolutionDefinition;
 import dev.matswuuu.simulator.alien.egg.AlienEgg;
+import dev.matswuuu.simulator.alien.guide.requirement.ApplyEvoliteRequirement;
+import dev.matswuuu.simulator.alien.guide.requirement.MergeAlienRequirement;
 import dev.matswuuu.simulator.alien.incubator.config.IncubatorConfig;
 import dev.matswuuu.simulator.alien.incubator.config.SlotDefinition;
 import dev.matswuuu.simulator.alien.ore.Evolite;
@@ -20,6 +22,8 @@ import dev.matswuuu.simulator.menu.MenuService;
 import dev.matswuuu.simulator.notification.Notification;
 import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.number.BigNumber;
+import dev.matswuuu.simulator.requriement.RequirementListener;
+import dev.matswuuu.simulator.requriement.RequirementService;
 import dev.matswuuu.simulator.util.NumberUtils;
 import dev.matswuuu.simulator.util.TableUtils;
 import dev.matswuuu.simulator.visual.VisualObjectService;
@@ -45,6 +49,7 @@ public class IncubatorService {
     private final AlienService alienService;
     private final MenuService menuService;
     private final ConfigSupplier<IncubatorConfig> incubatorConfig;
+    private final RequirementService requirementService;
 
     public IncubatorService(VisualObjectService visualObjectService,
                             SimulatorWorldService worldService,
@@ -52,7 +57,8 @@ public class IncubatorService {
                             AlienSimulatorPlayerService playerService,
                             AlienService alienService,
                             MenuService menuService,
-                            ConfigSupplier<IncubatorConfig> incubatorSlotConfig) {
+                            ConfigSupplier<IncubatorConfig> incubatorSlotConfig,
+                            RequirementService requirementService) {
         this.visualObjectService = visualObjectService;
         this.worldService = worldService;
         this.gameObjectService = gameObjectService;
@@ -60,6 +66,7 @@ public class IncubatorService {
         this.alienService = alienService;
         this.menuService = menuService;
         this.incubatorConfig = incubatorSlotConfig;
+        this.requirementService = requirementService;
         init(incubatorSlotConfig.get());
     }
 
@@ -309,6 +316,8 @@ public class IncubatorService {
                     consumed.setAlien(null);
                     target.setAlien(mergedAlien);
                     updateSlots(Set.of(target, consumed));
+                    requirementService.callListeners(simulatorPlayer, new RequirementListener.Context(
+                            Map.of(MergeAlienRequirement.QUANTITY, new BigNumber(1))));
                     log.info("Auto-merged factory aliens. playerId={}, factorySlot={}, alienId={}",
                             simulatorPlayer.getId(), target.getSlotId(), mergedAlien.getId());
                     merged = true;
@@ -331,6 +340,8 @@ public class IncubatorService {
         source.setAlien(null);
         target.setAlien(alienService.mergeAliens(first, second));
         updateSlots(Set.of(target, source));
+        requirementService.callListeners(simulatorPlayer, new RequirementListener.Context(
+                Map.of(MergeAlienRequirement.QUANTITY, new BigNumber(1))));
 
         Alien merged = target.getAlien();
         Notification notification = new Notification()
@@ -434,6 +445,8 @@ public class IncubatorService {
         NotificationService.success(simulatorPlayer, "Эволюция «%s» применена", evolutionDefinition.getDisplayName());
         log.info("Applied evolution. playerId={}, slotId={}, alienId={}, evolution={}",
                 simulatorPlayer.getId(), slot.getSlotId(), alien.getId(), evolution.getName());
+        requirementService.callListeners(simulatorPlayer, new RequirementListener.Context(
+                Map.of(ApplyEvoliteRequirement.QUANTITY, new BigNumber(1))));
         return true;
     }
 

@@ -3,8 +3,8 @@ package dev.matswuuu.simulator.alien.shop;
 import dev.matswuuu.simulator.alien.egg.AlienEgg;
 import dev.matswuuu.simulator.alien.incubator.AlienEvolutionLayout;
 import dev.matswuuu.simulator.element.StatsLayout;
-import dev.matswuuu.simulator.game.GameObject;
-import gg.cristalix.enginex.element.Text;
+import dev.matswuuu.simulator.shop.ShopInfoElement;
+import dev.matswuuu.simulator.shop.ShopProduct;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 
 public class EggInfoElement extends ShopInfoElement {

@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.alien.mine;
 
 import dev.matswuuu.config.ConfigSupplier;
+import dev.matswuuu.simulator.alien.guide.requirement.MineOreRequirement;
 import dev.matswuuu.simulator.alien.mine.config.OreConfig;
 import dev.matswuuu.simulator.alien.mine.config.OreDefinition;
 import dev.matswuuu.simulator.alien.ore.OrePickaxe;
@@ -9,7 +10,10 @@ import dev.matswuuu.simulator.alien.player.AlienPlayerInventory;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayerService;
 import dev.matswuuu.simulator.game.GameObjectService;
+import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayerInventory;
+import dev.matswuuu.simulator.requriement.RequirementListener;
+import dev.matswuuu.simulator.requriement.RequirementService;
 import dev.matswuuu.simulator.util.PlayerUtils;
 import dev.matswuuu.simulator.visual.display.item.ItemDisplay;
 import dev.matswuuu.simulator.world.CustomBlockData;
@@ -45,15 +49,18 @@ public class OreService {
     private final AlienSimulatorPlayerService playerService;
     private final GameObjectService gameObjectService;
     private final ConfigSupplier<OreConfig> oreConfig;
+    private final RequirementService requirementService;
 
     public OreService(SimulatorWorldService worldService,
                       AlienSimulatorPlayerService playerService,
                       GameObjectService gameObjectService,
-                      ConfigSupplier<OreConfig> oreConfig) {
+                      ConfigSupplier<OreConfig> oreConfig,
+                      RequirementService requirementService) {
         this.worldService = worldService;
         this.playerService = playerService;
         this.gameObjectService = gameObjectService;
         this.oreConfig = oreConfig;
+        this.requirementService = requirementService;
         cacheOres();
     }
 
@@ -267,6 +274,11 @@ public class OreService {
         }
 
         breakOres(simulatorPlayer, ores);
+
+        if (!ores.isEmpty()) {
+            requirementService.callListeners(simulatorPlayer, new RequirementListener.Context(
+                    Map.of(MineOreRequirement.QUANTITY, new BigNumber(ores.size()))));
+        }
     }
 
     public double getLootMultiplier(AlienSimulatorPlayer simulatorPlayer) {

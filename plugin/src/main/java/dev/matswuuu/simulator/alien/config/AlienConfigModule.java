@@ -7,8 +7,8 @@ import dev.matswuuu.simulator.alien.egg.config.GameEggConfig;
 import dev.matswuuu.simulator.alien.incubator.config.AutoGrowerConfig;
 import dev.matswuuu.simulator.alien.incubator.config.IncubatorConfig;
 import dev.matswuuu.simulator.alien.mine.config.OreConfig;
-import dev.matswuuu.simulator.alien.shop.config.ShopConfig;
 import dev.matswuuu.simulator.config.ConfigModule;
+import dev.matswuuu.simulator.guide.config.GuideConfig;
 import lombok.Getter;
 import tools.jackson.databind.ObjectMapper;
 
@@ -30,10 +30,10 @@ public class AlienConfigModule extends ConfigModule {
 
     private ConfigSupplier<GameEggConfig> eggConfig;
     private ConfigSupplier<AlienConfig> alienConfig;
-    private ConfigSupplier<ShopConfig> shopConfig;
     private ConfigSupplier<IncubatorConfig> incubatorConfig;
     private ConfigSupplier<AutoGrowerConfig> autoGrowerConfig;
     private ConfigSupplier<OreConfig> oreConfig;
+    private ConfigSupplier<GuideConfig> guideConfig;
 
     public AlienConfigModule(ObjectMapper objectMapper) {
         super(objectMapper);
@@ -49,10 +49,10 @@ public class AlienConfigModule extends ConfigModule {
         super.registerConfigs(service);
         this.eggConfig = service.registerConfig(GameEggConfig.class, "simulator.egg");
         this.alienConfig = service.registerConfig(AlienConfig.class, "simulator.alien");
-        this.shopConfig = service.registerConfig(ShopConfig.class, "simulator.shop");
         this.incubatorConfig = service.registerConfig(IncubatorConfig.class, "simulator.incubator");
         this.autoGrowerConfig = service.registerConfig(AutoGrowerConfig.class, "simulator.incubator.autoGrower");
         this.oreConfig = service.registerConfig(OreConfig.class, "simulator.ore");
+        this.guideConfig = service.registerConfig(GuideConfig.class, "simulator.guide");
     }
 
 }

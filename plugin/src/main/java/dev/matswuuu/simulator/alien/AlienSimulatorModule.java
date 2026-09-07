@@ -12,6 +12,16 @@ import dev.matswuuu.simulator.alien.egg.AlienEgg;
 import dev.matswuuu.simulator.alien.egg.GameEggFactory;
 import dev.matswuuu.simulator.alien.egg.persistent.GameEggDocument;
 import dev.matswuuu.simulator.alien.glossary.EggShopDetailsProvider;
+import dev.matswuuu.simulator.alien.guide.requirement.handler.ApplyEvoliteRequirementHandler;
+import dev.matswuuu.simulator.alien.guide.requirement.handler.GrowAlienRequirementHandler;
+import dev.matswuuu.simulator.alien.guide.requirement.handler.MergeAlienRequirementHandler;
+import dev.matswuuu.simulator.alien.guide.requirement.handler.MineOreRequirementHandler;
+import dev.matswuuu.simulator.alien.guide.requirement.handler.RecycleOreRequirementHandler;
+import dev.matswuuu.simulator.alien.guide.requirement.listener.ApplyEvoliteGuideRequirementListener;
+import dev.matswuuu.simulator.alien.guide.requirement.listener.GrowAlienGuideRequirementListener;
+import dev.matswuuu.simulator.alien.guide.requirement.listener.MergeAlienGuideRequirementListener;
+import dev.matswuuu.simulator.alien.guide.requirement.listener.MineOreGuideRequirementListener;
+import dev.matswuuu.simulator.alien.guide.requirement.listener.RecycleOreGuideRequirementListener;
 import dev.matswuuu.simulator.alien.incubator.AdditionalSlotsDonateProcessor;
 import dev.matswuuu.simulator.alien.incubator.EvolutionSelectorDonateProcessor;
 import dev.matswuuu.simulator.alien.incubator.IncubatorService;
@@ -49,18 +59,18 @@ import dev.matswuuu.simulator.alien.ore.RawOreItem;
 import dev.matswuuu.simulator.alien.ore.Ufo;
 import dev.matswuuu.simulator.alien.player.*;
 import dev.matswuuu.simulator.alien.rebirth.AlienRebornHandler;
-import dev.matswuuu.simulator.alien.shop.ShopMenu;
-import dev.matswuuu.simulator.alien.shop.ShopService;
 import dev.matswuuu.simulator.alien.shop.handler.EggShopHandler;
 import dev.matswuuu.simulator.alien.shop.handler.OrePickaxeHandler;
-import dev.matswuuu.simulator.alien.shop.listener.PlayerFlexibleNpcInteractShopEventListener;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.persistent.GameObjectDocument;
+import dev.matswuuu.simulator.guide.GuideService;
+import dev.matswuuu.simulator.guide.progress.WadaProgressView;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.player.SimulatorPlayerFactory;
 import dev.matswuuu.simulator.player.SimulatorPlayerInitializer;
 import dev.matswuuu.simulator.player.SimulatorPlayerService;
 import dev.matswuuu.simulator.player.statistics.StatisticsKey;
+import dev.matswuuu.simulator.requriement.RequirementService;
 import dev.matswuuu.simulator.settings.listener.PlayerSettingsUpdateListener;
 import dev.matswuuu.simulator.util.TimeUtils;
 import org.bukkit.Bukkit;
@@ -76,13 +86,11 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
     private AlienService alienService;
     private EggHatchingService eggHatchingService;
     private AutoGrowerService autoGrowerService;
-    private ShopService shopService;
     private IncubatorService incubatorService;
     private OreService oreService;
     private OreRecyclingService oreRecyclingService;
     private UfoService ufoService;
 
-    private ShopMenu shopMenu;
     private IncubatorSlotMenu incubatorSlotMenu;
     private AutoGrowerMenu autoGrowerMenu;
 
@@ -113,6 +121,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
                 notificationService,
                 visualObjectService,
                 configModule.getGameResourceConfig(),
+                guideService,
                 incubatorService,
                 autoGrowerService,
                 oreService,
@@ -130,6 +139,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
     @Override
     protected void registerBeans() {
         super.registerBeans();
+
         GameObject.REGISTRY.registerSubtype(AlienEgg.TYPE, AlienEgg.class);
         GameObject.REGISTRY.registerSubtype(Alien.TYPE, Alien.class);
         GameObject.REGISTRY.registerSubtype(Ore.TYPE, Ore.class);
@@ -151,6 +161,17 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         GameObjectDocument.REGISTRY.registerSubtype(EvolutionCleanser.TYPE, EvolutionCleanserDocument.class);
         GameObjectDocument.REGISTRY.registerSubtype(EvolutionSelector.TYPE, EvolutionSelectorDocument.class);
         GameObjectDocument.REGISTRY.registerSubtype(MineRefresher.TYPE, MineRefresherDocument.class);
+
+        requirementService.registerHandler(new GrowAlienRequirementHandler());
+        requirementService.registerHandler(new MergeAlienRequirementHandler());
+        requirementService.registerHandler(new MineOreRequirementHandler());
+        requirementService.registerHandler(new RecycleOreRequirementHandler());
+        requirementService.registerHandler(new ApplyEvoliteRequirementHandler());
+        requirementService.registerListener(new GrowAlienGuideRequirementListener(guideService));
+        requirementService.registerListener(new MergeAlienGuideRequirementListener(guideService));
+        requirementService.registerListener(new MineOreGuideRequirementListener(guideService));
+        requirementService.registerListener(new RecycleOreGuideRequirementListener(guideService));
+        requirementService.registerListener(new ApplyEvoliteGuideRequirementListener(guideService));
 
         this.alienService = new AlienService(configModule.getAlienConfig());
         Bukkit.getScheduler().runTaskTimer(plugin, () -> alienService.produceResources(), 0, 20);
@@ -177,36 +198,28 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
                 (AlienSimulatorPlayerService) playerService,
                 alienService,
                 menuService,
-                configModule.getIncubatorConfig()
+                configModule.getIncubatorConfig(),
+                requirementService
         );
-        this.eggHatchingService = new EggHatchingService(gameObjectService, worldService, incubatorService);
+        this.eggHatchingService = new EggHatchingService(gameObjectService, worldService, incubatorService, requirementService);
         Bukkit.getScheduler().runTaskTimer(plugin, eggHatchingService::hatch, 0, 20);
         this.autoGrowerService = new AutoGrowerService(worldService, gameObjectService, incubatorService, alienService, configModule.getAutoGrowerConfig());
         Bukkit.getScheduler().runTaskTimer(plugin, autoGrowerService::process, 0, 20 * 3);
 
-        this.oreService = new OreService(worldService, (AlienSimulatorPlayerService) playerService, gameObjectService, configModule.getOreConfig());
-        this.oreRecyclingService = new OreRecyclingService(visualObjectService, worldService, (AlienSimulatorPlayerService) playerService, gameObjectService, configModule.getOreConfig());
+        this.oreService = new OreService(worldService, (AlienSimulatorPlayerService) playerService, gameObjectService, configModule.getOreConfig(), requirementService);
+        Bukkit.getScheduler().runTaskTimer(plugin, oreService::updateOres, 0, 20);
+        this.oreRecyclingService = new OreRecyclingService(visualObjectService, worldService, (AlienSimulatorPlayerService) playerService, gameObjectService, configModule.getOreConfig(), requirementService);
         Bukkit.getScheduler().runTaskTimer(plugin, oreRecyclingService::processRecycling, 0, 20);
 
         this.ufoService = new UfoService(oreService, gameObjectService);
         Bukkit.getScheduler().runTaskTimer(plugin, ufoService::tick, 0, 1);
 
-        EggShopHandler eggShopHandler = new EggShopHandler((AlienSimulatorPlayerService) playerService);
-        OrePickaxeHandler orePickaxeHandler = new OrePickaxeHandler(oreService);
-        this.shopService = new ShopService(
-                gameObjectService,
-                playerService,
-                Set.of(eggShopHandler, orePickaxeHandler),
-                configModule.getShopConfig()
-        );
-        Bukkit.getScheduler().runTaskTimer(plugin, oreService::updateOres, 0, 20);
-
-        this.shopMenu = new ShopMenu(shopService, menuService, messageService);
         this.incubatorSlotMenu = new IncubatorSlotMenu(donateService, messageService);
         this.autoGrowerMenu = new AutoGrowerMenu(autoGrowerService, (AlienSimulatorPlayerService) playerService, messageService);
 
+        shopService.registerShopHandler(new EggShopHandler((AlienSimulatorPlayerService) playerService));
+        shopService.registerShopHandler(new OrePickaxeHandler(oreService));
         glossaryService.registerDetailsProvider(new EggShopDetailsProvider(gameObjectService, configModule.getShopConfig(), worldService));
-
         zoneIntersectionService.addListener(new AlienMergeZoneIntersectionListener(hudService, worldService));
         rebirthService.setRebornHandler(new AlienRebornHandler());
 
@@ -239,7 +252,6 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
     protected void registerEventListeners() {
         super.registerEventListeners();
         PluginManager pluginManager = plugin.getServer().getPluginManager();
-        pluginManager.registerEvents(new PlayerFlexibleNpcInteractShopEventListener(shopMenu), plugin);
         pluginManager.registerEvents(new PlayerStructureClickAutoGrowerEventListener(autoGrowerMenu), plugin);
         pluginManager.registerEvents(new PlayerTycoonPlateCollisionSellEventListener(alienService), plugin);
         pluginManager.registerEvents(new PlayerTycoonPlateCollisionOreInoutEventListener(oreRecyclingService), plugin);

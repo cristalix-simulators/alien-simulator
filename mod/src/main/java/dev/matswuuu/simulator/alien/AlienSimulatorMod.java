@@ -14,7 +14,8 @@ import dev.matswuuu.simulator.alien.ore.Ufo;
 import dev.matswuuu.simulator.alien.player.inventory.AlienPage;
 import dev.matswuuu.simulator.alien.player.inventory.AlienSettingsPage;
 import dev.matswuuu.simulator.alien.player.inventory.OtherItemsPage;
-import dev.matswuuu.simulator.alien.shop.ShopMenuManager;
+import dev.matswuuu.simulator.alien.shop.EggInfoElement;
+import dev.matswuuu.simulator.alien.shop.OrePickaxeInfoElement;
 import dev.matswuuu.simulator.alien.visual.incubator.IncubatorSlotManager;
 import dev.matswuuu.simulator.alien.visual.recycler.OreRecyclerBarManager;
 import dev.matswuuu.simulator.alien.world.*;
@@ -35,6 +36,8 @@ import dev.matswuuu.simulator.player.hud.MainHud;
 import dev.matswuuu.simulator.player.hud.TopHud;
 import dev.matswuuu.simulator.player.hud.ValueElement;
 import dev.matswuuu.simulator.player.notification.NotificationHistoryPage;
+import dev.matswuuu.simulator.shop.ShopMenu;
+import dev.matswuuu.simulator.shop.ShopMenuManager;
 import dev.matswuuu.simulator.visual.VisualObjectService;
 import dev.xdark.clientapi.event.chat.ChatSend;
 import gg.cristalix.enginex.Enginex;
@@ -56,7 +59,6 @@ public class AlienSimulatorMod extends SimulatorMod {
         super.registerBeans();
         registerBean(new PetService());
         registerBean(new ModelPreviewer());
-        registerBean(new ShopMenuManager());
         IncubatorSlotManager incubatorSlotManager = registerBean(new IncubatorSlotManager());
         OreRecyclerBarManager oreRecyclerBarManager = registerBean(new OreRecyclerBarManager());
 
@@ -71,6 +73,11 @@ public class AlienSimulatorMod extends SimulatorMod {
         GameObject.REGISTRY.registerSubtype(EvolutionCleanser.TYPE, EvolutionCleanser.class);
         GameObject.REGISTRY.registerSubtype(EvolutionSelector.TYPE, EvolutionSelector.class);
         GameObject.REGISTRY.registerSubtype(MineRefresher.TYPE, MineRefresher.class);
+
+        ShopMenuManager shopMenuManager = getBean(ShopMenuManager.class);
+        ShopMenu shopMenu = shopMenuManager.getMenu();
+        shopMenu.registerInfoElement(AlienEgg.TYPE, new EggInfoElement());
+        shopMenu.registerInfoElement(OrePickaxe.TYPE, new OrePickaxeInfoElement());
 
         VisualObjectService visualObjectService = getBean(VisualObjectService.class);
         visualObjectService.registerVisualType(IncubatorSlotData.TYPE, IncubatorSlotData.class);

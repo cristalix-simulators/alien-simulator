@@ -13,6 +13,7 @@ import dev.matswuuu.simulator.game.aura.AuraService;
 import dev.matswuuu.simulator.game.perk.PerkService;
 import dev.matswuuu.simulator.game.pet.PetService;
 import dev.matswuuu.simulator.game.resource.config.GameResourceConfig;
+import dev.matswuuu.simulator.guide.GuideService;
 import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.player.SimulatorPlayerInitializer;
 import dev.matswuuu.simulator.player.SimulatorPlayerService;
@@ -46,6 +47,7 @@ public class AlienSimulatorPlayerInitializer extends SimulatorPlayerInitializer<
                                            NotificationService notificationService,
                                            VisualObjectService visualObjectService,
                                            ConfigSupplier<GameResourceConfig> resourceConfig,
+                                           GuideService guideService,
                                            IncubatorService incubatorService,
                                            AutoGrowerService autoGrowerService,
                                            OreService oreService,
@@ -66,7 +68,8 @@ public class AlienSimulatorPlayerInitializer extends SimulatorPlayerInitializer<
                 settingsService,
                 notificationService,
                 visualObjectService,
-                resourceConfig
+                resourceConfig,
+                guideService
         );
         this.incubatorService = incubatorService;
         this.autoGrowerService = autoGrowerService;

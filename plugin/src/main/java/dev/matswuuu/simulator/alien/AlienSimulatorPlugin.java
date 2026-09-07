@@ -14,6 +14,11 @@ import dev.matswuuu.simulator.alien.event.eggrescue.EggRescueProperties;
 import dev.matswuuu.simulator.alien.event.galacticboss.GalacticBossProperties;
 import dev.matswuuu.simulator.alien.event.meteorshower.MeteorShowerProperties;
 import dev.matswuuu.simulator.alien.event.starexpedition.StarExpeditionProperties;
+import dev.matswuuu.simulator.alien.guide.requirement.ApplyEvoliteRequirement;
+import dev.matswuuu.simulator.alien.guide.requirement.GrowAlienRequirement;
+import dev.matswuuu.simulator.alien.guide.requirement.MergeAlienRequirement;
+import dev.matswuuu.simulator.alien.guide.requirement.MineOreRequirement;
+import dev.matswuuu.simulator.alien.guide.requirement.RecycleOreRequirement;
 import dev.matswuuu.simulator.alien.mine.MineRefresher;
 import dev.matswuuu.simulator.alien.mine.Ore;
 import dev.matswuuu.simulator.alien.mine.persistent.*;
@@ -67,7 +72,13 @@ public class AlienSimulatorPlugin extends SimulatorPlugin {
                             new NamedType(EggRescueProperties.class, "egg-rescue"),
                             new NamedType(GalacticBossProperties.class, "galactic-boss"),
                             new NamedType(MeteorShowerProperties.class, "meteor-shower"),
-                            new NamedType(StarExpeditionProperties.class, "star-expedition")
+                            new NamedType(StarExpeditionProperties.class, "star-expedition"),
+
+                            new NamedType(GrowAlienRequirement.class, "grow-alien"),
+                            new NamedType(MergeAlienRequirement.class, "merge-alien"),
+                            new NamedType(MineOreRequirement.class, "mine-ore"),
+                            new NamedType(RecycleOreRequirement.class, "recycle-ore"),
+                            new NamedType(ApplyEvoliteRequirement.class, "apply-evolite")
                     );
                 });
         ObjectMapper objectMapper = objectMapperModule.buildMapper();

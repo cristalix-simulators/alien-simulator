@@ -1,0 +1,36 @@
+package dev.matswuuu.simulator.alien.guide.requirement.listener;
+
+import dev.matswuuu.simulator.alien.guide.requirement.MergeAlienRequirement;
+import dev.matswuuu.simulator.guide.GuideService;
+import dev.matswuuu.simulator.guide.GuideState;
+import dev.matswuuu.simulator.number.BigNumber;
+import dev.matswuuu.simulator.player.SimulatorPlayer;
+import dev.matswuuu.simulator.requriement.RequirementListener;
+import dev.matswuuu.simulator.requriement.config.Requirement;
+
+public class MergeAlienGuideRequirementListener implements RequirementListener<SimulatorPlayer> {
+
+    private final GuideService guideService;
+
+    public MergeAlienGuideRequirementListener(GuideService guideService) {
+        this.guideService = guideService;
+    }
+
+    @Override
+    public void onCompleted(SimulatorPlayer target, Context context) {
+        BigNumber quantity = context.getData(MergeAlienRequirement.QUANTITY);
+        if (quantity == null) {
+            return;
+        }
+
+        GuideState guideState = target.getGuideState();
+        guideService.getStage(guideState.getCurrentStageId()).ifPresent(stage -> {
+            for (Requirement requirement : stage.getRequirements()) {
+                if (!(requirement instanceof MergeAlienRequirement mergeRequirement)) continue;
+
+                guideState.addProgress(mergeRequirement.getId(), quantity);
+            }
+        });
+    }
+
+}

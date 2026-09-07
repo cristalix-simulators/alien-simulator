@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.alien.mine.recycler;
 
 import dev.matswuuu.config.ConfigSupplier;
+import dev.matswuuu.simulator.alien.guide.requirement.RecycleOreRequirement;
 import dev.matswuuu.simulator.alien.mine.OfflineRecyclerDonateProcessor;
 import dev.matswuuu.simulator.alien.mine.config.OreConfig;
 import dev.matswuuu.simulator.alien.mine.config.recycler.OreRecyclerBarDefinition;
@@ -15,6 +16,8 @@ import dev.matswuuu.simulator.notification.Notification;
 import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayerInventory;
+import dev.matswuuu.simulator.requriement.RequirementListener;
+import dev.matswuuu.simulator.requriement.RequirementService;
 import dev.matswuuu.simulator.util.TimeUtils;
 import dev.matswuuu.simulator.visual.VisualObjectService;
 import dev.matswuuu.simulator.world.SimulatorWorldService;
@@ -37,17 +40,20 @@ public class OreRecyclingService {
     private final AlienSimulatorPlayerService playerService;
     private final GameObjectService gameObjectService;
     private final ConfigSupplier<OreConfig> oreConfig;
+    private final RequirementService requirementService;
 
     public OreRecyclingService(VisualObjectService visualObjectService,
                                SimulatorWorldService worldService,
                                AlienSimulatorPlayerService playerService,
                                GameObjectService gameObjectService,
-                               ConfigSupplier<OreConfig> oreConfig) {
+                               ConfigSupplier<OreConfig> oreConfig,
+                               RequirementService requirementService) {
         this.visualObjectService = visualObjectService;
         this.worldService = worldService;
         this.playerService = playerService;
         this.gameObjectService = gameObjectService;
         this.oreConfig = oreConfig;
+        this.requirementService = requirementService;
         init(oreConfig.get());
     }
 
@@ -113,6 +119,9 @@ public class OreRecyclingService {
 
         log.info("Ore recycled. playerId={}, input={}, output={}",
                 simulatorPlayer.getId(), inputItemName, outputItemName);
+
+        requirementService.callListeners(simulatorPlayer, new RequirementListener.Context(
+                Map.of(RecycleOreRequirement.QUANTITY, oreRecyclerRecipe.getOutputItemCount().copy())));
 
         long processDurationMillis = oreRecyclerRecipe.getProcessDuration().toMillis();
         if (afkZonePlayers.contains(simulatorPlayer.getId())) {

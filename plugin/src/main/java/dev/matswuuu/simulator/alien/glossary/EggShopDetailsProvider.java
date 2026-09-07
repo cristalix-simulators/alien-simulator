@@ -2,14 +2,14 @@ package dev.matswuuu.simulator.alien.glossary;
 
 import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.simulator.alien.egg.config.AlienEggDefinition;
-import dev.matswuuu.simulator.alien.shop.config.ShopCategoryDefinition;
-import dev.matswuuu.simulator.alien.shop.config.ShopConfig;
-import dev.matswuuu.simulator.alien.shop.config.ShopDefinition;
-import dev.matswuuu.simulator.alien.shop.config.ShopProductDefinition;
 import dev.matswuuu.simulator.game.GameObjectDefinition;
 import dev.matswuuu.simulator.game.GameObjectService;
 import dev.matswuuu.simulator.glossary.GlossaryDetailsProvider;
 import dev.matswuuu.simulator.glossary.GlossaryObjectDetails;
+import dev.matswuuu.simulator.shop.config.ShopCategoryDefinition;
+import dev.matswuuu.simulator.shop.config.ShopConfig;
+import dev.matswuuu.simulator.shop.config.ShopDefinition;
+import dev.matswuuu.simulator.shop.config.ShopProductDefinition;
 import dev.matswuuu.simulator.world.SimulatorWorld;
 import dev.matswuuu.simulator.world.SimulatorWorldService;
 import gg.cristalix.wada.Wada;
