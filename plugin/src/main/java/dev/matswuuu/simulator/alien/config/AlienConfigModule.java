@@ -3,7 +3,7 @@ package dev.matswuuu.simulator.alien.config;
 import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.config.ConfigurationService;
 import dev.matswuuu.simulator.alien.alien.config.AlienConfig;
-import dev.matswuuu.simulator.alien.egg.config.GameEggConfig;
+import dev.matswuuu.simulator.alien.egg.config.AlienEggConfig;
 import dev.matswuuu.simulator.alien.incubator.config.AutoGrowerConfig;
 import dev.matswuuu.simulator.alien.incubator.config.IncubatorConfig;
 import dev.matswuuu.simulator.alien.mine.config.OreConfig;
@@ -12,7 +12,6 @@ import dev.matswuuu.simulator.guide.config.GuideConfig;
 import lombok.Getter;
 import tools.jackson.databind.ObjectMapper;
 
-import java.nio.file.FileSystem;
 import java.nio.file.FileSystems;
 import java.nio.file.Path;
 import java.nio.file.PathMatcher;
@@ -28,7 +27,7 @@ public class AlienConfigModule extends ConfigModule {
     private static final PathMatcher EVENT_MATCHER =
             FileSystems.getDefault().getPathMatcher("glob:**/alien/event/**");
 
-    private ConfigSupplier<GameEggConfig> eggConfig;
+    private ConfigSupplier<AlienEggConfig> eggConfig;
     private ConfigSupplier<AlienConfig> alienConfig;
     private ConfigSupplier<IncubatorConfig> incubatorConfig;
     private ConfigSupplier<AutoGrowerConfig> autoGrowerConfig;
@@ -47,7 +46,7 @@ public class AlienConfigModule extends ConfigModule {
     @Override
     protected void registerConfigs(ConfigurationService service) {
         super.registerConfigs(service);
-        this.eggConfig = service.registerConfig(GameEggConfig.class, "simulator.egg");
+        this.eggConfig = service.registerConfig(AlienEggConfig.class, "simulator.egg");
         this.alienConfig = service.registerConfig(AlienConfig.class, "simulator.alien");
         this.incubatorConfig = service.registerConfig(IncubatorConfig.class, "simulator.incubator");
         this.autoGrowerConfig = service.registerConfig(AutoGrowerConfig.class, "simulator.incubator.autoGrower");

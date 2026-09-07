@@ -25,8 +25,8 @@ public class GrowAlienRequirementHandler implements RequirementHandler<Simulator
     public Description getDescription(SimulatorPlayer target,
                                       GrowAlienRequirement requirement) {
         return Description.builder()
-                .displayName("Grow aliens")
-                .info("%s of %s".formatted(
+                .displayName("Вырастите любого пришельца")
+                .info("%s из %s".formatted(
                         getCompleted(target, requirement).getFormatted(),
                         getRequired(requirement).getFormatted()))
                 .build();

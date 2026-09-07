@@ -25,8 +25,8 @@ public class MineOreRequirementHandler implements RequirementHandler<SimulatorPl
     public Description getDescription(SimulatorPlayer target,
                                       MineOreRequirement requirement) {
         return Description.builder()
-                .displayName("Mine ore")
-                .info("%s of %s".formatted(
+                .displayName("Добудьте руду")
+                .info("%s из %s".formatted(
                         getCompleted(target, requirement).getFormatted(),
                         getRequired(requirement).getFormatted()))
                 .build();

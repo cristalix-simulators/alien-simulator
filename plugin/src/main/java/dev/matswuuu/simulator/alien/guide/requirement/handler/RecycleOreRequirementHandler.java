@@ -25,8 +25,8 @@ public class RecycleOreRequirementHandler implements RequirementHandler<Simulato
     public Description getDescription(SimulatorPlayer target,
                                       RecycleOreRequirement requirement) {
         return Description.builder()
-                .displayName("Recycle ore")
-                .info("%s of %s".formatted(
+                .displayName("Переработайте руду")
+                .info("%s из %s".formatted(
                         getCompleted(target, requirement).getFormatted(),
                         getRequired(requirement).getFormatted()))
                 .build();

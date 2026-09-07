@@ -12,6 +12,7 @@ import dev.matswuuu.simulator.alien.alien.config.AlienEvolutionDefinition;
 import dev.matswuuu.simulator.alien.egg.AlienEgg;
 import dev.matswuuu.simulator.alien.guide.requirement.ApplyEvoliteRequirement;
 import dev.matswuuu.simulator.alien.guide.requirement.MergeAlienRequirement;
+import dev.matswuuu.simulator.alien.guide.requirement.PlaceEggRequirement;
 import dev.matswuuu.simulator.alien.incubator.config.IncubatorConfig;
 import dev.matswuuu.simulator.alien.incubator.config.SlotDefinition;
 import dev.matswuuu.simulator.alien.ore.Evolite;
@@ -244,6 +245,8 @@ public class IncubatorService {
         playerService.takeItem(simulatorPlayer, egg);
         incubatorSlot.placeGrowingEgg(egg);
         updateSlots(Set.of(incubatorSlot));
+        requirementService.callListeners(simulatorPlayer, new RequirementListener.Context(
+                Map.of(PlaceEggRequirement.QUANTITY, new BigNumber(1))));
         log.info("Placed egg in incubator slot. playerId={}, incubatorSlot={}, eggId={}",
                 simulatorPlayer.getId(), incubatorSlot.getSlotId(), egg.getId());
     }

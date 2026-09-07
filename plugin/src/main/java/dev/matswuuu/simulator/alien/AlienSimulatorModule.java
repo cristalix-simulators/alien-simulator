@@ -16,11 +16,13 @@ import dev.matswuuu.simulator.alien.guide.requirement.handler.ApplyEvoliteRequir
 import dev.matswuuu.simulator.alien.guide.requirement.handler.GrowAlienRequirementHandler;
 import dev.matswuuu.simulator.alien.guide.requirement.handler.MergeAlienRequirementHandler;
 import dev.matswuuu.simulator.alien.guide.requirement.handler.MineOreRequirementHandler;
+import dev.matswuuu.simulator.alien.guide.requirement.handler.PlaceEggRequirementHandler;
 import dev.matswuuu.simulator.alien.guide.requirement.handler.RecycleOreRequirementHandler;
 import dev.matswuuu.simulator.alien.guide.requirement.listener.ApplyEvoliteGuideRequirementListener;
 import dev.matswuuu.simulator.alien.guide.requirement.listener.GrowAlienGuideRequirementListener;
 import dev.matswuuu.simulator.alien.guide.requirement.listener.MergeAlienGuideRequirementListener;
 import dev.matswuuu.simulator.alien.guide.requirement.listener.MineOreGuideRequirementListener;
+import dev.matswuuu.simulator.alien.guide.requirement.listener.PlaceEggGuideRequirementListener;
 import dev.matswuuu.simulator.alien.guide.requirement.listener.RecycleOreGuideRequirementListener;
 import dev.matswuuu.simulator.alien.incubator.AdditionalSlotsDonateProcessor;
 import dev.matswuuu.simulator.alien.incubator.EvolutionSelectorDonateProcessor;
@@ -163,11 +165,13 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         GameObjectDocument.REGISTRY.registerSubtype(MineRefresher.TYPE, MineRefresherDocument.class);
 
         requirementService.registerHandler(new GrowAlienRequirementHandler());
+        requirementService.registerHandler(new PlaceEggRequirementHandler());
         requirementService.registerHandler(new MergeAlienRequirementHandler());
         requirementService.registerHandler(new MineOreRequirementHandler());
         requirementService.registerHandler(new RecycleOreRequirementHandler());
         requirementService.registerHandler(new ApplyEvoliteRequirementHandler());
         requirementService.registerListener(new GrowAlienGuideRequirementListener(guideService));
+        requirementService.registerListener(new PlaceEggGuideRequirementListener(guideService));
         requirementService.registerListener(new MergeAlienGuideRequirementListener(guideService));
         requirementService.registerListener(new MineOreGuideRequirementListener(guideService));
         requirementService.registerListener(new RecycleOreGuideRequirementListener(guideService));

@@ -9,7 +9,7 @@ import java.util.Collection;
 import java.util.Set;
 
 @Data
-public class GameEggConfig implements GameObjectConfig {
+public class AlienEggConfig implements GameObjectConfig {
 
     @NotEmpty
     private Set<AlienEggDefinition> eggs;

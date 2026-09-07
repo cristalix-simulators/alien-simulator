@@ -25,8 +25,8 @@ public class MergeAlienRequirementHandler implements RequirementHandler<Simulato
     public Description getDescription(SimulatorPlayer target,
                                       MergeAlienRequirement requirement) {
         return Description.builder()
-                .displayName("Merge aliens")
-                .info("%s of %s".formatted(
+                .displayName("Скрестите пришельцев")
+                .info("%s из %s".formatted(
                         getCompleted(target, requirement).getFormatted(),
                         getRequired(requirement).getFormatted()))
                 .build();

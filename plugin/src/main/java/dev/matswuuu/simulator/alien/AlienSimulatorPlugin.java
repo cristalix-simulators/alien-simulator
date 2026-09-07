@@ -18,6 +18,7 @@ import dev.matswuuu.simulator.alien.guide.requirement.ApplyEvoliteRequirement;
 import dev.matswuuu.simulator.alien.guide.requirement.GrowAlienRequirement;
 import dev.matswuuu.simulator.alien.guide.requirement.MergeAlienRequirement;
 import dev.matswuuu.simulator.alien.guide.requirement.MineOreRequirement;
+import dev.matswuuu.simulator.alien.guide.requirement.PlaceEggRequirement;
 import dev.matswuuu.simulator.alien.guide.requirement.RecycleOreRequirement;
 import dev.matswuuu.simulator.alien.mine.MineRefresher;
 import dev.matswuuu.simulator.alien.mine.Ore;
@@ -75,6 +76,7 @@ public class AlienSimulatorPlugin extends SimulatorPlugin {
                             new NamedType(StarExpeditionProperties.class, "star-expedition"),
 
                             new NamedType(GrowAlienRequirement.class, "grow-alien"),
+                            new NamedType(PlaceEggRequirement.class, "place-egg"),
                             new NamedType(MergeAlienRequirement.class, "merge-alien"),
                             new NamedType(MineOreRequirement.class, "mine-ore"),
                             new NamedType(RecycleOreRequirement.class, "recycle-ore"),

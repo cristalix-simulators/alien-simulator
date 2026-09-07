@@ -25,8 +25,8 @@ public class ApplyEvoliteRequirementHandler implements RequirementHandler<Simula
     public Description getDescription(SimulatorPlayer target,
                                       ApplyEvoliteRequirement requirement) {
         return Description.builder()
-                .displayName("Apply evolite")
-                .info("%s of %s".formatted(
+                .displayName("Примените эволит")
+                .info("%s из %s".formatted(
                         getCompleted(target, requirement).getFormatted(),
                         getRequired(requirement).getFormatted()))
                 .build();
