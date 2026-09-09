@@ -29,6 +29,7 @@ import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.pet.Pet;
 import dev.matswuuu.simulator.pet.PetPage;
 import dev.matswuuu.simulator.pet.PetService;
+import dev.matswuuu.simulator.player.ExternalPage;
 import dev.matswuuu.simulator.player.InventoryMenu;
 import dev.matswuuu.simulator.player.InventoryMenuManager;
 import dev.matswuuu.simulator.player.SettingsPage;
@@ -102,6 +103,7 @@ public class AlienSimulatorMod extends SimulatorMod {
         inventoryMenu.addPage(new OtherItemsPage(inventoryMenu));
         inventoryMenu.addPage(new NotificationHistoryPage(inventoryMenu));
         inventoryMenu.addPage(new AlienSettingsPage(inventoryMenu));
+        inventoryMenu.addPage(ExternalPage.BATTLE_PASS.apply(inventoryMenu));
 
         HudService hudService = getBean(HudService.class);
         MainHud mainHud = hudService.getMainHud()

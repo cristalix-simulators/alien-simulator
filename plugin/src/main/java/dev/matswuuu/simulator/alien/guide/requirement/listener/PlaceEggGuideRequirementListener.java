@@ -17,7 +17,10 @@ public class PlaceEggGuideRequirementListener implements RequirementListener<Sim
     }
 
     @Override
-    public void onCompleted(SimulatorPlayer target, Context context) {
+    public void onCompleted(SimulatorPlayer target, Class<? extends Requirement> targetRequirement, Context context) {
+        if (targetRequirement != PlaceEggRequirement.class) {
+            return;
+        }
         BigNumber quantity = context.getData(PlaceEggRequirement.QUANTITY);
         if (quantity == null) {
             return;

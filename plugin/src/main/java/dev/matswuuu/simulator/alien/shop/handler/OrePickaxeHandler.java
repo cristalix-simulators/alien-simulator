@@ -17,7 +17,7 @@ public class OrePickaxeHandler implements ShopHandler<AlienSimulatorPlayer> {
     @Override
     public boolean proceedPurchase(AlienSimulatorPlayer simulatorPlayer, ShopProduct product) {
         if (!(product.getGameObject() instanceof OrePickaxe pickaxe)) return false;
-        if (simulatorPlayer.getPickaxe() != null) return false;
+        if (simulatorPlayer.getPickaxe() != null) return true;
         simulatorPlayer.setPickaxe(pickaxe);
         if (oreService.isInMiningZone(simulatorPlayer)) {
             oreService.givePickaxe(simulatorPlayer);

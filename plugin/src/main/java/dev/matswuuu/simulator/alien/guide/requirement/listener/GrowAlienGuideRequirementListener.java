@@ -17,7 +17,10 @@ public class GrowAlienGuideRequirementListener implements RequirementListener<Si
     }
 
     @Override
-    public void onCompleted(SimulatorPlayer target, Context context) {
+    public void onCompleted(SimulatorPlayer target, Class<? extends Requirement> targetRequirement, Context context) {
+        if (targetRequirement != GrowAlienRequirement.class) {
+            return;
+        }
         BigNumber quantity = context.getData(GrowAlienRequirement.QUANTITY);
         if (quantity == null) {
             return;

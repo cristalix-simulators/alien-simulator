@@ -245,7 +245,7 @@ public class IncubatorService {
         playerService.takeItem(simulatorPlayer, egg);
         incubatorSlot.placeGrowingEgg(egg);
         updateSlots(Set.of(incubatorSlot));
-        requirementService.callListeners(simulatorPlayer, new RequirementListener.Context(
+        requirementService.callListeners(simulatorPlayer, PlaceEggRequirement.class, new RequirementListener.Context(
                 Map.of(PlaceEggRequirement.QUANTITY, new BigNumber(1))));
         log.info("Placed egg in incubator slot. playerId={}, incubatorSlot={}, eggId={}",
                 simulatorPlayer.getId(), incubatorSlot.getSlotId(), egg.getId());
@@ -319,7 +319,7 @@ public class IncubatorService {
                     consumed.setAlien(null);
                     target.setAlien(mergedAlien);
                     updateSlots(Set.of(target, consumed));
-                    requirementService.callListeners(simulatorPlayer, new RequirementListener.Context(
+                    requirementService.callListeners(simulatorPlayer, MergeAlienRequirement.class, new RequirementListener.Context(
                             Map.of(MergeAlienRequirement.QUANTITY, new BigNumber(1))));
                     log.info("Auto-merged factory aliens. playerId={}, factorySlot={}, alienId={}",
                             simulatorPlayer.getId(), target.getSlotId(), mergedAlien.getId());
@@ -343,14 +343,14 @@ public class IncubatorService {
         source.setAlien(null);
         target.setAlien(alienService.mergeAliens(first, second));
         updateSlots(Set.of(target, source));
-        requirementService.callListeners(simulatorPlayer, new RequirementListener.Context(
+        requirementService.callListeners(simulatorPlayer, MergeAlienRequirement.class, new RequirementListener.Context(
                 Map.of(MergeAlienRequirement.QUANTITY, new BigNumber(1))));
 
         Alien merged = target.getAlien();
         Notification notification = new Notification()
                 .setMessage("Скрещивание успешно! Вы получили пришельца %s«%s»§r (тир §a%s§r)§r".formatted(
+                        merged.getDisplayNameColor(),
                         merged.getDisplayName(),
-                        merged.getRarity().getTextColor(),
                         NumberUtils.toRoman(merged.getTier())
                 ))
                 .setStoreInHistory(true);
@@ -409,8 +409,10 @@ public class IncubatorService {
                                   Evolite evolite,
                                   AlienEvolutionDefinition evolutionDefinition,
                                   boolean consumeSelector) {
-        if (alien.getEvolutions().size() >= alienService.getEvolutionsRange(alien.getRarity()).getMax()) {
-            menuService.showError(simulatorPlayer, "У пришельца максимальное количество эволюций");
+        int maxEvolutions = alienService.getEvolutionsRange(alien.getRarity()).getMax();
+        if (alien.getEvolutions().size() >= maxEvolutions) {
+            menuService.showError(simulatorPlayer,
+                    "§cУ пришельца максимальное количество эволюций: %s".formatted(maxEvolutions));
             return false;
         }
 
@@ -418,7 +420,7 @@ public class IncubatorService {
                 .anyMatch(evolution -> evolution.getName().equals(evolutionDefinition.getName()));
         if (alreadyHasEvolution) {
             menuService.showError(simulatorPlayer,
-                    "У пришельца уже есть эволюция «%s»".formatted(evolutionDefinition.getDisplayName()));
+                    "§cУ пришельца уже есть эволюция «%s»".formatted(evolutionDefinition.getDisplayName()));
             return false;
         }
 
@@ -445,10 +447,14 @@ public class IncubatorService {
         }
 
         updateSlots(Set.of(slot));
-        NotificationService.success(simulatorPlayer, "Эволюция «%s» применена", evolutionDefinition.getDisplayName());
+        NotificationService.success(simulatorPlayer, "%s«%s»§r получил эволюцию «%s»!",
+                alien.getDisplayNameColor(),
+                alien.getDisplayName(),
+                evolutionDefinition.getDisplayName()
+        );
         log.info("Applied evolution. playerId={}, slotId={}, alienId={}, evolution={}",
                 simulatorPlayer.getId(), slot.getSlotId(), alien.getId(), evolution.getName());
-        requirementService.callListeners(simulatorPlayer, new RequirementListener.Context(
+        requirementService.callListeners(simulatorPlayer, ApplyEvoliteRequirement.class, new RequirementListener.Context(
                 Map.of(ApplyEvoliteRequirement.QUANTITY, new BigNumber(1))));
         return true;
     }

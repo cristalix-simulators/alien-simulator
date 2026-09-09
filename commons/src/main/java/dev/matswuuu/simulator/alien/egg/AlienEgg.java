@@ -58,6 +58,11 @@ public class AlienEgg implements IdentifiableGameObject, HasRarity {
     }
 
     @Override
+    public String getDisplayNameColor() {
+        return HasRarity.super.getDisplayNameColor();
+    }
+
+    @Override
     public String getDescription() {
         return description;
     }

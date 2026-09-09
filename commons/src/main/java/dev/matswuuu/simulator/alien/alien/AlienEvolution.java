@@ -35,6 +35,11 @@ public class AlienEvolution implements IdentifiableGameObject, HasRarity, HasSta
     }
 
     @Override
+    public String getDisplayNameColor() {
+        return HasRarity.super.getDisplayNameColor();
+    }
+
+    @Override
     public String getDescription() {
         return "";
     }

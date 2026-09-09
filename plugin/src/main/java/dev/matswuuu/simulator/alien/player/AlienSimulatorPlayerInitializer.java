@@ -7,6 +7,7 @@ import dev.matswuuu.simulator.alien.incubator.autogrower.AutoGrowerService;
 import dev.matswuuu.simulator.alien.mine.OreService;
 import dev.matswuuu.simulator.alien.mine.recycler.OreRecyclingService;
 import dev.matswuuu.simulator.alien.mine.ufo.UfoService;
+import dev.matswuuu.simulator.battlepass.BattlePassService;
 import dev.matswuuu.simulator.event.EventService;
 import dev.matswuuu.simulator.game.GameObjectService;
 import dev.matswuuu.simulator.game.aura.AuraService;
@@ -48,6 +49,7 @@ public class AlienSimulatorPlayerInitializer extends SimulatorPlayerInitializer<
                                            VisualObjectService visualObjectService,
                                            ConfigSupplier<GameResourceConfig> resourceConfig,
                                            GuideService guideService,
+                                           BattlePassService battlePassService,
                                            IncubatorService incubatorService,
                                            AutoGrowerService autoGrowerService,
                                            OreService oreService,
@@ -69,7 +71,8 @@ public class AlienSimulatorPlayerInitializer extends SimulatorPlayerInitializer<
                 notificationService,
                 visualObjectService,
                 resourceConfig,
-                guideService
+                guideService,
+                battlePassService
         );
         this.incubatorService = incubatorService;
         this.autoGrowerService = autoGrowerService;

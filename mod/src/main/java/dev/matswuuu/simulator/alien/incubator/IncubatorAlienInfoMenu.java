@@ -64,10 +64,10 @@ public class IncubatorAlienInfoMenu extends AbstractMenu {
         statsLayout.setMaxWidth(X);
         this.evolutionLayout = new AlienEvolutionLayout(X);
         this.statsHint = new TutorialHintElement(statsLayout)
-                .setText("%color%Здесь вы можете увидеть характеристики пришельца")
+                .setText("%color%Здесь вы можете увидеть все характеристики пришельца")
                 .setTextOriginAndAlign(Relative.LEFT, Relative.RIGHT);
         this.evolutionHint = new TutorialHintElement(evolutionLayout)
-                .setText("%color%Здесь показаны доступные эволюции пришельца")
+                .setText("%color%Здесь показаны все эволюции пришельца")
                 .setTextOriginAndAlign(Relative.LEFT, Relative.RIGHT);
         HorizontalLayout evolutionButtons = evolutionButtonsBlock(X);
         HorizontalLayout buttonsBlock = buttonsBlock(X);
@@ -126,10 +126,10 @@ public class IncubatorAlienInfoMenu extends AbstractMenu {
         });
 
         this.applyEvoliteHint = new TutorialHintElement(applyEvoliteButton)
-                .setText("%color%Нажмите §r\uE3FE%color% ЛКМ на кнопку, чтобы применить эволит и провести эволюцию")
+                .setText("%color%Нажмите §r\uE3FE %color%ЛКМ, чтобы выбрать эволит и добавить пришельцу новую эволюцию. Вы можете использовать «Выборщик эволюции» для выбора конкретной эволюции")
                 .setTextOriginAndAlign(Relative.RIGHT, Relative.LEFT);
         this.clearEvolutionHint = new TutorialHintElement(clearEvolutionButton)
-                .setText("%color%Нажав §r\uE3FE%color% ЛКМ на кнопку, вы очистите текущую эволюцию пришельца")
+                .setText("%color%Нажмите §r\uE3FE %color%ЛКМ, чтобы выбрать эволюцию для удаления. Для этого вам понадобится «Очиститель эволюции»")
                 .setTextOriginAndAlign(Relative.LEFT, Relative.RIGHT);
 
         return new HorizontalLayout()
@@ -155,7 +155,7 @@ public class IncubatorAlienInfoMenu extends AbstractMenu {
         removeButton.registerEvent(ButtonLeftActionEvent.class, event -> removeModal.open());
 
         this.removeHint = new TutorialHintElement(removeButton)
-                .setText("%color%Нажав §r\uE3FE%color% ЛКМ на кнопку, вы заберёте пришельца из инкубатора")
+                .setText("%color%Нажмите §r\uE3FE %color%ЛКМ, чтобы забрать пришельца в инвентарь и освободить слот")
                 .setTextOriginAndAlign(Relative.TOP, Relative.BOTTOM);
 
         return new HorizontalLayout()

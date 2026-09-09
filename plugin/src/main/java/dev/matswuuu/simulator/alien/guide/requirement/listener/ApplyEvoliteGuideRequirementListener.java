@@ -17,7 +17,10 @@ public class ApplyEvoliteGuideRequirementListener implements RequirementListener
     }
 
     @Override
-    public void onCompleted(SimulatorPlayer target, Context context) {
+    public void onCompleted(SimulatorPlayer target, Class<? extends Requirement> targetRequirement, Context context) {
+        if (targetRequirement != ApplyEvoliteRequirement.class) {
+            return;
+        }
         BigNumber quantity = context.getData(ApplyEvoliteRequirement.QUANTITY);
         if (quantity == null) {
             return;

@@ -22,9 +22,11 @@ public class AlienSettingsPage extends SettingsPage<AlienPlayerSettings> {
     protected List<AbstractElement<?>> build(AlienPlayerSettings settings) {
         List<AbstractElement<?>> rows = super.build(settings);
         rows.add(row("Авто-продажа ресурсов",
-                toggle(settings.isEnableAutoSell(), this.settings::setEnableAutoSell)));
+                toggle(settings.isEnableAutoSell(), this.settings::setEnableAutoSell))
+                .setTooltip("Работает только если куплено в Донат-магазине"));
         rows.add(row("Авто-скрещивание пришельцев",
-                toggle(settings.isEnableAutoMerge(), this.settings::setEnableAutoMerge)));
+                toggle(settings.isEnableAutoMerge(), this.settings::setEnableAutoMerge))
+                .setTooltip("Работает только если куплено в Донат-магазине"));
         return rows;
     }
 

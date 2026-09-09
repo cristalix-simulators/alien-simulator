@@ -36,6 +36,11 @@ public class Evolite implements GameObject, HasRarity, CountableItem {
     }
 
     @Override
+    public String getDisplayNameColor() {
+        return HasRarity.super.getDisplayNameColor();
+    }
+
+    @Override
     public String getDescription() {
         return description;
     }

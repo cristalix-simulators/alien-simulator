@@ -120,7 +120,7 @@ public class OreRecyclingService {
         log.info("Ore recycled. playerId={}, input={}, output={}",
                 simulatorPlayer.getId(), inputItemName, outputItemName);
 
-        requirementService.callListeners(simulatorPlayer, new RequirementListener.Context(
+        requirementService.callListeners(simulatorPlayer, RecycleOreRequirement.class, new RequirementListener.Context(
                 Map.of(RecycleOreRequirement.QUANTITY, oreRecyclerRecipe.getOutputItemCount().copy())));
 
         long processDurationMillis = oreRecyclerRecipe.getProcessDuration().toMillis();

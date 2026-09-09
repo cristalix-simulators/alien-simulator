@@ -17,7 +17,10 @@ public class MineOreGuideRequirementListener implements RequirementListener<Simu
     }
 
     @Override
-    public void onCompleted(SimulatorPlayer target, Context context) {
+    public void onCompleted(SimulatorPlayer target, Class<? extends Requirement> targetRequirement, Context context) {
+        if (targetRequirement != MineOreRequirement.class) {
+            return;
+        }
         BigNumber quantity = context.getData(MineOreRequirement.QUANTITY);
         if (quantity == null) {
             return;

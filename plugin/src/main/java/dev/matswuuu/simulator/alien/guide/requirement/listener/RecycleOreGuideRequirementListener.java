@@ -17,7 +17,10 @@ public class RecycleOreGuideRequirementListener implements RequirementListener<S
     }
 
     @Override
-    public void onCompleted(SimulatorPlayer target, Context context) {
+    public void onCompleted(SimulatorPlayer target, Class<? extends Requirement> targetRequirement, Context context) {
+        if (targetRequirement != RecycleOreRequirement.class) {
+            return;
+        }
         BigNumber quantity = context.getData(RecycleOreRequirement.QUANTITY);
         if (quantity == null) {
             return;

@@ -276,7 +276,7 @@ public class OreService {
         breakOres(simulatorPlayer, ores);
 
         if (!ores.isEmpty()) {
-            requirementService.callListeners(simulatorPlayer, new RequirementListener.Context(
+            requirementService.callListeners(simulatorPlayer, MineOreRequirement.class, new RequirementListener.Context(
                     Map.of(MineOreRequirement.QUANTITY, new BigNumber(ores.size()))));
         }
     }

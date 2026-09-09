@@ -62,6 +62,16 @@ services:
     cap_add:
       - SYS_PTRACE
 
+  bot-service:
+    <<: *defaults
+    image: registry.gitlab.com/matswuuu_cristalix/simulators/core/bot-service:latest
+    secrets:
+      - app_secrets
+    volumes:
+      - ./bot-service/dumps:/dumps
+    cap_add:
+      - SYS_PTRACE
+
 secrets:
   app_secrets:
     file: app_secrets.env

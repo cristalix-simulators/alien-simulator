@@ -122,7 +122,7 @@ public class EggHatchingService {
         incubatorSlot.setAlien(alien);
         incubatorService.updateSlots(Set.of(incubatorSlot));
 
-        requirementService.callListeners(simulatorPlayer, new RequirementListener.Context(
+        requirementService.callListeners(simulatorPlayer, GrowAlienRequirement.class, new RequirementListener.Context(
                 Map.of(GrowAlienRequirement.QUANTITY, new BigNumber(1))));
     }
 

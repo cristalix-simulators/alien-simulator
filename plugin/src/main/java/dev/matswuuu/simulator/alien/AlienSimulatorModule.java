@@ -124,6 +124,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
                 visualObjectService,
                 configModule.getGameResourceConfig(),
                 guideService,
+                battlePassService,
                 incubatorService,
                 autoGrowerService,
                 oreService,
