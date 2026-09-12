@@ -11,7 +11,7 @@ public class RecycleOreRequirementHandler implements RequirementHandler<Simulato
 
     @Override
     public BigNumber getRequired(RecycleOreRequirement requirement) {
-        return requirement.getQuantity() != null ? requirement.getQuantity() : new BigNumber(1);
+        return requirement.getQuantity();
     }
 
     @Override

@@ -11,7 +11,7 @@ public class GrowAlienRequirementHandler implements RequirementHandler<Simulator
 
     @Override
     public BigNumber getRequired(GrowAlienRequirement requirement) {
-        return requirement.getQuantity() != null ? requirement.getQuantity() : new BigNumber(1);
+        return requirement.getQuantity();
     }
 
     @Override

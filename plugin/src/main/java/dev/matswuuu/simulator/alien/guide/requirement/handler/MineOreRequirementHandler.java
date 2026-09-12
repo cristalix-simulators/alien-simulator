@@ -11,7 +11,7 @@ public class MineOreRequirementHandler implements RequirementHandler<SimulatorPl
 
     @Override
     public BigNumber getRequired(MineOreRequirement requirement) {
-        return requirement.getQuantity() != null ? requirement.getQuantity() : new BigNumber(1);
+        return requirement.getQuantity();
     }
 
     @Override

@@ -13,7 +13,7 @@ import dev.matswuuu.simulator.alien.ore.RawOreItem;
 import dev.matswuuu.simulator.alien.ore.Ufo;
 import dev.matswuuu.simulator.alien.player.inventory.AlienPage;
 import dev.matswuuu.simulator.alien.player.inventory.AlienSettingsPage;
-import dev.matswuuu.simulator.alien.player.inventory.OtherItemsPage;
+import dev.matswuuu.simulator.alien.player.inventory.AlienOtherItemsPage;
 import dev.matswuuu.simulator.alien.shop.EggInfoElement;
 import dev.matswuuu.simulator.alien.shop.OrePickaxeInfoElement;
 import dev.matswuuu.simulator.alien.visual.incubator.IncubatorSlotManager;
@@ -23,7 +23,6 @@ import dev.matswuuu.simulator.aura.Aura;
 import dev.matswuuu.simulator.aura.AuraPage;
 import dev.matswuuu.simulator.element.HudService;
 import dev.matswuuu.simulator.game.GameObject;
-import dev.matswuuu.simulator.game.resource.GameResource;
 
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.pet.Pet;
@@ -32,7 +31,6 @@ import dev.matswuuu.simulator.pet.PetService;
 import dev.matswuuu.simulator.player.ExternalPage;
 import dev.matswuuu.simulator.player.InventoryMenu;
 import dev.matswuuu.simulator.player.InventoryMenuManager;
-import dev.matswuuu.simulator.player.SettingsPage;
 import dev.matswuuu.simulator.player.hud.MainHud;
 import dev.matswuuu.simulator.player.hud.TopHud;
 import dev.matswuuu.simulator.player.hud.ValueElement;
@@ -40,13 +38,6 @@ import dev.matswuuu.simulator.player.notification.NotificationHistoryPage;
 import dev.matswuuu.simulator.shop.ShopMenu;
 import dev.matswuuu.simulator.shop.ShopMenuManager;
 import dev.matswuuu.simulator.visual.VisualObjectService;
-import dev.xdark.clientapi.event.chat.ChatSend;
-import gg.cristalix.enginex.Enginex;
-import gg.cristalix.enginex.animation.Animation;
-import gg.cristalix.enginex.animation.easing.EasingFunc;
-import gg.cristalix.enginex.animation.simple.SimpleAnimation;
-import gg.cristalix.enginex.math.Relative;
-import gg.cristalix.enginex.render.context.type.Overlay;
 
 public class AlienSimulatorMod extends SimulatorMod {
 
@@ -100,7 +91,7 @@ public class AlienSimulatorMod extends SimulatorMod {
         inventoryMenu.addPage(new AlienPage(inventoryMenu));
         inventoryMenu.addPage(new PetPage(inventoryMenu));
         inventoryMenu.addPage(new AuraPage(inventoryMenu));
-        inventoryMenu.addPage(new OtherItemsPage(inventoryMenu));
+        inventoryMenu.addPage(new AlienOtherItemsPage(inventoryMenu));
         inventoryMenu.addPage(new NotificationHistoryPage(inventoryMenu));
         inventoryMenu.addPage(new AlienSettingsPage(inventoryMenu));
         inventoryMenu.addPage(ExternalPage.BATTLE_PASS.apply(inventoryMenu));

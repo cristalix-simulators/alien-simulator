@@ -11,7 +11,7 @@ public class PlaceEggRequirementHandler implements RequirementHandler<SimulatorP
 
     @Override
     public BigNumber getRequired(PlaceEggRequirement requirement) {
-        return requirement.getQuantity() != null ? requirement.getQuantity() : new BigNumber(1);
+        return requirement.getQuantity();
     }
 
     @Override

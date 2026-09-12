@@ -11,7 +11,7 @@ public class MergeAlienRequirementHandler implements RequirementHandler<Simulato
 
     @Override
     public BigNumber getRequired(MergeAlienRequirement requirement) {
-        return requirement.getQuantity() != null ? requirement.getQuantity() : new BigNumber(1);
+        return requirement.getQuantity();
     }
 
     @Override

@@ -11,7 +11,7 @@ public class ApplyEvoliteRequirementHandler implements RequirementHandler<Simula
 
     @Override
     public BigNumber getRequired(ApplyEvoliteRequirement requirement) {
-        return requirement.getQuantity() != null ? requirement.getQuantity() : new BigNumber(1);
+        return requirement.getQuantity();
     }
 
     @Override
