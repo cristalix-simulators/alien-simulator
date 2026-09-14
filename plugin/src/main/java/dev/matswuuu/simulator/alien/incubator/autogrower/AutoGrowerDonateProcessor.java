@@ -7,8 +7,8 @@ import dev.matswuuu.simulator.donate.PurchaseData;
 public class AutoGrowerDonateProcessor implements DonateProcessor<AlienSimulatorPlayer, Void> {
 
     @Override
-    public boolean process(AlienSimulatorPlayer simulatorPlayer,
-                           PurchaseData<Void> purchaseData) {
+    public boolean supports(AlienSimulatorPlayer simulatorPlayer,
+                            PurchaseData<Void> purchaseData) {
         return purchaseData.id().equals(AutoGrower.DONATE_ID);
     }
 

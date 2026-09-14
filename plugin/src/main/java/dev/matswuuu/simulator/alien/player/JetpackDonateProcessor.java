@@ -16,13 +16,13 @@ public class JetpackDonateProcessor implements DonateProcessor<AlienSimulatorPla
     }
 
     @Override
-    public boolean process(AlienSimulatorPlayer simulatorPlayer,
-                           PurchaseData<Void> purchaseData) {
+    public boolean supports(AlienSimulatorPlayer simulatorPlayer,
+                            PurchaseData<Void> purchaseData) {
         return purchaseData.id().equals(DONATE_ID);
     }
 
     @Override
-    public void postProcess(AlienSimulatorPlayer simulatorPlayer, PurchaseData<Void> purchaseData) {
+    public void process(AlienSimulatorPlayer simulatorPlayer, PurchaseData<Void> purchaseData) {
         Player player = simulatorPlayer.getPlayer();
         player.setAllowFlight(true);
         perkService.initializePerks(simulatorPlayer);

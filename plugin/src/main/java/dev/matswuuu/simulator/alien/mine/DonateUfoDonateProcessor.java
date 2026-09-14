@@ -21,17 +21,19 @@ public class DonateUfoDonateProcessor implements DonateProcessor<AlienSimulatorP
     }
 
     @Override
-    public boolean process(AlienSimulatorPlayer simulatorPlayer,
-                           PurchaseData<Void> purchaseData) {
-        if (!purchaseData.id().equals(DONATE_UFO_ID)) return false;
+    public boolean supports(AlienSimulatorPlayer simulatorPlayer,
+                            PurchaseData<Void> purchaseData) {
+        return purchaseData.id().equals(DONATE_UFO_ID);
+    }
 
+    @Override
+    public void process(AlienSimulatorPlayer simulatorPlayer,
+                        PurchaseData<Void> purchaseData) {
         ServerUfo ufo = gameObjectService.create(DONATE_UFO_ID);
         simulatorPlayer.setUfo(ufo);
         if (ufoService.isInMiningWorld(simulatorPlayer)) {
             ufoService.spawnUfo(simulatorPlayer);
         }
-
-        return true;
     }
 
 }

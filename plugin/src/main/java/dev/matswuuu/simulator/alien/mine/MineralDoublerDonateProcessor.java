@@ -16,14 +16,14 @@ public class MineralDoublerDonateProcessor implements DonateProcessor<AlienSimul
     }
 
     @Override
-    public boolean process(AlienSimulatorPlayer simulatorPlayer,
-                           PurchaseData<Void> purchaseData) {
+    public boolean supports(AlienSimulatorPlayer simulatorPlayer,
+                            PurchaseData<Void> purchaseData) {
         return purchaseData.id().equals(DONATE_ID);
     }
 
     @Override
-    public void postProcess(AlienSimulatorPlayer simulatorPlayer,
-                            PurchaseData<Void> purchaseData) {
+    public void process(AlienSimulatorPlayer simulatorPlayer,
+                        PurchaseData<Void> purchaseData) {
         perkService.initializePerks(simulatorPlayer);
     }
 }

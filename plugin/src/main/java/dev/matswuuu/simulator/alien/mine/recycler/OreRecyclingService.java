@@ -18,6 +18,7 @@ import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayerInventory;
 import dev.matswuuu.simulator.requriement.RequirementListener;
 import dev.matswuuu.simulator.requriement.RequirementService;
+import dev.matswuuu.simulator.requriement.context.PlayerRequirementContext;
 import dev.matswuuu.simulator.util.TimeUtils;
 import dev.matswuuu.simulator.visual.VisualObjectService;
 import dev.matswuuu.simulator.world.SimulatorWorldService;
@@ -120,7 +121,7 @@ public class OreRecyclingService {
         log.info("Ore recycled. playerId={}, input={}, output={}",
                 simulatorPlayer.getId(), inputItemName, outputItemName);
 
-        requirementService.callListeners(simulatorPlayer, RecycleOreRequirement.class, new RequirementListener.Context(
+        requirementService.callListeners(new PlayerRequirementContext(simulatorPlayer), RecycleOreRequirement.class, new RequirementListener.Context(
                 Map.of(RecycleOreRequirement.QUANTITY, oreRecyclerRecipe.getOutputItemCount().copy())));
 
         long processDurationMillis = oreRecyclerRecipe.getProcessDuration().toMillis();

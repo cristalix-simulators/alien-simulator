@@ -4,10 +4,11 @@ import dev.matswuuu.simulator.alien.guide.requirement.GrowAlienRequirement;
 import dev.matswuuu.simulator.guide.GuideState;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
+import dev.matswuuu.simulator.requriement.context.PlayerRequirementContext;
 import dev.matswuuu.simulator.requriement.handler.RequirementHandler;
 import dev.matswuuu.simulator.util.Description;
 
-public class GrowAlienRequirementHandler implements RequirementHandler<SimulatorPlayer, GrowAlienRequirement> {
+public class GrowAlienRequirementHandler implements RequirementHandler<PlayerRequirementContext, GrowAlienRequirement> {
 
     @Override
     public BigNumber getRequired(GrowAlienRequirement requirement) {
@@ -15,19 +16,20 @@ public class GrowAlienRequirementHandler implements RequirementHandler<Simulator
     }
 
     @Override
-    public BigNumber getCompleted(SimulatorPlayer target,
+    public BigNumber getCompleted(PlayerRequirementContext context,
                                   GrowAlienRequirement requirement) {
+        SimulatorPlayer target = context.getSimulatorPlayer();
         GuideState guideState = target.getGuideState();
         return guideState.getProgress(requirement.getId());
     }
 
     @Override
-    public Description getDescription(SimulatorPlayer target,
+    public Description getDescription(PlayerRequirementContext context,
                                       GrowAlienRequirement requirement) {
         return Description.builder()
                 .displayName("Вырастите любого пришельца")
                 .info("%s из %s".formatted(
-                        getCompleted(target, requirement).getFormatted(),
+                        getCompleted(context, requirement).getFormatted(),
                         getRequired(requirement).getFormatted()))
                 .build();
     }

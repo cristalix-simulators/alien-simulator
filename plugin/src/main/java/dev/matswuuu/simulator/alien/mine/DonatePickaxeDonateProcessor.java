@@ -20,17 +20,19 @@ public class DonatePickaxeDonateProcessor implements DonateProcessor<AlienSimula
     }
 
     @Override
-    public boolean process(AlienSimulatorPlayer simulatorPlayer,
-                           PurchaseData<Void> purchaseData) {
-        if (!purchaseData.id().equals(DONATE_PICKAXE_ID)) return false;
+    public boolean supports(AlienSimulatorPlayer simulatorPlayer,
+                            PurchaseData<Void> purchaseData) {
+        return purchaseData.id().equals(DONATE_PICKAXE_ID);
+    }
 
+    @Override
+    public void process(AlienSimulatorPlayer simulatorPlayer,
+                        PurchaseData<Void> purchaseData) {
         OrePickaxe pickaxe = gameObjectService.create(DONATE_PICKAXE_ID);
         simulatorPlayer.setPickaxe(pickaxe);
         if (oreService.isInMiningZone(simulatorPlayer)) {
             oreService.givePickaxe(simulatorPlayer);
         }
-
-        return true;
     }
 
 }

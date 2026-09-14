@@ -14,6 +14,7 @@ import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayerInventory;
 import dev.matswuuu.simulator.requriement.RequirementListener;
 import dev.matswuuu.simulator.requriement.RequirementService;
+import dev.matswuuu.simulator.requriement.context.PlayerRequirementContext;
 import dev.matswuuu.simulator.util.PlayerUtils;
 import dev.matswuuu.simulator.visual.display.item.ItemDisplay;
 import dev.matswuuu.simulator.world.CustomBlockData;
@@ -276,7 +277,7 @@ public class OreService {
         breakOres(simulatorPlayer, ores);
 
         if (!ores.isEmpty()) {
-            requirementService.callListeners(simulatorPlayer, MineOreRequirement.class, new RequirementListener.Context(
+            requirementService.callListeners(new PlayerRequirementContext(simulatorPlayer), MineOreRequirement.class, new RequirementListener.Context(
                     Map.of(MineOreRequirement.QUANTITY, new BigNumber(ores.size()))));
         }
     }

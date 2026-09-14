@@ -7,7 +7,9 @@ import dev.matswuuu.simulator.alien.alien.persistent.AlienDocument;
 import dev.matswuuu.simulator.alien.alien.persistent.EvolutionCleanserDocument;
 import dev.matswuuu.simulator.alien.alien.persistent.EvolutionSelectorDocument;
 import dev.matswuuu.simulator.alien.config.AlienConfigModule;
+import dev.matswuuu.simulator.alien.donate.MoneyDonateCustomizer;
 import dev.matswuuu.simulator.alien.egg.EggHatchingService;
+import dev.matswuuu.simulator.alien.egg.OfflineEggGrowDonateProcessor;
 import dev.matswuuu.simulator.alien.egg.AlienEgg;
 import dev.matswuuu.simulator.alien.egg.GameEggFactory;
 import dev.matswuuu.simulator.alien.egg.persistent.GameEggDocument;
@@ -25,6 +27,7 @@ import dev.matswuuu.simulator.alien.guide.requirement.listener.MineOreGuideRequi
 import dev.matswuuu.simulator.alien.guide.requirement.listener.PlaceEggGuideRequirementListener;
 import dev.matswuuu.simulator.alien.guide.requirement.listener.RecycleOreGuideRequirementListener;
 import dev.matswuuu.simulator.alien.incubator.AdditionalSlotsDonateProcessor;
+import dev.matswuuu.simulator.alien.incubator.EvolutionCleanserDonateProcessor;
 import dev.matswuuu.simulator.alien.incubator.EvolutionSelectorDonateProcessor;
 import dev.matswuuu.simulator.alien.incubator.IncubatorService;
 import dev.matswuuu.simulator.alien.incubator.IncubatorSlotMenu;
@@ -131,6 +134,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
                 oreService,
                 oreRecyclingService,
                 alienService,
+                eggHatchingService,
                 ufoService
         );
     }
@@ -207,7 +211,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
                 configModule.getIncubatorConfig(),
                 requirementService
         );
-        this.eggHatchingService = new EggHatchingService(gameObjectService, worldService, incubatorService, requirementService);
+        this.eggHatchingService = new EggHatchingService(gameObjectService, worldService, incubatorService, requirementService, configModule.getEggConfig());
         Bukkit.getScheduler().runTaskTimer(plugin, eggHatchingService::hatch, 0, 20);
         this.autoGrowerService = new AutoGrowerService(worldService, gameObjectService, incubatorService, alienService, configModule.getAutoGrowerConfig());
         Bukkit.getScheduler().runTaskTimer(plugin, autoGrowerService::process, 0, 20 * 3);
@@ -233,11 +237,13 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         donateService.registerProcessor(new AutoMergeDonateProcessor(perkService));
         donateService.registerProcessor(new AdditionalSlotsDonateProcessor(incubatorService));
         donateService.registerProcessor(new EvolutionSelectorDonateProcessor(gameObjectService, (AlienSimulatorPlayerService) playerService));
+        donateService.registerProcessor(new EvolutionCleanserDonateProcessor(gameObjectService, (AlienSimulatorPlayerService) playerService));
         donateService.registerProcessor(new OfflineIncomeDonateProcessor(perkService));
         donateService.registerProcessor(new AutoSellDonateProcessor(perkService));
         donateService.registerProcessor(new DonatePickaxeDonateProcessor(gameObjectService, oreService));
         donateService.registerProcessor(new DonateUfoDonateProcessor(gameObjectService, ufoService));
         donateService.registerProcessor(new OfflineRecyclerDonateProcessor(perkService));
+        donateService.registerProcessor(new OfflineEggGrowDonateProcessor(perkService));
         donateService.registerProcessor(new MineralDoublerDonateProcessor(perkService));
         donateService.registerProcessor(new MineRefresherDonateProcessor(gameObjectService, (AlienSimulatorPlayerService) playerService));
         donateService.registerProcessor(new JetpackDonateProcessor(perkService));
@@ -252,6 +258,8 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
                 simulatorPlayer -> TimeUtils.formatDuration(TimeUnit.MILLISECONDS, simulatorPlayer.getStatistic(StatisticsKey.PLAYTIME).toLong()));
         hudService.registerDataProvider("location",
                 simulatorPlayer -> simulatorPlayer.getCurrentWorld().getDisplayName());
+
+        donateCustomizer.addCustomizer(new MoneyDonateCustomizer());
     }
 
     @Override

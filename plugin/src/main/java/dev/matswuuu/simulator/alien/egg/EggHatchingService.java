@@ -1,8 +1,10 @@
 package dev.matswuuu.simulator.alien.egg;
 
+import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.simulator.alien.alien.Alien;
 import dev.matswuuu.simulator.alien.alien.AlienEvolution;
 import dev.matswuuu.simulator.alien.alien.config.AlienEvolutionDefinition;
+import dev.matswuuu.simulator.alien.egg.config.AlienEggConfig;
 import dev.matswuuu.simulator.alien.guide.requirement.GrowAlienRequirement;
 import dev.matswuuu.simulator.alien.incubator.IncubatorService;
 import dev.matswuuu.simulator.alien.incubator.IncubatorSlot;
@@ -17,6 +19,7 @@ import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.requriement.RequirementListener;
 import dev.matswuuu.simulator.requriement.RequirementService;
+import dev.matswuuu.simulator.requriement.context.PlayerRequirementContext;
 import dev.matswuuu.simulator.util.WeightedRandomPicker;
 import dev.matswuuu.simulator.world.SimulatorWorld;
 import dev.matswuuu.simulator.world.SimulatorWorldService;
@@ -34,15 +37,18 @@ public class EggHatchingService {
     private final SimulatorWorldService worldService;
     private final IncubatorService incubatorService;
     private final RequirementService requirementService;
+    private final ConfigSupplier<AlienEggConfig> eggConfig;
 
     public EggHatchingService(GameObjectService gameObjectService,
                               SimulatorWorldService worldService,
                               IncubatorService incubatorService,
-                              RequirementService requirementService) {
+                              RequirementService requirementService,
+                              ConfigSupplier<AlienEggConfig> eggConfig) {
         this.gameObjectService = gameObjectService;
         this.worldService = worldService;
         this.incubatorService = incubatorService;
         this.requirementService = requirementService;
+        this.eggConfig = eggConfig;
     }
 
     public void hatch() {
@@ -87,6 +93,31 @@ public class EggHatchingService {
         }
     }
 
+    public void giveOfflineEggGrow(AlienSimulatorPlayer simulatorPlayer) {
+        if (!simulatorPlayer.hasPerk(OfflineEggGrowDonateProcessor.DONATE_ID)) return;
+
+        long now = System.currentTimeMillis();
+        long offlineMillis = now - simulatorPlayer.getLastJoinTime();
+        if (offlineMillis <= 0) return;
+
+        double offlineGrowPercent = eggConfig.get().getOfflineGrowPercent();
+        if (offlineGrowPercent <= 0) return;
+
+        long offlineGrowMillis = (long) (offlineMillis * offlineGrowPercent);
+        if (offlineGrowMillis <= 0) return;
+
+        for (IncubatorSlot incubatorSlot : simulatorPlayer.getIncubatorSlots().values()) {
+            AlienEgg egg = incubatorSlot.getEgg();
+            if (egg == null) continue;
+
+            egg.setGrowMillis(egg.getGrowMillis() + offlineGrowMillis);
+            if (egg.getGrowProgress() == 1) {
+                hatchEgg(simulatorPlayer, incubatorSlot);
+            }
+        }
+        moveHatchedAliensToFactory(simulatorPlayer);
+    }
+
     public void hatchEgg(AlienSimulatorPlayer simulatorPlayer,
                          IncubatorSlot incubatorSlot) {
         AlienEgg egg = incubatorSlot.getEgg();
@@ -122,7 +153,7 @@ public class EggHatchingService {
         incubatorSlot.setAlien(alien);
         incubatorService.updateSlots(Set.of(incubatorSlot));
 
-        requirementService.callListeners(simulatorPlayer, GrowAlienRequirement.class, new RequirementListener.Context(
+        requirementService.callListeners(new PlayerRequirementContext(simulatorPlayer), GrowAlienRequirement.class, new RequirementListener.Context(
                 Map.of(GrowAlienRequirement.QUANTITY, new BigNumber(1))));
     }
 

@@ -7,8 +7,9 @@ import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.requriement.RequirementListener;
 import dev.matswuuu.simulator.requriement.config.Requirement;
+import dev.matswuuu.simulator.requriement.context.PlayerRequirementContext;
 
-public class PlaceEggGuideRequirementListener implements RequirementListener<SimulatorPlayer> {
+public class PlaceEggGuideRequirementListener implements RequirementListener<PlayerRequirementContext> {
 
     private final GuideService guideService;
 
@@ -17,15 +18,16 @@ public class PlaceEggGuideRequirementListener implements RequirementListener<Sim
     }
 
     @Override
-    public void onCompleted(SimulatorPlayer target, Class<? extends Requirement> targetRequirement, Context context) {
+    public void onCompleted(PlayerRequirementContext context, Class<? extends Requirement> targetRequirement, Context listenerContext) {
         if (targetRequirement != PlaceEggRequirement.class) {
             return;
         }
-        BigNumber quantity = context.getData(PlaceEggRequirement.QUANTITY);
+        BigNumber quantity = listenerContext.getData(PlaceEggRequirement.QUANTITY);
         if (quantity == null) {
             return;
         }
 
+        SimulatorPlayer target = context.getSimulatorPlayer();
         GuideState guideState = target.getGuideState();
         guideService.getStage(guideState.getCurrentStageId()).ifPresent(stage -> {
             for (Requirement requirement : stage.getRequirements()) {

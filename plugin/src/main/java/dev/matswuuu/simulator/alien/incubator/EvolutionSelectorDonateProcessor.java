@@ -6,6 +6,7 @@ import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayerService;
 import dev.matswuuu.simulator.donate.DonateProcessor;
 import dev.matswuuu.simulator.donate.PurchaseData;
 import dev.matswuuu.simulator.game.GameObjectService;
+import dev.matswuuu.simulator.number.BigNumber;
 
 public class EvolutionSelectorDonateProcessor implements DonateProcessor<AlienSimulatorPlayer, Void> {
 
@@ -21,15 +22,17 @@ public class EvolutionSelectorDonateProcessor implements DonateProcessor<AlienSi
     }
 
     @Override
-    public boolean process(AlienSimulatorPlayer simulatorPlayer,
-                           PurchaseData<Void> purchaseData) {
+    public boolean supports(AlienSimulatorPlayer simulatorPlayer,
+                            PurchaseData<Void> purchaseData) {
         return purchaseData.id().equals(DONATE_ID);
     }
 
     @Override
-    public void postProcess(AlienSimulatorPlayer simulatorPlayer,
-                            PurchaseData<Void> purchaseData) {
-        playerService.addItem(simulatorPlayer, gameObjectService.create(EvolutionSelector.TYPE));
+    public void process(AlienSimulatorPlayer simulatorPlayer,
+                        PurchaseData<Void> purchaseData) {
+        EvolutionSelector evolutionSelector = gameObjectService.create(EvolutionSelector.TYPE);
+        evolutionSelector.setQuantity(new BigNumber(purchaseData.count()));
+        playerService.addItem(simulatorPlayer, evolutionSelector);
     }
 
 }

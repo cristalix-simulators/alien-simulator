@@ -25,6 +25,7 @@ import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.requriement.RequirementListener;
 import dev.matswuuu.simulator.requriement.RequirementService;
+import dev.matswuuu.simulator.requriement.context.PlayerRequirementContext;
 import dev.matswuuu.simulator.util.NumberUtils;
 import dev.matswuuu.simulator.util.TableUtils;
 import dev.matswuuu.simulator.visual.VisualObjectService;
@@ -245,7 +246,7 @@ public class IncubatorService {
         playerService.takeItem(simulatorPlayer, egg);
         incubatorSlot.placeGrowingEgg(egg);
         updateSlots(Set.of(incubatorSlot));
-        requirementService.callListeners(simulatorPlayer, PlaceEggRequirement.class, new RequirementListener.Context(
+        requirementService.callListeners(new PlayerRequirementContext(simulatorPlayer), PlaceEggRequirement.class, new RequirementListener.Context(
                 Map.of(PlaceEggRequirement.QUANTITY, new BigNumber(1))));
         log.info("Placed egg in incubator slot. playerId={}, incubatorSlot={}, eggId={}",
                 simulatorPlayer.getId(), incubatorSlot.getSlotId(), egg.getId());
@@ -319,7 +320,7 @@ public class IncubatorService {
                     consumed.setAlien(null);
                     target.setAlien(mergedAlien);
                     updateSlots(Set.of(target, consumed));
-                    requirementService.callListeners(simulatorPlayer, MergeAlienRequirement.class, new RequirementListener.Context(
+                    requirementService.callListeners(new PlayerRequirementContext(simulatorPlayer), MergeAlienRequirement.class, new RequirementListener.Context(
                             Map.of(MergeAlienRequirement.QUANTITY, new BigNumber(1))));
                     log.info("Auto-merged factory aliens. playerId={}, factorySlot={}, alienId={}",
                             simulatorPlayer.getId(), target.getSlotId(), mergedAlien.getId());
@@ -343,7 +344,7 @@ public class IncubatorService {
         source.setAlien(null);
         target.setAlien(alienService.mergeAliens(first, second));
         updateSlots(Set.of(target, source));
-        requirementService.callListeners(simulatorPlayer, MergeAlienRequirement.class, new RequirementListener.Context(
+        requirementService.callListeners(new PlayerRequirementContext(simulatorPlayer), MergeAlienRequirement.class, new RequirementListener.Context(
                 Map.of(MergeAlienRequirement.QUANTITY, new BigNumber(1))));
 
         Alien merged = target.getAlien();
@@ -447,14 +448,15 @@ public class IncubatorService {
         }
 
         updateSlots(Set.of(slot));
-        NotificationService.success(simulatorPlayer, "%s«%s»§r получил эволюцию «%s»!",
+        NotificationService.success(simulatorPlayer, "%s«%s»§r получил эволюцию %s«%s»!",
                 alien.getDisplayNameColor(),
                 alien.getDisplayName(),
+                evolutionDefinition.getRarity().getTextColor(),
                 evolutionDefinition.getDisplayName()
         );
         log.info("Applied evolution. playerId={}, slotId={}, alienId={}, evolution={}",
                 simulatorPlayer.getId(), slot.getSlotId(), alien.getId(), evolution.getName());
-        requirementService.callListeners(simulatorPlayer, ApplyEvoliteRequirement.class, new RequirementListener.Context(
+        requirementService.callListeners(new PlayerRequirementContext(simulatorPlayer), ApplyEvoliteRequirement.class, new RequirementListener.Context(
                 Map.of(ApplyEvoliteRequirement.QUANTITY, new BigNumber(1))));
         return true;
     }

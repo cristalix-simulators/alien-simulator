@@ -7,8 +7,9 @@ import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.requriement.RequirementListener;
 import dev.matswuuu.simulator.requriement.config.Requirement;
+import dev.matswuuu.simulator.requriement.context.PlayerRequirementContext;
 
-public class RecycleOreGuideRequirementListener implements RequirementListener<SimulatorPlayer> {
+public class RecycleOreGuideRequirementListener implements RequirementListener<PlayerRequirementContext> {
 
     private final GuideService guideService;
 
@@ -17,15 +18,16 @@ public class RecycleOreGuideRequirementListener implements RequirementListener<S
     }
 
     @Override
-    public void onCompleted(SimulatorPlayer target, Class<? extends Requirement> targetRequirement, Context context) {
+    public void onCompleted(PlayerRequirementContext context, Class<? extends Requirement> targetRequirement, Context listenerContext) {
         if (targetRequirement != RecycleOreRequirement.class) {
             return;
         }
-        BigNumber quantity = context.getData(RecycleOreRequirement.QUANTITY);
+        BigNumber quantity = listenerContext.getData(RecycleOreRequirement.QUANTITY);
         if (quantity == null) {
             return;
         }
 
+        SimulatorPlayer target = context.getSimulatorPlayer();
         GuideState guideState = target.getGuideState();
         guideService.getStage(guideState.getCurrentStageId()).ifPresent(stage -> {
             for (Requirement requirement : stage.getRequirements()) {

@@ -2,6 +2,7 @@ package dev.matswuuu.simulator.alien.player;
 
 import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.simulator.alien.alien.AlienService;
+import dev.matswuuu.simulator.alien.egg.EggHatchingService;
 import dev.matswuuu.simulator.alien.incubator.IncubatorService;
 import dev.matswuuu.simulator.alien.incubator.autogrower.AutoGrowerService;
 import dev.matswuuu.simulator.alien.mine.OreService;
@@ -34,6 +35,7 @@ public class AlienSimulatorPlayerInitializer extends SimulatorPlayerInitializer<
     private final OreService oreService;
     private final OreRecyclingService oreRecyclingService;
     private final AlienService alienService;
+    private final EggHatchingService eggHatchingService;
     private final UfoService ufoService;
 
     public AlienSimulatorPlayerInitializer(SimulatorWorldService worldService,
@@ -55,9 +57,10 @@ public class AlienSimulatorPlayerInitializer extends SimulatorPlayerInitializer<
                                            IncubatorService incubatorService,
                                            AutoGrowerService autoGrowerService,
                                            OreService oreService,
-                                           OreRecyclingService oreRecyclingService,
-                                           AlienService alienService,
-                                           UfoService ufoService) {
+                                            OreRecyclingService oreRecyclingService,
+                                            AlienService alienService,
+                                            EggHatchingService eggHatchingService,
+                                            UfoService ufoService) {
         super(
                 BIND_CATEGORY,
                 worldService,
@@ -82,6 +85,7 @@ public class AlienSimulatorPlayerInitializer extends SimulatorPlayerInitializer<
         this.oreService = oreService;
         this.oreRecyclingService = oreRecyclingService;
         this.alienService = alienService;
+        this.eggHatchingService = eggHatchingService;
         this.ufoService = ufoService;
     }
 
@@ -102,6 +106,7 @@ public class AlienSimulatorPlayerInitializer extends SimulatorPlayerInitializer<
         oreService.initializeOres(simulatorPlayer);
         alienService.giveOfflineIncome(simulatorPlayer);
         oreRecyclingService.giveOfflineRecyclerOres(simulatorPlayer);
+        eggHatchingService.giveOfflineEggGrow(simulatorPlayer);
     }
 
     @Override

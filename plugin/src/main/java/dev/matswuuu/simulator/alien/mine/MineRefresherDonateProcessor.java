@@ -9,7 +9,7 @@ import dev.matswuuu.simulator.number.BigNumber;
 
 public class MineRefresherDonateProcessor implements DonateProcessor<AlienSimulatorPlayer, Void> {
 
-    public static final String DONATE_ID = "mine-refresher";
+    public static final String DONATE_ID = "ore-refresh-charge";
 
     private final GameObjectService gameObjectService;
     private final AlienSimulatorPlayerService playerService;
@@ -21,14 +21,14 @@ public class MineRefresherDonateProcessor implements DonateProcessor<AlienSimula
     }
 
     @Override
-    public boolean process(AlienSimulatorPlayer simulatorPlayer,
-                           PurchaseData<Void> purchaseData) {
+    public boolean supports(AlienSimulatorPlayer simulatorPlayer,
+                            PurchaseData<Void> purchaseData) {
         return purchaseData.id().equals(DONATE_ID);
     }
 
     @Override
-    public void postProcess(AlienSimulatorPlayer simulatorPlayer,
-                            PurchaseData<Void> purchaseData) {
+    public void process(AlienSimulatorPlayer simulatorPlayer,
+                        PurchaseData<Void> purchaseData) {
         MineRefresher mineRefresher = gameObjectService.create(MineRefresher.TYPE);
         mineRefresher.setQuantity(new BigNumber(purchaseData.count()));
         playerService.addItem(simulatorPlayer, mineRefresher);
