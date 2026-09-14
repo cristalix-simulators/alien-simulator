@@ -1,6 +1,6 @@
-package dev.matswuuu.simulator.alien.mine;
+package dev.matswuuu.simulator.alien.mine.donate;
 
-import dev.matswuuu.simulator.alien.incubator.autogrower.AutoGrower;
+import dev.matswuuu.simulator.alien.mine.OreService;
 import dev.matswuuu.simulator.alien.ore.OrePickaxe;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
 import dev.matswuuu.simulator.donate.DonateProcessor;

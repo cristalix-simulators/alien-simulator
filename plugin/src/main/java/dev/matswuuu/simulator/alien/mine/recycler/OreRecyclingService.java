@@ -2,7 +2,7 @@ package dev.matswuuu.simulator.alien.mine.recycler;
 
 import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.simulator.alien.guide.requirement.RecycleOreRequirement;
-import dev.matswuuu.simulator.alien.mine.OfflineRecyclerDonateProcessor;
+import dev.matswuuu.simulator.alien.mine.donate.OfflineRecyclerDonateProcessor;
 import dev.matswuuu.simulator.alien.mine.config.OreConfig;
 import dev.matswuuu.simulator.alien.mine.config.recycler.OreRecyclerBarDefinition;
 import dev.matswuuu.simulator.alien.mine.config.recycler.OreRecyclerProperties;

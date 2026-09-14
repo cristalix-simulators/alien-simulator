@@ -35,6 +35,7 @@ import dev.matswuuu.simulator.alien.incubator.AutoMergeDonateProcessor;
 import dev.matswuuu.simulator.alien.incubator.autogrower.AutoGrowerDonateProcessor;
 import dev.matswuuu.simulator.alien.incubator.autogrower.AutoGrowerMenu;
 import dev.matswuuu.simulator.alien.incubator.autogrower.AutoGrowerService;
+import dev.matswuuu.simulator.alien.incubator.controlpanel.ControlPanelMenu;
 import dev.matswuuu.simulator.alien.incubator.listener.ApplyEvolitePayloadListener;
 import dev.matswuuu.simulator.alien.incubator.listener.ClearEvolutionPayloadListener;
 import dev.matswuuu.simulator.alien.incubator.listener.InteractIncubatorSlotPayloadListener;
@@ -43,6 +44,7 @@ import dev.matswuuu.simulator.alien.incubator.listener.PlaceSlotOccupantPayloadL
 import dev.matswuuu.simulator.alien.incubator.listener.RemoveSlotOccupantPayloadListener;
 import dev.matswuuu.simulator.alien.incubator.listener.RequestIncubatorSlotItemsMenuPayloadListener;
 import dev.matswuuu.simulator.alien.incubator.listener.autogrower.PlayerStructureClickAutoGrowerEventListener;
+import dev.matswuuu.simulator.alien.incubator.listener.controlpanel.PlayerFlexibleNpcInteractControlPanelEventListener;
 import dev.matswuuu.simulator.alien.mine.*;
 import dev.matswuuu.simulator.alien.mine.config.OreFactory;
 import dev.matswuuu.simulator.alien.mine.config.MineRefresherFactory;
@@ -50,6 +52,7 @@ import dev.matswuuu.simulator.alien.mine.config.evolite.EvoliteFactory;
 import dev.matswuuu.simulator.alien.mine.config.pickaxe.OrePickaxeFactory;
 import dev.matswuuu.simulator.alien.mine.config.rawitem.RawOreItemFactory;
 import dev.matswuuu.simulator.alien.mine.config.ufo.UfoFactory;
+import dev.matswuuu.simulator.alien.mine.donate.*;
 import dev.matswuuu.simulator.alien.mine.listener.FakeBlockBreakOreEventListener;
 import dev.matswuuu.simulator.alien.mine.listener.PlayerTycoonPlateCollisionOreInoutEventListener;
 import dev.matswuuu.simulator.alien.mine.listener.PlayerZoneCollisionAfkEventListener;
@@ -68,14 +71,11 @@ import dev.matswuuu.simulator.alien.shop.handler.EggShopHandler;
 import dev.matswuuu.simulator.alien.shop.handler.OrePickaxeHandler;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.persistent.GameObjectDocument;
-import dev.matswuuu.simulator.guide.GuideService;
-import dev.matswuuu.simulator.guide.progress.WadaProgressView;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.player.SimulatorPlayerFactory;
 import dev.matswuuu.simulator.player.SimulatorPlayerInitializer;
 import dev.matswuuu.simulator.player.SimulatorPlayerService;
 import dev.matswuuu.simulator.player.statistics.StatisticsKey;
-import dev.matswuuu.simulator.requriement.RequirementService;
 import dev.matswuuu.simulator.settings.listener.PlayerSettingsUpdateListener;
 import dev.matswuuu.simulator.util.TimeUtils;
 import org.bukkit.Bukkit;
@@ -83,7 +83,6 @@ import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.PluginManager;
 import tools.jackson.databind.ObjectMapper;
 
-import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
 public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
@@ -98,6 +97,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
 
     private IncubatorSlotMenu incubatorSlotMenu;
     private AutoGrowerMenu autoGrowerMenu;
+    private ControlPanelMenu controlPanelMenu;
 
     public AlienSimulatorModule(Plugin plugin,
                                 ObjectMapper objectMapper,
@@ -226,6 +226,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
 
         this.incubatorSlotMenu = new IncubatorSlotMenu(donateService, messageService);
         this.autoGrowerMenu = new AutoGrowerMenu(autoGrowerService, (AlienSimulatorPlayerService) playerService, messageService);
+        this.controlPanelMenu = new ControlPanelMenu(worldService, messageService);
 
         shopService.registerShopHandler(new EggShopHandler((AlienSimulatorPlayerService) playerService));
         shopService.registerShopHandler(new OrePickaxeHandler(oreService));
@@ -246,6 +247,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         donateService.registerProcessor(new OfflineEggGrowDonateProcessor(perkService));
         donateService.registerProcessor(new MineralDoublerDonateProcessor(perkService));
         donateService.registerProcessor(new MineRefresherDonateProcessor(gameObjectService, (AlienSimulatorPlayerService) playerService));
+        donateService.registerProcessor(new MineralBoxDonateProcessor(gameObjectService, (AlienSimulatorPlayerService) playerService));
         donateService.registerProcessor(new JetpackDonateProcessor(perkService));
 
         hudService.<AlienSimulatorPlayer>registerDataProvider("ethereum",
@@ -267,6 +269,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         super.registerEventListeners();
         PluginManager pluginManager = plugin.getServer().getPluginManager();
         pluginManager.registerEvents(new PlayerStructureClickAutoGrowerEventListener(autoGrowerMenu), plugin);
+        pluginManager.registerEvents(new PlayerFlexibleNpcInteractControlPanelEventListener(controlPanelMenu), plugin);
         pluginManager.registerEvents(new PlayerTycoonPlateCollisionSellEventListener(alienService), plugin);
         pluginManager.registerEvents(new PlayerTycoonPlateCollisionOreInoutEventListener(oreRecyclingService), plugin);
         pluginManager.registerEvents(new FakeBlockBreakOreEventListener(oreService), plugin);

@@ -1,8 +1,7 @@
-package dev.matswuuu.simulator.alien.mine;
+package dev.matswuuu.simulator.alien.mine.donate;
 
 import dev.matswuuu.simulator.alien.mine.ufo.ServerUfo;
 import dev.matswuuu.simulator.alien.mine.ufo.UfoService;
-import dev.matswuuu.simulator.alien.ore.Ufo;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
 import dev.matswuuu.simulator.donate.DonateProcessor;
 import dev.matswuuu.simulator.donate.PurchaseData;

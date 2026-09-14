@@ -1,5 +1,6 @@
-package dev.matswuuu.simulator.alien.mine;
+package dev.matswuuu.simulator.alien.mine.donate;
 
+import dev.matswuuu.simulator.alien.mine.MineRefresher;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayerService;
 import dev.matswuuu.simulator.donate.DonateProcessor;

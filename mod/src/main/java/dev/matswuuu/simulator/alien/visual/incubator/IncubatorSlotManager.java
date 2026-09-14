@@ -8,6 +8,8 @@ import dev.matswuuu.simulator.alien.egg.AlienEgg;
 import dev.matswuuu.simulator.alien.incubator.*;
 import dev.matswuuu.simulator.alien.incubator.autogrower.OpenAutoGrowerMenuPayload;
 import dev.matswuuu.simulator.alien.incubator.autogrower.UpdateAutoGrowerPayload;
+import dev.matswuuu.simulator.alien.incubator.controlpanel.ControlPanelMenu;
+import dev.matswuuu.simulator.alien.incubator.controlpanel.ControlPanelMenuPayload;
 import dev.matswuuu.simulator.alien.world.IncubatorSlotData;
 import dev.matswuuu.simulator.element.HudService;
 import dev.matswuuu.simulator.game.GameObject;
@@ -99,6 +101,7 @@ public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, In
         IncubatorEggInfoMenu eggInfoMenu = new IncubatorEggInfoMenu();
         IncubatorAlienInfoMenu alienInfoMenu = new IncubatorAlienInfoMenu();
         AutoGrowerMenu autoGrowerMenu = new AutoGrowerMenu();
+        ControlPanelMenu controlPanelMenu = new ControlPanelMenu();
 
         MessageService.registerListener(
                 OpenSlotPlaceMenuPayload.class, AlienChannel.OPEN_SLOT_PLACE_MENU,
@@ -139,6 +142,13 @@ public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, In
                     autoGrowerMenu.setWorldId(worldId);
                     autoGrowerMenu.setMaximumInputEggs(maximumInputEggs);
                     autoGrowerMenu.open();
+                }
+        );
+        MessageService.registerListener(
+                ControlPanelMenuPayload.class, ControlPanelMenuPayload.OPEN_CONTROL_PANEL_MENU,
+                payload -> {
+                    controlPanelMenu.setWorlds(payload.getWorlds());
+                    controlPanelMenu.open();
                 }
         );
         MessageService.registerListener(
