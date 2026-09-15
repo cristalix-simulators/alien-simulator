@@ -202,6 +202,14 @@ public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, In
 
     @Override
     public void update(IncubatorSlot visualObject, IncubatorSlotData visualData) {
+        IncubatorSlotData oldData = visualObject.getData();
+
+        // In case when alien was selected and removed
+        if (Objects.equals(oldData.getId(), selectedSlotId)
+                && !Objects.equals(oldData.getOccupant(), visualData.getOccupant())) {
+            selectedSlotId = null;
+        }
+
         visualObject.applyData(visualData);
         refreshHighlights();
     }

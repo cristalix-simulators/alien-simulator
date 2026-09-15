@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.alien.ore;
 
+import dev.matswuuu.simulator.game.CountableItem;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.visual.display.Display;
@@ -7,7 +8,7 @@ import dev.matswuuu.simulator.visual.display.model.ModelDisplay;
 import lombok.Data;
 
 @Data
-public class RawOreItem implements GameObject {
+public class RawOreItem implements GameObject, CountableItem {
 
     public static final String TYPE = "raw-ore-item";
 
@@ -15,7 +16,7 @@ public class RawOreItem implements GameObject {
     private String displayName;
     private String description;
     private ModelDisplay modelDisplay;
-    private BigNumber amount;
+    private BigNumber quantity;
 
     @Override
     public String getName() {
@@ -35,6 +36,11 @@ public class RawOreItem implements GameObject {
     @Override
     public Display getDisplay() {
         return modelDisplay;
+    }
+
+    @Override
+    public BigNumber getQuantity() {
+        return quantity;
     }
 
 }

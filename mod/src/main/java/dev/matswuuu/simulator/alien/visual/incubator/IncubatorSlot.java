@@ -7,6 +7,7 @@ import dev.matswuuu.simulator.element.WorldCompoundDisplay;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.util.MessageUtils;
 import dev.matswuuu.simulator.util.NumberUtils;
+import dev.matswuuu.simulator.util.TimeUtils;
 import dev.matswuuu.simulator.util.VisualUtils;
 import dev.matswuuu.simulator.visual.VisualObject;
 import dev.matswuuu.simulator.visual.display.Display;
@@ -25,6 +26,7 @@ import gg.cristalix.enginex.math.V3;
 import lombok.Getter;
 
 import java.util.UUID;
+import java.util.concurrent.TimeUnit;
 
 public class IncubatorSlot extends AbstractElement<IncubatorSlot> implements VisualObject {
 
@@ -34,6 +36,9 @@ public class IncubatorSlot extends AbstractElement<IncubatorSlot> implements Vis
 
     @Getter
     private IncubatorSlotData data;
+
+    private UUID trackedEggId;
+    private long growStartTime;
 
     public IncubatorSlot(IncubatorSlotData data) {
         this.data = data;
@@ -58,8 +63,7 @@ public class IncubatorSlot extends AbstractElement<IncubatorSlot> implements Vis
                 .setWorldRenderDistance(6)
                 .setCarveSize(0.5)
                 .setSize(new V3(28, 4))
-                .setOrigin(new V3(0.5, 0.5, 0.5))
-                .setAlign(new V3(0.5, -1.7, 0.5));
+                .setOrigin(new V3(0.5, 0.5, 0.5));
         VisualUtils.registerRotation(timerBar);
 
         timerBar.getBar()
@@ -68,22 +72,21 @@ public class IncubatorSlot extends AbstractElement<IncubatorSlot> implements Vis
                 .setScale(0.16)
                 .setPosZ(-0.04);
         timerBar.registerEvent(PreTickEvent.class, event -> {
-            GameObject occupant = data.getOccupant();
-            if (!(occupant instanceof AlienEgg)) {
+            if (trackedEggId == null) {
                 timerBar.setEnabled(false);
                 return;
             }
 
-            AlienEgg egg = (AlienEgg) occupant;
-            double progress = egg.getGrowProgress();
+            AlienEgg egg = (AlienEgg) data.getOccupant();
+            double progress = egg.getGrowProgress(growStartTime);
 
             timerBar.setProgressInstant(progress);
-            long secondsLeft = (egg.getGrowEndTime() - System.currentTimeMillis()) / 1000;
-            timerBar.setText(secondsLeft <= 0 ? "" : Enginex.formatSeconds((int) secondsLeft));
+            long millisLeft = (egg.getGrowEndTime(growStartTime) - System.currentTimeMillis());
+            timerBar.setText(millisLeft <= 0 ? "" : TimeUtils.formatDuration(TimeUnit.MILLISECONDS, millisLeft));
 
             MutableV3 playerPos = Enginex.getGameSettings().getInterpolatedPlayerPos();
             double renderDistance = timerBar.getWorldRenderDistance();
-            boolean far = pos.squaredDistance(playerPos) >= renderDistance * renderDistance;
+            boolean far = getPos().squaredDistance(playerPos) >= renderDistance * renderDistance;
             timerBar.setEnabled((progress > 0 && progress < 1) && !far);
         });
         return timerBar;
@@ -98,6 +101,16 @@ public class IncubatorSlot extends AbstractElement<IncubatorSlot> implements Vis
         this.data = data;
         setPos(MessageUtils.from(data.getPos()));
         setRotation(MessageUtils.from(data.getRotation()));
+
+        GameObject freshOccupant = data.getOccupant();
+        if (freshOccupant instanceof AlienEgg) {
+            AlienEgg freshEgg = (AlienEgg) freshOccupant;
+            trackedEggId = freshEgg.getId();
+            growStartTime = freshEgg.getGrowStartTime();
+        } else {
+            trackedEggId = null;
+            growStartTime = 0;
+        }
 
         if (slotModel != null) {
             removeChild(slotModel);

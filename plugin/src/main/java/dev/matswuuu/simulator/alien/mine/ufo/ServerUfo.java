@@ -22,7 +22,7 @@ public class ServerUfo extends Ufo {
     public long getBagCount() {
         long count = 0;
         for (RawOreItem item : bag.values()) {
-            count += (long) item.getAmount().toDouble();
+            count += (long) item.getQuantity().toDouble();
         }
         return count;
     }

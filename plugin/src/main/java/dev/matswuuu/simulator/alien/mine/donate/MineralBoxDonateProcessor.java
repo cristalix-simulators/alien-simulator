@@ -7,8 +7,8 @@ import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayerService;
 import dev.matswuuu.simulator.donate.DonateProcessor;
 import dev.matswuuu.simulator.donate.PurchaseData;
 import dev.matswuuu.simulator.donate.PurchaseStatus;
-import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.GameObjectService;
+import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayerInventory;
 import dev.matswuuu.simulator.util.RandomUtils;
 
@@ -39,7 +39,7 @@ public class MineralBoxDonateProcessor implements DonateProcessor<AlienSimulator
         int limit = playerInventory.getLimit(RawOreItem.TYPE);
         long existing = playerInventory.countItem(RawOreItem.TYPE);
         int total = getTotalCount(purchaseData);
-        return total + existing > limit
+        return total + existing >= limit
                 ? PurchaseStatus.denied("Недостаточно места в инвентаре")
                 : PurchaseStatus.allowed();
     }
@@ -54,7 +54,8 @@ public class MineralBoxDonateProcessor implements DonateProcessor<AlienSimulator
         var oreDefinitions = gameObjectService.getAllDefinitions(RawOreItemDefinition.class);
         for (int i = 0; i < getTotalCount(purchaseData); i++) {
             RawOreItemDefinition definition = RandomUtils.choice(oreDefinitions);
-            GameObject ore = gameObjectService.create(definition);
+            RawOreItem ore = gameObjectService.create(definition);
+            ore.setQuantity(new BigNumber(1));
             playerService.addItem(simulatorPlayer, ore);
         }
     }

@@ -142,7 +142,7 @@ public class IncubatorEggInfoMenu extends AbstractMenu {
 
     public void setEgg(String slotDisplayName, int slotId, double discount, AlienEgg egg) {
         this.egg = egg;
-        this.startTime = System.currentTimeMillis();
+        this.startTime = egg.getGrowStartTime();
         this.slotId = slotId;
         this.discount = discount;
 

@@ -246,7 +246,7 @@ public class UfoService {
                     item = gameObjectService.create(name);
                     serverUfo.getBag().put(name, item);
                 }
-                item.getAmount().add(amount.copy().multiply(multiplier));
+                item.getQuantity().add(amount.copy().multiply(multiplier));
             });
         }
     }

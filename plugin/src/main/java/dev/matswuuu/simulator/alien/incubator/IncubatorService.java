@@ -341,8 +341,8 @@ public class IncubatorService {
             return false;
         }
 
-        source.setAlien(null);
-        target.setAlien(alienService.mergeAliens(first, second));
+        source.setAlien(alienService.mergeAliens(first, second));
+        target.setAlien(null);
         updateSlots(Set.of(target, source));
         requirementService.callListeners(new PlayerRequirementContext(simulatorPlayer), MergeAlienRequirement.class, new RequirementListener.Context(
                 Map.of(MergeAlienRequirement.QUANTITY, new BigNumber(1))));

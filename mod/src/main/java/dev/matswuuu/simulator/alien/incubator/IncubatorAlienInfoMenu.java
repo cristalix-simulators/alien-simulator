@@ -13,6 +13,7 @@ import dev.matswuuu.simulator.element.donate.DonateModal;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.stat.Stat;
 import dev.matswuuu.simulator.tutorial.TutorialHintElement;
+import dev.matswuuu.simulator.util.NumberUtils;
 import dev.xdark.clientapi.render.font.Font;
 import gg.cristalix.enginex.color.palette.ButtonColor;
 import gg.cristalix.enginex.color.palette.Palette;
@@ -172,7 +173,7 @@ public class IncubatorAlienInfoMenu extends AbstractMenu {
         this.alienEvolutions = alien.getEvolutions();
 
         display.apply(alien);
-        nameText.setValue(alien.getDisplayName());
+        nameText.setValue(alien.getDisplayName() + " " + NumberUtils.toRoman(alien.getTier()));
         statsLayout.setStats(alien.getStats());
         evolutionLayout.setEvolutions(alien.getEvolutions());
 

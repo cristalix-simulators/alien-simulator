@@ -270,7 +270,7 @@ public class OreService {
                             playerService.addItem(simulatorPlayer, item);
                             return item;
                         });
-                rawOreItem.getAmount().add(amount.copy().multiply(multiplier));
+                rawOreItem.getQuantity().add(amount.copy().multiply(multiplier));
             });
         }
 

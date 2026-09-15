@@ -167,7 +167,7 @@ public class OreRecyclingService {
             if (processDurationMillis <= 0) continue;
 
             double cycles = Math.floor((double) offlineMillis / processDurationMillis);
-            double cyclesToProcess = Math.min(cycles, inputOre.getAmount().toDouble());
+            double cyclesToProcess = Math.min(cycles, inputOre.getQuantity().toDouble());
             long consumedInput = (long) Math.floor(cyclesToProcess * offlinePercent);
             if (consumedInput <= 0) continue;
 
@@ -222,7 +222,7 @@ public class OreRecyclingService {
             recycler.addInputOre(rawOreItem);
             playerService.takeItem(simulatorPlayer, rawOreItem);
             log.info("Player added ore to recycler. playerId={}, ore={}, amount={}",
-                    simulatorPlayer.getId(), rawOreItem.getName(), rawOreItem.getAmount());
+                    simulatorPlayer.getId(), rawOreItem.getName(), rawOreItem.getQuantity());
         }
 
         if (!ores.isEmpty()) {
@@ -233,7 +233,7 @@ public class OreRecyclingService {
     private BigNumber getTotalInputCount(OreRecycler oreRecycler) {
         BigNumber count = new BigNumber();
         for (RawOreItem rawOreItem : oreRecycler.getInputItems().values()) {
-            count.add(rawOreItem.getAmount());
+            count.add(rawOreItem.getQuantity());
         }
         return count;
     }
@@ -242,7 +242,7 @@ public class OreRecyclingService {
         BigNumber count = new BigNumber();
         for (RawOreItem rawOreItem : oreRecycler.getInputItems().values()) {
             getRecipe(rawOreItem.getName()).ifPresent(recipe ->
-                    count.add(recipe.getOutputItemCount().copy().multiply(rawOreItem.getAmount()))
+                    count.add(recipe.getOutputItemCount().copy().multiply(rawOreItem.getQuantity()))
             );
         }
         return count;
@@ -253,7 +253,7 @@ public class OreRecyclingService {
         for (RawOreItem rawOreItem : oreRecycler.getInputItems().values()) {
             OreRecyclerRecipe recipe = getRecipe(rawOreItem.getName()).orElse(null);
             if (recipe == null) continue;
-            millis += (long) (recipe.getProcessDuration().toMillis() * rawOreItem.getAmount().toDouble());
+            millis += (long) (recipe.getProcessDuration().toMillis() * rawOreItem.getQuantity().toDouble());
         }
         return Duration.ofMillis(millis);
     }

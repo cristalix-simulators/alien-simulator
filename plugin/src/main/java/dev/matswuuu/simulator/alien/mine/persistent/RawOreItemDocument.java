@@ -20,12 +20,12 @@ public class RawOreItemDocument extends GameObjectDocument<RawOreItem> {
     @Override
     protected void write(RawOreItem object) {
         super.write(object);
-        setAmount(BigNumberDocument.from(object.getAmount()));
+        setAmount(BigNumberDocument.from(object.getQuantity()));
     }
 
     @Override
     protected void bind(RawOreItem object) {
         object.setName(getName());
-        object.setAmount(BigNumberDocument.to(getAmount()));
+        object.setQuantity(BigNumberDocument.to(getAmount()));
     }
 }
