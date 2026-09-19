@@ -2,12 +2,15 @@ package dev.matswuuu.simulator.alien.incubator.controlpanel;
 
 import dev.matswuuu.message.LoggerUtils;
 import dev.matswuuu.message.MessageService;
-import dev.matswuuu.simulator.element.HasRarityElement;
+import dev.matswuuu.simulator.SimulatorTexture;
+import dev.matswuuu.simulator.element.CompoundDisplay;
 import dev.matswuuu.simulator.element.Wrapper;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.element.scroll.LazyVerticalScroll;
+import dev.matswuuu.simulator.element.tooltip.Tooltip;
 import dev.matswuuu.simulator.game.GameObject;
-import dev.matswuuu.simulator.rare.HasRarity;
+import dev.matswuuu.simulator.visual.display.text.TextDisplay;
+import dev.matswuuu.simulator.visual.display.texture.TextureDisplay;
 import dev.xdark.clientapi.render.font.Font;
 import gg.cristalix.enginex.color.palette.ButtonColor;
 import gg.cristalix.enginex.color.palette.MinecraftColor;
@@ -59,7 +62,7 @@ public class ControlPanelMenu extends AbstractMenu {
     private Text worldStatsText;
     private LazyVerticalScroll slotScroll;
 
-    private String selectedWorldId;
+    private ControlPanelMenuPayload.WorldData selectedWorld;
 
     private final List<ControlPanelMenuPayload.SlotData> slots = new ArrayList<>();
     private int totalCount = -1;
@@ -110,14 +113,30 @@ public class ControlPanelMenu extends AbstractMenu {
         double blockX = X - LEFT_X - 14;
 
         Tabs slotTabs = new Tabs("Инкубатор", "Лаборатория")
-                .setPos(new V3(10, 10));
+                .setPos(new V3(14, 18));
         slotTabs.registerEvent(TabsUpdateEvent.class, event -> {
-            selectedTabIndex = event.getIndex();
+            this.selectedTabIndex = event.getIndex();
+            if (slotScroll.isLoading()) {
+                return;
+            }
+
+            if (selectedWorld == null) {
+                slotScroll.finishLoading();
+                renderSlots();
+                slotScroll.updateLazyState(false, true);
+                return;
+            }
+
             renderSlots();
+
+            if (hasMoreData()) {
+                slotScroll.manualLoading();
+            }
         });
 
         this.worldStatsText = new Text("")
-                .setPos(new V3(-14, 14))
+                .setPos(new V3(-14, 18))
+                .setTooltip("Занято / Всего")
                 .setOriginAndAlign(Relative.TOP_RIGHT);
 
         CarvedRectangle controlCarved = new CarvedRectangle()
@@ -157,7 +176,7 @@ public class ControlPanelMenu extends AbstractMenu {
             Text worldNameText = new Text(world.getDisplayName())
                     .setFont(Font.MINECRAFT_FIVE)
                     .setPos(new V3(14, 14));
-            Text slotText = new Text()
+            Text slotText = new Text(world.getOccupiedSlots() + "/" + world.getTotalSlots())
                     .setColor(MinecraftColor.MINECRAFT_7)
                     .setPos(new V3(14, worldNameText.getPosY() + worldNameText.getSizeY() + 10));
 
@@ -169,46 +188,43 @@ public class ControlPanelMenu extends AbstractMenu {
                     .setSize(new V3(worldScroll.getSizeX(), 14 + 16 + 10 + 16 + 14))
                     .setButtonColor(WORLD_BUTTON_COLOR)
                     .addChild(worldNameText, slotText, statsText);
-            button.registerEvent(ButtonLeftActionEvent.class, event -> selectWorld(button, world.getId()));
+            button.registerEvent(ButtonLeftActionEvent.class, event -> selectWorld(button, world));
 
             worldScroll.addChild(button);
         }
 
-        selectWorld((Button) worldScroll.getChild(0), worlds.get(0).getId());
+        selectWorld((Button) worldScroll.getChild(0), worlds.get(0));
     }
 
-    public void selectWorld(Button button, String worldId) {
+    public void selectWorld(Button button, ControlPanelMenuPayload.WorldData world) {
         if (selectedWorldButton != null) {
             selectedWorldButton.setActiveInstant(true);
         }
-        selectedWorldId = worldId;
+        selectedWorld = world;
         selectedWorldButton = button;
         selectedWorldButton.setActiveInstant(false);
         resetSlots();
         slotScroll.manualLoading();
-
-        int occupied = 0;
-        int total = 0;
-        worldStatsText.setValue();
+        worldStatsText.setValue(selectedWorld.getOccupiedSlots() + "/" + selectedWorld.getTotalSlots());
     }
 
     private void load(int offset) {
-        if (selectedWorldId == null) {
+        if (selectedWorld == null) {
             slotScroll.finishLoading();
             updateState();
             return;
         }
         slotScroll.prepareLoading();
 
-        String worldId = selectedWorldId;
+        ControlPanelMenuPayload.WorldData world = selectedWorld;
         int generation = requestGeneration;
         MessageService.get().sendAndAwait(
                 ControlPanelMenuPayload.REQUEST_CONTROL_PANEL_MENU,
-                new ControlPanelMenuPayload(worldId, offset),
+                new ControlPanelMenuPayload(world.getId(), offset),
                 ControlPanelMenuPayload.RESPONSE_CONTROL_PANEL_MENU,
                 ControlPanelMenuPayload.class
         ).whenComplete((response, throwable) -> {
-            if (generation != requestGeneration || !worldId.equals(selectedWorldId)) {
+            if (generation != requestGeneration || !world.equals(selectedWorld)) {
                 return;
             }
 
@@ -237,26 +253,38 @@ public class ControlPanelMenu extends AbstractMenu {
     private AbstractElement<?> createElement(ControlPanelMenuPayload.SlotData slot) {
         Text indexText = new Text("#" + slot.getIndex() + 1)
                 .setAutoSkip(SLOT_SIZE.getX() - 20)
-                .setColor(MinecraftColor.MINECRAFT_7)
+                .setColor(slot.isFree() ? MinecraftColor.MINECRAFT_7 : MinecraftColor.MINECRAFT_6)
                 .setPos(new V3(10, 8))
                 .setOriginAndAlign(Relative.TOP_LEFT);
 
         Button button = new Button()
                 .setButtonColorInstant(ButtonColor.GRAY_62)
-                .setSize(SLOT_SIZE)
-                .addChild(indexText);
+                .setSize(SLOT_SIZE);
 
+        CompoundDisplay displayElement = new CompoundDisplay()
+                .setSize(new V3(128, 128))
+                .setOriginAndAlign(Relative.CENTER);
         GameObject occupant = slot.getOccupant();
-        if (occupant instanceof HasRarity) {
-            HasRarityElement element = new HasRarityElement();
-            element.setItem((HasRarity) occupant)
-                    .setOriginAndAlign(Relative.CENTER);
-            button.addChild(element);
+        if (occupant != null) {
+            displayElement.apply(occupant);
+            Tooltip.add(button, () -> Tooltip.update(occupant));
+        } else if (slot.isAvailable()) {
+            TextDisplay textDisplay = new TextDisplay();
+            textDisplay.setText("Пусто");
+            displayElement.apply(textDisplay);
+            button.setTooltip("Слот никем не занят");
         } else {
-            Text emptyText = new Text(slot.isAvailable() ? "Пусто" : "Закрыто")
-                    .setOriginAndAlign(Relative.CENTER);
-            button.addChild(emptyText);
+            TextureDisplay textureDisplay = new TextureDisplay();
+            textureDisplay.setPath(SimulatorTexture.LOCK.toString());
+            displayElement.apply(textureDisplay);
+            button.setTooltip("Слот недоступен");
         }
+
+
+        button.addChild(indexText, displayElement);
+        button.registerEvent(ButtonLeftActionEvent.class, event -> {
+
+        });
 
         return button;
     }
@@ -264,9 +292,10 @@ public class ControlPanelMenu extends AbstractMenu {
     private void renderSlots() {
         boolean factoryTab = selectedTabIndex == 1;
         slotScroll.renderLoadedChildren(slots.stream()
-                .filter(slot -> slot.isFactorySlot() != factoryTab)
+                .filter(slot -> slot.isFactorySlot() == factoryTab)
                 .map(this::createElement)
                 .collect(Collectors.toList()));
+        worldStatsText.setValue(selectedWorld.getOccupiedSlots() + "/" + selectedWorld.getTotalSlots());
         updateState();
     }
 
@@ -295,7 +324,7 @@ public class ControlPanelMenu extends AbstractMenu {
     public void open() {
         super.open();
         resetSlots();
-        if (selectedWorldId != null) {
+        if (selectedWorld != null) {
             slotScroll.manualLoading();
         } else {
             slotScroll.updateLazyState(false, true);

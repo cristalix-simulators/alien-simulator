@@ -48,8 +48,10 @@ public class ControlPanelMenuPayload {
         private String id;
         private String displayName;
         private String description;
-        private TextureDisplay previewTexture;
+        private String previewTexture;
         private boolean available;
+        private int occupiedSlots;
+        private int totalSlots;
 
     }
 
@@ -63,6 +65,7 @@ public class ControlPanelMenuPayload {
         private String displayName;
         private boolean available;
         private boolean factorySlot;
+        private boolean free;
         private GameObject occupant;
 
     }
