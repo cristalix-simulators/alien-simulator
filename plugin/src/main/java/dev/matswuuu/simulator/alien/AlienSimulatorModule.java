@@ -129,6 +129,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
                 guideService,
                 battlePassService,
                 boosterService,
+                rebirthService,
                 incubatorService,
                 autoGrowerService,
                 oreService,
@@ -232,7 +233,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         shopService.registerShopHandler(new OrePickaxeHandler(oreService));
         glossaryService.registerDetailsProvider(new EggShopDetailsProvider(gameObjectService, configModule.getShopConfig(), worldService));
         zoneIntersectionService.addListener(new AlienMergeZoneIntersectionListener(hudService, worldService));
-        rebirthService.setRebornHandler(new AlienRebornHandler());
+        rebirthService.setRebornHandler(new AlienRebornHandler(incubatorService, (AlienSimulatorPlayerService) playerService));
 
         donateService.registerProcessor(new AutoGrowerDonateProcessor());
         donateService.registerProcessor(new AutoMergeDonateProcessor(perkService));

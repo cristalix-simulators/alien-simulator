@@ -13,6 +13,7 @@ import dev.matswuuu.simulator.alien.incubator.controlpanel.ControlPanelMenuPaylo
 import dev.matswuuu.simulator.alien.world.IncubatorSlotData;
 import dev.matswuuu.simulator.element.HudService;
 import dev.matswuuu.simulator.game.GameObject;
+import dev.matswuuu.simulator.player.hud.MainHud;
 import dev.matswuuu.simulator.player.hud.TopHud;
 import dev.matswuuu.simulator.rare.HasRarity;
 import dev.matswuuu.simulator.visual.VisualManager;
@@ -27,6 +28,7 @@ import gg.cristalix.enginex.math.boundingbox.util.BoundingBoxUtil;
 import gg.cristalix.enginex.render.context.type.Overlay;
 import gg.cristalix.enginex.render.context.type.WorldContext;
 
+import java.time.Duration;
 import java.util.*;
 
 public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, IncubatorSlot> {
@@ -34,10 +36,13 @@ public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, In
     private final Map<UUID, IncubatorSlot> slots = new HashMap<>();
     private final HoverInfo hoverInfo = new HoverInfo();
 
-    private UUID selectedSlotId;
+    private IncubatorSlot selectedSlot;
 
     private static boolean canMerge(Alien first, Alien second, int maxTier) {
-        return first.getTier() + 1 <= maxTier && first.canMerge(second);
+        return first != null
+                && second != null
+                && first.getTier() + 1 <= maxTier
+                && first.canMerge(second);
     }
 
     private IncubatorSlot getHoverSlot() {
@@ -55,9 +60,9 @@ public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, In
                 hoverInfo.setEnabled(false);
                 topHud.setEnabled(true);
             } else {
-                IncubatorSlotData data = hoveredSlot.getData();
-                GameObject occupant = data.getOccupant();
-                Text slotText = new Text(data.getDisplayName())
+                IncubatorSlotData hoveredData = hoveredSlot.getData();
+                GameObject occupant = hoveredData.getOccupant();
+                Text slotText = new Text(hoveredData.getDisplayName())
                         .setFont(Font.MINECRAFT_FIVE)
                         .setOriginAndAlign(Relative.CENTER);
                 Text footerText = new Text("\uE3FF §7Открыть")
@@ -76,6 +81,22 @@ public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, In
                     hoverInfo.setElements(slotText, occupantText, footerText);
                 }
 
+                MainHud mainHud = hudService.getMainHud();
+                if (selectedSlot != null) {
+                    Alien selectedAlien = alienOf(selectedSlot.getData());
+                    Alien hoveredAlien = alienOf(hoveredData);
+
+                    if (selectedSlot == hoveredSlot) {
+                        mainHud.setInfo(null, "§eНажмите §r\uE3FE ЛКМ§e по другому пришельцу такого же вида и тира, чтобы объединить его с выбранным", Duration.ZERO);
+                    } else if (canMerge(selectedAlien, hoveredAlien, hoveredData.getMaxTier())) {
+                        mainHud.setInfo(null, "§aНажмите §r\uE3FE ЛКМ§a, чтобы объединить выбранного пришельца с этим", Duration.ZERO);
+                    } else {
+                        mainHud.setInfo(null, "§cВы не можете объединить пришельцев разного вида и тира!", Duration.ZERO);
+                    }
+                }  else {
+                    mainHud.setInfo(null, "§aНажмите §r\uE3FE ЛКМ §aпо пришельцу в слоте, чтобы объединить его с подходящим пришельцем", Duration.ZERO);
+                }
+
                 hoverInfo.setEnabled(true);
                 topHud.setEnabled(false);
             }
@@ -87,11 +108,11 @@ public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, In
             IncubatorSlot slot = getHoverSlot();
             if (slot == null) return;
 
-            IncubatorSlotData data = slot.getData();
 
             if (event.getButton() == 0) {
-                handleFactorySelection(data.getId(), data);
+                handleFactorySelection(slot);
             } else if (event.getButton() == 1) {
+                IncubatorSlotData data = slot.getData();
                 InteractIncubatorSlotPayload payload = new InteractIncubatorSlotPayload(data.getSlotId());
                 MessageService.get().sendJson(AlienChannel.INTERACT_INCUBATOR_SLOT, payload);
             }
@@ -191,10 +212,9 @@ public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, In
 
     @Override
     public void remove(IncubatorSlot visualObject) {
-        UUID objectId = visualObject.getObjectId();
-        IncubatorSlot incubatorSlot = slots.remove(objectId);
-        if (Objects.equals(objectId, selectedSlotId)) {
-            selectedSlotId = null;
+        IncubatorSlot incubatorSlot = slots.remove(visualObject.getObjectId());
+        if (visualObject == selectedSlot) {
+            selectedSlot = null;
             refreshHighlights();
         }
         WorldContext.remove(incubatorSlot);
@@ -205,41 +225,41 @@ public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, In
         IncubatorSlotData oldData = visualObject.getData();
 
         // In case when alien was selected and removed
-        if (Objects.equals(oldData.getId(), selectedSlotId)
+        if (visualObject == selectedSlot
                 && !Objects.equals(oldData.getOccupant(), visualData.getOccupant())) {
-            selectedSlotId = null;
+            selectedSlot = null;
         }
 
         visualObject.applyData(visualData);
         refreshHighlights();
     }
 
-    private boolean handleFactorySelection(UUID clickedId, IncubatorSlotData data) {
+    private boolean handleFactorySelection(IncubatorSlot slot) {
+        IncubatorSlotData data = slot.getData();
         if (!data.isFactorySlot() || data.getOccupant() == null) {
             return false;
         }
 
-        if (selectedSlotId == null) {
-            selectedSlotId = clickedId;
+        if (selectedSlot == null) {
+            selectedSlot = slot;
             refreshHighlights();
             return true;
         }
 
-        if (Objects.equals(selectedSlotId, clickedId)) {
-            selectedSlotId = null;
+        if (Objects.equals(selectedSlot, slot)) {
+            selectedSlot = null;
             refreshHighlights();
             return true;
         }
 
-        IncubatorSlotData selectedData = slots.get(selectedSlotId).getData();
+        IncubatorSlotData selectedData = selectedSlot.getData();
         Alien selectedAlien = alienOf(selectedData);
         Alien clickedAlien = alienOf(data);
-        if (selectedAlien != null && clickedAlien != null
-                && canMerge(selectedAlien, clickedAlien, selectedData.getMaxTier())) {
+        if (canMerge(selectedAlien, clickedAlien, selectedData.getMaxTier())) {
             MergeFactoryAliensPayload payload = new MergeFactoryAliensPayload(
                     selectedData.getSlotId(), data.getSlotId());
             MessageService.get().sendJson(AlienChannel.MERGE_FACTORY_ALIENS, payload);
-            selectedSlotId = null;
+            selectedSlot = null;
             refreshHighlights();
             return true;
         }
@@ -253,21 +273,19 @@ public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, In
     }
 
     private void refreshHighlights() {
-        IncubatorSlotData selected = selectedSlotId == null ? null : slots.get(selectedSlotId).getData();
-        Alien selectedAlien = selected == null ? null : alienOf(selected);
-        int maxTier = selected == null ? 0 : selected.getMaxTier();
+        IncubatorSlotData selectedData = selectedSlot == null ? null : selectedSlot.getData();
+        Alien selectedAlien = selectedData == null ? null : alienOf(selectedData);
 
         for (Map.Entry<UUID, IncubatorSlot> entry : slots.entrySet()) {
-            UUID slotId = entry.getKey();
             IncubatorSlot slot = entry.getValue();
             IncubatorSlotData data = slot.getData();
 
-            if (selected != null && Objects.equals(slotId, selectedSlotId)) {
+            if (selectedData != null && slot == selectedSlot) {
                 slot.setTierHighlightColor(Palette.BLUE);
                 continue;
             }
 
-            if (selected == null || !data.isFactorySlot()) {
+            if (selectedData == null || !data.isFactorySlot()) {
                 slot.setTierHighlightColor(Palette.WHITE);
                 continue;
             }
@@ -275,9 +293,7 @@ public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, In
             Alien otherAlien = alienOf(data);
             if (otherAlien == null) {
                 slot.setTierHighlightColor(Palette.WHITE);
-                continue;
-            }
-            if (selectedAlien != null && canMerge(selectedAlien, otherAlien, maxTier)) {
+            } else if (canMerge(selectedAlien, otherAlien, data.getMaxTier())) {
                 slot.setTierHighlightColor(Palette.GREEN);
             } else {
                 slot.setTierHighlightColor(Palette.RED);

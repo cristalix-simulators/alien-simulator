@@ -151,7 +151,7 @@ public class EggHatchingService {
 
         incubatorSlot.removeGrowingEgg();
         incubatorSlot.setAlien(alien);
-        incubatorService.updateSlots(Set.of(incubatorSlot));
+        incubatorService.updateSlots(simulatorPlayer, Set.of(incubatorSlot));
 
         requirementService.callListeners(new PlayerRequirementContext(simulatorPlayer), GrowAlienRequirement.class, new RequirementListener.Context(
                 Map.of(GrowAlienRequirement.QUANTITY, new BigNumber(1))));

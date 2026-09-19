@@ -83,6 +83,7 @@ public class ControlPanelMenu {
         }
         return new SlotData(
                 slot.getSlotId(),
+                slot.getIndex(),
                 slot.getDisplayName(),
                 slot.isAvailable(),
                 factorySlot,

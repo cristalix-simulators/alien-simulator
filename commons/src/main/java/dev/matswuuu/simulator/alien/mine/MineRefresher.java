@@ -10,7 +10,7 @@ import lombok.Data;
 @Data
 public class MineRefresher implements GameObject, CountableItem {
 
-    public static final String TYPE = "minerefresher";
+    public static final String TYPE = "mine-refresher";
 
     private String name;
     private String displayName;

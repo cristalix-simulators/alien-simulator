@@ -42,6 +42,7 @@ public class OreRecycler {
             if (inputItems.isEmpty()) {
                 recyclingStartTime = 0;
                 lastProcessTime = 0;
+                nextRecycleTime = 0;
             }
         } else {
             item.getQuantity().set(new BigNumber(remaining));

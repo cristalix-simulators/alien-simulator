@@ -74,7 +74,7 @@ public class AutoGrowerService {
                     autoGrower.removeUsedSlot(slotId);
                     autoGrower.getOutputAliens().add(alien);
                     incubatorSlot.setAlien(null);
-                    incubatorService.updateSlots(Set.of(incubatorSlot));
+                    incubatorService.updateSlots(simulatorPlayer, Set.of(incubatorSlot));
                 } else if (autoGrower.isSlotTracked(slotId)) {
                     autoGrower.removeUsedSlot(slotId);
                 }
@@ -93,7 +93,7 @@ public class AutoGrowerService {
                 AlienEgg egg = inputEggs.removeFirst();
                 autoGrower.addUsedSlot(slotId, egg.getId());
                 incubatorSlot.placeGrowingEgg(egg);
-                incubatorService.updateSlots(Set.of(incubatorSlot));
+                incubatorService.updateSlots(simulatorPlayer, Set.of(incubatorSlot));
             }
         }
 

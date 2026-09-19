@@ -59,6 +59,7 @@ public class ControlPanelMenuPayload {
     public static class SlotData {
 
         private int slotId;
+        private int index;
         private String displayName;
         private boolean available;
         private boolean factorySlot;

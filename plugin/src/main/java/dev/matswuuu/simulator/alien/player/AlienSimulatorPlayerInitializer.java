@@ -20,6 +20,7 @@ import dev.matswuuu.simulator.guide.GuideService;
 import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.player.SimulatorPlayerInitializer;
 import dev.matswuuu.simulator.player.SimulatorPlayerService;
+import dev.matswuuu.simulator.rebirth.RebirthService;
 import dev.matswuuu.simulator.resourcepack.ResourcePackService;
 import dev.matswuuu.simulator.settings.PlayerSettingsService;
 import dev.matswuuu.simulator.stat.StatService;
@@ -54,13 +55,14 @@ public class AlienSimulatorPlayerInitializer extends SimulatorPlayerInitializer<
                                            GuideService guideService,
                                            BattlePassService battlePassService,
                                            BoosterService boosterService,
+                                           RebirthService rebirthService,
                                            IncubatorService incubatorService,
                                            AutoGrowerService autoGrowerService,
                                            OreService oreService,
-                                            OreRecyclingService oreRecyclingService,
-                                            AlienService alienService,
-                                            EggHatchingService eggHatchingService,
-                                            UfoService ufoService) {
+                                           OreRecyclingService oreRecyclingService,
+                                           AlienService alienService,
+                                           EggHatchingService eggHatchingService,
+                                           UfoService ufoService) {
         super(
                 BIND_CATEGORY,
                 worldService,
@@ -78,7 +80,8 @@ public class AlienSimulatorPlayerInitializer extends SimulatorPlayerInitializer<
                 resourceConfig,
                 guideService,
                 battlePassService,
-                boosterService
+                boosterService,
+                rebirthService
         );
         this.incubatorService = incubatorService;
         this.autoGrowerService = autoGrowerService;

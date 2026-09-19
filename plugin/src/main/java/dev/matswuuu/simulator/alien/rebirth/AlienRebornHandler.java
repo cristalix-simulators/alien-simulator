@@ -1,16 +1,58 @@
 package dev.matswuuu.simulator.alien.rebirth;
 
+import dev.matswuuu.simulator.alien.alien.Alien;
+import dev.matswuuu.simulator.alien.egg.AlienEgg;
+import dev.matswuuu.simulator.alien.incubator.FactorySlot;
+import dev.matswuuu.simulator.alien.incubator.IncubatorService;
+import dev.matswuuu.simulator.alien.incubator.IncubatorSlot;
+import dev.matswuuu.simulator.alien.incubator.Slot;
+import dev.matswuuu.simulator.alien.ore.Evolite;
+import dev.matswuuu.simulator.alien.ore.RawOreItem;
+import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
+import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayerService;
+import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
+import dev.matswuuu.simulator.player.SimulatorPlayerInventory;
 import dev.matswuuu.simulator.rebirth.RebornHandler;
 import dev.matswuuu.simulator.rebirth.config.RebirthLevelProperties;
 
-public class AlienRebornHandler extends RebornHandler {
+import java.util.Collection;
+import java.util.HashSet;
+
+public class AlienRebornHandler extends RebornHandler<AlienSimulatorPlayer> {
+
+    private final IncubatorService incubatorService;
+    private final AlienSimulatorPlayerService playerService;
+
+    public AlienRebornHandler(IncubatorService incubatorService,
+                              AlienSimulatorPlayerService playerService) {
+        this.incubatorService = incubatorService;
+        this.playerService = playerService;
+    }
 
     @Override
-    public void onReborn(SimulatorPlayer simulatorPlayer,
+    public void onReborn(AlienSimulatorPlayer simulatorPlayer,
                          RebirthLevelProperties rebirthLevel) {
         super.onReborn(simulatorPlayer, rebirthLevel);
 
+        simulatorPlayer.requireResource("money").setValue(BigNumber.ZERO.copy());
+        simulatorPlayer.requireResource("ethereum").setValue(BigNumber.ZERO.copy());
+
+        SimulatorPlayerInventory inventory = simulatorPlayer.getInventory();
+        inventory.getItems(AlienEgg.class).forEach(egg -> playerService.takeItem(simulatorPlayer, egg));
+        inventory.getItems(Alien.class).forEach(alien -> playerService.takeItem(simulatorPlayer, alien));
+        inventory.getItems(RawOreItem.class).forEach(rawOreItem -> playerService.takeItem(simulatorPlayer, rawOreItem));
+        inventory.getItems(Evolite.class).forEach(evolite -> playerService.takeItem(simulatorPlayer, evolite));
+
+        simulatorPlayer.getIncubatorSlots().values().forEach(slot -> {
+            slot.setAlien(null);
+            slot.setEgg(null);
+        });
+        simulatorPlayer.getFactorySlots().values().forEach(slot -> slot.setAlien(null));
+
+        Collection<Slot> slots = new HashSet<>(simulatorPlayer.getIncubatorSlots().values());
+        slots.addAll(simulatorPlayer.getFactorySlots().values());
+        incubatorService.updateSlots(simulatorPlayer, slots);
     }
 
 }

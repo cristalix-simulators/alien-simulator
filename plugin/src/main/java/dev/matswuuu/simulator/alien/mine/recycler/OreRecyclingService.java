@@ -67,7 +67,7 @@ public class OreRecyclingService {
             bar.setSize(barDefinition.getSize());
             bar.setInputCountProvider(simulatorPlayer -> getTotalInputCount(simulatorPlayer.getOreRecycler()));
             bar.setOutputCountProvider(simulatorPlayer -> getTotalOutputCount(simulatorPlayer.getOreRecycler()));
-            bar.setTotalProcessDurationProvider(simulatorPlayer -> getTotalProcessDuration(simulatorPlayer.getOreRecycler()));
+            bar.setTotalProcessDurationProvider(simulatorPlayer -> getTotalProcessDuration(simulatorPlayer, simulatorPlayer.getOreRecycler()));
             bar.setRecyclingStartTimeProvider(simulatorPlayer -> simulatorPlayer.getOreRecycler().getRecyclingStartTime());
             visualObjectService.addVisualObjects(bar);
             bars.put(bar.getId(), bar);
@@ -88,15 +88,18 @@ public class OreRecyclingService {
         OreRecycler recycler = simulatorPlayer.getOreRecycler();
         if (!recycler.hasInputOres()) return false;
 
+        boolean timerChanged = false;
         if (recycler.getLastProcessTime() > 0) {
             long gap = now - recycler.getLastProcessTime();
             if (gap > 2000) {
                 recycler.setRecyclingStartTime(recycler.getRecyclingStartTime() + gap);
+                if (recycler.getNextRecycleTime() > 0) {
+                    recycler.setNextRecycleTime(recycler.getNextRecycleTime() + gap);
+                }
+                timerChanged = true;
             }
         }
         recycler.setLastProcessTime(now);
-
-        if (now < recycler.getNextRecycleTime()) return false;
 
         SimulatorPlayerInventory playerInventory = simulatorPlayer.getInventory();
         Map.Entry<String, RawOreItem> first = recycler.getInputItems().entrySet().iterator().next();
@@ -106,6 +109,14 @@ public class OreRecyclingService {
         if (recipe.isEmpty()) return false;
 
         OreRecyclerRecipe oreRecyclerRecipe = recipe.get();
+
+        if (recycler.getNextRecycleTime() == 0) {
+            recycler.setNextRecycleTime(now + getProcessDurationMillis(oreRecyclerRecipe, simulatorPlayer.getId()));
+            return true;
+        }
+
+        if (now < recycler.getNextRecycleTime()) return timerChanged;
+
         recycler.decrementInputOre(inputItemName);
 
         String outputItemName = oreRecyclerRecipe.getOutputItemName();
@@ -124,13 +135,7 @@ public class OreRecyclingService {
         requirementService.callListeners(new PlayerRequirementContext(simulatorPlayer), RecycleOreRequirement.class, new RequirementListener.Context(
                 Map.of(RecycleOreRequirement.QUANTITY, oreRecyclerRecipe.getOutputItemCount().copy())));
 
-        long processDurationMillis = oreRecyclerRecipe.getProcessDuration().toMillis();
-        if (afkZonePlayers.contains(simulatorPlayer.getId())) {
-            double multiplier = oreConfig.get().getRecycler().getAfkSpeedMultiplier();
-            if (multiplier > 0) {
-                processDurationMillis = (long) (processDurationMillis / multiplier);
-            }
-        }
+        long processDurationMillis = getProcessDurationMillis(oreRecyclerRecipe, simulatorPlayer.getId());
         recycler.setNextRecycleTime(now + processDurationMillis);
         return true;
     }
@@ -205,12 +210,40 @@ public class OreRecyclingService {
         }
     }
 
+    private long getProcessDurationMillis(OreRecyclerRecipe recipe, UUID playerId) {
+        long processDurationMillis = recipe.getProcessDuration().toMillis();
+        if (afkZonePlayers.contains(playerId)) {
+            double multiplier = oreConfig.get().getRecycler().getAfkSpeedMultiplier();
+            if (multiplier > 0) {
+                processDurationMillis = (long) (processDurationMillis / multiplier);
+            }
+        }
+        return processDurationMillis;
+    }
+
+    private double getAfkMultiplier(UUID playerId) {
+        if (!afkZonePlayers.contains(playerId)) return 1.0;
+        double multiplier = oreConfig.get().getRecycler().getAfkSpeedMultiplier();
+        return multiplier > 0 ? multiplier : 1.0;
+    }
+
     public void addAfkZonePlayer(UUID playerId) {
         afkZonePlayers.add(playerId);
+        refreshBar(playerId);
     }
 
     public void removeAfkZonePlayer(UUID playerId) {
         afkZonePlayers.remove(playerId);
+        refreshBar(playerId);
+    }
+
+    private void refreshBar(UUID playerId) {
+        Player player = Bukkit.getPlayer(playerId);
+        if (player == null) return;
+
+        AlienSimulatorPlayer simulatorPlayer = player.getBungeePlayer();
+        if (!simulatorPlayer.getOreRecycler().hasInputOres()) return;
+        visualObjectService.updateViewers(simulatorPlayer, bars.values());
     }
 
     public void addInputOres(AlienSimulatorPlayer simulatorPlayer) {
@@ -248,14 +281,36 @@ public class OreRecyclingService {
         return count;
     }
 
-    private Duration getTotalProcessDuration(OreRecycler oreRecycler) {
-        long millis = 0;
-        for (RawOreItem rawOreItem : oreRecycler.getInputItems().values()) {
-            OreRecyclerRecipe recipe = getRecipe(rawOreItem.getName()).orElse(null);
-            if (recipe == null) continue;
-            millis += (long) (recipe.getProcessDuration().toMillis() * rawOreItem.getQuantity().toDouble());
+    private Duration getTotalProcessDuration(AlienSimulatorPlayer simulatorPlayer, OreRecycler oreRecycler) {
+        if (!oreRecycler.hasInputOres() || oreRecycler.getRecyclingStartTime() == 0) {
+            return Duration.ZERO;
         }
-        return Duration.ofMillis(millis);
+
+        double multiplier = getAfkMultiplier(simulatorPlayer.getId());
+
+        long remainingBaseMillis = 0;
+        String currentInputName = null;
+        for (Map.Entry<String, RawOreItem> entry : oreRecycler.getInputItems().entrySet()) {
+            if (currentInputName == null) currentInputName = entry.getKey();
+            OreRecyclerRecipe recipe = getRecipe(entry.getKey()).orElse(null);
+            if (recipe == null) continue;
+            remainingBaseMillis += (long) (recipe.getProcessDuration().toMillis() * entry.getValue().getQuantity().toDouble());
+        }
+
+        if (oreRecycler.getNextRecycleTime() == 0 || currentInputName == null) {
+            return Duration.ofMillis((long) (remainingBaseMillis / multiplier));
+        }
+
+        OreRecyclerRecipe currentRecipe = getRecipe(currentInputName).orElse(null);
+        if (currentRecipe == null) {
+            return Duration.ofMillis((long) (remainingBaseMillis / multiplier));
+        }
+
+        long currentBaseMillis = currentRecipe.getProcessDuration().toMillis();
+        long remainingAfterCurrentBase = Math.max(0, remainingBaseMillis - currentBaseMillis);
+        long endTime = oreRecycler.getNextRecycleTime() + (long) (remainingAfterCurrentBase / multiplier);
+        long totalMillis = Math.max(0, endTime - oreRecycler.getRecyclingStartTime());
+        return Duration.ofMillis(totalMillis);
     }
 
 }

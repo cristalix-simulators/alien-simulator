@@ -33,13 +33,14 @@ public class AlienOtherItemsPage extends OtherItemsPage {
         if (gameObject instanceof MineRefresher) {
             element.registerEvent(ButtonLeftActionEvent.class, event -> {
                 ConfirmationElement confirmationElement = confirmationModal.getElement();
-                confirmationElement.setMessage(String.format("Вы уверены, что хотите использовать §a«%s?»§r", gameObject.getDisplay()));
+                confirmationElement.setMessage(String.format("Вы уверены, что хотите использовать §a«%s?»§r", gameObject.getDisplayName()));
                 confirmationElement.setOnClick(confirmed -> {
                     if (confirmed) {
                         UseItemPayload payload = new UseItemPayload(gameObject.getName(), new BigNumber(1));
                         MessageService.get().sendJson(UseItemPayload.CHANNEL, payload);
                     }
                 });
+                confirmationModal.open();
             });
         }
         return element;
