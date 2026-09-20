@@ -141,6 +141,10 @@ Mongo document (dedicated `alien_production_stats` collection, one per player, k
 World/total aggregates are NOT stored — derived on read by summing slot
 `perSecond` (same rule as `AlienService`, which iterates slots, not worlds).
 `BigNumber` persists via existing `BigNumberDocument` (mantissa/exponent).
+Mapping is typed Jackson databind, not hand-written JSON:
+`PlayerStatsDocument` / `SlotStatsDocument` (`from(...)` factories) for the
+write path, plus lenient read (`readLenient` keeps well-formed slots and
+skips malformed ones, requires `playerId`).
 
 ## 6. Service API
 
