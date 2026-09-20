@@ -15,10 +15,10 @@ public class StatsDtoTest {
         ProductionStatsConfig config = ProductionStatsConfig.defaults();
         BigNumber base = new BigNumber(10);
         SlotProductionStats stats = new SlotProductionStats(7, "factory-1", UUID.randomUUID(), "Zorg", 3, base);
-        Map<String, BigNumber> expanded = stats.getByPeriod(config);
-        assertEquals(600.0, expanded.get("per-minute").toDouble(), 1e-9);
-        assertEquals(36000.0, expanded.get("per-hour").toDouble(), 1e-9);
-        assertEquals(864000.0, expanded.get("per-day").toDouble(), 1e-9);
+        Map<Duration, BigNumber> expanded = stats.getByPeriod(config);
+        assertEquals(600.0, expanded.get(Duration.ofMinutes(1)).toDouble(), 1e-9);
+        assertEquals(36000.0, expanded.get(Duration.ofHours(1)).toDouble(), 1e-9);
+        assertEquals(864000.0, expanded.get(Duration.ofDays(1)).toDouble(), 1e-9);
         assertEquals(10.0, stats.getPerSecond().toDouble(), 1e-9);
     }
 

@@ -87,18 +87,19 @@ simulator:
   alien:
     production-stats:
       periods:
-        per-minute: PT1M
-        per-hour: PT1H
-        per-day: P1D
+        - PT1M
+        - PT1H
+        - P1D
       cache-ttl-seconds: 2        # L1 staleness bound for UI reads
       persist-interval-seconds: 60 # throttled Mongo write cadence
       mongo-collection: "alien_production_stats"
 ```
 
-- `periods: Map<String, Duration>` — name to period length. ISO-8601 strings
+- `periods: Set<Duration>` — period lengths, no names. ISO-8601 strings
   (`PT1M`, `PT1H`, `P1D`) are canonical; legacy plain numbers are read as
-  seconds (`60` == `PT1M`), so existing config files keep working.
-  Operators may add e.g. `per-week: P7D` without code changes.
+  seconds (`60` == `PT1M`). NOTE: the pre-Duration map shape
+  (`per-minute: 60`, ...) is NOT accepted — config files must use the list
+  shape. Operators may add e.g. `- P7D` without code changes.
 - Per-second is always the base (not configurable); every period derives as
   `perSecond * seconds`.
 - Registered in `AlienConfigModule.registerConfigs()` as

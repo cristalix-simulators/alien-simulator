@@ -21,10 +21,10 @@ public class WorldProductionStats {
         return perSecond.copy().multiply(period.getSeconds());
     }
 
-    public Map<String, BigNumber> getByPeriod(ProductionStatsConfig config) {
-        Map<String, BigNumber> result = new LinkedHashMap<>();
-        for (Map.Entry<String, Duration> entry : config.getPeriods().entrySet()) {
-            result.put(entry.getKey(), getForPeriod(entry.getValue()));
+    public Map<Duration, BigNumber> getByPeriod(ProductionStatsConfig config) {
+        Map<Duration, BigNumber> result = new LinkedHashMap<>();
+        for (Duration period : config.getPeriods()) {
+            result.put(period, getForPeriod(period));
         }
         return result;
     }
