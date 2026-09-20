@@ -13,6 +13,7 @@ public class ProductionStatsCalculator {
         BigNumber amount = player.calculate(alien.getProductionAmount(), AlienStat.PRODUCTION_AMOUNT);
         double doubleChance = player.getStatValue(AlienStat.DOUBLE_CHANCE).toDouble();
         double clamped = Math.min(1.0, Math.max(0.0, doubleChance));
-        return amount.multiply(1.0 + clamped);
+        // Mirrors AlienService.giveOfflineIncome expected value; live lottery lessThan(roll) has the same 2-p expectation (inversion quirk documented in spec, out of scope).
+        return amount.multiply(2.0 - clamped);
     }
 }

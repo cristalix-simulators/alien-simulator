@@ -25,10 +25,10 @@ public class ProductionStatsCalculatorTest {
     }
 
     @Test
-    public void noDoubleChanceMeansMultiplierOne() {
+    public void noDoubleChanceMeansMultiplierTwo() {
         BigNumber result = ProductionStatsCalculator.expectedPerSecond(
                 playerWith(1.0, 0.0, 100.0), alienWith(100.0));
-        assertEquals(100.0, result.toDouble(), 1e-9);
+        assertEquals(200.0, result.toDouble(), 1e-9);
     }
 
     @Test
@@ -47,9 +47,9 @@ public class ProductionStatsCalculatorTest {
 
     @Test
     public void doubleChanceClampedToZeroOne() {
-        assertEquals(200.0, ProductionStatsCalculator.expectedPerSecond(
-                playerWith(1.0, 5.0, 100.0), alienWith(100.0)).toDouble(), 1e-9);
         assertEquals(100.0, ProductionStatsCalculator.expectedPerSecond(
+                playerWith(1.0, 5.0, 100.0), alienWith(100.0)).toDouble(), 1e-9);
+        assertEquals(200.0, ProductionStatsCalculator.expectedPerSecond(
                 playerWith(1.0, -3.0, 100.0), alienWith(100.0)).toDouble(), 1e-9);
     }
 
