@@ -1,14 +1,17 @@
 package dev.matswuuu.simulator.alien.incubator.controlpanel;
 
 import dev.matswuuu.message.MessageService;
+import dev.matswuuu.simulator.alien.alien.stats.AlienProductionStatsService;
 import dev.matswuuu.simulator.alien.incubator.FactorySlot;
 import dev.matswuuu.simulator.alien.incubator.IncubatorService;
 import dev.matswuuu.simulator.alien.incubator.IncubatorSlot;
 import dev.matswuuu.simulator.alien.incubator.Slot;
+import dev.matswuuu.simulator.alien.incubator.config.SlotDefinition;
 import dev.matswuuu.simulator.alien.incubator.controlpanel.ControlPanelMenuPayload.SlotData;
 import dev.matswuuu.simulator.alien.incubator.controlpanel.ControlPanelMenuPayload.WorldData;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
 import dev.matswuuu.simulator.game.GameObject;
+import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.util.LazyLoadingUtils;
 import dev.matswuuu.simulator.world.SimulatorWorld;
 import dev.matswuuu.simulator.world.SimulatorWorldService;
@@ -21,18 +24,21 @@ import java.util.stream.Stream;
 
 public class ControlPanelMenu {
 
-    private static final int PAGE_SIZE = 36;
+    private static final int PAGE_SIZE = 100;
 
     private final SimulatorWorldService worldService;
     private final MessageService messageService;
     private final IncubatorService incubatorService;
+    private final AlienProductionStatsService productionStatsService;
 
     public ControlPanelMenu(SimulatorWorldService worldService,
                             MessageService messageService,
-                            IncubatorService incubatorService) {
+                            IncubatorService incubatorService,
+                            AlienProductionStatsService productionStatsService) {
         this.worldService = worldService;
         this.messageService = messageService;
         this.incubatorService = incubatorService;
+        this.productionStatsService = productionStatsService;
 
         messageService.registerListener(
                 ControlPanelMenuPayload.REQUEST_CONTROL_PANEL_MENU, ControlPanelMenuPayload.class,
@@ -58,10 +64,12 @@ public class ControlPanelMenu {
                             worldId,
                             simulatorWorld.getDisplayName(),
                             simulatorWorld.getDescription(),
-                            simulatorWorld.getPreviewTexture().getPath(),
+                            simulatorWorld.getPreviewTexture(),
                             worldService.isAvailable(simulatorPlayer, simulatorWorld),
                             occupiedSlots,
-                            worldSlots.size()
+                            worldSlots.size(),
+                            formatProduction(productionStatsService.getWorldStats(simulatorPlayer, worldId)
+                                    .getPerSecond())
                     );
                 })
                 .collect(Collectors.toList());
@@ -83,7 +91,7 @@ public class ControlPanelMenu {
                 .toList();
 
         List<SlotData> batch = LazyLoadingUtils.getBatch(slots, PAGE_SIZE, payload.getOffset()).stream()
-                .map(this::toSlotData)
+                .map(slot -> toSlotData(simulatorPlayer, slot))
                 .collect(Collectors.toList());
 
         messageService.send(player, ControlPanelMenuPayload.RESPONSE_CONTROL_PANEL_MENU,
@@ -99,17 +107,23 @@ public class ControlPanelMenu {
         return false;
     }
 
-    private SlotData toSlotData(Slot slot) {
+    private SlotData toSlotData(AlienSimulatorPlayer simulatorPlayer, Slot slot) {
         GameObject occupant = null;
         boolean factorySlot = false;
+        String productionPerSecond = null;
         if (slot instanceof IncubatorSlot incubatorSlot) {
             occupant = incubatorSlot.getEgg() != null ? incubatorSlot.getEgg() : incubatorSlot.getAlien();
         } else if (slot instanceof FactorySlot factorySlotSlot) {
             occupant = factorySlotSlot.getAlien();
             factorySlot = true;
+            if (occupant != null) {
+                productionPerSecond = formatProduction(productionStatsService
+                        .getSlotStats(simulatorPlayer, slot.getSlotId()).getPerSecond());
+            }
         }
+
         boolean free = incubatorService.getSlotDefinition(slot.getId())
-                .map(slotDefinition -> slotDefinition.isFree())
+                .map(SlotDefinition::isFree)
                 .orElse(true);
         return new SlotData(
                 slot.getSlotId(),
@@ -118,8 +132,16 @@ public class ControlPanelMenu {
                 slot.isAvailable(),
                 factorySlot,
                 free,
-                occupant
+                occupant,
+                productionPerSecond
         );
+    }
+
+    private static String formatProduction(BigNumber perSecond) {
+        if (perSecond == null || perSecond.toDouble() == 0) {
+            return null;
+        }
+        return BigNumber.format(perSecond);
     }
 
 }

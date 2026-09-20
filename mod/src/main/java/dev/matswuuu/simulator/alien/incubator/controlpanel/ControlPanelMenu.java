@@ -29,6 +29,7 @@ import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -60,6 +61,7 @@ public class ControlPanelMenu extends AbstractMenu {
 
     // Right block
     private Text worldStatsText;
+    private Text headerStatsText;
     private LazyVerticalScroll slotScroll;
 
     private ControlPanelMenuPayload.WorldData selectedWorld;
@@ -98,7 +100,7 @@ public class ControlPanelMenu extends AbstractMenu {
         double inset = 14;
 
         this.worldScroll = new VerticalScrollView<>(VerticalLayout.class)
-                .setSize(new V3(LEFT_X - inset * 2 - 14, BOTTOM_Y - inset * 2));
+                .setSize(new V3(LEFT_X - inset * 2 - 14, BOTTOM_Y - inset * 2 - (16 + 8)));
         worldScroll.getHandle()
                 .setColor(Palette.GREY_62);
         worldScroll.getBar()
@@ -134,10 +136,13 @@ public class ControlPanelMenu extends AbstractMenu {
             }
         });
 
-        this.worldStatsText = new Text("")
+        this.worldStatsText = new Text()
+                .setTooltip("Занято / Всего");
+        this.headerStatsText = new Text();
+        HorizontalLayout textLayout = new HorizontalLayout()
                 .setPos(new V3(-14, 18))
-                .setTooltip("Занято / Всего")
-                .setOriginAndAlign(Relative.TOP_RIGHT);
+                .setOriginAndAlign(Relative.TOP_RIGHT)
+                .addChild(worldStatsText, headerStatsText);
 
         CarvedRectangle controlCarved = new CarvedRectangle()
                 .setCarveCorners(true, true, false, false)
@@ -145,7 +150,7 @@ public class ControlPanelMenu extends AbstractMenu {
                 .setColor(Palette.WHITE_0)
                 .setOutlineColor(Palette.getOutlineColor(AbstractMenu.BACKGROUND_COLOR))
                 .setSize(new V3(blockX, 10 + 38 + 10))
-                .addChild(slotTabs, worldStatsText);
+                .addChild(slotTabs, textLayout);
 
         this.slotScroll = new LazyVerticalScroll();
         slotScroll.setEmptyText("Здесь будут слоты")
@@ -180,7 +185,7 @@ public class ControlPanelMenu extends AbstractMenu {
                     .setColor(MinecraftColor.MINECRAFT_7)
                     .setPos(new V3(14, worldNameText.getPosY() + worldNameText.getSizeY() + 10));
 
-            Text statsText = new Text()
+            Text statsText = new Text(formatProduction(world.getProductionPerSecond()))
                     .setPos(new V3(-14, 14))
                     .setOriginAndAlign(Relative.TOP_RIGHT);
 
@@ -206,6 +211,11 @@ public class ControlPanelMenu extends AbstractMenu {
         resetSlots();
         slotScroll.manualLoading();
         worldStatsText.setValue(selectedWorld.getOccupiedSlots() + "/" + selectedWorld.getTotalSlots());
+        headerStatsText.setValue(formatProduction(selectedWorld.getProductionPerSecond()));
+    }
+
+    private static String formatProduction(String productionPerSecond) {
+        return productionPerSecond != null ? productionPerSecond + "/s" : "";
     }
 
     private void load(int offset) {
@@ -251,11 +261,14 @@ public class ControlPanelMenu extends AbstractMenu {
     }
 
     private AbstractElement<?> createElement(ControlPanelMenuPayload.SlotData slot) {
-        Text indexText = new Text("#" + slot.getIndex() + 1)
+        Text indexText = new Text("#" + (slot.getIndex() + 1))
                 .setAutoSkip(SLOT_SIZE.getX() - 20)
                 .setColor(slot.isFree() ? MinecraftColor.MINECRAFT_7 : MinecraftColor.MINECRAFT_6)
                 .setPos(new V3(10, 8))
                 .setOriginAndAlign(Relative.TOP_LEFT);
+        Text statsText = new Text(formatProduction(slot.getProductionPerSecond()))
+                .setPos(new V3(-14, 14))
+                .setOriginAndAlign(Relative.TOP_RIGHT);
 
         Button button = new Button()
                 .setButtonColorInstant(ButtonColor.GRAY_62)
@@ -280,8 +293,7 @@ public class ControlPanelMenu extends AbstractMenu {
             button.setTooltip("Слот недоступен");
         }
 
-
-        button.addChild(indexText, displayElement);
+        button.addChild(indexText, statsText, displayElement);
         button.registerEvent(ButtonLeftActionEvent.class, event -> {
 
         });
@@ -293,9 +305,12 @@ public class ControlPanelMenu extends AbstractMenu {
         boolean factoryTab = selectedTabIndex == 1;
         slotScroll.renderLoadedChildren(slots.stream()
                 .filter(slot -> slot.isFactorySlot() == factoryTab)
+                .sorted(Comparator.comparing(ControlPanelMenuPayload.SlotData::isAvailable)
+                        .thenComparing(ControlPanelMenuPayload.SlotData::isFree).reversed())
                 .map(this::createElement)
                 .collect(Collectors.toList()));
         worldStatsText.setValue(selectedWorld.getOccupiedSlots() + "/" + selectedWorld.getTotalSlots());
+        headerStatsText.setValue(formatProduction(selectedWorld.getProductionPerSecond()));
         updateState();
     }
 

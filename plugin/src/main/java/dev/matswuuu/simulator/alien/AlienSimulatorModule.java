@@ -245,7 +245,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
 
         this.incubatorSlotMenu = new IncubatorSlotMenu(donateService, messageService);
         this.autoGrowerMenu = new AutoGrowerMenu(autoGrowerService, (AlienSimulatorPlayerService) playerService, messageService);
-        this.controlPanelMenu = new ControlPanelMenu(worldService, messageService, incubatorService);
+        this.controlPanelMenu = new ControlPanelMenu(worldService, messageService, incubatorService, productionStatsService);
 
         shopService.registerShopHandler(new EggShopHandler((AlienSimulatorPlayerService) playerService));
         shopService.registerShopHandler(new OrePickaxeHandler(oreService));
