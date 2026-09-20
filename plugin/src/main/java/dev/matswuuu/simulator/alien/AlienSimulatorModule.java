@@ -6,6 +6,8 @@ import dev.matswuuu.simulator.alien.alien.listener.*;
 import dev.matswuuu.simulator.alien.alien.persistent.AlienDocument;
 import dev.matswuuu.simulator.alien.alien.persistent.EvolutionCleanserDocument;
 import dev.matswuuu.simulator.alien.alien.persistent.EvolutionSelectorDocument;
+import dev.matswuuu.simulator.alien.alien.stats.AlienProductionStatsService;
+import dev.matswuuu.simulator.alien.alien.stats.ProductionStatsRepository;
 import dev.matswuuu.simulator.alien.config.AlienConfigModule;
 import dev.matswuuu.simulator.alien.donate.MoneyDonateCustomizer;
 import dev.matswuuu.simulator.alien.egg.EggHatchingService;
@@ -81,6 +83,7 @@ import dev.matswuuu.simulator.util.TimeUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.PluginManager;
+import ru.cristalix.core.database.nosql.mongo.MongoDatabase;
 import tools.jackson.databind.ObjectMapper;
 
 import java.util.concurrent.TimeUnit;
@@ -94,15 +97,21 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
     private OreService oreService;
     private OreRecyclingService oreRecyclingService;
     private UfoService ufoService;
+    private ProductionStatsRepository productionStatsRepository;
+    private AlienProductionStatsService productionStatsService;
 
     private IncubatorSlotMenu incubatorSlotMenu;
     private AutoGrowerMenu autoGrowerMenu;
     private ControlPanelMenu controlPanelMenu;
 
+    private final MongoDatabase c7xDatabase;
+
     public AlienSimulatorModule(Plugin plugin,
                                 ObjectMapper objectMapper,
-                                AlienConfigModule configModule) {
+                                AlienConfigModule configModule,
+                                MongoDatabase c7xDatabase) {
         super(plugin, objectMapper, configModule);
+        this.c7xDatabase = c7xDatabase;
     }
 
     @Override
@@ -136,7 +145,8 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
                 oreRecyclingService,
                 alienService,
                 eggHatchingService,
-                ufoService
+                ufoService,
+                productionStatsService
         );
     }
 
@@ -187,6 +197,14 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         this.alienService = new AlienService(configModule.getAlienConfig());
         Bukkit.getScheduler().runTaskTimer(plugin, () -> alienService.produceResources(), 0, 20);
 
+        this.productionStatsRepository = new ProductionStatsRepository(
+                c7xDatabase, objectMapper, configModule.getProductionStatsConfig());
+        this.productionStatsService = new AlienProductionStatsService(
+                configModule.getProductionStatsConfig(), productionStatsRepository);
+        long productionStatsIntervalTicks = configModule.getProductionStatsConfig().get().getPersistIntervalSeconds() * 20L;
+        Bukkit.getScheduler().runTaskTimerAsynchronously(plugin, productionStatsService::persistDirty,
+                productionStatsIntervalTicks, productionStatsIntervalTicks);
+
         registerStatConfig(configModule.getAlienConfig());
         gameObjectService.registerConfig(configModule.getEggConfig());
         gameObjectService.registerConfig(configModule.getOreConfig());
@@ -233,7 +251,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         shopService.registerShopHandler(new OrePickaxeHandler(oreService));
         glossaryService.registerDetailsProvider(new EggShopDetailsProvider(gameObjectService, configModule.getShopConfig(), worldService));
         zoneIntersectionService.addListener(new AlienMergeZoneIntersectionListener(hudService, worldService));
-        rebirthService.setRebornHandler(new AlienRebornHandler(incubatorService, (AlienSimulatorPlayerService) playerService));
+        rebirthService.setRebornHandler(new AlienRebornHandler(incubatorService, (AlienSimulatorPlayerService) playerService, gameObjectService, configModule.getGameResourceConfig()));
 
         donateService.registerProcessor(new AutoGrowerDonateProcessor());
         donateService.registerProcessor(new AutoMergeDonateProcessor(perkService));

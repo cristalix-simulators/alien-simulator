@@ -86,9 +86,9 @@ public class AlienSimulatorPlugin extends SimulatorPlugin {
         ObjectMapper objectMapper = objectMapperModule.buildMapper();
 
         AlienConfigModule configModule = registerModule(new AlienConfigModule(objectMapper));
-        registerModule(new MongoModule(this, objectMapper, configModule.getMongoConfig()));
+        MongoModule mongoModule = registerModule(new MongoModule(this, objectMapper, configModule.getMongoConfig()));
         registerModule(new WadaModule(this, true));
-        registerModule(new AlienSimulatorModule(this, objectMapper, configModule));
+        registerModule(new AlienSimulatorModule(this, objectMapper, configModule, mongoModule.getC7xDatabase()));
     }
 
 }

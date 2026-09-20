@@ -2,6 +2,7 @@ package dev.matswuuu.simulator.alien.player;
 
 import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.simulator.alien.alien.AlienService;
+import dev.matswuuu.simulator.alien.alien.stats.AlienProductionStatsService;
 import dev.matswuuu.simulator.alien.egg.EggHatchingService;
 import dev.matswuuu.simulator.alien.incubator.IncubatorService;
 import dev.matswuuu.simulator.alien.incubator.autogrower.AutoGrowerService;
@@ -38,6 +39,7 @@ public class AlienSimulatorPlayerInitializer extends SimulatorPlayerInitializer<
     private final AlienService alienService;
     private final EggHatchingService eggHatchingService;
     private final UfoService ufoService;
+    private final AlienProductionStatsService productionStatsService;
 
     public AlienSimulatorPlayerInitializer(SimulatorWorldService worldService,
                                            SimulatorPlayerService<?> playerService,
@@ -62,7 +64,8 @@ public class AlienSimulatorPlayerInitializer extends SimulatorPlayerInitializer<
                                            OreRecyclingService oreRecyclingService,
                                            AlienService alienService,
                                            EggHatchingService eggHatchingService,
-                                           UfoService ufoService) {
+                                           UfoService ufoService,
+                                           AlienProductionStatsService productionStatsService) {
         super(
                 BIND_CATEGORY,
                 worldService,
@@ -90,6 +93,7 @@ public class AlienSimulatorPlayerInitializer extends SimulatorPlayerInitializer<
         this.alienService = alienService;
         this.eggHatchingService = eggHatchingService;
         this.ufoService = ufoService;
+        this.productionStatsService = productionStatsService;
     }
 
     @Override
@@ -108,6 +112,8 @@ public class AlienSimulatorPlayerInitializer extends SimulatorPlayerInitializer<
         autoGrowerService.initializeAutoGrowers(simulatorPlayer);
         oreService.initializeOres(simulatorPlayer);
         alienService.giveOfflineIncome(simulatorPlayer);
+        // Non-blocking: the service logs failures internally.
+        productionStatsService.warmUp(simulatorPlayer);
         oreRecyclingService.giveOfflineRecyclerOres(simulatorPlayer);
         eggHatchingService.giveOfflineEggGrow(simulatorPlayer);
     }
@@ -133,6 +139,8 @@ public class AlienSimulatorPlayerInitializer extends SimulatorPlayerInitializer<
     public void destroy(AlienSimulatorPlayer simulatorPlayer) {
         super.destroy(simulatorPlayer);
         ufoService.despawnUfo(simulatorPlayer);
+        // Non-blocking: the repository logs failures internally.
+        productionStatsService.persist(simulatorPlayer);
     }
 
 }
