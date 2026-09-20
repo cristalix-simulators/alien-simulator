@@ -28,6 +28,8 @@ dependencies {
     testImplementation("org.junit.jupiter:junit-jupiter:5.11.4")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher:1.11.4")
     testImplementation("org.mockito:mockito-core:5.14.2")
+    // diamondpaper (Bukkit API) is provided-scope transitively; tests need it at runtime (mocking player hierarchy)
+    testImplementation("gg.cristalix:diamondpaper:1.4.16")
 }
 
 tasks {
@@ -56,5 +58,6 @@ tasks {
 
     test {
         useJUnitPlatform()
+        systemProperty("net.bytebuddy.experimental", "true")
     }
 }
