@@ -4,6 +4,7 @@ import dev.matswuuu.simulator.number.BigNumber;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
+import java.time.Duration;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -15,18 +16,18 @@ public class WorldProductionStats {
     private BigNumber perSecond;
 
     public BigNumber getForPeriod(ProductionStatsConfig config, String periodName) {
-        Long seconds = config.getPeriods().get(periodName);
-        if (seconds == null) {
+        Duration period = config.getPeriods().get(periodName);
+        if (period == null) {
             throw new IllegalArgumentException("Unknown production period '%s'. Available: %s"
                     .formatted(periodName, config.getPeriods().keySet()));
         }
-        return perSecond.copy().multiply(seconds.doubleValue());
+        return perSecond.copy().multiply(period.getSeconds());
     }
 
     public Map<String, BigNumber> getByPeriod(ProductionStatsConfig config) {
         Map<String, BigNumber> result = new LinkedHashMap<>();
-        for (Map.Entry<String, Long> entry : config.getPeriods().entrySet()) {
-            result.put(entry.getKey(), perSecond.copy().multiply(entry.getValue().doubleValue()));
+        for (Map.Entry<String, Duration> entry : config.getPeriods().entrySet()) {
+            result.put(entry.getKey(), perSecond.copy().multiply(entry.getValue().getSeconds()));
         }
         return result;
     }

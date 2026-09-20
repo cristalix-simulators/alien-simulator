@@ -5,6 +5,7 @@ import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.Positive;
 import lombok.Data;
 
+import java.time.Duration;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -12,7 +13,7 @@ import java.util.Map;
 public class ProductionStatsConfig {
 
     @NotEmpty
-    private Map<String, Long> periods = defaultPeriods();
+    private Map<String, Duration> periods = defaultPeriods();
 
     @Positive
     private long cacheTtlSeconds = 2;
@@ -21,11 +22,11 @@ public class ProductionStatsConfig {
     @NotBlank
     private String mongoCollection = "alien_production_stats";
 
-    private static Map<String, Long> defaultPeriods() {
-        Map<String, Long> periods = new LinkedHashMap<>();
-        periods.put("per-minute", 60L);
-        periods.put("per-hour", 3600L);
-        periods.put("per-day", 86400L);
+    private static Map<String, Duration> defaultPeriods() {
+        Map<String, Duration> periods = new LinkedHashMap<>();
+        periods.put("per-minute", Duration.ofMinutes(1));
+        periods.put("per-hour", Duration.ofHours(1));
+        periods.put("per-day", Duration.ofDays(1));
         return periods;
     }
 
