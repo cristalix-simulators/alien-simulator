@@ -30,6 +30,10 @@ public class ProductionStatsRepository {
 
     public CompletableFuture<Void> save(PlayerStatsSnapshot snapshot) {
         return CompletableFuture.runAsync(() -> {
+            if (snapshot == null) {
+                log.warn("Refused to persist null production stats snapshot");
+                return;
+            }
             try {
                 ObjectNode json = toJson(objectMapper, snapshot);
                 var document = database.createDocument().fromJson(objectMapper.writeValueAsString(json));

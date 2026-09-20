@@ -21,6 +21,7 @@ public class ProductionStatsRepositoryTest {
         assertEquals(7, json.get("slots").get(0).get("slotId").asInt());
         PlayerStatsSnapshot restored = ProductionStatsRepository.fromJson(mapper, json);
         assertEquals(snapshot.getPlayerId(), restored.getPlayerId());
+        assertEquals(snapshot.getUpdatedAt(), restored.getUpdatedAt());
         assertEquals(150.0, restored.getSlots().get(0).getPerSecond().toDouble(), 1e-9);
         assertEquals("factory-1", restored.getSlots().get(1).getWorldId());
     }
@@ -31,6 +32,7 @@ public class ProductionStatsRepositoryTest {
         PlayerStatsSnapshot snapshot = new PlayerStatsSnapshot(UUID.randomUUID(), 0L, List.of());
         PlayerStatsSnapshot restored = ProductionStatsRepository.fromJson(mapper,
                 ProductionStatsRepository.toJson(mapper, snapshot));
+        assertEquals(snapshot.getUpdatedAt(), restored.getUpdatedAt());
         assertTrue(restored.getSlots().isEmpty());
     }
 }
