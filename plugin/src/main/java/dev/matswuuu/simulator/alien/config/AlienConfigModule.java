@@ -3,6 +3,7 @@ package dev.matswuuu.simulator.alien.config;
 import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.config.ConfigurationService;
 import dev.matswuuu.simulator.alien.alien.config.AlienConfig;
+import dev.matswuuu.simulator.alien.alien.stats.ProductionStatsConfig;
 import dev.matswuuu.simulator.alien.egg.config.AlienEggConfig;
 import dev.matswuuu.simulator.alien.incubator.config.AutoGrowerConfig;
 import dev.matswuuu.simulator.alien.incubator.config.IncubatorConfig;
@@ -33,6 +34,7 @@ public class AlienConfigModule extends ConfigModule {
     private ConfigSupplier<AutoGrowerConfig> autoGrowerConfig;
     private ConfigSupplier<OreConfig> oreConfig;
     private ConfigSupplier<GuideConfig> guideConfig;
+    private ConfigSupplier<ProductionStatsConfig> productionStatsConfig;
 
     public AlienConfigModule(ObjectMapper objectMapper) {
         super(objectMapper);
@@ -52,6 +54,7 @@ public class AlienConfigModule extends ConfigModule {
         this.autoGrowerConfig = service.registerConfig(AutoGrowerConfig.class, "simulator.incubator.autoGrower");
         this.oreConfig = service.registerConfig(OreConfig.class, "simulator.ore");
         this.guideConfig = service.registerConfig(GuideConfig.class, "simulator.guide");
+        this.productionStatsConfig = service.registerConfig(ProductionStatsConfig.class, "simulator.alien.production-stats");
     }
 
 }
