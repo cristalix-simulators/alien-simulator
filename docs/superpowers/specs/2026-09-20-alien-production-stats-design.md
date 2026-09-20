@@ -66,10 +66,10 @@ AlienProductionStatsService  (pure calc + L1/L2 cache orchestration)
 
 - `ProductionStatsCalculator`: `expectedPerSecond(player, alien)`,
   `forPeriod(perSecond, seconds) = perSecond.copy().multiply(seconds)`.
-- `AlienProductionStatsService`: owns `ConcurrentHashMap<UUID, PlayerStatsSnapshot>`
-  (L1), delegates persistence to repository (L2), exposes read + invalidate +
-  persist APIs. Constructed manually in `AlienSimulatorModule.registerBeans()`
-  (no DI framework in repo).
+- `AlienProductionStatsService`: owns a Caffeine `Cache<UUID, PlayerStatsSnapshot>`
+  (L1, `expireAfterWrite(cache-ttl-seconds)`), delegates persistence to repository (L2),
+  exposes read + invalidate + persist APIs. Constructed manually in
+  `AlienSimulatorModule.registerBeans()` (no DI framework in repo).
 - `ProductionStatsRepository`: thin wrapper over
   `MongoModule.getDatabase().getCollection(collectionName)` (reactive driver),
   async `load(playerId)` / `save(snapshot)` with `BigNumberDocument`

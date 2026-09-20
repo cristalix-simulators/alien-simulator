@@ -25,6 +25,7 @@ dependencies {
     }
     api("dev.matswuuu.simulator:pet-plugin:1.0.0-SNAPSHOT")
     api("dev.matswuuu.simulator:aura-plugin:1.0.0-SNAPSHOT")
+    implementation("com.github.ben-manes.caffeine:caffeine:3.2.1")
     testImplementation("org.junit.jupiter:junit-jupiter:5.11.4")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher:1.11.4")
     testImplementation("org.mockito:mockito-core:5.14.2")
@@ -42,6 +43,7 @@ tasks {
         relocate("com.fasterxml", "$lib.com.fasterxml")
         relocate("tools.jackson", "$lib.tools.jackson")
         relocate("jakarta", "$lib.jakarta")
+        relocate("com.github.ben-manes.caffeine", "$lib.com.github.ben-manes.caffeine")
     }
 
     compileJava {
