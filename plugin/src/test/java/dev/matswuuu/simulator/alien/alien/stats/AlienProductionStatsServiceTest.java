@@ -83,7 +83,7 @@ public class AlienProductionStatsServiceTest {
         AlienSimulatorPlayer player = playerWithSlots(new HashMap<>(Map.of(7, slotWith(7, "factory-1", 100.0))));
         SlotProductionStats stats = service.getSlotStats(player, 7);
         assertEquals(150.0, stats.getPerSecond().toDouble(), 1e-9);
-        assertEquals(9000.0, stats.getForPeriod(ProductionStatsConfig.defaults(), "per-minute").toDouble(), 1e-9);
+        assertEquals(9000.0, stats.getForPeriod(java.time.Duration.ofMinutes(1)).toDouble(), 1e-9);
     }
 
     @Test

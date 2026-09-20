@@ -7,6 +7,7 @@ import lombok.Data;
 import java.time.Duration;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Objects;
 
 @Data
 @AllArgsConstructor
@@ -15,19 +16,15 @@ public class WorldProductionStats {
     private String worldId;
     private BigNumber perSecond;
 
-    public BigNumber getForPeriod(ProductionStatsConfig config, String periodName) {
-        Duration period = config.getPeriods().get(periodName);
-        if (period == null) {
-            throw new IllegalArgumentException("Unknown production period '%s'. Available: %s"
-                    .formatted(periodName, config.getPeriods().keySet()));
-        }
+    public BigNumber getForPeriod(Duration period) {
+        Objects.requireNonNull(period, "period");
         return perSecond.copy().multiply(period.getSeconds());
     }
 
     public Map<String, BigNumber> getByPeriod(ProductionStatsConfig config) {
         Map<String, BigNumber> result = new LinkedHashMap<>();
         for (Map.Entry<String, Duration> entry : config.getPeriods().entrySet()) {
-            result.put(entry.getKey(), perSecond.copy().multiply(entry.getValue().getSeconds()));
+            result.put(entry.getKey(), getForPeriod(entry.getValue()));
         }
         return result;
     }

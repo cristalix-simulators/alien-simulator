@@ -157,7 +157,7 @@ SlotProductionStats getSlotStats(AlienSimulatorPlayer player, int slotId); // nu
 WorldProductionStats getWorldStats(AlienSimulatorPlayer player, String worldId);
 TotalProductionStats getTotalStats(AlienSimulatorPlayer player);
 Map<String, BigNumber> expandPeriods(BigNumber perSecond); // all configured periods
-BigNumber getForPeriod(BigNumber perSecond, String periodName);
+BigNumber getForPeriod(Duration period); // perSecond * period (name lookup lives with the caller)
 
 void invalidate(UUID playerId);                 // slot/alien/stat/perk/booster change
 CompletableFuture<Void> persist(UUID playerId); // throttled Mongo write (single player)
