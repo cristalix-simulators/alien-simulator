@@ -27,7 +27,7 @@ public class AlienProductionStatsServiceTest {
         private int saveCount;
 
         StubRepository(ConfigSupplier<ProductionStatsConfig> config) {
-            super(null, null, config);
+            super(null, null, config, Runnable::run);
         }
 
         @Override

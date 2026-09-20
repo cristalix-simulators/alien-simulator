@@ -9,33 +9,23 @@ import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
-import java.util.concurrent.Executors;
-import java.util.concurrent.atomic.AtomicInteger;
 
 @Slf4j
 public class ProductionStatsRepository {
 
-    private static final Executor MONGO_IO = Executors.newFixedThreadPool(4, new java.util.concurrent.ThreadFactory() {
-        private final AtomicInteger counter = new AtomicInteger();
-
-        @Override
-        public Thread newThread(Runnable runnable) {
-            Thread thread = new Thread(runnable, "production-stats-mongo-" + counter.incrementAndGet());
-            thread.setDaemon(true);
-            return thread;
-        }
-    });
-
     private final MongoDatabase database;
     private final ObjectMapper objectMapper;
     private final ConfigSupplier<ProductionStatsConfig> config;
+    private final Executor executor;
 
     public ProductionStatsRepository(MongoDatabase database,
                                      ObjectMapper objectMapper,
-                                     ConfigSupplier<ProductionStatsConfig> config) {
+                                     ConfigSupplier<ProductionStatsConfig> config,
+                                     Executor executor) {
         this.database = database;
         this.objectMapper = objectMapper;
         this.config = config;
+        this.executor = executor;
     }
 
     public CompletableFuture<Void> save(PlayerStatsSnapshot snapshot) {
@@ -52,7 +42,7 @@ public class ProductionStatsRepository {
             } catch (Exception ex) {
                 log.warn("Failed to persist production stats. playerId={}", snapshot.getPlayerId(), ex);
             }
-        }, MONGO_IO);
+        }, executor);
     }
 
     public CompletableFuture<PlayerStatsSnapshot> load(UUID playerId) {
@@ -68,6 +58,6 @@ public class ProductionStatsRepository {
                 log.warn("Failed to load production stats. playerId={}", playerId, ex);
                 return new PlayerStatsSnapshot(playerId, 0L, List.of());
             }
-        }, MONGO_IO);
+        }, executor);
     }
 }

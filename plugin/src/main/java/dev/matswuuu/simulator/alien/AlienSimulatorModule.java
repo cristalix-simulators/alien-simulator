@@ -198,7 +198,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         Bukkit.getScheduler().runTaskTimer(plugin, () -> alienService.produceResources(), 0, 20);
 
         this.productionStatsRepository = new ProductionStatsRepository(
-                c7xDatabase, objectMapper, configModule.getProductionStatsConfig());
+                c7xDatabase, objectMapper, configModule.getProductionStatsConfig(), executor);
         this.productionStatsService = new AlienProductionStatsService(
                 configModule.getProductionStatsConfig(), productionStatsRepository);
         long productionStatsIntervalTicks = configModule.getProductionStatsConfig().get().getPersistIntervalSeconds() * 20L;

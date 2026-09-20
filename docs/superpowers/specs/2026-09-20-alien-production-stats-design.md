@@ -187,12 +187,14 @@ skip null aliens, sum `.copy()` values. Empty world/player yields zeros
   stat-affecting changes where practical (perk/booster apply). Missing an
   invalidation is safe (TTL recompute) but stale for up to TTL — hence 2s default.
 - **Threading:** pure calc on caller thread (main or async); Mongo I/O on
-  reactive driver threads via `CompletableFuture`; L1 is `ConcurrentHashMap`.
+  the module virtual-thread executor (`AbstractModule.executor`,
+  `Thread.ofVirtual()` factory) via `CompletableFuture` with the
+  `Executor` injected into the repository constructor; L1 is `ConcurrentHashMap`.
 
 ## 8. Wiring
 
 - `AlienSimulatorModule.registerBeans()`: after `alienService` creation,
-  `repository = new ProductionStatsRepository(mongoModule.getDatabase(), productionStatsConfig)`,
+  `repository = new ProductionStatsRepository(c7xDatabase, objectMapper, productionStatsConfig, executor)`,
   `statsService = new AlienProductionStatsService(productionStatsConfig, repository)`;
   needs access to `MongoModule` instance (stored field or getter — currently
   `registerModule(new MongoModule(...))` discards the reference; keep it).
