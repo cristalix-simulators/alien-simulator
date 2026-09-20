@@ -68,7 +68,7 @@ public class ControlPanelMenu {
                             worldService.isAvailable(simulatorPlayer, simulatorWorld),
                             occupiedSlots,
                             worldSlots.size(),
-                            formatProduction(productionStatsService.getWorldStats(simulatorPlayer, worldId)
+                            BigNumber.format(productionStatsService.getWorldStats(simulatorPlayer, worldId)
                                     .getPerSecond())
                     );
                 })
@@ -117,7 +117,7 @@ public class ControlPanelMenu {
             occupant = factorySlotSlot.getAlien();
             factorySlot = true;
             if (occupant != null) {
-                productionPerSecond = formatProduction(productionStatsService
+                productionPerSecond = BigNumber.format(productionStatsService
                         .getSlotStats(simulatorPlayer, slot.getSlotId()).getPerSecond());
             }
         }
@@ -135,13 +135,6 @@ public class ControlPanelMenu {
                 occupant,
                 productionPerSecond
         );
-    }
-
-    private static String formatProduction(BigNumber perSecond) {
-        if (perSecond == null || perSecond.toDouble() == 0) {
-            return null;
-        }
-        return BigNumber.format(perSecond);
     }
 
 }
