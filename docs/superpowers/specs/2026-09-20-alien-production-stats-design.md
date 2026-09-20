@@ -121,11 +121,12 @@ TotalProductionStats  { BigNumber perSecond; Map<String, BigNumber> byPeriod; }
 PlayerStatsSnapshot   { UUID playerId; long updatedAt; List<SlotProductionStats> slots; }
 ```
 
-Mongo document (`alien_production_stats`, one per player, `_id = playerId`):
+Mongo document (dedicated `alien_production_stats` collection, one per player, keyed by the
+`playerId` string field via upsert query; uniqueness follows from the single upsert filter per player):
 
 ```json
 {
-  "_id": "<uuid>",
+  "playerId": "<uuid>",
   "updatedAt": 1726800000000,
   "slots": [
     { "slotId": 123, "worldId": "factory-1", "alienId": "<uuid>",

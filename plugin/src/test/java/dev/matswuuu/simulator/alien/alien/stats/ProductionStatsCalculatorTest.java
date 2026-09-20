@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 
 public class ProductionStatsCalculatorTest {
 
-    private AlienSimulatorPlayer playerWith(double productionStat, double doubleChance, double baseProduction) {
+    private AlienSimulatorPlayer playerWith(double productionStat, double doubleChance) {
         AlienSimulatorPlayer player = mock(AlienSimulatorPlayer.class);
         when(player.calculate(any(), eq(AlienStat.PRODUCTION_AMOUNT)))
                 .thenAnswer(inv -> ((BigNumber) inv.getArgument(0)).copy().multiply(productionStat));
@@ -27,36 +27,36 @@ public class ProductionStatsCalculatorTest {
     @Test
     public void noDoubleChanceMeansMultiplierTwo() {
         BigNumber result = ProductionStatsCalculator.expectedPerSecond(
-                playerWith(1.0, 0.0, 100.0), alienWith(100.0));
+                playerWith(1.0, 0.0), alienWith(100.0));
         assertEquals(200.0, result.toDouble(), 1e-9);
     }
 
     @Test
     public void halfDoubleChanceMeansMultiplierOneAndHalf() {
         BigNumber result = ProductionStatsCalculator.expectedPerSecond(
-                playerWith(1.0, 0.5, 100.0), alienWith(100.0));
+                playerWith(1.0, 0.5), alienWith(100.0));
         assertEquals(150.0, result.toDouble(), 1e-9);
     }
 
     @Test
     public void productionStatMultipliesBeforeDoubleChance() {
         BigNumber result = ProductionStatsCalculator.expectedPerSecond(
-                playerWith(2.0, 0.5, 100.0), alienWith(100.0));
+                playerWith(2.0, 0.5), alienWith(100.0));
         assertEquals(300.0, result.toDouble(), 1e-9);
     }
 
     @Test
     public void doubleChanceClampedToZeroOne() {
         assertEquals(100.0, ProductionStatsCalculator.expectedPerSecond(
-                playerWith(1.0, 5.0, 100.0), alienWith(100.0)).toDouble(), 1e-9);
+                playerWith(1.0, 5.0), alienWith(100.0)).toDouble(), 1e-9);
         assertEquals(200.0, ProductionStatsCalculator.expectedPerSecond(
-                playerWith(1.0, -3.0, 100.0), alienWith(100.0)).toDouble(), 1e-9);
+                playerWith(1.0, -3.0), alienWith(100.0)).toDouble(), 1e-9);
     }
 
     @Test
     public void doesNotMutateAlienProductionAmount() {
         Alien alien = alienWith(100.0);
-        ProductionStatsCalculator.expectedPerSecond(playerWith(3.0, 0.5, 100.0), alien);
+        ProductionStatsCalculator.expectedPerSecond(playerWith(3.0, 0.5), alien);
         verify(alien, atLeastOnce()).getProductionAmount();
         assertEquals(100.0, alien.getProductionAmount().toDouble(), 1e-9);
     }

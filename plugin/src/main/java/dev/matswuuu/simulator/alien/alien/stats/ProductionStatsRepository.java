@@ -12,9 +12,23 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
+import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicInteger;
 
 @Slf4j
 public class ProductionStatsRepository {
+
+    private static final Executor MONGO_IO = Executors.newFixedThreadPool(4, new java.util.concurrent.ThreadFactory() {
+        private final AtomicInteger counter = new AtomicInteger();
+
+        @Override
+        public Thread newThread(Runnable runnable) {
+            Thread thread = new Thread(runnable, "production-stats-mongo-" + counter.incrementAndGet());
+            thread.setDaemon(true);
+            return thread;
+        }
+    });
 
     private final MongoDatabase database;
     private final ObjectMapper objectMapper;
@@ -42,7 +56,7 @@ public class ProductionStatsRepository {
             } catch (Exception ex) {
                 log.warn("Failed to persist production stats. playerId={}", snapshot.getPlayerId(), ex);
             }
-        });
+        }, MONGO_IO);
     }
 
     public CompletableFuture<PlayerStatsSnapshot> load(UUID playerId) {
@@ -59,7 +73,7 @@ public class ProductionStatsRepository {
                 log.warn("Failed to load production stats. playerId={}", playerId, ex);
                 return new PlayerStatsSnapshot(playerId, 0L, List.of());
             }
-        });
+        }, MONGO_IO);
     }
 
     static ObjectNode toJson(ObjectMapper mapper, PlayerStatsSnapshot snapshot) {
@@ -71,7 +85,11 @@ public class ProductionStatsRepository {
             ObjectNode node = slots.addObject();
             node.put("slotId", slot.getSlotId());
             node.put("worldId", slot.getWorldId());
-            node.put("alienId", slot.getAlienId().toString());
+            if (slot.getAlienId() == null) {
+                node.putNull("alienId");
+            } else {
+                node.put("alienId", slot.getAlienId().toString());
+            }
             node.put("alienName", slot.getAlienName());
             node.put("tier", slot.getTier());
             BigNumberDocument bn = BigNumberDocument.from(slot.getPerSecond());
@@ -83,20 +101,39 @@ public class ProductionStatsRepository {
     }
 
     static PlayerStatsSnapshot fromJson(ObjectMapper mapper, ObjectNode root) {
+        if (root == null || !root.hasNonNull("playerId")) {
+            throw new IllegalArgumentException(
+                    "Production stats document is missing required 'playerId' field: " + root);
+        }
         UUID playerId = UUID.fromString(root.get("playerId").asText());
-        long updatedAt = root.get("updatedAt").asLong(0L);
+        long updatedAt = root.hasNonNull("updatedAt") ? root.get("updatedAt").asLong(0L) : 0L;
         List<SlotProductionStats> slots = new ArrayList<>();
+        int index = -1;
         for (var node : root.withArray("slots")) {
-            BigNumberDocument bn = new BigNumberDocument();
-            bn.setMantissa(node.get("perSecond").get("mantissa").asDouble());
-            bn.setExponent(node.get("perSecond").get("exponent").asLong());
-            slots.add(new SlotProductionStats(
-                    node.get("slotId").asInt(),
-                    node.get("worldId").asText(),
-                    UUID.fromString(node.get("alienId").asText()),
-                    node.get("alienName").asText(),
-                    node.get("tier").asInt(),
-                    BigNumberDocument.to(bn)));
+            index++;
+            try {
+                if (!node.hasNonNull("slotId") || !node.hasNonNull("worldId") || !node.has("alienId")
+                        || !node.hasNonNull("perSecond") || !node.get("perSecond").hasNonNull("mantissa")
+                        || !node.get("perSecond").hasNonNull("exponent")) {
+                    log.warn("Skipping malformed production stats slot at index {} for playerId={}", index, playerId);
+                    continue;
+                }
+                UUID alienId = node.get("alienId").isNull()
+                        ? null
+                        : UUID.fromString(node.get("alienId").asText());
+                BigNumberDocument bn = new BigNumberDocument();
+                bn.setMantissa(node.get("perSecond").get("mantissa").asDouble());
+                bn.setExponent(node.get("perSecond").get("exponent").asLong());
+                slots.add(new SlotProductionStats(
+                        node.get("slotId").asInt(),
+                        node.get("worldId").asText(),
+                        alienId,
+                        node.hasNonNull("alienName") ? node.get("alienName").asText() : "",
+                        node.hasNonNull("tier") ? node.get("tier").asInt() : 0,
+                        BigNumberDocument.to(bn)));
+            } catch (Exception ex) {
+                log.warn("Skipping malformed production stats slot at index {} for playerId={}", index, playerId, ex);
+            }
         }
         return new PlayerStatsSnapshot(playerId, updatedAt, slots);
     }

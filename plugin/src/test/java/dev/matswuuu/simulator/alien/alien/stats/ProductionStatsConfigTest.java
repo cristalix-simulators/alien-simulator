@@ -17,6 +17,7 @@ public class ProductionStatsConfigTest {
                 ProductionStatsConfig.class);
         assertEquals(Map.of("per-minute", 60L, "per-hour", 3600L, "per-day", 86400L), config.getPeriods());
         assertEquals(2L, config.getCacheTtlSeconds());
+        assertEquals(60L, config.getPersistIntervalSeconds());
         assertEquals("alien_production_stats", config.getMongoCollection());
     }
 

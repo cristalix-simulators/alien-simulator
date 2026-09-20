@@ -14,6 +14,6 @@ public class ProductionStatsCalculator {
         double doubleChance = player.getStatValue(AlienStat.DOUBLE_CHANCE).toDouble();
         double clamped = Math.min(1.0, Math.max(0.0, doubleChance));
         // Mirrors AlienService.giveOfflineIncome expected value; live lottery lessThan(roll) has the same 2-p expectation (inversion quirk documented in spec, out of scope).
-        return amount.multiply(2.0 - clamped);
+        return amount.copy().multiply(2.0 - clamped);
     }
 }

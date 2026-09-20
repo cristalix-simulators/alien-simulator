@@ -17,25 +17,32 @@ import org.junit.jupiter.api.Test;
 public class AlienProductionStatsServiceTest {
 
     private ConfigSupplier<ProductionStatsConfig> configSupplier;
-    private ProductionStatsRepository repository;
+    private StubRepository repository;
     private AlienProductionStatsService service;
 
     // Mockito cannot mock ProductionStatsRepository: loading it requires
     // CoreAPI's MongoDatabase, which is provided-scope, and the CoreAPI jar
     // shades stale jackson-annotations that break databind on the test classpath.
     private static class StubRepository extends ProductionStatsRepository {
+        private int saveCount;
+
         StubRepository(ConfigSupplier<ProductionStatsConfig> config) {
             super(null, null, config);
         }
 
         @Override
         public java.util.concurrent.CompletableFuture<Void> save(PlayerStatsSnapshot snapshot) {
+            saveCount++;
             return java.util.concurrent.CompletableFuture.completedFuture(null);
         }
 
         @Override
         public java.util.concurrent.CompletableFuture<PlayerStatsSnapshot> load(UUID playerId) {
             return java.util.concurrent.CompletableFuture.completedFuture(null);
+        }
+
+        int getSaveCount() {
+            return saveCount;
         }
     }
 
@@ -111,5 +118,38 @@ public class AlienProductionStatsServiceTest {
         assertEquals(150.0, service.getTotalStats(player).getPerSecond().toDouble(), 1e-9);
         service.invalidate(player.getId());
         assertEquals(300.0, service.getTotalStats(player).getPerSecond().toDouble(), 1e-9);
+    }
+
+    @Test
+    public void worldStatsEqualSliceOfTotalWithinTtl() {
+        Map<Integer, FactorySlot> slots = new HashMap<>();
+        slots.put(1, slotWith(1, "factory-1", 100.0));
+        slots.put(2, slotWith(2, "factory-1", 200.0));
+        slots.put(3, slotWith(3, "factory-2", 400.0));
+        AlienSimulatorPlayer player = playerWithSlots(slots);
+        double worldOne = service.getWorldStats(player, "factory-1").getPerSecond().toDouble();
+        double worldTwo = service.getWorldStats(player, "factory-2").getPerSecond().toDouble();
+        double total = service.getTotalStats(player).getPerSecond().toDouble();
+        assertEquals(450.0, worldOne, 1e-9);
+        assertEquals(600.0, worldTwo, 1e-9);
+        assertEquals(total, worldOne + worldTwo, 1e-9);
+    }
+
+    @Test
+    public void mutatingSlotStatsResultDoesNotCorruptCache() {
+        AlienSimulatorPlayer player = playerWithSlots(new HashMap<>(Map.of(7, slotWith(7, "factory-1", 100.0))));
+        SlotProductionStats stats = service.getSlotStats(player, 7);
+        stats.getPerSecond().multiply(999.0);
+        assertEquals(150.0, service.getTotalStats(player).getPerSecond().toDouble(), 1e-9);
+    }
+
+    @Test
+    public void persistDirtySavesOnceUntilNextChange() {
+        AlienSimulatorPlayer player = playerWithSlots(new HashMap<>(Map.of(7, slotWith(7, "factory-1", 100.0))));
+        service.getTotalStats(player);
+        service.persistDirty();
+        assertEquals(1, repository.getSaveCount());
+        service.persistDirty();
+        assertEquals(1, repository.getSaveCount());
     }
 }

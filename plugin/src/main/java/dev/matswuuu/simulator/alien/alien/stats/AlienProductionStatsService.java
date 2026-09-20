@@ -10,6 +10,7 @@ import lombok.extern.slf4j.Slf4j;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
@@ -21,6 +22,7 @@ public class AlienProductionStatsService {
     private final ProductionStatsRepository repository;
     private final Map<UUID, PlayerStatsSnapshot> cache = new ConcurrentHashMap<>();
     private final Map<UUID, Long> cacheTimestamps = new ConcurrentHashMap<>();
+    private final Set<UUID> dirty = ConcurrentHashMap.newKeySet();
 
     public AlienProductionStatsService(ConfigSupplier<ProductionStatsConfig> config,
                                        ProductionStatsRepository repository) {
@@ -33,16 +35,17 @@ public class AlienProductionStatsService {
         return snapshot.getSlots().stream()
                 .filter(slot -> slot.getSlotId() == slotId)
                 .findFirst()
+                .map(slot -> new SlotProductionStats(slot.getSlotId(), slot.getWorldId(),
+                        slot.getAlienId(), slot.getAlienName(), slot.getTier(),
+                        slot.getPerSecond().copy()))
                 .orElseGet(() -> new SlotProductionStats(slotId, "", null, "", 0, new BigNumber(0)));
     }
 
     public WorldProductionStats getWorldStats(AlienSimulatorPlayer player, String worldId) {
-        BigNumber total = new BigNumber(0);
-        for (FactorySlot slot : player.getFactorySlots(worldId)) {
-            Alien alien = slot.getAlien();
-            if (alien == null) continue;
-            total.add(ProductionStatsCalculator.expectedPerSecond(player, alien));
-        }
+        BigNumber total = snapshot(player).getSlots().stream()
+                .filter(slot -> worldId.equals(slot.getWorldId()))
+                .map(slot -> slot.getPerSecond().copy())
+                .reduce(new BigNumber(0), BigNumber::add);
         return new WorldProductionStats(worldId, total);
     }
 
@@ -58,6 +61,7 @@ public class AlienProductionStatsService {
     public void invalidate(UUID playerId) {
         cache.remove(playerId);
         cacheTimestamps.remove(playerId);
+        dirty.add(playerId);
     }
 
     public CompletableFuture<Void> persist(AlienSimulatorPlayer player) {
@@ -66,10 +70,22 @@ public class AlienProductionStatsService {
     }
 
     public void persistDirty() {
-        for (UUID playerId : List.copyOf(cache.keySet())) {
-            PlayerStatsSnapshot snapshot = cache.get(playerId);
-            if (snapshot != null) {
-                repository.save(snapshot);
+        for (UUID playerId : List.copyOf(dirty)) {
+            try {
+                PlayerStatsSnapshot snapshot = cache.get(playerId);
+                if (snapshot == null) {
+                    dirty.remove(playerId);
+                    continue;
+                }
+                repository.save(snapshot).whenComplete((ignored, error) -> {
+                    if (error != null) {
+                        log.warn("Failed to persist dirty production stats. playerId={}", playerId, error);
+                    } else {
+                        dirty.remove(playerId);
+                    }
+                });
+            } catch (Exception ex) {
+                log.warn("Failed to persist dirty production stats. playerId={}", playerId, ex);
             }
         }
     }
@@ -109,6 +125,7 @@ public class AlienProductionStatsService {
         PlayerStatsSnapshot snapshot = new PlayerStatsSnapshot(player.getId(), now, slots);
         cache.put(player.getId(), snapshot);
         cacheTimestamps.put(player.getId(), now);
+        dirty.add(player.getId());
         return snapshot;
     }
 }
