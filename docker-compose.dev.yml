@@ -20,6 +20,7 @@ services:
       CONFIG_GIT_URL: https://config@gitlab.com/matswuuu_cristalix/simulators/configs.git
       CONFIG_GIT_BRANCH: dev
       MONGO_PLAYER_COLLECTION: alien-players-dev
+      MONGO_PRODUCTION_STATS_COLLECTION: alien-stats-dev
       PROFILE: dev
       SIMULATOR_NAMESPACE: mtsw-simulator-dev
       DISABLE_AUTO_HELPER: true
@@ -50,6 +51,7 @@ services:
       CONFIG_GIT_URL: https://config@gitlab.com/matswuuu_cristalix/simulators/configs.git
       CONFIG_GIT_BRANCH: dev
       MONGO_PLAYER_COLLECTION: alien-players-dev
+      MONGO_PRODUCTION_STATS_COLLECTION: alien-stats-dev
       PROFILE: dev
       SIMULATOR_NAMESPACE: mtsw-simulator-dev
       DISABLE_AUTO_HELPER: true
@@ -78,6 +80,7 @@ services:
       CONFIG_GIT_URL: https://config@gitlab.com/matswuuu_cristalix/simulators/configs.git
       CONFIG_GIT_BRANCH: dev
       MONGO_PLAYER_COLLECTION: alien-players-dev
+      MONGO_PRODUCTION_STATS_COLLECTION: alien-stats-dev
       PROFILE: dev
       SIMULATOR_NAMESPAC4E: mtsw-simulator-dev
       MULTIARENA_SERVER: true
@@ -104,6 +107,7 @@ services:
       CONFIG_GIT_URL: https://config@gitlab.com/matswuuu_cristalix/simulators/configs.git
       CONFIG_GIT_BRANCH: dev
       MONGO_PLAYER_COLLECTION: alien-players-dev
+      MONGO_PRODUCTION_STATS_COLLECTION: alien-stats-dev
       PROFILE: dev
       SIMULATOR_NAMESPACE: mtsw-simulator-dev
       JVM_OPTS: >
@@ -127,6 +131,7 @@ services:
       CONFIG_GIT_URL: https://config@gitlab.com/matswuuu_cristalix/simulators/configs.git
       CONFIG_GIT_BRANCH: dev
       MONGO_PLAYER_COLLECTION: alien-players-dev
+      MONGO_PRODUCTION_STATS_COLLECTION: alien-stats-dev
       PROFILE: dev
       SIMULATOR_NAMESPACE: mtsw-simulator-dev
       JVM_OPTS: >
@@ -148,6 +153,7 @@ services:
       CONFIG_GIT_URL: https://config@gitlab.com/matswuuu_cristalix/simulators/configs.git
       CONFIG_GIT_BRANCH: dev
       MONGO_PLAYER_COLLECTION: alien-players-dev
+      MONGO_PRODUCTION_STATS_COLLECTION: alien-stats-dev
       PROFILE: dev
       SIMULATOR_NAMESPACE: mtsw-simulator-dev
       JVM_OPTS: >

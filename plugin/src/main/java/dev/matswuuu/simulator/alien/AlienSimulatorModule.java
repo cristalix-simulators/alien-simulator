@@ -28,12 +28,7 @@ import dev.matswuuu.simulator.alien.guide.requirement.listener.MergeAlienGuideRe
 import dev.matswuuu.simulator.alien.guide.requirement.listener.MineOreGuideRequirementListener;
 import dev.matswuuu.simulator.alien.guide.requirement.listener.PlaceEggGuideRequirementListener;
 import dev.matswuuu.simulator.alien.guide.requirement.listener.RecycleOreGuideRequirementListener;
-import dev.matswuuu.simulator.alien.incubator.AdditionalSlotsDonateProcessor;
-import dev.matswuuu.simulator.alien.incubator.EvolutionCleanserDonateProcessor;
-import dev.matswuuu.simulator.alien.incubator.EvolutionSelectorDonateProcessor;
-import dev.matswuuu.simulator.alien.incubator.IncubatorService;
-import dev.matswuuu.simulator.alien.incubator.IncubatorSlotMenu;
-import dev.matswuuu.simulator.alien.incubator.AutoMergeDonateProcessor;
+import dev.matswuuu.simulator.alien.incubator.*;
 import dev.matswuuu.simulator.alien.incubator.autogrower.AutoGrowerDonateProcessor;
 import dev.matswuuu.simulator.alien.incubator.autogrower.AutoGrowerMenu;
 import dev.matswuuu.simulator.alien.incubator.autogrower.AutoGrowerService;
@@ -258,6 +253,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         donateService.registerProcessor(new AdditionalSlotsDonateProcessor(incubatorService));
         donateService.registerProcessor(new EvolutionSelectorDonateProcessor(gameObjectService, (AlienSimulatorPlayerService) playerService));
         donateService.registerProcessor(new EvolutionCleanserDonateProcessor(gameObjectService, (AlienSimulatorPlayerService) playerService));
+        donateService.registerProcessor(new ControlPanelMenuDonateProcessor());
         donateService.registerProcessor(new OfflineIncomeDonateProcessor(perkService));
         donateService.registerProcessor(new AutoSellDonateProcessor(perkService));
         donateService.registerProcessor(new DonatePickaxeDonateProcessor(gameObjectService, oreService));
@@ -309,7 +305,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         messageService.registerListener(new MergeFactoryAliensPayloadListener(incubatorService));
         messageService.registerListener(new ApplyEvolitePayloadListener(incubatorService, incubatorSlotMenu, alienService, menuService));
         messageService.registerListener(new ClearEvolutionPayloadListener(incubatorService, incubatorSlotMenu, menuService));
-        messageService.registerListener(new MineRefresherUseItemHandler((AlienSimulatorPlayerService) playerService, oreService));
+        messageService.registerListener(new MineRefresherUseItemHandler((AlienSimulatorPlayerService) playerService, oreService, messageService));
         messageService.registerListener(new AlienInfoPayloadListener(alienService, gameObjectService, messageService));
     }
 

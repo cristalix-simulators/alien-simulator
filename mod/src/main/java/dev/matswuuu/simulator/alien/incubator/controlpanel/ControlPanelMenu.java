@@ -140,6 +140,7 @@ public class ControlPanelMenu extends AbstractMenu {
                 .setTooltip("Занято / Всего");
         this.headerStatsText = new Text();
         HorizontalLayout textLayout = new HorizontalLayout()
+                .setSpacing(10)
                 .setPos(new V3(-14, 18))
                 .setOriginAndAlign(Relative.TOP_RIGHT)
                 .addChild(worldStatsText, headerStatsText);
@@ -190,9 +191,10 @@ public class ControlPanelMenu extends AbstractMenu {
                     .setOriginAndAlign(Relative.TOP_RIGHT);
 
             Button button = new Button()
-                    .setSize(new V3(worldScroll.getSizeX(), 14 + 16 + 10 + 16 + 14))
                     .setButtonColor(WORLD_BUTTON_COLOR)
+                    .setSize(new V3(worldScroll.getSizeX(), 14 + 16 + 10 + 16 + 14))
                     .addChild(worldNameText, slotText, statsText);
+            button.setActiveInstant(world.isAvailable());
             button.registerEvent(ButtonLeftActionEvent.class, event -> selectWorld(button, world));
 
             worldScroll.addChild(button);
@@ -215,7 +217,7 @@ public class ControlPanelMenu extends AbstractMenu {
     }
 
     private static String formatProduction(String productionPerSecond) {
-        return productionPerSecond != null ? productionPerSecond + "/s" : "";
+        return productionPerSecond != null ? productionPerSecond + "/мин" : "";
     }
 
     private void load(int offset) {
@@ -276,6 +278,7 @@ public class ControlPanelMenu extends AbstractMenu {
 
         CompoundDisplay displayElement = new CompoundDisplay()
                 .setSize(new V3(128, 128))
+                .setPos(new V3(0, 28))
                 .setOriginAndAlign(Relative.CENTER);
         GameObject occupant = slot.getOccupant();
         if (occupant != null) {

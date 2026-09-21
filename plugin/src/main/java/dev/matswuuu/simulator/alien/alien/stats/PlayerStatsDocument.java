@@ -42,14 +42,14 @@ public class PlayerStatsDocument {
         return new PlayerStatsSnapshot(playerId, updatedAt, stats);
     }
 
-    public static PlayerStatsSnapshot readLenient(ObjectMapper mapper, String json) throws Exception {
+    public static PlayerStatsSnapshot readLenient(ObjectMapper mapper, String json) {
         JsonNode root = mapper.readTree(json);
         JsonNode idNode = root.get("playerId");
         if (idNode == null || idNode.isNull()) {
             throw new IllegalArgumentException(
                     "Production stats document is missing required 'playerId' field: " + json);
         }
-        UUID playerId = UUID.fromString(idNode.asText());
+        UUID playerId = UUID.fromString(idNode.asString());
         long updatedAt = root.hasNonNull("updatedAt") ? root.get("updatedAt").asLong(0L) : 0L;
         List<SlotProductionStats> stats = new ArrayList<>();
         JsonNode array = root.get("slots");

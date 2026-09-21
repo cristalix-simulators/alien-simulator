@@ -54,7 +54,7 @@ public class AlienConfigModule extends ConfigModule {
         this.autoGrowerConfig = service.registerConfig(AutoGrowerConfig.class, "simulator.incubator.autoGrower");
         this.oreConfig = service.registerConfig(OreConfig.class, "simulator.ore");
         this.guideConfig = service.registerConfig(GuideConfig.class, "simulator.guide");
-        this.productionStatsConfig = service.registerConfig(ProductionStatsConfig.class, "simulator.alien.production-stats");
+        this.productionStatsConfig = service.registerConfig(ProductionStatsConfig.class, "simulator.alien.productionStats");
     }
 
 }

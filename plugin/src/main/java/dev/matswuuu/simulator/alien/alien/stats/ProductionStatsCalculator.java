@@ -12,8 +12,8 @@ public class ProductionStatsCalculator {
     public BigNumber expectedPerSecond(AlienSimulatorPlayer player, Alien alien) {
         BigNumber amount = player.calculate(alien.getProductionAmount(), AlienStat.PRODUCTION_AMOUNT);
         double doubleChance = player.getStatValue(AlienStat.DOUBLE_CHANCE).toDouble();
-        double clamped = Math.min(1.0, Math.max(0.0, doubleChance));
+        double clamped = Math.clamp(doubleChance, 0, 1);
         // Mirrors AlienService.giveOfflineIncome expected value; live lottery lessThan(roll) has the same 2-p expectation (inversion quirk documented in spec, out of scope).
-        return amount.copy().multiply(2.0 - clamped);
+        return amount.copy().multiply(2 - clamped);
     }
 }

@@ -2,21 +2,22 @@ package dev.matswuuu.simulator.alien.incubator.controlpanel;
 
 import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.alien.alien.stats.AlienProductionStatsService;
-import dev.matswuuu.simulator.alien.incubator.FactorySlot;
-import dev.matswuuu.simulator.alien.incubator.IncubatorService;
-import dev.matswuuu.simulator.alien.incubator.IncubatorSlot;
-import dev.matswuuu.simulator.alien.incubator.Slot;
+import dev.matswuuu.simulator.alien.incubator.*;
 import dev.matswuuu.simulator.alien.incubator.config.SlotDefinition;
 import dev.matswuuu.simulator.alien.incubator.controlpanel.ControlPanelMenuPayload.SlotData;
 import dev.matswuuu.simulator.alien.incubator.controlpanel.ControlPanelMenuPayload.WorldData;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.number.BigNumber;
+import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.util.LazyLoadingUtils;
 import dev.matswuuu.simulator.world.SimulatorWorld;
 import dev.matswuuu.simulator.world.SimulatorWorldService;
+import dev.matswuuu.wada.WadaAddons;
+import dev.matswuuu.wada.menu.donate.IDonateMenuModule;
 import org.bukkit.entity.Player;
 
+import java.time.Duration;
 import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -25,6 +26,7 @@ import java.util.stream.Stream;
 public class ControlPanelMenu {
 
     private static final int PAGE_SIZE = 100;
+    private static final Duration PERIOD = Duration.ofMinutes(1);
 
     private final SimulatorWorldService worldService;
     private final MessageService messageService;
@@ -47,6 +49,12 @@ public class ControlPanelMenu {
     }
 
     public void open(AlienSimulatorPlayer simulatorPlayer) {
+        if (!simulatorPlayer.getPurchasedDonate().containsKey(ControlPanelMenuDonateProcessor.DONATE_ID)) {
+            IDonateMenuModule donateMenu = WadaAddons.get().getMenuManager().getDonateMenu();
+            donateMenu.openItem(ControlPanelMenuDonateProcessor.DONATE_ID, simulatorPlayer.getPlayer());
+            return;
+        }
+
         List<WorldData> worlds = worldService.getWorlds().stream()
                 .sorted(Comparator.comparingInt(SimulatorWorld::getIndex))
                 .map(simulatorWorld -> {
@@ -68,8 +76,7 @@ public class ControlPanelMenu {
                             worldService.isAvailable(simulatorPlayer, simulatorWorld),
                             occupiedSlots,
                             worldSlots.size(),
-                            BigNumber.format(productionStatsService.getWorldStats(simulatorPlayer, worldId)
-                                    .getPerSecond())
+                            BigNumber.format(productionStatsService.getWorldStats(simulatorPlayer, worldId).getForPeriod(PERIOD))
                     );
                 })
                 .collect(Collectors.toList());
@@ -117,8 +124,8 @@ public class ControlPanelMenu {
             occupant = factorySlotSlot.getAlien();
             factorySlot = true;
             if (occupant != null) {
-                productionPerSecond = BigNumber.format(productionStatsService
-                        .getSlotStats(simulatorPlayer, slot.getSlotId()).getPerSecond());
+                productionPerSecond = BigNumber.format(
+                        productionStatsService.getSlotStats(simulatorPlayer, slot.getSlotId()).getForPeriod(PERIOD));
             }
         }
 

@@ -30,9 +30,11 @@ import java.util.concurrent.TimeUnit;
 
 public class IncubatorSlot extends AbstractElement<IncubatorSlot> implements VisualObject {
 
+    private final Text tierText;
+    private final ProgressBar timerBar;
+
     private WorldBedrockModel slotModel;
     private WorldCompoundDisplay occupantDisplay;
-    private final Text tierText;
 
     @Getter
     private IncubatorSlotData data;
@@ -51,7 +53,7 @@ public class IncubatorSlot extends AbstractElement<IncubatorSlot> implements Vis
                 .setOrigin(new V3(0.5, 0.5, 0.5));
         VisualUtils.registerRotation(tierText);
 
-        ProgressBar timerBar = timerBar();
+        this.timerBar = timerBar();
 
         setOrigin(new V3(0.5, 0, 0.5));
         addChild(slotModel, timerBar, tierText);
@@ -167,6 +169,7 @@ public class IncubatorSlot extends AbstractElement<IncubatorSlot> implements Vis
     @Override
     public IncubatorSlot setSize(V3 size) {
         tierText.setPos(new V3(0, -(size.getY() * 16 + 8), 0));
+        timerBar.setPos(new V3(0, -(size.getY() * 16 + 8), 0));
         setRenderSize(new V3(size.getX(), size.getY(), size.getZ()).multiply(16));
         return super.setSize(size);
     }

@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.alien.rebirth;
 
+import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.simulator.alien.alien.Alien;
 import dev.matswuuu.simulator.alien.egg.AlienEgg;
 import dev.matswuuu.simulator.alien.incubator.FactorySlot;
@@ -10,6 +11,11 @@ import dev.matswuuu.simulator.alien.ore.Evolite;
 import dev.matswuuu.simulator.alien.ore.RawOreItem;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayerService;
+import dev.matswuuu.simulator.game.GameObject;
+import dev.matswuuu.simulator.game.GameObjectService;
+import dev.matswuuu.simulator.game.resource.GameResource;
+import dev.matswuuu.simulator.game.resource.config.GameResourceConfig;
+import dev.matswuuu.simulator.game.resource.config.GameResourceDefinition;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.player.SimulatorPlayerInventory;
@@ -18,16 +24,23 @@ import dev.matswuuu.simulator.rebirth.config.RebirthLevelProperties;
 
 import java.util.Collection;
 import java.util.HashSet;
+import java.util.Map;
 
 public class AlienRebornHandler extends RebornHandler<AlienSimulatorPlayer> {
 
     private final IncubatorService incubatorService;
     private final AlienSimulatorPlayerService playerService;
+    private final GameObjectService gameObjectService;
+    private final ConfigSupplier<GameResourceConfig> resourceConfig;
 
     public AlienRebornHandler(IncubatorService incubatorService,
-                              AlienSimulatorPlayerService playerService) {
+                              AlienSimulatorPlayerService playerService,
+                              GameObjectService gameObjectService,
+                              ConfigSupplier<GameResourceConfig> resourceConfig) {
         this.incubatorService = incubatorService;
         this.playerService = playerService;
+        this.gameObjectService = gameObjectService;
+        this.resourceConfig = resourceConfig;
     }
 
     @Override
@@ -43,6 +56,12 @@ public class AlienRebornHandler extends RebornHandler<AlienSimulatorPlayer> {
         inventory.getItems(Alien.class).forEach(alien -> playerService.takeItem(simulatorPlayer, alien));
         inventory.getItems(RawOreItem.class).forEach(rawOreItem -> playerService.takeItem(simulatorPlayer, rawOreItem));
         inventory.getItems(Evolite.class).forEach(evolite -> playerService.takeItem(simulatorPlayer, evolite));
+
+        resourceConfig.get().getInitialResources().forEach((itemName, quantity) -> {
+            GameResource resource = gameObjectService.create(itemName);
+            resource.setValue(new BigNumber(quantity));
+            simulatorPlayer.addResource(resource);
+        });
 
         simulatorPlayer.getIncubatorSlots().values().forEach(slot -> {
             slot.setAlien(null);

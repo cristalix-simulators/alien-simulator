@@ -6,7 +6,6 @@ import dev.matswuuu.simulator.alien.alien.Alien;
 import dev.matswuuu.simulator.alien.alien.EvolutionCleanser;
 import dev.matswuuu.simulator.alien.alien.EvolutionSelector;
 import dev.matswuuu.simulator.alien.egg.AlienEgg;
-import dev.matswuuu.simulator.alien.incubator.controlpanel.ControlPanelMenu;
 import dev.matswuuu.simulator.alien.mine.MineRefresher;
 import dev.matswuuu.simulator.alien.ore.Evolite;
 import dev.matswuuu.simulator.alien.ore.OrePickaxe;
@@ -16,7 +15,6 @@ import dev.matswuuu.simulator.alien.player.inventory.AlienPage;
 import dev.matswuuu.simulator.alien.player.inventory.AlienSettingsPage;
 import dev.matswuuu.simulator.alien.player.inventory.AlienOtherItemsPage;
 import dev.matswuuu.simulator.alien.shop.EggInfoElement;
-import dev.matswuuu.simulator.alien.shop.OrePickaxeInfoElement;
 import dev.matswuuu.simulator.alien.visual.incubator.IncubatorSlotManager;
 import dev.matswuuu.simulator.alien.visual.recycler.OreRecyclerBarManager;
 import dev.matswuuu.simulator.alien.world.*;
@@ -39,9 +37,6 @@ import dev.matswuuu.simulator.player.notification.NotificationHistoryPage;
 import dev.matswuuu.simulator.shop.ShopMenu;
 import dev.matswuuu.simulator.shop.ShopMenuManager;
 import dev.matswuuu.simulator.visual.VisualObjectService;
-import dev.xdark.clientapi.event.Event;
-import dev.xdark.clientapi.event.chat.ChatSend;
-import gg.cristalix.enginex.Enginex;
 
 public class AlienSimulatorMod extends SimulatorMod {
 
@@ -73,7 +68,6 @@ public class AlienSimulatorMod extends SimulatorMod {
         ShopMenuManager shopMenuManager = getBean(ShopMenuManager.class);
         ShopMenu shopMenu = shopMenuManager.getMenu();
         shopMenu.registerInfoElement(AlienEgg.TYPE, new EggInfoElement());
-        shopMenu.registerInfoElement(OrePickaxe.TYPE, new OrePickaxeInfoElement());
 
         VisualObjectService visualObjectService = getBean(VisualObjectService.class);
         visualObjectService.registerVisualType(IncubatorSlotData.TYPE, IncubatorSlotData.class);

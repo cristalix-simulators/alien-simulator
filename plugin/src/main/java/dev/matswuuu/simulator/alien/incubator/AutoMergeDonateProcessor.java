@@ -26,4 +26,5 @@ public class AutoMergeDonateProcessor implements DonateProcessor<AlienSimulatorP
                         PurchaseData<Void> purchaseData) {
         perkService.initializePerks(simulatorPlayer);
     }
+
 }

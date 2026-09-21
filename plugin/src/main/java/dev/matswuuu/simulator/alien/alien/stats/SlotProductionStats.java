@@ -26,11 +26,4 @@ public class SlotProductionStats {
         return perSecond.copy().multiply(period.getSeconds());
     }
 
-    public Map<Duration, BigNumber> getByPeriod(ProductionStatsConfig config) {
-        Map<Duration, BigNumber> result = new LinkedHashMap<>();
-        for (Duration period : config.getPeriods()) {
-            result.put(period, getForPeriod(period));
-        }
-        return result;
-    }
 }

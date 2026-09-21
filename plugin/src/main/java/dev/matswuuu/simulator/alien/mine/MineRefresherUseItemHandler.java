@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.alien.mine;
 
+import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
 import dev.matswuuu.simulator.game.UseItemHandler;
 import dev.matswuuu.simulator.notification.NotificationService;
@@ -11,8 +12,9 @@ public class MineRefresherUseItemHandler extends UseItemHandler<AlienSimulatorPl
     private final OreService oreService;
 
     public MineRefresherUseItemHandler(SimulatorPlayerService<AlienSimulatorPlayer> playerService,
-                                       OreService oreService) {
-        super(playerService);
+                                       OreService oreService,
+                                       MessageService messageService) {
+        super(playerService, messageService);
         this.oreService = oreService;
     }
 
