@@ -25,6 +25,7 @@ import dev.matswuuu.simulator.rebirth.RebirthService;
 import dev.matswuuu.simulator.resourcepack.ResourcePackService;
 import dev.matswuuu.simulator.settings.PlayerSettingsService;
 import dev.matswuuu.simulator.stat.StatService;
+import dev.matswuuu.simulator.vip.VipService;
 import dev.matswuuu.simulator.visual.VisualObjectService;
 import dev.matswuuu.simulator.world.SimulatorWorldService;
 
@@ -58,6 +59,7 @@ public class AlienSimulatorPlayerInitializer extends SimulatorPlayerInitializer<
                                            BattlePassService battlePassService,
                                            BoosterService boosterService,
                                            RebirthService rebirthService,
+                                           VipService vipService,
                                            IncubatorService incubatorService,
                                            AutoGrowerService autoGrowerService,
                                            OreService oreService,
@@ -84,7 +86,8 @@ public class AlienSimulatorPlayerInitializer extends SimulatorPlayerInitializer<
                 guideService,
                 battlePassService,
                 boosterService,
-                rebirthService
+                rebirthService,
+                vipService
         );
         this.incubatorService = incubatorService;
         this.autoGrowerService = autoGrowerService;
@@ -141,6 +144,7 @@ public class AlienSimulatorPlayerInitializer extends SimulatorPlayerInitializer<
         ufoService.despawnUfo(simulatorPlayer);
         // Non-blocking: the repository logs failures internally.
         productionStatsService.persist(simulatorPlayer);
+        productionStatsService.evict(simulatorPlayer.getId());
     }
 
 }

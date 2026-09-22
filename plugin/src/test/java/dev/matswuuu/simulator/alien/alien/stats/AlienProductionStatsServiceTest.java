@@ -144,6 +144,69 @@ public class AlienProductionStatsServiceTest {
     }
 
     @Test
+    public void slotTrendTracksImprovementAndWorsening() {
+        Map<Integer, FactorySlot> slots = new HashMap<>(Map.of(7, slotWith(7, "factory-1", 100.0)));
+        AlienSimulatorPlayer player = playerWithSlots(slots);
+        assertEquals(0, service.getSlotTrend(player, 7));
+
+        when(slots.get(7).getAlien().getProductionAmount()).thenReturn(new BigNumber(200.0));
+        service.invalidate(player.getId());
+        assertEquals(1, service.getSlotTrend(player, 7));
+
+        when(slots.get(7).getAlien().getProductionAmount()).thenReturn(new BigNumber(50.0));
+        service.invalidate(player.getId());
+        assertEquals(-1, service.getSlotTrend(player, 7));
+
+        service.invalidate(player.getId());
+        assertEquals(0, service.getSlotTrend(player, 7));
+    }
+
+    @Test
+    public void addedSlotCountsAsImprovementAndRemovedAsWorsening() {
+        Map<Integer, FactorySlot> slots = new HashMap<>(Map.of(7, slotWith(7, "factory-1", 100.0)));
+        AlienSimulatorPlayer player = playerWithSlots(slots);
+        assertEquals(0, service.getSlotTrend(player, 7));
+
+        slots.put(8, slotWith(8, "factory-1", 100.0));
+        service.invalidate(player.getId());
+        assertEquals(1, service.getSlotTrend(player, 8));
+        assertEquals(0, service.getSlotTrend(player, 7));
+
+        slots.remove(8);
+        service.invalidate(player.getId());
+        assertEquals(-1, service.getSlotTrend(player, 8));
+    }
+
+    @Test
+    public void worldTrendFollowsWorldTotal() {
+        Map<Integer, FactorySlot> slots = new HashMap<>();
+        slots.put(1, slotWith(1, "factory-1", 100.0));
+        slots.put(2, slotWith(2, "factory-2", 100.0));
+        AlienSimulatorPlayer player = playerWithSlots(slots);
+        assertEquals(0, service.getWorldTrend(player, "factory-1"));
+
+        when(slots.get(1).getAlien().getProductionAmount()).thenReturn(new BigNumber(200.0));
+        service.invalidate(player.getId());
+        assertEquals(1, service.getWorldTrend(player, "factory-1"));
+        assertEquals(0, service.getWorldTrend(player, "factory-2"));
+    }
+
+    @Test
+    public void trendResetsAfterEvict() {
+        Map<Integer, FactorySlot> slots = new HashMap<>(Map.of(7, slotWith(7, "factory-1", 100.0)));
+        AlienSimulatorPlayer player = playerWithSlots(slots);
+        assertEquals(0, service.getSlotTrend(player, 7));
+
+        when(slots.get(7).getAlien().getProductionAmount()).thenReturn(new BigNumber(200.0));
+        service.invalidate(player.getId());
+        assertEquals(1, service.getSlotTrend(player, 7));
+
+        service.evict(player.getId());
+        assertEquals(0, service.getSlotTrend(player, 7));
+        assertEquals(0, service.getWorldTrend(player, "factory-1"));
+    }
+
+    @Test
     public void persistDirtySavesOnceUntilNextChange() {
         AlienSimulatorPlayer player = playerWithSlots(new HashMap<>(Map.of(7, slotWith(7, "factory-1", 100.0))));
         service.getTotalStats(player);

@@ -2,6 +2,7 @@ package dev.matswuuu.simulator.alien;
 
 import dev.matswuuu.simulator.SimulatorModule;
 import dev.matswuuu.simulator.alien.alien.*;
+import dev.matswuuu.simulator.alien.alien.config.AlienDefinition;
 import dev.matswuuu.simulator.alien.alien.listener.*;
 import dev.matswuuu.simulator.alien.alien.persistent.AlienDocument;
 import dev.matswuuu.simulator.alien.alien.persistent.EvolutionCleanserDocument;
@@ -68,6 +69,7 @@ import dev.matswuuu.simulator.alien.shop.handler.EggShopHandler;
 import dev.matswuuu.simulator.alien.shop.handler.OrePickaxeHandler;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.persistent.GameObjectDocument;
+import dev.matswuuu.simulator.glossary.GlossaryCategory;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.player.SimulatorPlayerFactory;
 import dev.matswuuu.simulator.player.SimulatorPlayerInitializer;
@@ -134,6 +136,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
                 battlePassService,
                 boosterService,
                 rebirthService,
+                vipService,
                 incubatorService,
                 autoGrowerService,
                 oreService,
@@ -245,6 +248,9 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         shopService.registerShopHandler(new EggShopHandler((AlienSimulatorPlayerService) playerService));
         shopService.registerShopHandler(new OrePickaxeHandler(oreService));
         glossaryService.registerDetailsProvider(new EggShopDetailsProvider(gameObjectService, configModule.getShopConfig(), worldService));
+        glossaryService.addCategory(GlossaryCategory.PET);
+        glossaryService.addCategory(GlossaryCategory.AURA);
+        glossaryService.addCategory(new GlossaryCategory("alien", "Пришельцы", AlienDefinition.class));
         zoneIntersectionService.addListener(new AlienMergeZoneIntersectionListener(hudService, worldService));
         rebirthService.setRebornHandler(new AlienRebornHandler(incubatorService, (AlienSimulatorPlayerService) playerService, gameObjectService, configModule.getGameResourceConfig()));
 

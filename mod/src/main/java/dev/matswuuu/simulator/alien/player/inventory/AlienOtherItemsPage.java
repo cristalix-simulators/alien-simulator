@@ -38,8 +38,15 @@ public class AlienOtherItemsPage extends OtherItemsPage {
                     if (confirmed) {
                         UseItemPayload payload = new UseItemPayload(gameObject.getName(), new BigNumber(1));
                         MessageService.get().sendJson(UseItemPayload.CHANNEL, payload);
+                        menu.useItem(
+                                gameObject.getName(),
+                                new BigNumber(1),
+                                confirmationElement::reset,
+                                confirmationElement::reset
+                        );
                     }
                 });
+                confirmationElement.reset();
                 confirmationModal.open();
             });
         }

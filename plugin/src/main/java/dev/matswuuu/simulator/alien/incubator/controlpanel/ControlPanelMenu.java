@@ -76,7 +76,8 @@ public class ControlPanelMenu {
                             worldService.isAvailable(simulatorPlayer, simulatorWorld),
                             occupiedSlots,
                             worldSlots.size(),
-                            BigNumber.format(productionStatsService.getWorldStats(simulatorPlayer, worldId).getForPeriod(PERIOD))
+                            BigNumber.format(productionStatsService.getWorldStats(simulatorPlayer, worldId).getForPeriod(PERIOD)),
+                            productionStatsService.getWorldTrend(simulatorPlayer, worldId)
                     );
                 })
                 .collect(Collectors.toList());
@@ -118,6 +119,7 @@ public class ControlPanelMenu {
         GameObject occupant = null;
         boolean factorySlot = false;
         String productionPerSecond = null;
+        int productionTrend = 0;
         if (slot instanceof IncubatorSlot incubatorSlot) {
             occupant = incubatorSlot.getEgg() != null ? incubatorSlot.getEgg() : incubatorSlot.getAlien();
         } else if (slot instanceof FactorySlot factorySlotSlot) {
@@ -126,6 +128,7 @@ public class ControlPanelMenu {
             if (occupant != null) {
                 productionPerSecond = BigNumber.format(
                         productionStatsService.getSlotStats(simulatorPlayer, slot.getSlotId()).getForPeriod(PERIOD));
+                productionTrend = productionStatsService.getSlotTrend(simulatorPlayer, slot.getSlotId());
             }
         }
 
@@ -140,7 +143,8 @@ public class ControlPanelMenu {
                 factorySlot,
                 free,
                 occupant,
-                productionPerSecond
+                productionPerSecond,
+                productionTrend
         );
     }
 

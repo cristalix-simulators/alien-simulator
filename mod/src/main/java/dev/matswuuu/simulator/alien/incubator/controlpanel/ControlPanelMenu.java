@@ -3,6 +3,8 @@ package dev.matswuuu.simulator.alien.incubator.controlpanel;
 import dev.matswuuu.message.LoggerUtils;
 import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.SimulatorTexture;
+import dev.matswuuu.simulator.alien.AlienChannel;
+import dev.matswuuu.simulator.alien.incubator.InteractIncubatorSlotPayload;
 import dev.matswuuu.simulator.element.CompoundDisplay;
 import dev.matswuuu.simulator.element.Wrapper;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
@@ -186,7 +188,7 @@ public class ControlPanelMenu extends AbstractMenu {
                     .setColor(MinecraftColor.MINECRAFT_7)
                     .setPos(new V3(14, worldNameText.getPosY() + worldNameText.getSizeY() + 10));
 
-            Text statsText = new Text(formatProduction(world.getProductionPerSecond()))
+            Text statsText = new Text(formatProduction(world.getProductionPerSecond(), world.getProductionTrend()))
                     .setPos(new V3(-14, 14))
                     .setOriginAndAlign(Relative.TOP_RIGHT);
 
@@ -213,11 +215,11 @@ public class ControlPanelMenu extends AbstractMenu {
         resetSlots();
         slotScroll.manualLoading();
         worldStatsText.setValue(selectedWorld.getOccupiedSlots() + "/" + selectedWorld.getTotalSlots());
-        headerStatsText.setValue(formatProduction(selectedWorld.getProductionPerSecond()));
+        headerStatsText.setValue(formatProduction(selectedWorld.getProductionPerSecond(), world.getProductionTrend()));
     }
 
-    private static String formatProduction(String productionPerSecond) {
-        return productionPerSecond != null ? productionPerSecond + "/мин" : "";
+    private static String formatProduction(String productionPerSecond, int trend) {
+        return productionPerSecond != null ? trendPrefix(trend) + productionPerSecond + "/мин" : "";
     }
 
     private void load(int offset) {
@@ -268,7 +270,7 @@ public class ControlPanelMenu extends AbstractMenu {
                 .setColor(slot.isFree() ? MinecraftColor.MINECRAFT_7 : MinecraftColor.MINECRAFT_6)
                 .setPos(new V3(10, 8))
                 .setOriginAndAlign(Relative.TOP_LEFT);
-        Text statsText = new Text(formatProduction(slot.getProductionPerSecond()))
+        Text statsText = new Text(formatProduction(slot.getProductionPerSecond(), slot.getProductionTrend()))
                 .setPos(new V3(-14, 14))
                 .setOriginAndAlign(Relative.TOP_RIGHT);
 
@@ -298,7 +300,9 @@ public class ControlPanelMenu extends AbstractMenu {
 
         button.addChild(indexText, statsText, displayElement);
         button.registerEvent(ButtonLeftActionEvent.class, event -> {
-
+            MessageService.get().sendJson(
+                    AlienChannel.INTERACT_INCUBATOR_SLOT,
+                    new InteractIncubatorSlotPayload(slot.getSlotId()));
         });
 
         return button;
@@ -313,8 +317,18 @@ public class ControlPanelMenu extends AbstractMenu {
                 .map(this::createElement)
                 .collect(Collectors.toList()));
         worldStatsText.setValue(selectedWorld.getOccupiedSlots() + "/" + selectedWorld.getTotalSlots());
-        headerStatsText.setValue(formatProduction(selectedWorld.getProductionPerSecond()));
+        headerStatsText.setValue(formatProduction(selectedWorld.getProductionPerSecond(), selectedWorld.getProductionTrend()));
         updateState();
+    }
+
+    private static String trendPrefix(int trend) {
+        if (trend > 0) {
+            return "\uE0BB §a";
+        }
+        if (trend < 0) {
+            return "\uE0BA §c";
+        }
+        return "";
     }
 
     private void updateState() {

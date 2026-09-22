@@ -53,6 +53,8 @@ public class ControlPanelMenuPayload {
         private int occupiedSlots;
         private int totalSlots;
         private String productionPerSecond;
+        // 1 = improved since previous stats, -1 = worsened, 0 = same or unknown.
+        private int productionTrend;
 
     }
 
@@ -69,6 +71,8 @@ public class ControlPanelMenuPayload {
         private boolean free;
         private GameObject occupant;
         private String productionPerSecond;
+        // 1 = improved since previous stats, -1 = worsened, 0 = same or unknown.
+        private int productionTrend;
 
     }
 

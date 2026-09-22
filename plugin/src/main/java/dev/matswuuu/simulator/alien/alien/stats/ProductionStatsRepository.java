@@ -30,15 +30,12 @@ public class ProductionStatsRepository {
 
     public CompletableFuture<Void> save(PlayerStatsSnapshot snapshot) {
         return CompletableFuture.runAsync(() -> {
-            if (snapshot == null) {
-                log.warn("Refused to persist null production stats snapshot");
-                return;
-            }
             try {
                 PlayerStatsDocument doc = PlayerStatsDocument.from(snapshot);
                 var document = database.createDocument().fromJson(objectMapper.writeValueAsString(doc));
                 var query = database.createDocument().put("playerId", snapshot.getPlayerId().toString());
-                database.upsert(config.get().getMongoCollection(), query, document).join();
+                var update = database.createDocument().put("$set", document);
+                database.upsert(config.get().getMongoCollection(), query, update).join();
             } catch (Exception ex) {
                 log.warn("Failed to persist production stats. playerId={}", snapshot.getPlayerId(), ex);
             }
