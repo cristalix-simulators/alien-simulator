@@ -36,13 +36,11 @@ public class AlienOtherItemsPage extends OtherItemsPage {
                 confirmationElement.setMessage(String.format("Вы уверены, что хотите использовать §a«%s?»§r", gameObject.getDisplayName()));
                 confirmationElement.setOnClick(confirmed -> {
                     if (confirmed) {
-                        UseItemPayload payload = new UseItemPayload(gameObject.getName(), new BigNumber(1));
-                        MessageService.get().sendJson(UseItemPayload.CHANNEL, payload);
                         menu.useItem(
                                 gameObject.getName(),
                                 new BigNumber(1),
-                                confirmationElement::reset,
-                                confirmationElement::reset
+                                this::refresh,
+                                () -> {}
                         );
                     }
                 });
