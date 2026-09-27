@@ -111,11 +111,17 @@ public class OreRecyclingService {
         OreRecyclerRecipe oreRecyclerRecipe = recipe.get();
 
         if (recycler.getNextRecycleTime() == 0) {
-            recycler.setNextRecycleTime(now + getProcessDurationMillis(oreRecyclerRecipe, simulatorPlayer.getId()));
+            long startTime = recycler.getRecyclingStartTime();
+            if (startTime == 0) {
+                startTime = now;
+                recycler.setRecyclingStartTime(startTime);
+            }
+            recycler.setNextRecycleTime(startTime + getProcessDurationMillis(oreRecyclerRecipe, simulatorPlayer.getId()));
             return true;
         }
 
-        if (now < recycler.getNextRecycleTime()) return timerChanged;
+        long elapsedCycleEnd = recycler.getNextRecycleTime();
+        if (now < elapsedCycleEnd) return timerChanged;
 
         recycler.decrementInputOre(inputItemName);
 
@@ -135,8 +141,14 @@ public class OreRecyclingService {
         requirementService.callListeners(new PlayerRequirementContext(simulatorPlayer), RecycleOreRequirement.class, new RequirementListener.Context(
                 Map.of(RecycleOreRequirement.QUANTITY, oreRecyclerRecipe.getOutputItemCount().copy())));
 
-        long processDurationMillis = getProcessDurationMillis(oreRecyclerRecipe, simulatorPlayer.getId());
-        recycler.setNextRecycleTime(now + processDurationMillis);
+        if (!recycler.hasInputOres()) {
+            return true;
+        }
+
+        String nextInputItemName = recycler.getInputItems().entrySet().iterator().next().getKey();
+        OreRecyclerRecipe nextRecipe = getRecipe(nextInputItemName).orElse(oreRecyclerRecipe);
+        long processDurationMillis = getProcessDurationMillis(nextRecipe, simulatorPlayer.getId());
+        recycler.setNextRecycleTime(elapsedCycleEnd + processDurationMillis);
         return true;
     }
 
