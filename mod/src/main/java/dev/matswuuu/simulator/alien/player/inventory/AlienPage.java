@@ -36,11 +36,4 @@ public class AlienPage extends SelectablePage<Alien> {
         return new SelectableItemElement<>(this, alien);
     }
 
-    @Override
-    protected List<Alien> sort(Collection<Alien> items) {
-        return items.stream()
-                .sorted(Comparator.comparing(Alien::getRarity).reversed())
-                .collect(Collectors.toList());
-    }
-
 }
