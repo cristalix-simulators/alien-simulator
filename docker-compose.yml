@@ -23,8 +23,25 @@ services:
       GRAFANA_ENV: ${GRAFANA_ENV:-prod}
     volumes:
       - ./alloy:/etc/alloy:ro
+      - ./queue-server/logs:/var/log/alien-simulator/queue:ro
       - ./game-server/logs:/var/log/alien-simulator/game:ro
       - ./event-server/logs:/var/log/alien-simulator/event:ro
+      - ./event-service/logs:/var/log/alien-simulator/event-service:ro
+      - ./booster-service/logs:/var/log/alien-simulator/booster:ro
+      - ./bot-service/logs:/var/log/alien-simulator/bot:ro
+
+  queue-server:
+    <<: *defaults
+    image: registry.gitlab.com/matswuuu_cristalix/simulators/alien-simulator/queue-server:latest
+    secrets:
+      - app_secrets
+    volumes:
+      - ${HOME}/maps_cache:/home/root/maps_cache
+      - ./queue-server/dumps:/server/dumps
+      - ./queue-server/crash_logs:/server/crash_logs
+      - ./queue-server/logs:/server/logs
+    cap_add:
+      - SYS_PTRACE
 
   game-server:
     <<: *defaults

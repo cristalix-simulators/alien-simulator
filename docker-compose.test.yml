@@ -1,22 +1,184 @@
 services:
-  game-server:
-    container_name: alien-dev-game
+  alloy:
     ports:
-      - "50100:50100"
+      - "51199:51199"
+    networks:
+      - alien-simulator-test-network
+
+  queue-server:
+    container_name: alien-test-queue
+    restart: unless-stopped
+    ports:
+      - "51199:51199"
+    networks:
+      - alien-simulator-test-network
     environment:
-      SERVER_PORT: 50100
-      REALM_TYPE: ASIM
-      REALM_ID: -1
-      DB_COLLECTION: alien-players-test
-      CONFIG_REPO: https://gitlab.com/Cristalix/butowka/matswuuu/nnnights/configs.git
-      CONFIG_BRANCH: dev
+      SERVER_PORT: 51199
+      REALM_TYPE: TEST
+      REALM_ID: 9000
+      CONFIG_GIT_URL: https://config@gitlab.com/matswuuu_cristalix/simulators/configs.git
+      CONFIG_GIT_BRANCH: test
+      MONGO_PLAYER_COLLECTION: alien-players-test
+      MONGO_PRODUCTION_STATS_COLLECTION: alien-stats-test
+      PROFILE: test
+      SIMULATOR_NAMESPAC4E: mtsw-simulator-test
+      DISABLE_AUTO_HELPER: true
       JVM_OPTS: >
-        -Xms1G
-        -Xmx1G
-    volumes:
-      - ./game-server/plugins:/server/plugins
-      - ./game-server/mods:/server/mods
+        -Xms1024M
+        -Xmx1024M
     deploy:
       resources:
         limits:
           memory: 1280M
+
+  game-server-1:
+    extends:
+      file: docker-compose.yml
+      service: game-server
+    container_name: alien-test-game-1
+    restart: unless-stopped
+    ports:
+      - "51100:51100"
+    environment:
+      SERVER_PORT: 51100
+      REALM_TYPE: YAS
+      REALM_ID: 1
+      CONFIG_GIT_URL: https://config@gitlab.com/matswuuu_cristalix/simulators/configs.git
+      CONFIG_GIT_BRANCH: test
+      MONGO_PLAYER_COLLECTION: alien-players-test
+      MONGO_PRODUCTION_STATS_COLLECTION: alien-stats-test
+      PROFILE: test
+      SIMULATOR_NAMESPACE: mtsw-simulator-test
+      DISABLE_AUTO_HELPER: true
+      JVM_OPTS: >
+        -Xms2048M
+        -Xmx2048M
+    deploy:
+      resources:
+        limits:
+          memory: 2560M
+
+
+  game-server-2:
+    extends:
+      file: docker-compose.yml
+      service: game-server
+    container_name: alien-test-game-2
+    restart: unless-stopped
+    ports:
+      - "51101:51101"
+    environment:
+      SERVER_PORT: 51101
+      REALM_TYPE: YAS
+      REALM_ID: 2
+      CONFIG_GIT_URL: https://config@gitlab.com/matswuuu_cristalix/simulators/configs.git
+      CONFIG_GIT_BRANCH: test
+      MONGO_PLAYER_COLLECTION: alien-players-test
+      MONGO_PRODUCTION_STATS_COLLECTION: alien-stats-test
+      PROFILE: test
+      SIMULATOR_NAMESPACE: mtsw-simulator-test
+      DISABLE_AUTO_HELPER: true
+      JVM_OPTS: >
+        -Xms2048M
+        -Xmx2048M
+    deploy:
+      resources:
+        limits:
+          memory: 2560M
+
+  event-server:
+    container_name: alien-test-event
+    restart: unless-stopped
+    ports:
+      - "51150:51150"
+    networks:
+      - alien-simulator-test-network
+    environment:
+      SERVER_PORT: 51150
+      REALM_TYPE: YAST
+      REALM_ID: 1
+      CONFIG_GIT_URL: https://config@gitlab.com/matswuuu_cristalix/simulators/configs.git
+      CONFIG_GIT_BRANCH: test
+      MONGO_PLAYER_COLLECTION: alien-players-test
+      MONGO_PRODUCTION_STATS_COLLECTION: alien-stats-test
+      PROFILE: test
+      SIMULATOR_NAMESPAC4E: mtsw-simulator-test
+      MULTIARENA_SERVER: true
+      DISABLE_AUTO_HELPER: true
+      JVM_OPTS: >
+        -Xms2048M
+        -Xmx2048M
+    deploy:
+      resources:
+        limits:
+          memory: 2560M
+
+  event-service:
+    container_name: alien-test-event-service
+    restart: unless-stopped
+    networks:
+      - alien-simulator-test-network
+    environment:
+      REALM_TYPE: YAST
+      REALM_ID: 1000
+      CONFIG_GIT_URL: https://config@gitlab.com/matswuuu_cristalix/simulators/configs.git
+      CONFIG_GIT_BRANCH: test
+      MONGO_PLAYER_COLLECTION: alien-players-test
+      MONGO_PRODUCTION_STATS_COLLECTION: alien-stats-test
+      PROFILE: test
+      SIMULATOR_NAMESPACE: mtsw-simulator-test
+      JVM_OPTS: >
+        -Xms128M
+        -Xmx128M
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+
+  booster-service:
+    container_name: alien-test-booster-service
+    restart: unless-stopped
+    networks:
+      - alien-simulator-test-network
+    environment:
+      REALM_TYPE: YAST
+      REALM_ID: 1001
+      CONFIG_GIT_URL: https://config@gitlab.com/matswuuu_cristalix/simulators/configs.git
+      CONFIG_GIT_BRANCH: test
+      MONGO_PLAYER_COLLECTION: alien-players-test
+      MONGO_PRODUCTION_STATS_COLLECTION: alien-stats-test
+      PROFILE: test
+      SIMULATOR_NAMESPACE: mtsw-simulator-test
+      JVM_OPTS: >
+        -Xms128M
+        -Xmx128M
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+
+  bot-service:
+    container_name: alien-test-bot-service
+    restart: unless-stopped
+    networks:
+      - alien-simulator-test-network
+    environment:
+      REALM_TYPE: YAST
+      REALM_ID: 1002
+      CONFIG_GIT_URL: https://config@gitlab.com/matswuuu_cristalix/simulators/configs.git
+      CONFIG_GIT_BRANCH: test
+      MONGO_PLAYER_COLLECTION: alien-players-test
+      MONGO_PRODUCTION_STATS_COLLECTION: alien-stats-test
+      PROFILE: test
+      SIMULATOR_NAMESPACE: mtsw-simulator-test
+      JVM_OPTS: >
+        -Xms128M
+        -Xmx128M
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+
+networks:
+  alien-simulator-test-network:
+    driver: bridge
