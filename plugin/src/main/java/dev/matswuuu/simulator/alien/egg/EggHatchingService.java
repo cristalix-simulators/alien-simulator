@@ -38,6 +38,7 @@ public class EggHatchingService {
     private final IncubatorService incubatorService;
     private final RequirementService requirementService;
     private final ConfigSupplier<AlienEggConfig> eggConfig;
+    private long lastHatchTimeMillis = System.currentTimeMillis();
 
     public EggHatchingService(GameObjectService gameObjectService,
                               SimulatorWorldService worldService,
@@ -52,9 +53,12 @@ public class EggHatchingService {
     }
 
     public void hatch() {
+        long now = System.currentTimeMillis();
+        long elapsedMillis = Math.max(0, now - lastHatchTimeMillis);
+        lastHatchTimeMillis = now;
         for (Player player : Bukkit.getOnlinePlayers()) {
             AlienSimulatorPlayer simulatorPlayer = player.getBungeePlayer();
-            checkEggs(simulatorPlayer);
+            checkEggs(simulatorPlayer, elapsedMillis);
             moveHatchedAliensToFactory(simulatorPlayer);
         }
     }
@@ -81,12 +85,16 @@ public class EggHatchingService {
         }
     }
 
-    private void checkEggs(AlienSimulatorPlayer simulatorPlayer) {
+    private void checkEggs(AlienSimulatorPlayer simulatorPlayer, long elapsedMillis) {
         for (IncubatorSlot incubatorSlot : simulatorPlayer.getIncubatorSlots().values()) {
             AlienEgg egg = incubatorSlot.getEgg();
             if (egg == null) continue;
 
-            egg.setGrowMillis(egg.getGrowMillis() + 1000);
+            long grownMillis = egg.getGrowMillis() + elapsedMillis;
+            if (egg.getGrowDuration() != null) {
+                grownMillis = Math.min(grownMillis, egg.getGrowDuration().toMillis());
+            }
+            egg.setGrowMillis(grownMillis);
             if (egg.getGrowProgress() == 1) {
                 hatchEgg(simulatorPlayer, incubatorSlot);
             }
