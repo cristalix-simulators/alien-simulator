@@ -26,7 +26,13 @@ public class RequestLoadItemsAlienPayloadListener
         if (!"alien".equals(payload.getPageId())) return;
 
         AlienSimulatorPlayer simulatorPlayer = player.getBungeePlayer();
-        inventoryMenu.loadItems(simulatorPlayer, payload.getPageId(), -1);
+        inventoryMenu.loadItems(
+                simulatorPlayer,
+                payload.getPageId(),
+                -1,
+                payload.getOffset(),
+                payload.getSortSettings()
+        );
     }
 
 }
