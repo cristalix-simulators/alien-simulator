@@ -37,9 +37,14 @@ build:
   stage: push
   image: docker:28
   services:
-    - docker:28-dind
+    - name: docker:28-dind
+      command: ["--tls=false"]
   variables:
-    DOCKER_TLS_CERTDIR: "/certs"
+    # The docker:28 image bakes in DOCKER_TLS_CERTDIR=/certs, which would make the dind
+    # service listen on TLS 2376 while the client dials plaintext 2375. Pin plain TCP on
+    # both ends so the two always agree.
+    DOCKER_HOST: tcp://docker:2375
+    DOCKER_TLS_CERTDIR: ""
   before_script:
     - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
 
