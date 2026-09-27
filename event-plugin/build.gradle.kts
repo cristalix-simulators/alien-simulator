@@ -46,5 +46,6 @@ tasks {
 
     jar {
         dependsOn(":plugin:jar")
+        archiveClassifier.set("thin")
     }
 }

@@ -3,20 +3,35 @@ stages:
   - push
 
 variables:
+  GRADLE_USER_HOME: "$CI_PROJECT_DIR/.gradle"
   GRADLE_OPTS: "-Dorg.gradle.daemon=false"
 
-.maven-cache: &maven-cache
+# NOTE: the image ships only JDK 25, but commons/event-commons/mod/event-mod require a
+# Java 8 toolchain. The Foojay resolver applied in settings.gradle.kts auto-provisions it.
+# .gradle/jdks is cached below so that JDK 8 is downloaded once, not on every job.
+.gradle-cache:
   cache:
-    key: "$CI_COMMIT_REF_SLUG"
+    key:
+      files:
+        - gradle/wrapper/gradle-wrapper.properties
+        - gradle/libs.versions.toml
+        - settings.gradle.kts
+      prefix: gradle-v1
+    fallback_keys:
+      - gradle-v1-
     paths:
-      - .gradle/
+      - .gradle/wrapper
+      - .gradle/caches
+      - .gradle/jdks
       - .m2/
+    policy: pull-push
 
 build:
   stage: build
   image: gradle:9-jdk25
-  <<: *maven-cache
+  extends: .gradle-cache
   script:
+    - chmod +x ./gradlew
     - ./gradlew :plugin:shadowJar :event-plugin:shadowJar :mod:bundle :event-mod:bundle --no-daemon --parallel
 
 .docker-build: &docker-build

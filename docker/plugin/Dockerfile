@@ -54,7 +54,19 @@ COPY docker/plugin/jvm.options jvm.options
 COPY ${MODULE}/server-config/ ./
 COPY --from=dependencies-pull /dependencies/libs/diamondpaper-*.jar paper.jar
 COPY --from=dependencies-pull /dependencies/libs/bukkit-api-*.jar ./plugins/CoreAPI.jar
-COPY --from=build /plugin/${MODULE}/build/libs/*.jar ./plugins/app-plugin.jar
+COPY --from=build /plugin/${MODULE}/build/libs/ /plugin/dist/
+# build/libs also holds *-thin.jar (intermediate consumed by event-plugin) and
+# *-sources.jar, neither of which is deployable. Copying build/libs/*.jar directly
+# would match all of them, so select the single real jar and fail loudly otherwise.
+RUN set -eux; \
+    rm -f /plugin/dist/*-thin.jar /plugin/dist/*-sources.jar; \
+    count=$(find /plugin/dist -maxdepth 1 -name '*.jar' | wc -l); \
+    if [ "$count" -ne 1 ]; then \
+        echo "expected exactly 1 plugin jar in /plugin/dist, found $count" >&2; \
+        find /plugin/dist -maxdepth 1 -name '*.jar' >&2; \
+        exit 1; \
+    fi; \
+    mv /plugin/dist/*.jar /server/plugins/app-plugin.jar
 COPY --from=build /plugin/${MOD}/build/libs/${MOD}-bundle-*.jar ./mods/Simulator-mod.jar
 
 RUN chmod +x entrypoint.sh

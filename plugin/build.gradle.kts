@@ -56,6 +56,7 @@ tasks {
 
     jar {
         dependsOn(":commons:jar")
+        archiveClassifier.set("thin")
     }
 
     test {
