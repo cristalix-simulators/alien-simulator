@@ -15,7 +15,6 @@ variables:
       files:
         - gradle/wrapper/gradle-wrapper.properties
         - gradle/libs.versions.toml
-        - settings.gradle.kts
       prefix: gradle-v1
     fallback_keys:
       - gradle-v1-
