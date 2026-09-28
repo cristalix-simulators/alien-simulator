@@ -1,15 +1,18 @@
+# See docker-compose.test.yml for why the project name is pinned per profile.
+name: alien-simulator-prod
+
 services:
   game-server:
-    container_name: alien-dev-game
+    container_name: alien-prod-game
     ports:
-      - "50100:50100"
+      - "51100:51100"
     environment:
-      SERVER_PORT: 50100
+      SERVER_PORT: 51100
       REALM_TYPE: ASIM
       REALM_ID: -1
+      CONFIG_GIT_URL: https://gitlab.com/Cristalix/butowka/matswuuu/nnnights/configs.git
+      CONFIG_GIT_BRANCH: dev
       DB_COLLECTION: alien-players-prod
-      CONFIG_REPO: https://gitlab.com/Cristalix/butowka/matswuuu/nnnights/configs.git
-      CONFIG_BRANCH: dev
       JVM_OPTS: >
         -Xms1G
         -Xmx1G

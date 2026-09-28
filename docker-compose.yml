@@ -1,3 +1,7 @@
+# This file is shared by every profile, so it must NOT declare a top-level
+# `name:`. Compose resolves the project name from the first file in the -f list
+# that sets one, so a name here would override the per-profile names in
+# docker-compose.{dev,test,prod}.yml and put all profiles back on one project.
 x-defaults: &defaults
   stdin_open: true
   tty: true
@@ -23,25 +27,11 @@ services:
       GRAFANA_ENV: ${GRAFANA_ENV:-prod}
     volumes:
       - ./alloy:/etc/alloy:ro
-      - ./queue-server/logs:/var/log/alien-simulator/queue:ro
       - ./game-server/logs:/var/log/alien-simulator/game:ro
       - ./event-server/logs:/var/log/alien-simulator/event:ro
       - ./event-service/logs:/var/log/alien-simulator/event-service:ro
       - ./booster-service/logs:/var/log/alien-simulator/booster:ro
       - ./bot-service/logs:/var/log/alien-simulator/bot:ro
-
-  queue-server:
-    <<: *defaults
-    image: registry.gitlab.com/matswuuu_cristalix/simulators/alien-simulator/queue-server:latest
-    secrets:
-      - app_secrets
-    volumes:
-      - ${HOME}/maps_cache:/home/root/maps_cache
-      - ./queue-server/dumps:/server/dumps
-      - ./queue-server/crash_logs:/server/crash_logs
-      - ./queue-server/logs:/server/logs
-    cap_add:
-      - SYS_PTRACE
 
   game-server:
     <<: *defaults
@@ -63,9 +53,9 @@ services:
       - app_secrets
     volumes:
       - ${HOME}/maps_cache:/home/root/maps_cache
-      - ./game-server/dumps:/server/dumps
-      - ./game-server/crash_logs:/server/crash_logs
-      - ./game-server/logs:/server/logs
+      - ./event-server/dumps:/server/dumps
+      - ./event-server/crash_logs:/server/crash_logs
+      - ./event-server/logs:/server/logs
     cap_add:
       - SYS_PTRACE
 

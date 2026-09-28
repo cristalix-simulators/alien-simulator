@@ -1,35 +1,14 @@
+# restart.sh cds into <repo>/test before running compose, which would otherwise
+# name this project "test" -- the same project the SCP test env uses, so `down`
+# tears down SCP's containers. Pin the project name per profile instead.
+name: alien-simulator-test
+
 services:
   alloy:
     ports:
-      - "51199:51199"
+      - "51199:12345"
     networks:
       - alien-simulator-test-network
-
-  queue-server:
-    container_name: alien-test-queue
-    restart: unless-stopped
-    ports:
-      - "51199:51199"
-    networks:
-      - alien-simulator-test-network
-    environment:
-      SERVER_PORT: 51199
-      REALM_TYPE: TEST
-      REALM_ID: 9000
-      CONFIG_GIT_URL: https://config@gitlab.com/matswuuu_cristalix/simulators/configs.git
-      CONFIG_GIT_BRANCH: test
-      MONGO_PLAYER_COLLECTION: alien-players-test
-      MONGO_PRODUCTION_STATS_COLLECTION: alien-stats-test
-      PROFILE: test
-      SIMULATOR_NAMESPAC4E: mtsw-simulator-test
-      DISABLE_AUTO_HELPER: true
-      JVM_OPTS: >
-        -Xms1024M
-        -Xmx1024M
-    deploy:
-      resources:
-        limits:
-          memory: 1280M
 
   game-server-1:
     extends:
@@ -39,6 +18,8 @@ services:
     restart: unless-stopped
     ports:
       - "51100:51100"
+    networks:
+      - alien-simulator-test-network
     environment:
       SERVER_PORT: 51100
       REALM_TYPE: YAS
@@ -53,6 +34,10 @@ services:
       JVM_OPTS: >
         -Xms2048M
         -Xmx2048M
+    volumes:
+      - ./game-server-1/dumps:/server/dumps
+      - ./game-server-1/crash_logs:/server/crash_logs
+      - ./game-server-1/logs:/server/logs
     deploy:
       resources:
         limits:
@@ -67,6 +52,8 @@ services:
     restart: unless-stopped
     ports:
       - "51101:51101"
+    networks:
+      - alien-simulator-test-network
     environment:
       SERVER_PORT: 51101
       REALM_TYPE: YAS
@@ -81,6 +68,10 @@ services:
       JVM_OPTS: >
         -Xms2048M
         -Xmx2048M
+    volumes:
+      - ./game-server-2/dumps:/server/dumps
+      - ./game-server-2/crash_logs:/server/crash_logs
+      - ./game-server-2/logs:/server/logs
     deploy:
       resources:
         limits:
@@ -102,7 +93,7 @@ services:
       MONGO_PLAYER_COLLECTION: alien-players-test
       MONGO_PRODUCTION_STATS_COLLECTION: alien-stats-test
       PROFILE: test
-      SIMULATOR_NAMESPAC4E: mtsw-simulator-test
+      SIMULATOR_NAMESPACE: mtsw-simulator-test
       MULTIARENA_SERVER: true
       DISABLE_AUTO_HELPER: true
       JVM_OPTS: >
