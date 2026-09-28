@@ -137,6 +137,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
                 boosterService,
                 rebirthService,
                 vipService,
+                chatService,
                 incubatorService,
                 autoGrowerService,
                 oreService,

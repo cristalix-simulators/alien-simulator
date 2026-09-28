@@ -33,6 +33,19 @@ services:
       - ./booster-service/logs:/var/log/alien-simulator/booster:ro
       - ./bot-service/logs:/var/log/alien-simulator/bot:ro
 
+  queue-server:
+    <<: *defaults
+    image: registry.gitlab.com/matswuuu_cristalix/simulators/core/queue:latest
+    secrets:
+      - app_secrets
+    volumes:
+      - ${HOME}/maps_cache:/home/root/maps_cache
+      - ./queue-server/dumps:/server/dumps
+      - ./queue-server/crash_logs:/server/crash_logs
+      - ./queue-server/logs:/server/logs
+    cap_add:
+      - SYS_PTRACE
+
   game-server:
     <<: *defaults
     image: registry.gitlab.com/matswuuu_cristalix/simulators/alien-simulator/game-server:latest

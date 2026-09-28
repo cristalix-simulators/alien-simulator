@@ -10,6 +10,32 @@ services:
     networks:
       - alien-simulator-test-network
 
+  queue-server:
+    container_name: alien-test-queue
+    restart: unless-stopped
+    ports:
+      - "51188:51188"
+    networks:
+      - alien-simulator-test-network
+    environment:
+      SERVER_PORT: 51188
+      REALM_TYPE: TEST
+      REALM_ID: 9000
+      CONFIG_GIT_URL: https://config@gitlab.com/matswuuu_cristalix/simulators/configs.git
+      CONFIG_GIT_BRANCH: test
+      MONGO_PLAYER_COLLECTION: alien-players-test
+      MONGO_PRODUCTION_STATS_COLLECTION: alien-stats-test
+      PROFILE: test
+      SIMULATOR_NAMESPAC4E: mtsw-simulator-test
+      DISABLE_AUTO_HELPER: true
+      JVM_OPTS: >
+        -Xms1024M
+        -Xmx1024M
+    deploy:
+      resources:
+        limits:
+          memory: 1280M
+
   game-server-1:
     extends:
       file: docker-compose.yml
@@ -22,7 +48,7 @@ services:
       - alien-simulator-test-network
     environment:
       SERVER_PORT: 51100
-      REALM_TYPE: YAS
+      REALM_TYPE: YAST
       REALM_ID: 1
       CONFIG_GIT_URL: https://config@gitlab.com/matswuuu_cristalix/simulators/configs.git
       CONFIG_GIT_BRANCH: test
@@ -56,7 +82,7 @@ services:
       - alien-simulator-test-network
     environment:
       SERVER_PORT: 51101
-      REALM_TYPE: YAS
+      REALM_TYPE: YAST
       REALM_ID: 2
       CONFIG_GIT_URL: https://config@gitlab.com/matswuuu_cristalix/simulators/configs.git
       CONFIG_GIT_BRANCH: test
@@ -86,8 +112,8 @@ services:
       - alien-simulator-test-network
     environment:
       SERVER_PORT: 51150
-      REALM_TYPE: YAST
-      REALM_ID: 1
+      REALM_TYPE: WAST
+      REALM_ID: 100
       CONFIG_GIT_URL: https://config@gitlab.com/matswuuu_cristalix/simulators/configs.git
       CONFIG_GIT_BRANCH: test
       MONGO_PLAYER_COLLECTION: alien-players-test
@@ -110,8 +136,8 @@ services:
     networks:
       - alien-simulator-test-network
     environment:
-      REALM_TYPE: YAST
-      REALM_ID: 1000
+      REALM_TYPE: ZAST
+      REALM_ID: 500
       CONFIG_GIT_URL: https://config@gitlab.com/matswuuu_cristalix/simulators/configs.git
       CONFIG_GIT_BRANCH: test
       MONGO_PLAYER_COLLECTION: alien-players-test
@@ -132,8 +158,8 @@ services:
     networks:
       - alien-simulator-test-network
     environment:
-      REALM_TYPE: YAST
-      REALM_ID: 1001
+      REALM_TYPE: ZAST
+      REALM_ID: 501
       CONFIG_GIT_URL: https://config@gitlab.com/matswuuu_cristalix/simulators/configs.git
       CONFIG_GIT_BRANCH: test
       MONGO_PLAYER_COLLECTION: alien-players-test
@@ -154,8 +180,8 @@ services:
     networks:
       - alien-simulator-test-network
     environment:
-      REALM_TYPE: YAST
-      REALM_ID: 1002
+      REALM_TYPE: ZAST
+      REALM_ID: 502
       CONFIG_GIT_URL: https://config@gitlab.com/matswuuu_cristalix/simulators/configs.git
       CONFIG_GIT_BRANCH: test
       MONGO_PLAYER_COLLECTION: alien-players-test
