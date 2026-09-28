@@ -37,6 +37,11 @@ COPY event-commons/ event-commons/
 COPY event-mod/ event-mod/
 COPY event-plugin/ event-plugin/
 RUN chmod +x gradlew
+# The bundler runs `git rev-parse` to stamp the mod version (mod.properties gets a
+# +<hash> suffix), and it does so at task-creation time, so the build fails outright
+# without a repository. Copied last so it only invalidates the Gradle layer, and it
+# never reaches the runtime stage.
+COPY .git/ .git/
 RUN --mount=type=secret,id=repo_user,env=C7X_USERNAME \
     --mount=type=secret,id=repo_password,env=C7X_PASSWORD \
     ./gradlew :${MODULE}:build :${MOD}:bundle --no-daemon --parallel
@@ -66,7 +71,8 @@ RUN set -eux; \
         find /plugin/dist -maxdepth 1 -name '*.jar' >&2; \
         exit 1; \
     fi; \
-    mv /plugin/dist/*.jar /server/plugins/app-plugin.jar
+    mv /plugin/dist/*.jar /server/plugins/app-plugin.jar; \
+    rmdir /plugin/dist /plugin
 COPY --from=build /plugin/${MOD}/build/libs/${MOD}-bundle-*.jar ./mods/Simulator-mod.jar
 
 RUN chmod +x entrypoint.sh
