@@ -32,6 +32,19 @@ build:
   script:
     - chmod +x ./gradlew
     - ./gradlew :plugin:shadowJar :event-plugin:shadowJar :mod:bundle :event-mod:bundle --no-daemon --parallel
+  # The push jobs only assemble a runtime image, so the deployable jars travel as
+  # artifacts. The *-thin.jar is an intermediate consumed by event-plugin, and
+  # mod/event-mod also emit a *-raw-*.jar input for the bundler; none are deployable.
+  artifacts:
+    paths:
+      - plugin/build/libs/plugin-*.jar
+      - event-plugin/build/libs/event-plugin-*.jar
+      - mod/build/libs/mod-bundle-*.jar
+      - event-mod/build/libs/event-mod-bundle-*.jar
+    exclude:
+      - plugin/build/libs/*-thin.jar
+      - event-plugin/build/libs/*-thin.jar
+    expire_in: 1 day
 
 .docker-build: &docker-build
   stage: push
@@ -50,6 +63,9 @@ build:
 
 push-game-server:
   <<: *docker-build
+  needs:
+    - job: build
+      artifacts: true
   script:
     - docker build
         -t $CI_REGISTRY_IMAGE/game-server:latest
@@ -58,12 +74,15 @@ push-game-server:
         --build-arg MOD=mod
         --build-arg REPO_ID=c7x-repo
         --secret id=repo_user,env=C7X_USERNAME
-        --secret id=C7X_PASSWORD,env=C7X_PASSWORD
+        --secret id=repo_password,env=C7X_PASSWORD
         .
     - docker push $CI_REGISTRY_IMAGE/game-server:latest
 
 push-event-server:
   <<: *docker-build
+  needs:
+    - job: build
+      artifacts: true
   script:
     - docker build
         -t $CI_REGISTRY_IMAGE/event-server:latest
@@ -72,6 +91,6 @@ push-event-server:
         --build-arg MOD=event-mod
         --build-arg REPO_ID=c7x-repo
         --secret id=repo_user,env=C7X_USERNAME
-        --secret id=C7X_PASSWORD,env=C7X_PASSWORD
+        --secret id=repo_password,env=C7X_PASSWORD
         .
     - docker push $CI_REGISTRY_IMAGE/event-server:latest
