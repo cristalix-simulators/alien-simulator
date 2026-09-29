@@ -28,6 +28,7 @@ import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.quest.QuestRequirementContext;
 import dev.matswuuu.simulator.requirement.RequirementService;
 import dev.matswuuu.simulator.requirement.config.AwakeObjectRequirement;
+import dev.matswuuu.simulator.requirement.config.BuyShopProductRequirement;
 import dev.matswuuu.simulator.requirement.config.Requirement;
 import dev.matswuuu.simulator.requirement.handler.RequirementHandler;
 import dev.matswuuu.simulator.requirement.listener.AbstractRequirementListener;
@@ -192,6 +193,53 @@ class AlienRequirementHandlerListenerTest {
                 new GuideRequirementContext(playerWithProgress("place-egg", 12));
 
         assertEquals(12.0, requirementService.getCompleted(guideContext, requirement).toDouble());
+    }
+
+    @Test
+    @DisplayName("callListeners advances only the requirement type that was reported")
+    void callListenersDoesNotCrossCountBetweenAlienTypes() {
+        // A single guide stage can hold several alien requirement types at once (guide.yml does exactly
+        // that), so every listener is invoked for every event. Only the reported type may advance.
+        GrowAlienRequirement grow = new GrowAlienRequirement();
+        grow.setId("grow-alien");
+        PlaceEggRequirement place = new PlaceEggRequirement();
+        place.setId("place-egg");
+
+        RecordingGuideDelegate delegate = new RecordingGuideDelegate(List.of(grow, place));
+        GuideRequirementContext context = new GuideRequirementContext(null);
+        requirementService.registerListener(new GrowAlienGuideRequirementListener() {{
+            addDelegate(delegate);
+        }});
+        requirementService.registerListener(new PlaceEggGuideRequirementListener() {{
+            addDelegate(delegate);
+        }});
+
+        requirementService.callListeners(context, PlaceEggRequirement.class,
+                new RequirementListener.Context(Map.of(PlaceEggRequirement.QUANTITY, new BigNumber(1))));
+
+        assertEquals(List.of("place-egg"), delegate.progressedIds(),
+                "placing an egg must not complete the grow-alien step of the same stage");
+    }
+
+    @Test
+    @DisplayName("an unrelated requirement event that reuses the quantity key changes nothing")
+    void callListenersIgnoresForeignEventsSharingTheQuantityKey() {
+        // core's ShopService reports BuyShopProductRequirement with a "quantity" key. Because all six alien
+        // requirements used to share that one key, a shop purchase silently fed the alien guide steps.
+        GrowAlienRequirement grow = new GrowAlienRequirement();
+        grow.setId("grow-alien");
+
+        RecordingGuideDelegate delegate = new RecordingGuideDelegate(List.of(grow));
+        requirementService.registerListener(new GrowAlienGuideRequirementListener() {{
+            addDelegate(delegate);
+        }});
+
+        requirementService.callListeners(new GuideRequirementContext(null),
+                BuyShopProductRequirement.class,
+                new RequirementListener.Context(Map.of(BuyShopProductRequirement.QUANTITY, new BigNumber(7))));
+
+        assertTrue(delegate.progressedIds().isEmpty(),
+                "a shop purchase must not add guide progress to alien requirements");
     }
 
     @Test
