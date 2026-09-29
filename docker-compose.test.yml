@@ -1,6 +1,3 @@
-# restart.sh cds into <repo>/test before running compose, which would otherwise
-# name this project "test" -- the same project the SCP test env uses, so `down`
-# tears down SCP's containers. Pin the project name per profile instead.
 name: alien-simulator-test
 
 services:

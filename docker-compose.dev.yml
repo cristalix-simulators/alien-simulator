@@ -1,4 +1,3 @@
-# See docker-compose.test.yml for why the project name is pinned per profile.
 name: alien-simulator-dev
 
 services:
