@@ -17,7 +17,7 @@ services:
       MONGO_PLAYER_COLLECTION: alien-players-test
       MONGO_PRODUCTION_STATS_COLLECTION: alien-stats-test
       PROFILE: test
-      SIMULATOR_NAMESPAC4E: mtsw-simulator-test
+      SIMULATOR_NAMESPACE: mtsw-simulator-test
       LOKI_APP: alien-simulator-test
       DISABLE_AUTO_HELPER: true
       JVM_OPTS: >
