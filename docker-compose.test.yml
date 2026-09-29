@@ -4,12 +4,6 @@
 name: alien-simulator-test
 
 services:
-  alloy:
-    ports:
-      - "51199:12345"
-    networks:
-      - alien-simulator-test-network
-
   queue-server:
     container_name: alien-test-queue
     restart: unless-stopped
@@ -27,6 +21,7 @@ services:
       MONGO_PRODUCTION_STATS_COLLECTION: alien-stats-test
       PROFILE: test
       SIMULATOR_NAMESPAC4E: mtsw-simulator-test
+      LOKI_APP: alien-simulator-test
       DISABLE_AUTO_HELPER: true
       JVM_OPTS: >
         -Xms1024M
@@ -56,6 +51,7 @@ services:
       MONGO_PRODUCTION_STATS_COLLECTION: alien-stats-test
       PROFILE: test
       SIMULATOR_NAMESPACE: mtsw-simulator-test
+      LOKI_APP: alien-simulator-test
       DISABLE_AUTO_HELPER: true
       JVM_OPTS: >
         -Xms2048M
@@ -90,6 +86,7 @@ services:
       MONGO_PRODUCTION_STATS_COLLECTION: alien-stats-test
       PROFILE: test
       SIMULATOR_NAMESPACE: mtsw-simulator-test
+      LOKI_APP: alien-simulator-test
       DISABLE_AUTO_HELPER: true
       JVM_OPTS: >
         -Xms2048M
@@ -120,6 +117,7 @@ services:
       MONGO_PRODUCTION_STATS_COLLECTION: alien-stats-test
       PROFILE: test
       SIMULATOR_NAMESPACE: mtsw-simulator-test
+      LOKI_APP: alien-simulator-test
       MULTIARENA_SERVER: true
       DISABLE_AUTO_HELPER: true
       JVM_OPTS: >
@@ -144,6 +142,7 @@ services:
       MONGO_PRODUCTION_STATS_COLLECTION: alien-stats-test
       PROFILE: test
       SIMULATOR_NAMESPACE: mtsw-simulator-test
+      LOKI_APP: alien-simulator-test
       JVM_OPTS: >
         -Xms128M
         -Xmx128M
@@ -166,6 +165,7 @@ services:
       MONGO_PRODUCTION_STATS_COLLECTION: alien-stats-test
       PROFILE: test
       SIMULATOR_NAMESPACE: mtsw-simulator-test
+      LOKI_APP: alien-simulator-test
       JVM_OPTS: >
         -Xms128M
         -Xmx128M
@@ -188,6 +188,7 @@ services:
       MONGO_PRODUCTION_STATS_COLLECTION: alien-stats-test
       PROFILE: test
       SIMULATOR_NAMESPACE: mtsw-simulator-test
+      LOKI_APP: alien-simulator-test
       JVM_OPTS: >
         -Xms128M
         -Xmx128M

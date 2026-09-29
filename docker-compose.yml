@@ -14,25 +14,6 @@ x-defaults: &defaults
 #    CORE_MOD_DELIVERY: true
 
 services:
-  alloy:
-    image: grafana/alloy:latest
-    restart: unless-stopped
-    command:
-      - run
-      - --server.http.listen-addr=0.0.0.0:12345
-      - /etc/alloy/config.alloy
-    env_file:
-      - app_secrets.env
-    environment:
-      GRAFANA_ENV: ${GRAFANA_ENV:-prod}
-    volumes:
-      - ./alloy:/etc/alloy:ro
-      - ./game-server/logs:/var/log/alien-simulator/game:ro
-      - ./event-server/logs:/var/log/alien-simulator/event:ro
-      - ./event-service/logs:/var/log/alien-simulator/event-service:ro
-      - ./booster-service/logs:/var/log/alien-simulator/booster:ro
-      - ./bot-service/logs:/var/log/alien-simulator/bot:ro
-
   queue-server:
     <<: *defaults
     image: registry.gitlab.com/matswuuu_cristalix/simulators/core/queue:latest

@@ -2,12 +2,6 @@
 name: alien-simulator-dev
 
 services:
-  alloy:
-    ports:
-      - "50199:12345"
-    networks:
-      - alien-simulator-dev-network
-
   game-server-1:
     extends:
       file: docker-compose.yml
@@ -28,6 +22,7 @@ services:
       MONGO_PRODUCTION_STATS_COLLECTION: alien-stats-dev
       PROFILE: dev
       SIMULATOR_NAMESPACE: mtsw-simulator-dev
+      LOKI_APP: alien-simulator-dev
       DISABLE_AUTO_HELPER: true
       JVM_OPTS: >
         -Xms2048M
@@ -64,6 +59,7 @@ services:
       MONGO_PRODUCTION_STATS_COLLECTION: alien-stats-dev
       PROFILE: dev
       SIMULATOR_NAMESPACE: mtsw-simulator-dev
+      LOKI_APP: alien-simulator-dev
       DISABLE_AUTO_HELPER: true
       JVM_OPTS: >
         -Xms2048M
@@ -96,6 +92,7 @@ services:
       MONGO_PRODUCTION_STATS_COLLECTION: alien-stats-dev
       PROFILE: dev
       SIMULATOR_NAMESPACE: mtsw-simulator-dev
+      LOKI_APP: alien-simulator-dev
       MULTIARENA_SERVER: true
       DISABLE_AUTO_HELPER: true
       JVM_OPTS: >
@@ -123,6 +120,7 @@ services:
       MONGO_PRODUCTION_STATS_COLLECTION: alien-stats-dev
       PROFILE: dev
       SIMULATOR_NAMESPACE: mtsw-simulator-dev
+      LOKI_APP: alien-simulator-dev
       JVM_OPTS: >
         -Xms128M
         -Xmx128M
@@ -147,6 +145,7 @@ services:
       MONGO_PRODUCTION_STATS_COLLECTION: alien-stats-dev
       PROFILE: dev
       SIMULATOR_NAMESPACE: mtsw-simulator-dev
+      LOKI_APP: alien-simulator-dev
       JVM_OPTS: >
         -Xms128M
         -Xmx128M
@@ -169,6 +168,7 @@ services:
       MONGO_PRODUCTION_STATS_COLLECTION: alien-stats-dev
       PROFILE: dev
       SIMULATOR_NAMESPACE: mtsw-simulator-dev
+      LOKI_APP: alien-simulator-dev
       JVM_OPTS: >
         -Xms128M
         -Xmx128M
