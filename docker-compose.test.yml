@@ -11,7 +11,7 @@ services:
     environment:
       SERVER_PORT: 51188
       REALM_TYPE: TEST
-      REALM_ID: 9000
+      REALM_ID: 1200
       CONFIG_GIT_URL: https://config@gitlab.com/matswuuu_cristalix/simulators/configs.git
       CONFIG_GIT_BRANCH: test
       MONGO_PLAYER_COLLECTION: alien-players-test
