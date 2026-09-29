@@ -1,7 +1,7 @@
 package dev.matswuuu.simulator.alien.mine;
 
 import dev.matswuuu.config.ConfigSupplier;
-import dev.matswuuu.simulator.alien.guide.requirement.MineOreRequirement;
+import dev.matswuuu.simulator.alien.requirement.config.MineOreRequirement;
 import dev.matswuuu.simulator.alien.mine.config.OreConfig;
 import dev.matswuuu.simulator.alien.mine.config.OreDefinition;
 import dev.matswuuu.simulator.alien.mine.donate.MineralDoublerDonateProcessor;
@@ -10,11 +10,11 @@ import dev.matswuuu.simulator.alien.ore.RawOreItem;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayerService;
 import dev.matswuuu.simulator.game.GameObjectService;
+import dev.matswuuu.simulator.guide.GuideRequirementContext;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayerInventory;
-import dev.matswuuu.simulator.requriement.RequirementListener;
-import dev.matswuuu.simulator.requriement.RequirementService;
-import dev.matswuuu.simulator.requriement.context.PlayerRequirementContext;
+import dev.matswuuu.simulator.requirement.RequirementService;
+import dev.matswuuu.simulator.requirement.listener.RequirementListener;
 import dev.matswuuu.simulator.util.PlayerUtils;
 import dev.matswuuu.simulator.visual.display.item.ItemDisplay;
 import dev.matswuuu.simulator.world.CustomBlockData;
@@ -277,7 +277,7 @@ public class OreService {
         breakOres(simulatorPlayer, ores);
 
         if (!ores.isEmpty()) {
-            requirementService.callListeners(new PlayerRequirementContext(simulatorPlayer), MineOreRequirement.class, new RequirementListener.Context(
+            requirementService.callListeners(new GuideRequirementContext(simulatorPlayer), MineOreRequirement.class, new RequirementListener.Context(
                     Map.of(MineOreRequirement.QUANTITY, new BigNumber(ores.size()))));
         }
     }

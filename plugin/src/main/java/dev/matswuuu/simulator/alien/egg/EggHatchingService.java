@@ -5,21 +5,20 @@ import dev.matswuuu.simulator.alien.alien.Alien;
 import dev.matswuuu.simulator.alien.alien.AlienEvolution;
 import dev.matswuuu.simulator.alien.alien.config.AlienEvolutionDefinition;
 import dev.matswuuu.simulator.alien.egg.config.AlienEggConfig;
-import dev.matswuuu.simulator.alien.guide.requirement.GrowAlienRequirement;
+import dev.matswuuu.simulator.alien.requirement.config.GrowAlienRequirement;
 import dev.matswuuu.simulator.alien.incubator.IncubatorService;
 import dev.matswuuu.simulator.alien.incubator.IncubatorSlot;
 import dev.matswuuu.simulator.alien.incubator.Slot;
 import dev.matswuuu.simulator.alien.incubator.AutoMergeDonateProcessor;
-import dev.matswuuu.simulator.alien.incubator.autogrower.AutoGrower;
 import dev.matswuuu.simulator.alien.player.AlienPlayerSettings;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
 import dev.matswuuu.simulator.game.GameObjectService;
+import dev.matswuuu.simulator.guide.GuideRequirementContext;
 import dev.matswuuu.simulator.notification.Notification;
 import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.number.BigNumber;
-import dev.matswuuu.simulator.requriement.RequirementListener;
-import dev.matswuuu.simulator.requriement.RequirementService;
-import dev.matswuuu.simulator.requriement.context.PlayerRequirementContext;
+import dev.matswuuu.simulator.requirement.RequirementService;
+import dev.matswuuu.simulator.requirement.listener.RequirementListener;
 import dev.matswuuu.simulator.util.WeightedRandomPicker;
 import dev.matswuuu.simulator.world.SimulatorWorld;
 import dev.matswuuu.simulator.world.SimulatorWorldService;
@@ -27,7 +26,6 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -161,7 +159,7 @@ public class EggHatchingService {
         incubatorSlot.setAlien(alien);
         incubatorService.updateSlots(simulatorPlayer, Set.of(incubatorSlot));
 
-        requirementService.callListeners(new PlayerRequirementContext(simulatorPlayer), GrowAlienRequirement.class, new RequirementListener.Context(
+        requirementService.callListeners(new GuideRequirementContext(simulatorPlayer), GrowAlienRequirement.class, new RequirementListener.Context(
                 Map.of(GrowAlienRequirement.QUANTITY, new BigNumber(1))));
     }
 

@@ -1,7 +1,7 @@
 package dev.matswuuu.simulator.alien.mine.recycler;
 
 import dev.matswuuu.config.ConfigSupplier;
-import dev.matswuuu.simulator.alien.guide.requirement.RecycleOreRequirement;
+import dev.matswuuu.simulator.alien.requirement.config.RecycleOreRequirement;
 import dev.matswuuu.simulator.alien.mine.donate.OfflineRecyclerDonateProcessor;
 import dev.matswuuu.simulator.alien.mine.config.OreConfig;
 import dev.matswuuu.simulator.alien.mine.config.recycler.OreRecyclerBarDefinition;
@@ -12,13 +12,13 @@ import dev.matswuuu.simulator.alien.ore.RawOreItem;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayerService;
 import dev.matswuuu.simulator.game.GameObjectService;
+import dev.matswuuu.simulator.guide.GuideRequirementContext;
 import dev.matswuuu.simulator.notification.Notification;
 import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayerInventory;
-import dev.matswuuu.simulator.requriement.RequirementListener;
-import dev.matswuuu.simulator.requriement.RequirementService;
-import dev.matswuuu.simulator.requriement.context.PlayerRequirementContext;
+import dev.matswuuu.simulator.requirement.RequirementService;
+import dev.matswuuu.simulator.requirement.listener.RequirementListener;
 import dev.matswuuu.simulator.util.TimeUtils;
 import dev.matswuuu.simulator.visual.VisualObjectService;
 import dev.matswuuu.simulator.world.SimulatorWorldService;
@@ -138,7 +138,7 @@ public class OreRecyclingService {
         log.info("Ore recycled. playerId={}, input={}, output={}",
                 simulatorPlayer.getId(), inputItemName, outputItemName);
 
-        requirementService.callListeners(new PlayerRequirementContext(simulatorPlayer), RecycleOreRequirement.class, new RequirementListener.Context(
+        requirementService.callListeners(new GuideRequirementContext(simulatorPlayer), RecycleOreRequirement.class, new RequirementListener.Context(
                 Map.of(RecycleOreRequirement.QUANTITY, oreRecyclerRecipe.getOutputItemCount().copy())));
 
         if (!recycler.hasInputOres()) {

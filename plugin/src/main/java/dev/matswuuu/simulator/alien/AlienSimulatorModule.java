@@ -17,18 +17,6 @@ import dev.matswuuu.simulator.alien.egg.AlienEgg;
 import dev.matswuuu.simulator.alien.egg.GameEggFactory;
 import dev.matswuuu.simulator.alien.egg.persistent.GameEggDocument;
 import dev.matswuuu.simulator.alien.glossary.EggShopDetailsProvider;
-import dev.matswuuu.simulator.alien.guide.requirement.handler.ApplyEvoliteRequirementHandler;
-import dev.matswuuu.simulator.alien.guide.requirement.handler.GrowAlienRequirementHandler;
-import dev.matswuuu.simulator.alien.guide.requirement.handler.MergeAlienRequirementHandler;
-import dev.matswuuu.simulator.alien.guide.requirement.handler.MineOreRequirementHandler;
-import dev.matswuuu.simulator.alien.guide.requirement.handler.PlaceEggRequirementHandler;
-import dev.matswuuu.simulator.alien.guide.requirement.handler.RecycleOreRequirementHandler;
-import dev.matswuuu.simulator.alien.guide.requirement.listener.ApplyEvoliteGuideRequirementListener;
-import dev.matswuuu.simulator.alien.guide.requirement.listener.GrowAlienGuideRequirementListener;
-import dev.matswuuu.simulator.alien.guide.requirement.listener.MergeAlienGuideRequirementListener;
-import dev.matswuuu.simulator.alien.guide.requirement.listener.MineOreGuideRequirementListener;
-import dev.matswuuu.simulator.alien.guide.requirement.listener.PlaceEggGuideRequirementListener;
-import dev.matswuuu.simulator.alien.guide.requirement.listener.RecycleOreGuideRequirementListener;
 import dev.matswuuu.simulator.alien.incubator.*;
 import dev.matswuuu.simulator.alien.incubator.autogrower.AutoGrowerDonateProcessor;
 import dev.matswuuu.simulator.alien.incubator.autogrower.AutoGrowerMenu;
@@ -65,16 +53,32 @@ import dev.matswuuu.simulator.alien.ore.RawOreItem;
 import dev.matswuuu.simulator.alien.ore.Ufo;
 import dev.matswuuu.simulator.alien.player.*;
 import dev.matswuuu.simulator.alien.rebirth.AlienRebornHandler;
+import dev.matswuuu.simulator.alien.requirement.handler.ApplyEvoliteRequirementHandler;
+import dev.matswuuu.simulator.alien.requirement.handler.GrowAlienRequirementHandler;
+import dev.matswuuu.simulator.alien.requirement.handler.MergeAlienRequirementHandler;
+import dev.matswuuu.simulator.alien.requirement.handler.MineOreRequirementHandler;
+import dev.matswuuu.simulator.alien.requirement.handler.PlaceEggRequirementHandler;
+import dev.matswuuu.simulator.alien.requirement.handler.RecycleOreRequirementHandler;
+import dev.matswuuu.simulator.alien.requirement.listener.ApplyEvoliteGuideRequirementListener;
+import dev.matswuuu.simulator.alien.requirement.listener.GrowAlienGuideRequirementListener;
+import dev.matswuuu.simulator.alien.requirement.listener.MergeAlienGuideRequirementListener;
+import dev.matswuuu.simulator.alien.requirement.listener.MineOreGuideRequirementListener;
+import dev.matswuuu.simulator.alien.requirement.listener.PlaceEggGuideRequirementListener;
+import dev.matswuuu.simulator.alien.requirement.listener.RecycleOreGuideRequirementListener;
 import dev.matswuuu.simulator.alien.shop.handler.EggShopHandler;
 import dev.matswuuu.simulator.alien.shop.handler.OrePickaxeHandler;
+import dev.matswuuu.simulator.battlepass.BattlePassRequirementContext;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.persistent.GameObjectDocument;
 import dev.matswuuu.simulator.glossary.GlossaryCategory;
+import dev.matswuuu.simulator.guide.GuideRequirementContext;
+import dev.matswuuu.simulator.guide.GuideRequirementListener;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.player.SimulatorPlayerFactory;
 import dev.matswuuu.simulator.player.SimulatorPlayerInitializer;
 import dev.matswuuu.simulator.player.SimulatorPlayerService;
 import dev.matswuuu.simulator.player.statistics.StatisticsKey;
+import dev.matswuuu.simulator.quest.QuestRequirementContext;
 import dev.matswuuu.simulator.settings.listener.PlayerSettingsUpdateListener;
 import dev.matswuuu.simulator.util.TimeUtils;
 import org.bukkit.Bukkit;
@@ -138,6 +142,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
                 rebirthService,
                 vipService,
                 chatService,
+                leaderboardService,
                 incubatorService,
                 autoGrowerService,
                 oreService,
@@ -180,18 +185,60 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         GameObjectDocument.REGISTRY.registerSubtype(EvolutionSelector.TYPE, EvolutionSelectorDocument.class);
         GameObjectDocument.REGISTRY.registerSubtype(MineRefresher.TYPE, MineRefresherDocument.class);
 
-        requirementService.registerHandler(new GrowAlienRequirementHandler());
-        requirementService.registerHandler(new PlaceEggRequirementHandler());
-        requirementService.registerHandler(new MergeAlienRequirementHandler());
-        requirementService.registerHandler(new MineOreRequirementHandler());
-        requirementService.registerHandler(new RecycleOreRequirementHandler());
-        requirementService.registerHandler(new ApplyEvoliteRequirementHandler());
-        requirementService.registerListener(new GrowAlienGuideRequirementListener(guideService));
-        requirementService.registerListener(new PlaceEggGuideRequirementListener(guideService));
-        requirementService.registerListener(new MergeAlienGuideRequirementListener(guideService));
-        requirementService.registerListener(new MineOreGuideRequirementListener(guideService));
-        requirementService.registerListener(new RecycleOreGuideRequirementListener(guideService));
-        requirementService.registerListener(new ApplyEvoliteGuideRequirementListener(guideService));
+        GuideRequirementListener guideRequirementListener = new GuideRequirementListener(guideService);
+
+        // These requirement types are used by the guide, the quests and the battle pass alike, so every
+        // handler has to resolve progress through all three context delegates (the same set core wires
+        // for its own shared requirement types). Without the quest and battle pass delegates a
+        // RequirementService lookup on those contexts would find no handler and throw.
+        requirementService.registerHandler(new GrowAlienRequirementHandler() {{
+            addDelegate(QuestRequirementContext.HANDLER);
+            addDelegate(GuideRequirementContext.HANDLER);
+            addDelegate(BattlePassRequirementContext.HANDLER);
+        }});
+        requirementService.registerHandler(new PlaceEggRequirementHandler() {{
+            addDelegate(QuestRequirementContext.HANDLER);
+            addDelegate(GuideRequirementContext.HANDLER);
+            addDelegate(BattlePassRequirementContext.HANDLER);
+        }});
+        requirementService.registerHandler(new MergeAlienRequirementHandler() {{
+            addDelegate(QuestRequirementContext.HANDLER);
+            addDelegate(GuideRequirementContext.HANDLER);
+            addDelegate(BattlePassRequirementContext.HANDLER);
+        }});
+        requirementService.registerHandler(new MineOreRequirementHandler() {{
+            addDelegate(QuestRequirementContext.HANDLER);
+            addDelegate(GuideRequirementContext.HANDLER);
+            addDelegate(BattlePassRequirementContext.HANDLER);
+        }});
+        requirementService.registerHandler(new RecycleOreRequirementHandler() {{
+            addDelegate(QuestRequirementContext.HANDLER);
+            addDelegate(GuideRequirementContext.HANDLER);
+            addDelegate(BattlePassRequirementContext.HANDLER);
+        }});
+        requirementService.registerHandler(new ApplyEvoliteRequirementHandler() {{
+            addDelegate(QuestRequirementContext.HANDLER);
+            addDelegate(GuideRequirementContext.HANDLER);
+            addDelegate(BattlePassRequirementContext.HANDLER);
+        }});
+        requirementService.registerListener(new GrowAlienGuideRequirementListener() {{
+            addDelegate(guideRequirementListener);
+        }});
+        requirementService.registerListener(new PlaceEggGuideRequirementListener() {{
+            addDelegate(guideRequirementListener);
+        }});
+        requirementService.registerListener(new MergeAlienGuideRequirementListener() {{
+            addDelegate(guideRequirementListener);
+        }});
+        requirementService.registerListener(new MineOreGuideRequirementListener() {{
+            addDelegate(guideRequirementListener);
+        }});
+        requirementService.registerListener(new RecycleOreGuideRequirementListener() {{
+            addDelegate(guideRequirementListener);
+        }});
+        requirementService.registerListener(new ApplyEvoliteGuideRequirementListener() {{
+            addDelegate(guideRequirementListener);
+        }});
 
         this.alienService = new AlienService(configModule.getAlienConfig());
         Bukkit.getScheduler().runTaskTimer(plugin, () -> alienService.produceResources(), 0, 20);

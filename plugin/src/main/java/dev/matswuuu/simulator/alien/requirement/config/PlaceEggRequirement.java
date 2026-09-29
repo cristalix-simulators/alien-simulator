@@ -1,7 +1,7 @@
-package dev.matswuuu.simulator.alien.guide.requirement;
+package dev.matswuuu.simulator.alien.requirement.config;
 
 import dev.matswuuu.simulator.number.BigNumber;
-import dev.matswuuu.simulator.requriement.config.Requirement;
+import dev.matswuuu.simulator.requirement.config.Requirement;
 import jakarta.validation.Valid;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
