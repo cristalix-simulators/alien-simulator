@@ -72,7 +72,6 @@ import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.persistent.GameObjectDocument;
 import dev.matswuuu.simulator.glossary.GlossaryCategory;
 import dev.matswuuu.simulator.guide.GuideRequirementContext;
-import dev.matswuuu.simulator.guide.GuideRequirementListener;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.player.SimulatorPlayerFactory;
 import dev.matswuuu.simulator.player.SimulatorPlayerInitializer;
@@ -185,12 +184,6 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         GameObjectDocument.REGISTRY.registerSubtype(EvolutionSelector.TYPE, EvolutionSelectorDocument.class);
         GameObjectDocument.REGISTRY.registerSubtype(MineRefresher.TYPE, MineRefresherDocument.class);
 
-        GuideRequirementListener guideRequirementListener = new GuideRequirementListener(guideService);
-
-        // These requirement types are used by the guide, the quests and the battle pass alike, so every
-        // handler has to resolve progress through all three context delegates (the same set core wires
-        // for its own shared requirement types). Without the quest and battle pass delegates a
-        // RequirementService lookup on those contexts would find no handler and throw.
         requirementService.registerHandler(new GrowAlienRequirementHandler() {{
             addDelegate(QuestRequirementContext.HANDLER);
             addDelegate(GuideRequirementContext.HANDLER);
@@ -222,22 +215,34 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
             addDelegate(BattlePassRequirementContext.HANDLER);
         }});
         requirementService.registerListener(new GrowAlienGuideRequirementListener() {{
-            addDelegate(guideRequirementListener);
+            addDelegate(questRequirementDelegateListener);
+            addDelegate(battlePassRequirementDelegateListener);
+            addDelegate(guideRequirementDelegateListener);
         }});
         requirementService.registerListener(new PlaceEggGuideRequirementListener() {{
-            addDelegate(guideRequirementListener);
+            addDelegate(questRequirementDelegateListener);
+            addDelegate(battlePassRequirementDelegateListener);
+            addDelegate(guideRequirementDelegateListener);
         }});
         requirementService.registerListener(new MergeAlienGuideRequirementListener() {{
-            addDelegate(guideRequirementListener);
+            addDelegate(questRequirementDelegateListener);
+            addDelegate(battlePassRequirementDelegateListener);
+            addDelegate(guideRequirementDelegateListener);
         }});
         requirementService.registerListener(new MineOreGuideRequirementListener() {{
-            addDelegate(guideRequirementListener);
+            addDelegate(questRequirementDelegateListener);
+            addDelegate(battlePassRequirementDelegateListener);
+            addDelegate(guideRequirementDelegateListener);
         }});
         requirementService.registerListener(new RecycleOreGuideRequirementListener() {{
-            addDelegate(guideRequirementListener);
+            addDelegate(questRequirementDelegateListener);
+            addDelegate(battlePassRequirementDelegateListener);
+            addDelegate(guideRequirementDelegateListener);
         }});
         requirementService.registerListener(new ApplyEvoliteGuideRequirementListener() {{
-            addDelegate(guideRequirementListener);
+            addDelegate(questRequirementDelegateListener);
+            addDelegate(battlePassRequirementDelegateListener);
+            addDelegate(guideRequirementDelegateListener);
         }});
 
         this.alienService = new AlienService(configModule.getAlienConfig());
