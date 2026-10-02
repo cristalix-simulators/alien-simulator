@@ -7,6 +7,7 @@ import dev.matswuuu.simulator.alien.meteorshower.player.MeteorShowerPlayerInitia
 import dev.matswuuu.simulator.alien.mine.config.OreFactory;
 import dev.matswuuu.simulator.event.ArenaModule;
 import dev.matswuuu.simulator.event.player.EventPlayerInitializer;
+import org.bukkit.event.entity.EntityDamageEvent;
 import ru.cristalix.core.event.EventContext;
 import tools.jackson.databind.ObjectMapper;
 
@@ -47,6 +48,7 @@ public class MeteorShowerModule extends ArenaModule<MeteorShowerConfigModule, Me
     protected void registerEventListeners() {
         super.registerEventListeners();
         EventContext context = arena.getContext();
+        context.filter(EntityDamageEvent.class, event -> event.getCause() != EntityDamageEvent.DamageCause.FALL);
         context.subscribe(new OreEventListener(oreService));
         context.every(20L, _ -> oreService.tickRespawns());
         context.every(20L, _ -> entityService.tickRespawns());
