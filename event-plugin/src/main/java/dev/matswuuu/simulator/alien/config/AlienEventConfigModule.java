@@ -2,13 +2,13 @@ package dev.matswuuu.simulator.alien.config;
 
 import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.config.ConfigurationService;
-import dev.matswuuu.simulator.alien.eggrescue.EggRescueArena;
 import dev.matswuuu.simulator.alien.eggrescue.EggRescueConfigModule;
-import dev.matswuuu.simulator.alien.galacticboss.GalacticBossArena;
+import dev.matswuuu.simulator.alien.event.eggrescue.EggRescueMetadata;
+import dev.matswuuu.simulator.alien.event.galacticboss.GalacticBossMetadata;
+import dev.matswuuu.simulator.alien.event.meteorshower.MeteorShowerMetadata;
+import dev.matswuuu.simulator.alien.event.starexpedition.StarExpeditionMetadata;
 import dev.matswuuu.simulator.alien.galacticboss.GalacticBossConfigModule;
-import dev.matswuuu.simulator.alien.meteorshower.MeteorShowerArena;
 import dev.matswuuu.simulator.alien.meteorshower.MeteorShowerConfigModule;
-import dev.matswuuu.simulator.alien.starexpedition.StarExpeditionArena;
 import dev.matswuuu.simulator.alien.starexpedition.StarExpeditionConfigModule;
 import dev.matswuuu.simulator.config.ConfigModule;
 import dev.matswuuu.simulator.event.config.EventConfigModule;
@@ -36,10 +36,10 @@ public class AlienEventConfigModule extends EventConfigModule {
         super(
                 objectMapper,
                 Map.of(
-                        MeteorShowerArena.TYPE, new MeteorShowerConfigModule(),
-                        StarExpeditionArena.TYPE, new StarExpeditionConfigModule(),
-                        EggRescueArena.TYPE, new EggRescueConfigModule(),
-                        GalacticBossArena.TYPE, new GalacticBossConfigModule()
+                        MeteorShowerMetadata.TYPE, new MeteorShowerConfigModule(),
+                        StarExpeditionMetadata.TYPE, new StarExpeditionConfigModule(),
+                        EggRescueMetadata.TYPE, new EggRescueConfigModule(),
+                        GalacticBossMetadata.TYPE, new GalacticBossConfigModule()
                 )
         );
     }

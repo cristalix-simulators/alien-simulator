@@ -8,8 +8,6 @@ import tools.jackson.databind.ObjectMapper;
 
 public class EggRescueArena extends EventArena<EggRescueMetadata> {
 
-    public static final String TYPE = "egg-rescue";
-
     private final ObjectMapper objectMapper;
     private final EggRescueConfigModule configModule;
 

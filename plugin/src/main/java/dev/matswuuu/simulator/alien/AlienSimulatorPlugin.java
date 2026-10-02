@@ -10,9 +10,13 @@ import dev.matswuuu.simulator.alien.alien.persistent.EvolutionSelectorDocument;
 import dev.matswuuu.simulator.alien.config.AlienConfigModule;
 import dev.matswuuu.simulator.alien.egg.AlienEgg;
 import dev.matswuuu.simulator.alien.egg.persistent.GameEggDocument;
+import dev.matswuuu.simulator.alien.event.eggrescue.EggRescueMetadata;
 import dev.matswuuu.simulator.alien.event.eggrescue.EggRescueProperties;
+import dev.matswuuu.simulator.alien.event.galacticboss.GalacticBossMetadata;
 import dev.matswuuu.simulator.alien.event.galacticboss.GalacticBossProperties;
+import dev.matswuuu.simulator.alien.event.meteorshower.MeteorShowerMetadata;
 import dev.matswuuu.simulator.alien.event.meteorshower.MeteorShowerProperties;
+import dev.matswuuu.simulator.alien.event.starexpedition.StarExpeditionMetadata;
 import dev.matswuuu.simulator.alien.event.starexpedition.StarExpeditionProperties;
 import dev.matswuuu.simulator.alien.requirement.config.ApplyEvoliteRequirement;
 import dev.matswuuu.simulator.alien.requirement.config.GrowAlienRequirement;
@@ -70,10 +74,10 @@ public class AlienSimulatorPlugin extends SimulatorPlugin {
                             new NamedType(EvolutionSelectorDocument.class, EvolutionSelector.TYPE),
                             new NamedType(MineRefresherDocument.class, MineRefresher.TYPE),
 
-                            new NamedType(EggRescueProperties.class, "egg-rescue"),
-                            new NamedType(GalacticBossProperties.class, "galactic-boss"),
-                            new NamedType(MeteorShowerProperties.class, "meteor-shower"),
-                            new NamedType(StarExpeditionProperties.class, "star-expedition"),
+                            new NamedType(EggRescueProperties.class, EggRescueMetadata.TYPE),
+                            new NamedType(GalacticBossProperties.class, GalacticBossMetadata.TYPE),
+                            new NamedType(MeteorShowerProperties.class, MeteorShowerMetadata.TYPE),
+                            new NamedType(StarExpeditionProperties.class, StarExpeditionMetadata.TYPE),
 
                             new NamedType(GrowAlienRequirement.class, "grow-alien"),
                             new NamedType(PlaceEggRequirement.class, "place-egg"),

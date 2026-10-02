@@ -2,6 +2,10 @@ package dev.matswuuu.simulator.alien;
 
 import dev.matswuuu.simulator.alien.config.AlienEventConfigModule;
 import dev.matswuuu.simulator.alien.eggrescue.EggRescueArena;
+import dev.matswuuu.simulator.alien.event.eggrescue.EggRescueMetadata;
+import dev.matswuuu.simulator.alien.event.galacticboss.GalacticBossMetadata;
+import dev.matswuuu.simulator.alien.event.meteorshower.MeteorShowerMetadata;
+import dev.matswuuu.simulator.alien.event.starexpedition.StarExpeditionMetadata;
 import dev.matswuuu.simulator.alien.galacticboss.GalacticBossArena;
 import dev.matswuuu.simulator.alien.meteorshower.MeteorShowerArena;
 import dev.matswuuu.simulator.alien.meteorshower.MeteorShowerConfigModule;
@@ -22,36 +26,36 @@ public class AlienEventModule extends EventModule<AlienEventConfigModule> {
     @Override
     protected void registerBeans() {
         super.registerBeans();
-        eventService.registerArena(MeteorShowerArena.TYPE, arenaData ->
+        eventService.registerArena(MeteorShowerMetadata.TYPE, arenaData ->
                 new MeteorShowerArena(
                         (EventPlugin) plugin,
                         arenaData,
                         objectMapper,
-                        configModule.requireConfigModule(MeteorShowerArena.TYPE)
+                        configModule.requireConfigModule(MeteorShowerMetadata.TYPE)
                 )
         );
-        eventService.registerArena(StarExpeditionArena.TYPE, arenaData ->
+        eventService.registerArena(StarExpeditionMetadata.TYPE, arenaData ->
                 new StarExpeditionArena(
                         (EventPlugin) plugin,
                         arenaData,
                         objectMapper,
-                        configModule.requireConfigModule(StarExpeditionArena.TYPE)
+                        configModule.requireConfigModule(StarExpeditionMetadata.TYPE)
                 )
         );
-        eventService.registerArena(EggRescueArena.TYPE, arenaData ->
+        eventService.registerArena(EggRescueMetadata.TYPE, arenaData ->
                 new EggRescueArena(
                         (EventPlugin) plugin,
                         arenaData,
                         objectMapper,
-                        configModule.requireConfigModule(EggRescueArena.TYPE)
+                        configModule.requireConfigModule(EggRescueMetadata.TYPE)
                 )
         );
-        eventService.registerArena(GalacticBossArena.TYPE, arenaData ->
+        eventService.registerArena(GalacticBossMetadata.TYPE, arenaData ->
                 new GalacticBossArena(
                         (EventPlugin) plugin,
                         arenaData,
                         objectMapper,
-                        configModule.requireConfigModule(GalacticBossArena.TYPE)
+                        configModule.requireConfigModule(GalacticBossMetadata.TYPE)
                 )
         );
     }

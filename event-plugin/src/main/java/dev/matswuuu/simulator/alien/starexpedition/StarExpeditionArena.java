@@ -8,8 +8,6 @@ import tools.jackson.databind.ObjectMapper;
 
 public class StarExpeditionArena extends EventArena<StarExpeditionMetadata> {
 
-    public static final String TYPE = "star-expedition";
-
     private final ObjectMapper objectMapper;
     private final StarExpeditionConfigModule configModule;
 

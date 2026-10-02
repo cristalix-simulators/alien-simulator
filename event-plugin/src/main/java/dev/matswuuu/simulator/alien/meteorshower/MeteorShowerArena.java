@@ -11,8 +11,6 @@ import tools.jackson.databind.ObjectMapper;
 
 public class MeteorShowerArena extends EventArena<MeteorShowerMetadata> {
 
-    public static final String TYPE = "meteor-shower";
-
     private final ObjectMapper objectMapper;
     private final MeteorShowerConfigModule configModule;
 

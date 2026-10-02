@@ -8,8 +8,6 @@ import tools.jackson.databind.ObjectMapper;
 
 public class GalacticBossArena extends EventArena<GalacticBossMetadata> {
 
-    public static final String TYPE = "galactic-boss";
-
     private final ObjectMapper objectMapper;
     private final GalacticBossConfigModule configModule;
 
