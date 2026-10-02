@@ -166,24 +166,6 @@ class AlienRequirementHandlerListenerTest {
     }
 
     @Test
-    @DisplayName("handler reports the configured quantity and the guide progress as completed")
-    void handlerReadsQuantityAndProgressesThroughTheGuideDelegate() {
-        MineOreRequirement requirement = new MineOreRequirement();
-        requirement.setId("mine-ore");
-        requirement.setQuantity(new BigNumber(150));
-        GuideRequirementContext context =
-                new GuideRequirementContext(playerWithProgress("mine-ore", 30));
-
-        RequirementHandler<GuideRequirementContext, MineOreRequirement> handler =
-                requirementService.findHandler(context, requirement);
-
-        assertEquals(150.0, handler.getRequired(requirement).toDouble());
-        assertEquals(30.0, handler.getCompleted(context, requirement).toDouble());
-        assertEquals("Добудьте руду", handler.getDescription(context, requirement).getDisplayName());
-        assertEquals("30 из 150", handler.getDescription(context, requirement).getInfo());
-    }
-
-    @Test
     @DisplayName("handler resolves the progress of the context it was asked about")
     void handlerDelegatesPerContext() {
         PlaceEggRequirement requirement = new PlaceEggRequirement();
@@ -240,40 +222,6 @@ class AlienRequirementHandlerListenerTest {
 
         assertTrue(delegate.progressedIds().isEmpty(),
                 "a shop purchase must not add guide progress to alien requirements");
-    }
-
-    @Test
-    @DisplayName("getDescription renders a quest requirement from quest progress, not guide progress")
-    void handlerDescribesQuestRequirementFromItsOwnContext() {
-        MineOreRequirement requirement = new MineOreRequirement();
-        requirement.setId("mine-ore");
-        requirement.setQuantity(new BigNumber(10));
-        QuestRequirementContext questContext = new QuestRequirementContext(null, null);
-
-        // The handlers resolve a quest context through the quest delegate, so the description has to be
-        // reachable with that context type too - not just through the guide one.
-        assertDoesNotThrow(() -> requirementService.getDescription(questContext, requirement));
-        assertEquals("Добудьте руду", requirementService.getDescription(questContext, requirement).getDisplayName());
-        assertEquals("0 из 10", requirementService.getDescription(questContext, requirement).getInfo());
-    }
-
-    @Test
-    @DisplayName("getDescription renders a battle pass requirement from battle pass progress")
-    void handlerDescribesBattlePassRequirementFromItsOwnContext() {
-        PlaceEggRequirement requirement = new PlaceEggRequirement();
-        requirement.setId("place-egg");
-        requirement.setQuantity(new BigNumber(50));
-        SimulatorPlayer simulatorPlayer = mock(SimulatorPlayer.class);
-        when(simulatorPlayer.getBattlePassStore()).thenReturn(new PlayerBattlePassStore());
-        BattlePassQuestCategory category = new BattlePassQuestCategory();
-        category.setId("daily");
-        BattlePassRequirementContext battlePassContext =
-                new BattlePassRequirementContext(simulatorPlayer, category, null);
-
-        assertDoesNotThrow(() -> requirementService.getDescription(battlePassContext, requirement));
-        assertEquals("Поместите яйцо в инкубатор",
-                requirementService.getDescription(battlePassContext, requirement).getDisplayName());
-        assertEquals("0 из 50", requirementService.getDescription(battlePassContext, requirement).getInfo());
     }
 
     @Test

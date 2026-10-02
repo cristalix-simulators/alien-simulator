@@ -3,6 +3,7 @@ package dev.matswuuu.simulator.alien.requirement.handler;
 import dev.matswuuu.simulator.alien.requirement.config.GrowAlienRequirement;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.requirement.RequirementContext;
+import dev.matswuuu.simulator.requirement.RequirementDescription;
 import dev.matswuuu.simulator.requirement.handler.AbstractRequirementHandler;
 import dev.matswuuu.simulator.util.Description;
 
@@ -15,13 +16,10 @@ public class GrowAlienRequirementHandler
     }
 
     @Override
-    public Description getDescription(RequirementContext context,
-                                      GrowAlienRequirement requirement) {
-        return Description.builder()
-                .displayName("Вырастите любого пришельца")
-                .info("%s из %s".formatted(
-                        getCompleted(context, requirement).getFormatted(),
-                        getRequired(requirement).getFormatted()))
+    public RequirementDescription getDescription(RequirementContext context,
+                                                 GrowAlienRequirement requirement) {
+        return RequirementDescription.builder()
+                .displayName("Вырастите пришельца")
                 .build();
     }
 
