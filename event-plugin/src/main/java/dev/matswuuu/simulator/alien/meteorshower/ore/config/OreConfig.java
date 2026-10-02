@@ -12,6 +12,8 @@ public class OreConfig {
 
     @NotBlank
     private String orePoint = "ore";
+    @NotBlank
+    private String defaultPickaxe;
     @NotEmpty
     private Set<OreDefinition> ores;
 

@@ -4,6 +4,7 @@ import dev.matswuuu.simulator.alien.game.entity.EntityService;
 import dev.matswuuu.simulator.alien.meteorshower.ore.OreEventListener;
 import dev.matswuuu.simulator.alien.meteorshower.ore.OreService;
 import dev.matswuuu.simulator.alien.meteorshower.player.MeteorShowerPlayerInitializer;
+import dev.matswuuu.simulator.alien.mine.config.OreFactory;
 import dev.matswuuu.simulator.event.ArenaModule;
 import dev.matswuuu.simulator.event.player.EventPlayerInitializer;
 import ru.cristalix.core.event.EventContext;
@@ -25,14 +26,20 @@ public class MeteorShowerModule extends ArenaModule<MeteorShowerConfigModule, Me
         return new MeteorShowerPlayerInitializer(
                 worldService,
                 resourcePackService,
-                visualObjectService
+                visualObjectService,
+                gameObjectService,
+                configModule.getEventOreConfig()
         );
     }
 
     @Override
     public void preInit() {
         super.preInit();
-        this.oreService = new OreService(worldService, configModule.getOreConfig());
+
+        gameObjectService.registerConfig(configModule.getOreConfig());
+        gameObjectService.registerFactory(new OreFactory());
+
+        this.oreService = new OreService(worldService, configModule.getEventOreConfig());
         this.entityService = new EntityService(worldService, configModule.getEntityConfig());
     }
 

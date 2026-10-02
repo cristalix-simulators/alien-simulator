@@ -10,7 +10,8 @@ import lombok.Getter;
 @Getter
 public class MeteorShowerConfigModule extends ArenaConfigModule {
 
-    private ConfigSupplier<OreConfig> oreConfig;
+    private ConfigSupplier<dev.matswuuu.simulator.alien.mine.config.OreConfig> oreConfig;
+    private ConfigSupplier<OreConfig> eventOreConfig;
     private ConfigSupplier<EntityConfig> entityConfig;
 
     @Override
@@ -21,7 +22,10 @@ public class MeteorShowerConfigModule extends ArenaConfigModule {
     @Override
     public void registerConfigs(ConfigurationService service) {
         super.registerConfigs(service);
-        this.oreConfig = service.registerConfig(OreConfig.class, "simulator.event.meteorShower.ore");
+
+        this.oreConfig = service.registerConfig(dev.matswuuu.simulator.alien.mine.config.OreConfig.class, "simulator.ore");
+
+        this.eventOreConfig = service.registerConfig(OreConfig.class, "simulator.event.meteorShower.ore");
         this.entityConfig = service.registerConfig(EntityConfig.class, "simulator.event.meteorShower.entity");
     }
 
