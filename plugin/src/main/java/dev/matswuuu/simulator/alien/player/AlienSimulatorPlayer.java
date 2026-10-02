@@ -120,4 +120,10 @@ public class AlienSimulatorPlayer extends SimulatorPlayer {
         return Objects.hash(id);
     }
 
+    @Override
+    public boolean equals(Object object) {
+        if (!(object instanceof AlienSimulatorPlayer that)) return false;
+        return Objects.equals(id, that.id);
+    }
+
 }
