@@ -5,7 +5,6 @@ import dev.matswuuu.message.PayloadListener;
 import dev.matswuuu.simulator.alien.alien.AlienService;
 import dev.matswuuu.simulator.alien.alien.EvolutionCleanser;
 import dev.matswuuu.simulator.alien.alien.EvolutionSelector;
-import dev.matswuuu.simulator.alien.alien.config.AlienEvolutionDefinition;
 import dev.matswuuu.simulator.alien.incubator.slot.AlienInfoPayload;
 import dev.matswuuu.simulator.alien.mine.config.evolite.EvoliteDefinition;
 import dev.matswuuu.simulator.alien.ore.Evolite;
@@ -17,8 +16,6 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Arrays;
-import java.util.Map;
-import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 

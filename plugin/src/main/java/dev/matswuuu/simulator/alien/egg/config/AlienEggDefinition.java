@@ -6,8 +6,6 @@ import dev.matswuuu.simulator.game.GameObjectDefinition;
 import dev.matswuuu.simulator.random.IntRange;
 import dev.matswuuu.simulator.rare.HasRarityDefinition;
 import dev.matswuuu.simulator.rare.Rarity;
-import dev.matswuuu.simulator.stat.HasStatsDefinition;
-import dev.matswuuu.simulator.stat.range.StatRangeSet;
 import dev.matswuuu.simulator.visual.display.Display;
 import dev.matswuuu.simulator.visual.display.model.ModelDisplay;
 import jakarta.validation.constraints.NotBlank;

@@ -1,6 +1,5 @@
 package dev.matswuuu.simulator.alien.config;
 
-import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.config.ConfigurationService;
 import dev.matswuuu.simulator.alien.eggrescue.EggRescueConfigModule;
 import dev.matswuuu.simulator.alien.event.eggrescue.EggRescueMetadata;
@@ -10,7 +9,6 @@ import dev.matswuuu.simulator.alien.event.starexpedition.StarExpeditionMetadata;
 import dev.matswuuu.simulator.alien.galacticboss.GalacticBossConfigModule;
 import dev.matswuuu.simulator.alien.meteorshower.MeteorShowerConfigModule;
 import dev.matswuuu.simulator.alien.starexpedition.StarExpeditionConfigModule;
-import dev.matswuuu.simulator.config.ConfigModule;
 import dev.matswuuu.simulator.event.config.EventConfigModule;
 import lombok.Getter;
 import tools.jackson.databind.ObjectMapper;

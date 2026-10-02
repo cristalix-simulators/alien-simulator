@@ -1,6 +1,5 @@
 package dev.matswuuu.simulator.alien.incubator.controlpanel;
 
-import dev.matswuuu.simulator.alien.AlienChannel;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.visual.display.texture.TextureDisplay;
 import lombok.AllArgsConstructor;

@@ -4,7 +4,6 @@ package dev.matswuuu.simulator.alien.meteorshower.player;
 import dev.matswuuu.simulator.alien.ore.OrePickaxe;
 import dev.matswuuu.simulator.alien.player.AlienStatisticsKey;
 import dev.matswuuu.simulator.event.player.EventPlayer;
-import dev.matswuuu.simulator.event.player.StatisticsKey;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 

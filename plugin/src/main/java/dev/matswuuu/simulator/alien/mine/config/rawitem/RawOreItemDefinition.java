@@ -7,7 +7,6 @@ import dev.matswuuu.simulator.visual.display.model.ModelDisplay;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
-import lombok.NonNull;
 
 @Data
 public class RawOreItemDefinition implements GameObjectDefinition<RawOreItem> {

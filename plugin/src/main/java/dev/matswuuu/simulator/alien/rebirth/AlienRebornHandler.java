@@ -3,28 +3,22 @@ package dev.matswuuu.simulator.alien.rebirth;
 import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.simulator.alien.alien.Alien;
 import dev.matswuuu.simulator.alien.egg.AlienEgg;
-import dev.matswuuu.simulator.alien.incubator.FactorySlot;
 import dev.matswuuu.simulator.alien.incubator.IncubatorService;
-import dev.matswuuu.simulator.alien.incubator.IncubatorSlot;
 import dev.matswuuu.simulator.alien.incubator.Slot;
 import dev.matswuuu.simulator.alien.ore.Evolite;
 import dev.matswuuu.simulator.alien.ore.RawOreItem;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayerService;
-import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.GameObjectService;
 import dev.matswuuu.simulator.game.resource.GameResource;
 import dev.matswuuu.simulator.game.resource.config.GameResourceConfig;
-import dev.matswuuu.simulator.game.resource.config.GameResourceDefinition;
 import dev.matswuuu.simulator.number.BigNumber;
-import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.player.SimulatorPlayerInventory;
 import dev.matswuuu.simulator.rebirth.RebornHandler;
 import dev.matswuuu.simulator.rebirth.config.RebirthLevelProperties;
 
 import java.util.Collection;
 import java.util.HashSet;
-import java.util.Map;
 
 public class AlienRebornHandler extends RebornHandler<AlienSimulatorPlayer> {
 

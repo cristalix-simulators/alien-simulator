@@ -2,7 +2,6 @@ package dev.matswuuu.simulator.alien.mine.persistent;
 
 import dev.matswuuu.simulator.alien.mine.Ore;
 import dev.matswuuu.simulator.game.persistent.GameObjectDocument;
-import dev.matswuuu.simulator.world.CustomBlockData;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 

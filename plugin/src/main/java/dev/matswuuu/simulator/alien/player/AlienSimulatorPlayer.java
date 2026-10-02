@@ -1,6 +1,5 @@
 package dev.matswuuu.simulator.alien.player;
 
-import dev.matswuuu.simulator.alien.alien.Alien;
 import dev.matswuuu.simulator.alien.incubator.FactorySlot;
 import dev.matswuuu.simulator.alien.incubator.Slot;
 import dev.matswuuu.simulator.alien.incubator.autogrower.AutoGrower;
@@ -10,7 +9,6 @@ import dev.matswuuu.simulator.alien.mine.recycler.OreRecycler;
 import dev.matswuuu.simulator.alien.mine.ufo.ServerUfo;
 import dev.matswuuu.simulator.alien.ore.OrePickaxe;
 import dev.matswuuu.simulator.alien.player.persistence.AlienSimulatorPlayerDocument;
-import dev.matswuuu.simulator.aura.Aura;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.player.SimulatorPlayerInventory;
 import dev.matswuuu.simulator.player.SimulatorPlayerSettings;
@@ -18,7 +16,6 @@ import dev.matswuuu.simulator.player.persistence.SimulatorPlayerDocument;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import lombok.Data;
-import lombok.EqualsAndHashCode;
 
 import java.util.*;
 import java.util.stream.Collectors;

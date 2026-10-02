@@ -2,18 +2,10 @@ package dev.matswuuu.simulator.alien.player.inventory;
 
 import dev.matswuuu.simulator.alien.AlienTexture;
 import dev.matswuuu.simulator.alien.alien.Alien;
-import dev.matswuuu.simulator.aura.Aura;
 import dev.matswuuu.simulator.player.InventoryMenu;
-import dev.matswuuu.simulator.player.InventoryPage;
 import dev.matswuuu.simulator.player.SelectableItemElement;
 import dev.matswuuu.simulator.player.SelectablePage;
 import gg.cristalix.enginex.math.V3;
-
-import java.util.Collection;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.List;
-import java.util.stream.Collectors;
 
 public class AlienPage extends SelectablePage<Alien> {
 

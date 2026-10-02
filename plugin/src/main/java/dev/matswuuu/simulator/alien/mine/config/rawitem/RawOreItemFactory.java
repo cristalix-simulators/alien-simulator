@@ -1,8 +1,6 @@
 package dev.matswuuu.simulator.alien.mine.config.rawitem;
 
-import dev.matswuuu.simulator.alien.mine.config.ufo.UfoDefinition;
 import dev.matswuuu.simulator.alien.ore.RawOreItem;
-import dev.matswuuu.simulator.alien.ore.Ufo;
 import dev.matswuuu.simulator.game.GameObjectFactory;
 import dev.matswuuu.simulator.number.BigNumber;
 

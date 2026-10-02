@@ -5,7 +5,6 @@ import dev.matswuuu.simulator.alien.mine.OreService;
 import dev.matswuuu.simulator.alien.mine.config.OreConfig;
 import dev.matswuuu.simulator.alien.mine.recycler.OreRecyclingService;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
-import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.player.hud.HudService;
 import gg.cristalix.wada.common.world.collision.data.CollisionState;
 import gg.cristalix.wada.component.zone.data.Zone;

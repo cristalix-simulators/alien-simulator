@@ -6,7 +6,6 @@ import dev.matswuuu.simulator.rare.HasRarityDefinition;
 import dev.matswuuu.simulator.rare.Rarity;
 import dev.matswuuu.simulator.stat.HasStatsDefinition;
 import dev.matswuuu.simulator.stat.range.StatRangeSet;
-import dev.matswuuu.simulator.visual.display.Display;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;

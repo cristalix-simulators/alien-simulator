@@ -4,8 +4,6 @@ import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.world.CustomBlockData;
 import lombok.Data;
-import org.bukkit.Material;
-import org.bukkit.block.Block;
 
 import java.time.Duration;
 import java.util.Map;

@@ -12,8 +12,6 @@ import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayerInventory;
 import dev.matswuuu.simulator.util.RandomUtils;
 
-import java.util.Set;
-
 public class MineralBoxDonateProcessor implements DonateProcessor<AlienSimulatorPlayer, Void> {
 
     private static final String ID = "mineral-box";

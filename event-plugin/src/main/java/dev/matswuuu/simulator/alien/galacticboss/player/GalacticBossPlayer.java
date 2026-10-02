@@ -2,7 +2,6 @@ package dev.matswuuu.simulator.alien.galacticboss.player;
 
 import dev.matswuuu.simulator.alien.player.AlienStatisticsKey;
 import dev.matswuuu.simulator.event.player.EventPlayer;
-import dev.matswuuu.simulator.event.player.StatisticsKey;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 

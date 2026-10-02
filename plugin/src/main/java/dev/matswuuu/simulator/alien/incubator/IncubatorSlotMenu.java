@@ -10,7 +10,6 @@ import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.wada.WadaAddons;
 import dev.matswuuu.wada.menu.donate.IDonateMenuModule;
 
-import java.util.List;
 import java.util.Set;
 
 public class IncubatorSlotMenu {

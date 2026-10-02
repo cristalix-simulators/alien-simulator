@@ -10,7 +10,6 @@ import org.apache.commons.lang3.StringUtils;
 import org.bukkit.Location;
 import org.bukkit.entity.EntityType;
 import ru.cristalix.core.model.BedrockModelParameters;
-import ru.cristalix.core.network.packages.autohelper.AutoHelperMessagePackage;
 
 @Slf4j
 public class UfoEntity extends SimpleFakeLivingEntity {

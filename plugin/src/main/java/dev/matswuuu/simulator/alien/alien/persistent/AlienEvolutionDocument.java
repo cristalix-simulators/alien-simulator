@@ -1,8 +1,6 @@
 package dev.matswuuu.simulator.alien.alien.persistent;
 
 import dev.matswuuu.simulator.alien.alien.AlienEvolution;
-import dev.matswuuu.simulator.aura.Aura;
-import dev.matswuuu.simulator.game.aura.persistent.AuraDocument;
 import dev.matswuuu.simulator.stat.persistent.StatDocument;
 import lombok.Data;
 

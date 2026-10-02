@@ -7,8 +7,6 @@ import dev.matswuuu.simulator.event.player.EventPlayerInitializer;
 import dev.matswuuu.simulator.event.world.EventWorldService;
 import dev.matswuuu.simulator.resourcepack.ResourcePackService;
 import dev.matswuuu.simulator.visual.VisualObjectService;
-import gg.cristalix.wada.Wada;
-import gg.cristalix.wada.component.hud.data.HotBarLine;
 import org.bukkit.entity.Player;
 
 import java.util.UUID;

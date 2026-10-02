@@ -5,7 +5,6 @@ import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.requirement.RequirementContext;
 import dev.matswuuu.simulator.requirement.RequirementDescription;
 import dev.matswuuu.simulator.requirement.handler.AbstractRequirementHandler;
-import dev.matswuuu.simulator.util.Description;
 
 public class PlaceEggRequirementHandler
         extends AbstractRequirementHandler<RequirementContext, PlaceEggRequirement> {

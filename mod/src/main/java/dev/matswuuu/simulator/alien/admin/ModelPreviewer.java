@@ -3,19 +3,11 @@ package dev.matswuuu.simulator.alien.admin;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import dev.matswuuu.message.JsonUtils;
-import dev.matswuuu.message.LoggerUtils;
 import dev.matswuuu.simulator.Bean;
 import dev.matswuuu.simulator.element.CompoundDisplay;
 import dev.matswuuu.simulator.visual.display.model.ModelDisplay;
-import dev.xdark.clientapi.entity.Entity;
-import dev.xdark.clientapi.entity.EntityArmorStand;
-import dev.xdark.clientapi.entity.EntityProvider;
 import dev.xdark.clientapi.entity.FakeEntityArmorStand;
 import dev.xdark.clientapi.event.chat.ChatSend;
-import dev.xdark.clientapi.event.render.EntitiesRenderPre;
-import dev.xdark.clientapi.event.render.EntityRender;
-import dev.xdark.clientapi.opengl.GlStateManager;
-import dev.xdark.clientapi.render.bedrock.BedrockRenderContext;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.color.palette.Palette;
 import gg.cristalix.enginex.element.Text;
@@ -26,13 +18,10 @@ import gg.cristalix.enginex.element.screen.type.GuiScreenResize;
 import gg.cristalix.enginex.math.MutableV3;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
-import gg.cristalix.enginex.render.context.ContextManager;
 import gg.cristalix.enginex.render.context.type.WorldContext;
 
 import java.util.Arrays;
 import java.util.List;
-import java.util.Map;
-import java.util.Set;
 
 public class ModelPreviewer implements Bean {
 

@@ -8,7 +8,6 @@ import dev.matswuuu.simulator.alien.event.meteorshower.MeteorShowerMetadata;
 import dev.matswuuu.simulator.alien.event.starexpedition.StarExpeditionMetadata;
 import dev.matswuuu.simulator.alien.galacticboss.GalacticBossArena;
 import dev.matswuuu.simulator.alien.meteorshower.MeteorShowerArena;
-import dev.matswuuu.simulator.alien.meteorshower.MeteorShowerConfigModule;
 import dev.matswuuu.simulator.alien.starexpedition.StarExpeditionArena;
 import dev.matswuuu.simulator.event.EventModule;
 import dev.matswuuu.simulator.event.EventPlugin;

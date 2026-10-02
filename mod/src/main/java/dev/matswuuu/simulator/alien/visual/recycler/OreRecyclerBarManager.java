@@ -2,7 +2,6 @@ package dev.matswuuu.simulator.alien.visual.recycler;
 
 import dev.matswuuu.simulator.alien.world.OreRecyclerBarData;
 import dev.matswuuu.simulator.visual.VisualManager;
-import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.render.context.type.WorldContext;
 
 import java.util.HashMap;

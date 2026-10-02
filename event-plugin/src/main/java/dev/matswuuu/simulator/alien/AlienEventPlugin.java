@@ -1,7 +1,6 @@
 package dev.matswuuu.simulator.alien;
 
 import dev.matswuuu.simulator.alien.config.AlienEventConfigModule;
-import dev.matswuuu.simulator.database.MongoModule;
 import dev.matswuuu.simulator.alien.event.eggrescue.EggRescueMetadata;
 import dev.matswuuu.simulator.alien.event.eggrescue.EggRescuePlayerMetadata;
 import dev.matswuuu.simulator.alien.event.galacticboss.GalacticBossMetadata;

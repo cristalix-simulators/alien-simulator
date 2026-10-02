@@ -6,7 +6,6 @@ import dev.matswuuu.simulator.alien.mine.OreService;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
 import dev.matswuuu.simulator.event.block.FakeBlockBreakEvent;
 import dev.matswuuu.simulator.util.WorldUtils;
-import net.minecraft.server.v1_12_R1.Block;
 import net.minecraft.server.v1_12_R1.BlockPosition;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;

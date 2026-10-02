@@ -2,7 +2,6 @@ package dev.matswuuu.simulator.alien.alien.listener;
 
 import dev.matswuuu.simulator.alien.alien.AlienService;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
-import dev.matswuuu.simulator.player.SimulatorPlayer;
 import gg.cristalix.wada.component.tycoonplate.data.TycoonPlate;
 import gg.cristalix.wada.component.tycoonplate.event.PlayerTycoonPlateCollisionEvent;
 import org.bukkit.entity.Player;

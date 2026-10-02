@@ -2,7 +2,6 @@ package dev.matswuuu.simulator.alien.incubator.persistent;
 
 import dev.matswuuu.simulator.alien.alien.persistent.AlienDocument;
 import dev.matswuuu.simulator.alien.incubator.FactorySlot;
-import dev.matswuuu.simulator.game.persistent.GameObjectDocument;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 

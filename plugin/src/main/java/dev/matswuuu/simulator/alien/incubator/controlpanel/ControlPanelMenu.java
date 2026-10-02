@@ -9,7 +9,6 @@ import dev.matswuuu.simulator.alien.incubator.controlpanel.ControlPanelMenuPaylo
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.number.BigNumber;
-import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.util.LazyLoadingUtils;
 import dev.matswuuu.simulator.world.SimulatorWorld;
 import dev.matswuuu.simulator.world.SimulatorWorldService;

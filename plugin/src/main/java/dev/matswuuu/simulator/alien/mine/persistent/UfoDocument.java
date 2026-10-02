@@ -1,7 +1,6 @@
 package dev.matswuuu.simulator.alien.mine.persistent;
 
 import dev.matswuuu.simulator.alien.mine.ufo.ServerUfo;
-import dev.matswuuu.simulator.alien.ore.Ufo;
 import dev.matswuuu.simulator.game.persistent.GameObjectDocument;
 import lombok.Data;
 import lombok.EqualsAndHashCode;

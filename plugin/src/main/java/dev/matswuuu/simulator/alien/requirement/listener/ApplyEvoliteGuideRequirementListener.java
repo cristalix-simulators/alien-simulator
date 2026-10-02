@@ -1,7 +1,6 @@
 package dev.matswuuu.simulator.alien.requirement.listener;
 
 import dev.matswuuu.simulator.alien.requirement.config.ApplyEvoliteRequirement;
-import dev.matswuuu.simulator.guide.GuideRequirementContext;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.requirement.RequirementContext;
 import dev.matswuuu.simulator.requirement.config.Requirement;

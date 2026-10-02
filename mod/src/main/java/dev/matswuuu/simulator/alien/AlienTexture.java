@@ -1,7 +1,5 @@
 package dev.matswuuu.simulator.alien;
 
-import dev.matswuuu.simulator.SimulatorMod;
-import dev.matswuuu.simulator.SimulatorTexture;
 import dev.xdark.clientapi.resource.ResourceLocation;
 import lombok.experimental.UtilityClass;
 

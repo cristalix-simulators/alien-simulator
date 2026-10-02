@@ -19,8 +19,6 @@ import dev.matswuuu.simulator.alien.requirement.listener.MineOreGuideRequirement
 import dev.matswuuu.simulator.alien.requirement.listener.PlaceEggGuideRequirementListener;
 import dev.matswuuu.simulator.alien.requirement.listener.RecycleOreGuideRequirementListener;
 import dev.matswuuu.simulator.battlepass.BattlePassRequirementContext;
-import dev.matswuuu.simulator.battlepass.PlayerBattlePassStore;
-import dev.matswuuu.simulator.battlepass.config.BattlePassQuestCategory;
 import dev.matswuuu.simulator.guide.GuideRequirementContext;
 import dev.matswuuu.simulator.guide.GuideState;
 import dev.matswuuu.simulator.number.BigNumber;
@@ -30,7 +28,6 @@ import dev.matswuuu.simulator.requirement.RequirementService;
 import dev.matswuuu.simulator.requirement.config.AwakeObjectRequirement;
 import dev.matswuuu.simulator.requirement.config.BuyShopProductRequirement;
 import dev.matswuuu.simulator.requirement.config.Requirement;
-import dev.matswuuu.simulator.requirement.handler.RequirementHandler;
 import dev.matswuuu.simulator.requirement.listener.AbstractRequirementListener;
 import dev.matswuuu.simulator.requirement.listener.RequirementListener;
 import org.junit.jupiter.api.BeforeEach;

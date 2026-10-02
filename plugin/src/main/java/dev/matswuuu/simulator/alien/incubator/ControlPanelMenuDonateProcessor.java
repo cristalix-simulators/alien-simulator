@@ -3,7 +3,6 @@ package dev.matswuuu.simulator.alien.incubator;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
 import dev.matswuuu.simulator.donate.DonateProcessor;
 import dev.matswuuu.simulator.donate.PurchaseData;
-import dev.matswuuu.simulator.game.perk.PerkService;
 
 public class ControlPanelMenuDonateProcessor implements DonateProcessor<AlienSimulatorPlayer, Void> {
 

@@ -3,7 +3,6 @@ package dev.matswuuu.simulator.alien.alien.stats;
 import static org.junit.jupiter.api.Assertions.*;
 import java.time.Duration;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 import dev.matswuuu.simulator.number.BigNumber;
 import org.junit.jupiter.api.Test;

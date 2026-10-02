@@ -1,13 +1,10 @@
 package dev.matswuuu.simulator.alien.world;
 
-import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.visual.VisualObjectData;
 import lombok.Data;
 
 import java.time.Duration;
-import java.util.Collection;
-import java.util.List;
 import java.util.UUID;
 
 @Data
