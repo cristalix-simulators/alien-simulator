@@ -333,9 +333,9 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         donateService.registerProcessor(new JetpackDonateProcessor(perkService));
 
         hudService.<AlienSimulatorPlayer>registerDataProvider("ethereum",
-                simulatorPlayer -> simulatorPlayer.requireResource("ethereum").getValue());
+                simulatorPlayer -> simulatorPlayer.requireResource("ethereum").getValue().copy());
         hudService.<AlienSimulatorPlayer>registerDataProvider("money",
-                simulatorPlayer -> simulatorPlayer.requireResource("money").getValue());
+                simulatorPlayer -> simulatorPlayer.requireResource("money").getValue().copy());
         hudService.registerDataProvider("rebirth", SimulatorPlayer::getRebirth);
         hudService.registerDataProvider("top", simulatorPlayer -> "#?"); // or #number
         hudService.registerDataProvider(StatisticsKey.PLAYTIME,
