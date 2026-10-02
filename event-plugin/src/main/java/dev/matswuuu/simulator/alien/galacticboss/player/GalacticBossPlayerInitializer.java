@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.alien.galacticboss.player;
 
+import dev.matswuuu.simulator.alien.event.galacticboss.GalacticBossPlayerMetadata;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayerInitializer;
 import dev.matswuuu.simulator.event.EventPlayerMetadata;
 import dev.matswuuu.simulator.event.player.EventPlayerInitializer;
@@ -27,7 +28,9 @@ public class GalacticBossPlayerInitializer extends EventPlayerInitializer<Galact
 
     @Override
     public EventPlayerMetadata getPlayerMetadata(Player player) {
-        return new EventPlayerMetadata();
+        GalacticBossPlayerMetadata playerMetadata = new GalacticBossPlayerMetadata();
+        playerMetadata.setBaseFrom(player);
+        return playerMetadata;
     }
 
 }

@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.alien.meteorshower.player;
 
+import dev.matswuuu.simulator.alien.event.meteorshower.MeteorShowerPlayerMetadata;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayerInitializer;
 import dev.matswuuu.simulator.event.EventPlayerMetadata;
 import dev.matswuuu.simulator.event.player.EventPlayerInitializer;
@@ -25,7 +26,9 @@ public class MeteorShowerPlayerInitializer extends EventPlayerInitializer<Meteor
 
     @Override
     public EventPlayerMetadata getPlayerMetadata(Player player) {
-        return new EventPlayerMetadata();
+        MeteorShowerPlayerMetadata playerMetadata = new MeteorShowerPlayerMetadata();
+        playerMetadata.setBaseFrom(player);
+        return playerMetadata;
     }
 
 }

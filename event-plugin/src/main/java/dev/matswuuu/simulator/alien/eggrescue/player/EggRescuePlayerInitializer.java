@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.alien.eggrescue.player;
 
+import dev.matswuuu.simulator.alien.event.eggrescue.EggRescuePlayerMetadata;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayerInitializer;
 import dev.matswuuu.simulator.event.EventPlayerMetadata;
 import dev.matswuuu.simulator.event.player.EventPlayerInitializer;
@@ -25,7 +26,9 @@ public class EggRescuePlayerInitializer extends EventPlayerInitializer<EggRescue
 
     @Override
     public EventPlayerMetadata getPlayerMetadata(Player player) {
-        return new EventPlayerMetadata();
+        EggRescuePlayerMetadata playerMetadata = new EggRescuePlayerMetadata();
+        playerMetadata.setBaseFrom(player);
+        return playerMetadata;
     }
 
 }

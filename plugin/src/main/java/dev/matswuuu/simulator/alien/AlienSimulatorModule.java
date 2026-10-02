@@ -16,6 +16,14 @@ import dev.matswuuu.simulator.alien.egg.OfflineEggGrowDonateProcessor;
 import dev.matswuuu.simulator.alien.egg.AlienEgg;
 import dev.matswuuu.simulator.alien.egg.GameEggFactory;
 import dev.matswuuu.simulator.alien.egg.persistent.GameEggDocument;
+import dev.matswuuu.simulator.alien.event.eggrescue.EggRescueMetadata;
+import dev.matswuuu.simulator.alien.event.eggrescue.EggRescuePlayerMetadataProvider;
+import dev.matswuuu.simulator.alien.event.galacticboss.GalacticBossMetadata;
+import dev.matswuuu.simulator.alien.event.galacticboss.GalacticBossPlayerMetadataProvider;
+import dev.matswuuu.simulator.alien.event.meteorshower.MeteorShowerMetadata;
+import dev.matswuuu.simulator.alien.event.meteorshower.MeteorShowerPlayerMetadataProvider;
+import dev.matswuuu.simulator.alien.event.starexpedition.StarExpeditionMetadata;
+import dev.matswuuu.simulator.alien.event.starexpedition.StarExpeditionPlayerMetadataProvider;
 import dev.matswuuu.simulator.alien.glossary.EggShopDetailsProvider;
 import dev.matswuuu.simulator.alien.incubator.*;
 import dev.matswuuu.simulator.alien.incubator.autogrower.AutoGrowerDonateProcessor;
@@ -334,6 +342,11 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
                 simulatorPlayer -> TimeUtils.formatDuration(TimeUnit.MILLISECONDS, simulatorPlayer.getStatistic(StatisticsKey.PLAYTIME).toLong()));
         hudService.registerDataProvider("location",
                 simulatorPlayer -> simulatorPlayer.getCurrentWorld().getDisplayName());
+
+        eventService.registerMetadataProvider(EggRescueMetadata.TYPE, new EggRescuePlayerMetadataProvider());
+        eventService.registerMetadataProvider(GalacticBossMetadata.TYPE, new GalacticBossPlayerMetadataProvider());
+        eventService.registerMetadataProvider(MeteorShowerMetadata.TYPE, new MeteorShowerPlayerMetadataProvider());
+        eventService.registerMetadataProvider(StarExpeditionMetadata.TYPE, new StarExpeditionPlayerMetadataProvider());
 
         donateCustomizer.addCustomizer(new MoneyDonateCustomizer());
     }

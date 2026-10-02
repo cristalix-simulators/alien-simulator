@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.alien.starexpedition.player;
 
+import dev.matswuuu.simulator.alien.event.starexpedition.StarExpeditionPlayerMetadata;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayerInitializer;
 import dev.matswuuu.simulator.event.EventPlayerMetadata;
 import dev.matswuuu.simulator.event.player.EventPlayerInitializer;
@@ -25,7 +26,9 @@ public class StarExpeditionPlayerInitializer extends EventPlayerInitializer<Star
 
     @Override
     public EventPlayerMetadata getPlayerMetadata(Player player) {
-        return new EventPlayerMetadata();
+        StarExpeditionPlayerMetadata playerMetadata = new StarExpeditionPlayerMetadata();
+        playerMetadata.setBaseFrom(player);
+        return playerMetadata;
     }
 
 }
