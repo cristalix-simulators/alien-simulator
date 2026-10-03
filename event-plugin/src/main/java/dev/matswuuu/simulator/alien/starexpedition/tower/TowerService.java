@@ -36,6 +36,10 @@ public class TowerService {
      * Ticks between the tower falling and the arena ending. Matches
      * {@code HydraService#END_DELAY_TICKS}: long enough for the players to watch the leaderboard
      * drop, short enough not to drag the round out.
+     *
+     * <p>Unlike the spawn windows, these really are ticks: they are fed to
+     * {@code EventContext#after(long, Consumer)}, which is {@code runTaskLater} semantics, and never
+     * compared against {@link #currentTick}.
      */
     private static final long END_DELAY_TICKS = 100L;
 
@@ -53,9 +57,15 @@ public class TowerService {
 
     private TowerEntity tower;
     private WorldText healthLabel;
+    /**
+     * Seconds elapsed since the round started. Despite the name it counts SECONDS, not ticks: the
+     * arena schedules {@link #tick()} at 1 Hz, so one call is one second. Every threshold compared
+     * against it is denominated in seconds too — do not reintroduce a {@code toMillis() / 50}
+     * conversion here, that inflates the windows 20x.
+     */
     private long currentTick;
-    private long invulnerableEndTick;
-    private long spawnEndTick;
+    private long invulnerableEndSecond;
+    private long spawnEndSecond;
     private boolean spawnComplete;
     private boolean fallen;
 
@@ -141,19 +151,19 @@ public class TowerService {
         Location location = worldService.requireLocation(towerConfig.getSpawnPoint());
         tower = TowerEntity.spawn(towerConfig, location);
 
-        long spawnTicks = towerConfig.getSpawnDuration().toMillis() / 50L;
-        invulnerableEndTick = currentTick + towerConfig.getInvulnerableDuration().toMillis() / 50L;
-        spawnEndTick = currentTick + spawnTicks;
+        long spawnSeconds = towerConfig.getSpawnDuration().toSeconds();
+        invulnerableEndSecond = currentTick + towerConfig.getInvulnerableDuration().toSeconds();
+        spawnEndSecond = currentTick + spawnSeconds;
 
         broadcastToast("§dВнимание! §7Оборонная башня высаживается...");
     }
 
     private void updateSpawnSequence() {
-        if (currentTick >= invulnerableEndTick && tower.getEntity().isInvulnerable()) {
+        if (currentTick >= invulnerableEndSecond && tower.getEntity().isInvulnerable()) {
             tower.allowDamage();
             broadcastToast("§aБашня больше не неуязвима — пришельцы атакуют!");
         }
-        if (currentTick >= spawnEndTick) {
+        if (currentTick >= spawnEndSecond) {
             spawnComplete = true;
             createHealthLabel();
             broadcastToast("§cБашня выставлена. §7Не дайте ей пасть.");
@@ -181,7 +191,9 @@ public class TowerService {
     }
 
     private void updateHealthLabel() {
-        if (healthLabel == null || currentTick % 20L != 0L) {
+        // Every tick, which is every second. The tower's health is the most-watched number in this
+        // mode, so it must not lag: tick() already returns early until the label exists.
+        if (healthLabel == null) {
             return;
         }
         Wada.get().getWorldTextManager().setText(healthLabel, labelText());
@@ -196,6 +208,12 @@ public class TowerService {
      * {@code SaveEventRewardPayload}. That is why no change to {@code simulator-core} is needed, and
      * it is also what the players see: the Wada leaderboard refreshes at 1 Hz, so the scores visibly
      * drop during those five seconds rather than changing on the results screen.
+     *
+     * <p>Ordering is load-bearing and deliberately not alphabetical: the score and the end schedule
+     * come first, then the message, then the cosmetics. {@code alienSpawnService.despawnAll()} walks
+     * NMS entities and can throw, and a throw there used to mean no haircut, no end screen and no
+     * reward payload — a round that silently never finishes. Reordering makes the round-ending
+     * guarantee unconditional without wrapping a collaborator call in a try/catch.
      */
     public void onTowerDeath() {
         if (fallen) {
@@ -203,23 +221,27 @@ public class TowerService {
         }
         fallen = true;
 
+        int percent = applyPointPenalty();
+
+        // Exactly one call, and it must be delayed: end() is not idempotent, so calling it here as
+        // well would show two end screens and write the reward payload twice, paying everyone twice.
+        arena.getContext().after(END_DELAY_TICKS, _ -> lifecycleService.end());
+
+        broadcastToast("§cБашня пала! §7Каждый игрок сохраняет §f" + percent + "% §7своих очков.");
+
         Location location = tower != null
                 ? tower.getEntity().getLocation()
                 : arena.getSpawnLocation();
         HydraFx.explosion(location, 6, arena.getPlayers());
         playSound(location);
+
+        // From here on everything is cosmetic: the score is already banked and the round is already
+        // scheduled to end, so a failure below costs a flash rather than a player's points.
+        alienSpawnService.despawnAll();
         removeHealthLabel();
         if (tower != null) {
             tower.remove();
         }
-        alienSpawnService.despawnAll();
-
-        int percent = applyPointPenalty();
-        broadcastToast("§cБашня пала! §7Каждый игрок сохраняет §f" + percent + "% §7своих очков.");
-
-        // Exactly one call, and it must be delayed: end() is not idempotent, so calling it here as
-        // well would show two end screens and write the reward payload twice, paying everyone twice.
-        arena.getContext().after(END_DELAY_TICKS, _ -> lifecycleService.end());
     }
 
     /**
