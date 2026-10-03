@@ -3,6 +3,7 @@ package dev.matswuuu.simulator.alien.game.entity;
 import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.simulator.alien.game.entity.config.EntityConfig;
 import dev.matswuuu.simulator.alien.game.entity.config.RespawnableEntityDefinition;
+import dev.matswuuu.simulator.alien.game.entity.goal.AlienTargetGoal;
 import dev.matswuuu.simulator.alien.game.entity.goal.HostileGoals;
 import dev.matswuuu.simulator.alien.player.AlienStatisticsKey;
 import dev.matswuuu.simulator.alien.starexpedition.StarExpeditionArena;
@@ -109,7 +110,10 @@ public class AlienSpawnService {
                 // One alien per configured spawn point, capped by the definition's probability
                 // inside spawn(...). A spawn point whose roll loses its slot for the whole round,
                 // because nothing is recorded for it.
-                spawn(definition, location);
+                AbstractEntity alien = spawn(definition, location);
+                if (alien != null) {
+                    spawned.add(new SpawnedAlien(definition, location, alien));
+                }
             }
         }
     }
@@ -132,8 +136,22 @@ public class AlienSpawnService {
      * {@code World.addEntity} is the call that makes it real, and it reads {@code locX/locZ} to
      * pick the chunk, so the position has to be set before it.
      *
+     * <p>{@code setLocation} is enough to place the mob, and the collision box travels with it:
+     * on diamondpaper 1.5.4 {@code Entity.setLocation} (bytecode offsets 0-203) delegates to
+     * {@code Entity.setPosition} at offset 179, and that is the call which rebuilds the
+     * {@code AxisAlignedBB} from the new coordinates and hands it to {@code setBoundingBox} at
+     * offset 66. So although {@code EntityZombie}'s constructor leaves the box at the origin,
+     * calling {@code setLocation} afterwards moves it. Do not "fix" this to
+     * {@code setPositionRotation}: that method calls the same {@code setPosition}, so it moves the
+     * box no more reliably, while dropping the chunk pre-load {@code setLocation} performs at
+     * offset 175.
+     *
      * @return the mob, or {@code null} when the definition's probability rolled it out or the
-     * world refused it. Never recorded, so nothing later dereferences a null alien.
+     * world refused it, in which case the caller records nothing and nothing later dereferences a
+     * null alien. This method does not touch the {@code spawned} list, and must not: one of its
+     * callers is {@link #tickRespawns()}, which iterates that very list, and appending to an
+     * {@code ArrayList} mid-iteration raises {@code ConcurrentModificationException} and silently
+     * doubles every respawned mob. Recording is the caller's job.
      */
     private AbstractEntity spawn(RespawnableEntityDefinition definition, Location location) {
         if (ThreadLocalRandom.current().nextDouble() >= definition.getProbability()) {
@@ -167,7 +185,6 @@ public class AlienSpawnService {
             return null;
         }
 
-        spawned.add(new SpawnedAlien(definition, location, alien));
         return alien;
     }
 
