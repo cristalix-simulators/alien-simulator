@@ -1,12 +1,15 @@
 package dev.matswuuu.simulator.alien.starexpedition.tower;
 
 import dev.matswuuu.config.ConfigSupplier;
+// Known, deliberate coupling: an arena-agnostic FX helper would belong in a shared package, but
+// extracting one is a refactor of the shipped galactic-boss event, which shares this helper.
 import dev.matswuuu.simulator.alien.galacticboss.hydra.HydraFx;
 import dev.matswuuu.simulator.alien.starexpedition.StarExpeditionArena;
 import dev.matswuuu.simulator.alien.starexpedition.player.StarExpeditionPlayer;
 import dev.matswuuu.simulator.alien.starexpedition.tower.config.TowerConfig;
 import dev.matswuuu.simulator.event.arena.GameState;
 import dev.matswuuu.simulator.event.lifecycle.EventLifecycleService;
+import dev.matswuuu.simulator.event.player.EventPlayer;
 import dev.matswuuu.simulator.event.world.EventWorldService;
 import gg.cristalix.wada.Wada;
 import gg.cristalix.wada.component.alert.data.ToastMessage;
@@ -219,7 +222,13 @@ public class TowerService {
      * come first, then the message, then the cosmetics. {@code alienSpawnService.despawnAll()} walks
      * NMS entities and can throw, and a throw there used to mean no haircut, no end screen and no
      * reward payload — a round that silently never finishes. Reordering makes the round-ending
-     * guarantee unconditional without wrapping a collaborator call in a try/catch.
+     * guarantee unconditional without wrapping a collaborator call in a try/catch, which only holds
+     * because {@link #applyPointPenalty()} — the other statement that sits ahead of the
+     * {@code end()} schedule — cannot throw on a player's account either.
+     *
+     * <p>{@code tower} is non-null throughout: {@link #tick()} only reaches here past its
+     * {@code tower == null} branch, and {@code isTower(UUID)} is false while it is null, so the death
+     * listener cannot reach here before the tower exists.
      */
     public void onTowerDeath() {
         if (fallen) {
@@ -235,28 +244,38 @@ public class TowerService {
 
         broadcastToast("§cБашня пала! §7Каждый игрок сохраняет §f" + percent + "% §7своих очков.");
 
-        Location location = tower != null
-                ? tower.getEntity().getLocation()
-                : arena.getSpawnLocation();
-        HydraFx.explosion(location, 6, arena.getPlayers());
-        playSound(location);
+        HydraFx.explosion(tower.getEntity().getLocation(), 6, arena.getPlayers());
+        playSound(tower.getEntity().getLocation());
 
         // From here on everything is cosmetic: the score is already banked and the round is already
         // scheduled to end, so a failure below costs a flash rather than a player's points.
         alienSpawnService.despawnAll();
         removeHealthLabel();
-        if (tower != null) {
-            tower.remove();
-        }
+        tower.remove();
     }
 
     /**
+     * Applies the hair cut and reports the percentage the players were actually left with.
+     *
+     * <p>Total by construction. The loop body tests each element rather than letting the
+     * {@code <StarExpeditionPlayer>} type witness on {@code getEventPlayers()} throw on it, so one
+     * element that is some other {@code EventPlayer} subclass costs that one player their haircut
+     * instead of aborting the loop and leaving the round-ending guarantee above — the one thing this
+     * method exists to uphold — unmet for everyone.
+     *
+     * <p>The reported percentage is the applied one, not the configured one: {@code TowerRewards}
+     * clamps its result to {@code [0, points]}, so a config carrying a percentage outside 0-100
+     * would otherwise have the toast announce a number nobody received.
+     *
      * @return the percentage of points every player was left with
      */
     private int applyPointPenalty() {
-        int percent = config.get().getLostPointsPercent();
-        for (StarExpeditionPlayer player : arena.<StarExpeditionPlayer>getEventPlayers()) {
-            player.setPoints(TowerRewards.keptPoints(player.getPoints(), percent));
+        int percent = Math.max(0, Math.min(100, config.get().getLostPointsPercent()));
+        for (EventPlayer player : arena.getEventPlayers()) {
+            if (!(player instanceof StarExpeditionPlayer eventPlayer)) {
+                continue;
+            }
+            eventPlayer.setPoints(TowerRewards.keptPoints(eventPlayer.getPoints(), percent));
         }
         return percent;
     }
