@@ -2,6 +2,7 @@ package dev.matswuuu.simulator.alien.game.entity.goal;
 
 import dev.matswuuu.simulator.alien.game.entity.AbstractEntity;
 import net.minecraft.server.v1_12_R1.EntityHuman;
+import net.minecraft.server.v1_12_R1.EntityLiving;
 import net.minecraft.server.v1_12_R1.PathfinderGoalFloat;
 import net.minecraft.server.v1_12_R1.PathfinderGoalHurtByTarget;
 import net.minecraft.server.v1_12_R1.PathfinderGoalLookAtPlayer;
@@ -10,6 +11,8 @@ import net.minecraft.server.v1_12_R1.PathfinderGoalMoveTowardsTarget;
 import net.minecraft.server.v1_12_R1.PathfinderGoalNearestAttackableTarget;
 import net.minecraft.server.v1_12_R1.PathfinderGoalRandomLookaround;
 import net.minecraft.server.v1_12_R1.PathfinderGoalRandomStroll;
+
+import java.util.function.Supplier;
 
 /**
  * The vanilla goal set shared by every hostile alien, so the mobs do not each hand-assemble it.
@@ -98,6 +101,25 @@ public final class HostileGoals {
         mob.targetSelector.a(1, new PathfinderGoalHurtByTarget(mob, true));
         mob.targetSelector.a(2, new PathfinderGoalNearestAttackableTarget<>(
                 mob, EntityHuman.class, true));
+    }
+
+    /**
+     * Replaces the whole target goal set with a single {@link AlienTargetGoal}, for events where
+     * aliens march on a structure instead of hunting players.
+     *
+     * <p>The movement goals from {@link #install(AbstractEntity)} are left alone; only
+     * {@code targetSelector} is cleared. Calling this on a mob built by
+     * {@link dev.matswuuu.simulator.alien.game.entity.mobs.EggThief}, whose {@code setupGoals()}
+     * installs no target goals at all, would silently turn a thief into a tower attacker — callers
+     * must skip mobs with an empty target selector.
+     *
+     * @param mob           the mob to steer
+     * @param towerSupplier supplies the structure to attack, or {@code null} when there is none
+     */
+    public static void installTowerTargeting(AbstractEntity mob,
+                                             Supplier<? extends EntityLiving> towerSupplier) {
+        mob.targetSelector.clear();
+        mob.targetSelector.a(1, new AlienTargetGoal(mob, towerSupplier));
     }
 
 }

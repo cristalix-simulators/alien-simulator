@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.alien.game.entity;
 
+import dev.matswuuu.simulator.alien.game.entity.hook.AlienDamageListener;
 import dev.matswuuu.simulator.alien.game.entity.hook.AlienDeathListener;
 import dev.matswuuu.simulator.alien.game.entity.hook.StealableProvider;
 import dev.matswuuu.simulator.util.ModelDisplayUtils;
@@ -55,6 +56,7 @@ public abstract class AbstractEntity extends EntityZombie {
     private AlienMobProfile profile;
     private StealableProvider stealableProvider;
     private AlienDeathListener deathListener;
+    private AlienDamageListener damageListener;
 
     public AbstractEntity(World world) {
         super(world);
@@ -125,6 +127,14 @@ public abstract class AbstractEntity extends EntityZombie {
     }
 
     /**
+     * @param damageListener notified when this mob takes damage from a player, or {@code null} for
+     *                       no notification
+     */
+    public void setDamageListener(AlienDamageListener damageListener) {
+        this.damageListener = damageListener;
+    }
+
+    /**
      * Applies post-construction tuning: attributes, Bedrock model and display name.
      *
      * <p>This is the <em>only</em> supported way to apply tuning. It is not a plain field setter —
@@ -155,6 +165,24 @@ public abstract class AbstractEntity extends EntityZombie {
             // Bukkit one, but the cast documents which of the two overloads is meant.
             ModelDisplayUtils.applyModel((Entity) this, profile.getModelDisplay());
         }
+    }
+
+    /**
+     * Reports player-inflicted damage to the {@link AlienDamageListener}, then defers.
+     *
+     * <p>Safe to place here rather than in each mob: {@code MagmaBrute} overrides
+     * {@code damageEntity} but delegates to {@code super}, so a single override on this base
+     * covers every subclass regardless of how they filter their own damage.
+     */
+    @Override
+    public boolean damageEntity(DamageSource source, float amount) {
+        boolean damaged = super.damageEntity(source, amount);
+        if (damaged && damageListener != null
+                && source instanceof EntityDamageSource damage
+                && damage.getEntity() instanceof EntityHuman attacker) {
+            damageListener.onAlienDamaged(this, attacker);
+        }
+        return damaged;
     }
 
     /**
