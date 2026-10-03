@@ -305,18 +305,26 @@ without a server. It is the only genuinely pure piece of logic in this feature.
 
 ### Defeat sequence
 
-`onTowerFallen()`, idempotent behind a `fallen` flag, called by both the death
-listener and the 20 Hz safety-net poll:
+`onTowerDeath()`, idempotent behind a `fallen` flag, called by both the death
+listener and the 20 Hz safety-net poll. **The order below is load-bearing** and is
+the opposite of the obvious one:
 
-1. Explosion particles at the tower; `ENTITY_WITHER_DEATH` sound.
-2. Remove the HP label, remove the tower, despawn all remaining aliens — nothing
-   should loiter during the results screen.
-3. Apply the penalty to every player.
+1. `fallen` gate — return if already fallen, otherwise set the flag.
+2. Apply the penalty to every player.
+3. `after(100, _ -> lifecycleService.end())` — the same 5-second beat
+   `HydraService.defeat()` uses.
 4. Toast naming the actual percentage, so the loss is explained rather than
    mysterious.
-5. `after(100, _ -> lifecycleService.end())` — the same 5-second beat
-   `HydraService.defeat()` uses.
-6. Set `fallen` so `tick()` short-circuits for the remainder.
+5. Explosion particles at the tower; `ENTITY_WITHER_DEATH` sound.
+6. Despawn all remaining aliens — nothing should loiter during the results screen.
+7. Remove the HP label.
+8. Remove the tower entity.
+
+The score and the end-schedule come **first**, ahead of every cosmetic step,
+because `alienSpawnService.despawnAll()` walks the NMS entity list and can throw.
+If it ran first and threw, the round would silently never end: no haircut, no end
+screen, no reward payload. This ordering is resolved by reordering rather than by
+exception handling around a collaborator call.
 
 Because `EventLifecycleService.end()` reads `getPoints()` when it builds
 `SaveEventRewardPayload`, and we mutate points 5 seconds earlier, the haircut is
