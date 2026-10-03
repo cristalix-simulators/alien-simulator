@@ -123,7 +123,7 @@ public class AlienSpawnService {
             if (locations.isEmpty()) {
                 // The loudest silent failure in this service. getPoints returns an empty list for an
                 // unknown name rather than throwing, so one typo in spawnPoint means the definition
-                // spawns nothing for the whole round with nothing logged -- and from the players'
+                // spawns nothing for the whole round with nothing logged — and from the players'
                 // side it presents as slow pathing, not as an error. Note the asymmetry with the
                 // tower's own spawnPoint, which goes through EventWorldService#requireLocation and
                 // crashes on the first tick: a typo there is obvious and a typo here is not.
@@ -148,8 +148,8 @@ public class AlienSpawnService {
      *
      * <p>The entry is created either way, and a lost initial roll schedules the retry on the same
      * cadence as a death. Recording only on success made the first roll final for the whole round:
-     * with the shipped config -- three definitions sharing one {@code r-entity} point at probability
-     * 0.6 / 0.3 / 0.1 -- a single-point map left roughly nine rounds in ten with no
+     * with the shipped config — three definitions sharing one {@code r-entity} point at probability
+     * 0.6 / 0.3 / 0.1 — a single-point map left roughly nine rounds in ten with no
      * {@code artifact-guardian} at all, and no way to tell that apart from it having been killed.
      *
      * @param now {@code System.currentTimeMillis()} at the start of {@link #initialise()}, so every
@@ -200,11 +200,12 @@ public class AlienSpawnService {
      * as authoritative.
      *
      * @return the mob, or {@code null} when the definition's probability rolled it out or the
-     * world refused it, in which case the caller records nothing and nothing later dereferences a
-     * null alien. This method does not touch the {@code spawned} list, and must not: one of its
-     * callers is {@link #tickRespawns()}, which iterates that very list, and appending to an
+     * world refused it. This method does not touch the {@code spawned} list, and must not: one of
+     * its callers is {@link #tickRespawns()}, which iterates that very list, and appending to an
      * {@code ArrayList} mid-iteration raises {@code ConcurrentModificationException} and silently
-     * doubles every respawned mob. Recording is the caller's job.
+     * doubles every respawned mob. Recording is the caller's job, which is
+     * {@link #initialiseSlot(RespawnableEntityDefinition, Location, long)} — and it records the slot
+     * either way, so a lost roll leaves a {@code null} mob rather than no slot at all.
      */
     private AbstractEntity spawn(RespawnableEntityDefinition definition, Location location) {
         if (ThreadLocalRandom.current().nextDouble() >= definition.getProbability()) {
