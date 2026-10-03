@@ -21,7 +21,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
 import java.util.Comparator;
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
@@ -157,7 +157,11 @@ public class AlienService {
         newAlien.setProductionAmount(first.getProductionAmount());
         newAlien.setTier(first.getTier() + 1);
 
-        Set<Stat> newStats = new HashSet<>(Stream.concat(first.getStats().stream(), second.getStats().stream())
+        // The stats and evolutions collected below are copies. The inputs are only dropped from their
+        // slots by the caller, so scaling an instance either of them still holds would scale a stat the
+        // player can still reach - and the auto-merge loop merges repeatedly, which compounds it.
+        Set<Stat> newStats = new LinkedHashSet<>(Stream.concat(first.getRawStats().stream(), second.getRawStats().stream())
+                .map(Stat::copy)
                 .collect(Collectors.toMap(
                         Stat::getName,
                         Function.identity(),
@@ -170,20 +174,41 @@ public class AlienService {
         }
         newAlien.setStats(newStats);
 
-        Set<AlienEvolution> evolutions = new HashSet<>(Stream.concat(first.getEvolutions().stream(), second.getEvolutions().stream())
+        // Evolution stats are scaled here rather than inside the collector, and that moves behaviour:
+        // the scaling used to live in the accumulator, which only runs for a name BOTH aliens carry, so
+        // an evolution only one parent had was carried onto the tier-up alien unscaled. Scaling every
+        // survivor once matches what the stat block above does to stats on every merge.
+        //
+        // Note the asymmetry with the stats above, which is deliberate and unchanged: stats keep the
+        // larger of the two, evolutions keep the first. A same-named evolution from the second alien
+        // therefore has its stats dropped rather than compared.
+        Set<AlienEvolution> evolutions = new LinkedHashSet<>(Stream.concat(first.getEvolutions().stream(), second.getEvolutions().stream())
+                .map(this::copyEvolution)
                 .collect(Collectors.toMap(
                         AlienEvolution::getName,
                         Function.identity(),
-                        (existing, _) -> {
-                            for (Stat stat : existing.getStats()) {
-                                stat.setValue(stat.getValue() * evolutionPercent);
-                            }
-                            return existing;
-                        }
+                        (existing, _) -> existing
                 ))
                 .values());
+        for (AlienEvolution evolution : evolutions) {
+            for (Stat stat : evolution.getRawStats()) {
+                stat.setValue(stat.getValue() * evolutionPercent);
+            }
+        }
         newAlien.setEvolutions(evolutions);
         return newAlien;
+    }
+
+    private AlienEvolution copyEvolution(AlienEvolution source) {
+        AlienEvolution copy = new AlienEvolution();
+        copy.setId(source.getId());
+        copy.setName(source.getName());
+        copy.setDisplayName(source.getDisplayName());
+        copy.setRarity(source.getRarity());
+        copy.setStats(source.getRawStats().stream()
+                .map(Stat::copy)
+                .collect(Collectors.toCollection(LinkedHashSet::new)));
+        return copy;
     }
 
     public boolean canMerge(Alien first, Alien second) {
