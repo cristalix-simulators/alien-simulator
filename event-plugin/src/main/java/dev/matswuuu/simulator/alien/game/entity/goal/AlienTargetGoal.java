@@ -28,11 +28,16 @@ import java.util.function.Supplier;
  *       test. {@code PathfinderGoalSelector.b(item)} is the priority-aware admission test, and for
  *       a candidate whose priority is not strictly better than the running goal it falls through to
  *       that pairwise mutex test, so colliding bits are rejected there. (Its one earlier check is
- *       against the selector's field {@code g}, which is <em>not</em> the running set's aggregate:
- *       in this fork only {@code EntityCreature.cZ()}'s leash branch writes it, {@code g |= 1} to
- *       stop a leashed mob wandering and {@code g &= ~1} once it is back, and it only ever touches
- *       {@code goalSelector}. So {@code g} does nothing for a target goal, and it must not be
- *       mistaken for a summary of what is running.)</li>
+ *       {@code PathfinderGoalSelector.b(int)}, {@code (g & mask) > 0}, so {@code g} is a
+ *       suppression mask rather than a summary of what is running. Enumerating every writer of it in
+ *       this fork — the only entry points are {@code c(int)}, {@code d(int)} and
+ *       {@code a(int, boolean)}, the last delegating to the first two — leaves exactly two external
+ *       writers: the leash branch of {@code EntityCreature.cZ()}, and the mount checks in
+ *       {@code EntityInsentient.B_()}, which rewrite bits 1, 2 and 4. Every one of them passes
+ *       {@code goalSelector}, so nothing ever writes {@code targetSelector.g}: it stays
+ *       {@code 0} there and the check can never exclude anything for a target goal. That is also
+ *       why the leash's own {@code g |= 1} does not stick — the mount check re-asserts bit 1 on the
+ *       next fifth tick for any mob not riding an {@code EntityInsentient}.)</li>
  *   <li>{@code PathfinderGoalTarget.b()} — the continuation predicate — ends in
  *       {@code setGoalTarget(...)}. The selector calls {@code b()} on every running goal every
  *       tick, so a surviving vanilla goal re-asserts itself as the target forever.</li>
@@ -65,9 +70,10 @@ import java.util.function.Supplier;
 public class AlienTargetGoal extends AlienGoal implements AlienDamageListener {
 
     /**
-     * How long a mob keeps chasing the player who last hit it, in ticks. Five seconds: long enough
-     * for a player to peel a mob off the tower by trading hits, short enough that the mob returns to
-     * the objective instead of following one player across the map.
+     * How long a mob keeps chasing the player who last hit it, in ticks. At the server's 20 ticks
+     * per second this is five seconds: long enough for a player to peel a mob off the tower by
+     * trading hits, short enough that the mob returns to the objective instead of following one
+     * player across the map.
      */
     private static final int RETALIATION_TICKS = 100;
 
@@ -111,8 +117,10 @@ public class AlienTargetGoal extends AlienGoal implements AlienDamageListener {
     @Override
     public boolean shouldStart() {
         // Decrementing here rather than in updateTask() is deliberate: shouldStart() is reached
-        // every tick for a running goal via PathfinderGoal.b(), whether or not the goal is the one
-        // currently being ticked, so the retaliation window cannot get stuck open.
+        // every tick for a running goal, via PathfinderGoal.b() on both branches of
+        // PathfinderGoalSelector.a() — the running-set loop when e % f != 0, the registered-set
+        // loop when it is 0 — so the retaliation window cannot get stuck open whichever branch the
+        // current tick takes, and it ticks down whether or not this goal is the one being ticked.
         if (retaliationTicksLeft > 0) {
             retaliationTicksLeft--;
         }

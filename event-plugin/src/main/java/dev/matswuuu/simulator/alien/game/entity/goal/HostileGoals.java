@@ -11,6 +11,7 @@ import net.minecraft.server.v1_12_R1.PathfinderGoalMoveTowardsTarget;
 import net.minecraft.server.v1_12_R1.PathfinderGoalNearestAttackableTarget;
 import net.minecraft.server.v1_12_R1.PathfinderGoalRandomLookaround;
 import net.minecraft.server.v1_12_R1.PathfinderGoalRandomStroll;
+import net.minecraft.server.v1_12_R1.PathfinderGoalSelector;
 
 import java.util.function.Supplier;
 
@@ -125,8 +126,11 @@ public final class HostileGoals {
      * {@code setGoalTarget(player, …)} every tick with no registered goal left to reset it — an
      * unstoppable and entirely silent re-target. All three fields are public, so all three are
      * cleared here. The running set is the field that carries the bug; {@code g} is cleared with it
-     * for completeness, since it is public mutable state that only the leash code in
-     * {@code EntityCreature.cZ()} currently writes.
+     * for completeness, since it is public mutable state whose only writers in this fork are the
+     * leash branch of {@code EntityCreature.cZ()} and the mount checks in
+     * {@code EntityInsentient.B_()}, and both of those pass {@code goalSelector} — so
+     * {@code targetSelector.g} is already permanently {@code 0} and this line is defensive rather
+     * than load-bearing.
      *
      * @param mob           the mob to steer
      * @param towerSupplier supplies the structure to attack, or {@code null} when there is none
@@ -134,6 +138,16 @@ public final class HostileGoals {
     public static void installTowerTargeting(AbstractEntity mob,
                                              Supplier<? extends EntityLiving> towerSupplier) {
         mob.targetSelector.clear();
+        // PathfinderGoalSelector.a(PathfinderGoal) is the proper removal path — it clears the
+        // item's running flag, calls PathfinderGoal.d() and unregisters it — but it scans the
+        // registered set b, which clear() has just emptied, and it stops at the first match. So
+        // walk the running set directly and reset each evicted goal by hand before dropping the
+        // items. Skipping this leaves mob.getGoalTarget() pointing at the old player until
+        // AlienTargetGoal.startExecuting() runs, up to three ticks later. The running flag does not
+        // need clearing here because the items themselves are discarded.
+        for (PathfinderGoalSelector.PathfinderGoalSelectorItem item : mob.targetSelector.c) {
+            item.a.d();
+        }
         mob.targetSelector.c.clear();
         mob.targetSelector.g = 0;
         AlienTargetGoal goal = new AlienTargetGoal(mob, towerSupplier);

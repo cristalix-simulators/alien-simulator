@@ -174,10 +174,14 @@ public abstract class AbstractEntity extends EntityZombie {
      * {@code damageEntity} but delegates to {@code super}, so a single override on this base
      * covers every subclass regardless of how they filter their own damage.
      *
-     * <p>The listener call is contained for the same reason {@link #die(DamageSource)} contains the
-     * death listener, and that comment explains it in full: this call runs mid-damage, a throw
-     * aborts the method before {@code super} finishes applying the hit, and the same throw then
-     * repeats every tick. The rationale is stated once, in {@link #die(DamageSource)}.
+     * <p>The listener call is contained so that a throwing host cannot escape an exception out of
+     * {@code damageEntity} and into vanilla's damage pipeline, and cannot discard the
+     * {@code damaged} value this method returns. That is the whole benefit here, and it is weaker
+     * than the one {@link #die(DamageSource)} gets, so read that comment for the contrast rather
+     * than as a parallel: there the listener runs <em>before</em> {@code super.die(source)}, so a
+     * throw really would abort the teardown. Here {@code super.damageEntity(source, amount)} has
+     * already returned by the time the listener runs, so a throw could no longer prevent the hit
+     * from landing — it would only skip {@code return damaged}.
      */
     @Override
     public boolean damageEntity(DamageSource source, float amount) {
@@ -233,8 +237,9 @@ public abstract class AbstractEntity extends EntityZombie {
                 // method before the dead flag is ever set, so the mob is never removed and the
                 // same throw repeats every tick — an undeletable mob plus continuous log spam.
                 // Contain it here and let the teardown finish; the throw is always logged, never
-                // swallowed silently. damageEntity() contains its listener for the same reason and
-                // defers to this comment rather than repeating it.
+                // swallowed silently. damageEntity() contains its listener too, but for a weaker
+                // reason: it calls super first, so there a throw could only stop the exception
+                // escaping and the returned value being lost, not the hit being applied.
                 this.world.getServer().getLogger()
                         .log(Level.SEVERE, "Alien death listener threw for " + this, e);
             }
