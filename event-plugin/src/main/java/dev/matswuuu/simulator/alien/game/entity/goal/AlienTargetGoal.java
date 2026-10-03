@@ -19,12 +19,20 @@ import java.util.function.Supplier;
  * stylistic choice — the vanilla pair cannot be worked around:
  *
  * <ul>
- *   <li>{@code PathfinderGoalNearestAttackableTarget} and {@code PathfinderGoalHurtByTarget}
- *       never call {@code setMutexBits}, so their mask is the {@code PathfinderGoal} default of
- *       {@code 0}.</li>
+ *   <li>{@code PathfinderGoalNearestAttackableTarget} and {@code PathfinderGoalHurtByTarget} both
+ *       claim mutex bit 1. Not through {@code setMutexBits}, but through its obfuscated alias
+ *       {@code PathfinderGoal.a(int)}, whose bytecode is byte-identical to
+ *       {@code setMutexBits(int)} — both write field {@code a}. Each vanilla constructor therefore
+ *       executes {@code this.a(1)}.</li>
  *   <li>{@code PathfinderGoalSelector.a(item, item2)} tests {@code (h() & h()) == 0} — a mutex
- *       test, not a priority test. A mask of {@code 0} overlaps nothing, so neither goal can be
- *       blocked by any other goal at any priority.</li>
+ *       test. {@code PathfinderGoalSelector.b(item)} is the priority-aware admission test, and for
+ *       a candidate whose priority is not strictly better than the running goal it falls through to
+ *       that pairwise mutex test, so colliding bits are rejected there. (Its one earlier check is
+ *       against the selector's field {@code g}, which is <em>not</em> the running set's aggregate:
+ *       in this fork only {@code EntityCreature.cZ()}'s leash branch writes it, {@code g |= 1} to
+ *       stop a leashed mob wandering and {@code g &= ~1} once it is back, and it only ever touches
+ *       {@code goalSelector}. So {@code g} does nothing for a target goal, and it must not be
+ *       mistaken for a summary of what is running.)</li>
  *   <li>{@code PathfinderGoalTarget.b()} — the continuation predicate — ends in
  *       {@code setGoalTarget(...)}. The selector calls {@code b()} on every running goal every
  *       tick, so a surviving vanilla goal re-asserts itself as the target forever.</li>
@@ -33,9 +41,23 @@ import java.util.function.Supplier;
  * <p>Leaving either vanilla goal installed alongside a tower goal therefore fails <em>silently</em>:
  * the aliens never touch the tower and nothing is logged.
  *
- * <p>Because this class is the only goal on {@code targetSelector}, it deliberately does not claim
- * {@link AlienGoal#FREE_MUTEX_BIT}: that bit exists so ability goals can run alongside the shared
- * movement set on {@code goalSelector}, and a lone target goal has no business sharing a bit.
+ * <p>Note for the next reader: {@code javap} prints the setter as {@code a:(I)V}, never as
+ * {@code setMutexBits}. Grepping disassembly for {@code setMutexBits} therefore returns zero hits
+ * for <em>every</em> class in the jar, including ones that do set a mask. Read the constructor
+ * bytecode instead; that is what establishes the bit-1 claim this class relies on.
+ *
+ * <p>This goal claims the same bit 1 in its constructor, which makes it mutually exclusive with
+ * both vanilla target goals by construction. {@code clear()} remains a second line of defence:
+ * exclusivity alone cannot stop a vanilla goal from competing once it is already running.
+ *
+ * <p>It still deliberately does not claim {@link AlienGoal#FREE_MUTEX_BIT}: that bit exists so
+ * ability goals can run alongside the shared movement set on {@code goalSelector}, and a target
+ * goal has no business sharing a bit with the movement set.
+ *
+ * <p>This goal also owns the whole lifetime of the mob's target. It does not extend
+ * {@code PathfinderGoalTarget}, so it does not inherit that class's clearing behaviour in
+ * {@code d()}, and {@link #onTaskReset()} is therefore mandatory rather than optional — see the
+ * override for what goes wrong without it.
  *
  * <p>It implements {@link AlienDamageListener} itself so that retaliation state lives next to the
  * logic that consumes it.
@@ -71,6 +93,13 @@ public class AlienTargetGoal extends AlienGoal implements AlienDamageListener {
     public AlienTargetGoal(AbstractEntity mob, Supplier<? extends EntityLiving> towerSupplier) {
         this.mob = mob;
         this.towerSupplier = towerSupplier;
+        // Bit 1 is the bit both vanilla target goals claim, so claiming it makes this goal mutually
+        // exclusive with PathfinderGoalNearestAttackableTarget and PathfinderGoalHurtByTarget.
+        // PathfinderGoalSelector.b(item) reaches its pairwise mutex test a(item, item2) for any
+        // candidate that is not strictly better than the running goal, and 1 & 1 != 0 there, so the
+        // two can never run together whichever one holds the better priority. Deliberately not
+        // FREE_MUTEX_BIT (8) — see the class Javadoc.
+        setMutexBits(1);
     }
 
     @Override
@@ -100,6 +129,28 @@ public class AlienTargetGoal extends AlienGoal implements AlienDamageListener {
     @Override
     public void updateTask() {
         applyTarget();
+    }
+
+    /**
+     * Releases the mob's target when this goal stops running.
+     *
+     * <p>Mandatory rather than tidy-up. Vanilla {@code PathfinderGoalTarget.d()} does this for its
+     * subclasses, but this class extends {@link AlienGoal} instead, so nothing else clears the
+     * target — not {@link #applyTarget()}, which returns early when there is nothing desired, and
+     * not the selector, which only resets goals it still has registered. The state that is actually
+     * defined in tower defense is "the tower falls": the supplier starts returning {@code null},
+     * {@link #shouldStart()} goes false, the selector resets the goal — and without this override
+     * {@code mob.getGoalTarget()} keeps pointing at the removed tower.
+     *
+     * <p>{@link MagmaBruteFireGoal} is the one consumer that tests {@code getGoalTarget() != null}
+     * without also testing {@code isAlive()}, so every {@code MagmaBrute} would keep igniting the
+     * tower's last-known coordinates for the rest of the round: player-visible, damage-dealing, and
+     * logged as nothing. Mirrors {@code PathfinderGoalTarget.d()}, which clears with the same
+     * reason and the same {@code fireEvent} value.
+     */
+    @Override
+    public void onTaskReset() {
+        mob.setGoalTarget(null, EntityTargetEvent.TargetReason.FORGOT_TARGET, true);
     }
 
     private void applyTarget() {

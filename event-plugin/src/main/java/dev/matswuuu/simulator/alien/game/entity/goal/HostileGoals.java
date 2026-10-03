@@ -113,13 +113,32 @@ public final class HostileGoals {
      * installs no target goals at all, would silently turn a thief into a tower attacker — callers
      * must skip mobs with an empty target selector.
      *
+     * <p>The goal registers itself as the mob's damage listener, because it is the thing that
+     * consumes the event: retaliation is rung 1 of its target ladder, so a goal installed without
+     * this line would be permanently silent about players hurting the mob, which is the one lever
+     * players have for peeling it off the tower.
+     *
+     * <p>Safe to call on a mob that has already ticked. {@code clear()} alone would not be:
+     * {@code PathfinderGoalSelector.clear()} empties only the registered set {@code b}, leaving the
+     * running set {@code c} intact, so a previously running vanilla goal would stay in {@code c}
+     * with its running flag still set, keep ticking, and keep re-asserting
+     * {@code setGoalTarget(player, …)} every tick with no registered goal left to reset it — an
+     * unstoppable and entirely silent re-target. All three fields are public, so all three are
+     * cleared here. The running set is the field that carries the bug; {@code g} is cleared with it
+     * for completeness, since it is public mutable state that only the leash code in
+     * {@code EntityCreature.cZ()} currently writes.
+     *
      * @param mob           the mob to steer
      * @param towerSupplier supplies the structure to attack, or {@code null} when there is none
      */
     public static void installTowerTargeting(AbstractEntity mob,
                                              Supplier<? extends EntityLiving> towerSupplier) {
         mob.targetSelector.clear();
-        mob.targetSelector.a(1, new AlienTargetGoal(mob, towerSupplier));
+        mob.targetSelector.c.clear();
+        mob.targetSelector.g = 0;
+        AlienTargetGoal goal = new AlienTargetGoal(mob, towerSupplier);
+        mob.setDamageListener(goal);
+        mob.targetSelector.a(1, goal);
     }
 
 }

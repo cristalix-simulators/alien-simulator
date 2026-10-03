@@ -173,6 +173,11 @@ public abstract class AbstractEntity extends EntityZombie {
      * <p>Safe to place here rather than in each mob: {@code MagmaBrute} overrides
      * {@code damageEntity} but delegates to {@code super}, so a single override on this base
      * covers every subclass regardless of how they filter their own damage.
+     *
+     * <p>The listener call is contained for the same reason {@link #die(DamageSource)} contains the
+     * death listener, and that comment explains it in full: this call runs mid-damage, a throw
+     * aborts the method before {@code super} finishes applying the hit, and the same throw then
+     * repeats every tick. The rationale is stated once, in {@link #die(DamageSource)}.
      */
     @Override
     public boolean damageEntity(DamageSource source, float amount) {
@@ -180,7 +185,12 @@ public abstract class AbstractEntity extends EntityZombie {
         if (damaged && damageListener != null
                 && source instanceof EntityDamageSource damage
                 && damage.getEntity() instanceof EntityHuman attacker) {
-            damageListener.onAlienDamaged(this, attacker);
+            try {
+                damageListener.onAlienDamaged(this, attacker);
+            } catch (RuntimeException e) {
+                this.world.getServer().getLogger()
+                        .log(Level.SEVERE, "Alien damage listener threw for " + this, e);
+            }
         }
         return damaged;
     }
@@ -223,7 +233,8 @@ public abstract class AbstractEntity extends EntityZombie {
                 // method before the dead flag is ever set, so the mob is never removed and the
                 // same throw repeats every tick — an undeletable mob plus continuous log spam.
                 // Contain it here and let the teardown finish; the throw is always logged, never
-                // swallowed silently.
+                // swallowed silently. damageEntity() contains its listener for the same reason and
+                // defers to this comment rather than repeating it.
                 this.world.getServer().getLogger()
                         .log(Level.SEVERE, "Alien death listener threw for " + this, e);
             }

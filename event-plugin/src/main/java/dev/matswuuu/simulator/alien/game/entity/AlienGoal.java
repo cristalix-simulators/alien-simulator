@@ -17,22 +17,33 @@ import net.minecraft.server.v1_12_R1.PathfinderGoal;
  * {@code d()} and {@code e()} forward to them, which makes overriding the named methods enough.
  *
  * <h2>Choosing a mutex bit</h2>
- * {@link PathfinderGoalSelector} rejects a candidate whose mutex bits overlap the aggregate mask
- * of the <em>currently running</em> goals, and that mask is tested <strong>before</strong> any
- * priority comparison. So a bit collision blocks a goal outright regardless of how favourable
- * its priority is. This is easy to get wrong, because the vanilla goals claim low, densely packed
- * bits:
+ * {@link PathfinderGoalSelector} admits a candidate goal only if its bits do not collide. It does
+ * so in two places: {@code PathfinderGoalSelector.a(item, item2)} is the pairwise test
+ * {@code (h() & h()) == 0}, reached from {@code b(item)} for any candidate that is not strictly
+ * better than a running goal — and a candidate with a strictly better priority is admitted outright,
+ * because {@link PathfinderGoal#isInterrupting()} defaults to {@code true}. Bit 1 is therefore not
+ * absolute protection against a better-priority rival; it is protection against the goals that tie
+ * or lose on priority, which is what actually settles the shared set. This is easy to get wrong,
+ * because the vanilla goals claim low, densely packed bits:
  *
  * <table border="1">
  *     <caption>Mutex bits claimed by the goals in {@code HostileGoals}</caption>
  *     <tr><th>Goal</th><th>Bit</th></tr>
  *     <tr><td>{@code PathfinderGoalRandomStroll}</td><td>1</td></tr>
  *     <tr><td>{@code PathfinderGoalMoveTowardsTarget}</td><td>1</td></tr>
+ *     <tr><td>{@code PathfinderGoalHurtByTarget}</td><td>1</td></tr>
+ *     <tr><td>{@code PathfinderGoalNearestAttackableTarget}</td><td>1</td></tr>
  *     <tr><td>{@code PathfinderGoalLookAtPlayer}</td><td>2</td></tr>
  *     <tr><td>{@code PathfinderGoalMeleeAttack}</td><td>3</td></tr>
  *     <tr><td>{@code PathfinderGoalRandomLookaround}</td><td>3</td></tr>
  *     <tr><td>{@code PathfinderGoalFloat}</td><td>4</td></tr>
  * </table>
+ *
+ * <p>Each of those bits was read off the constant pushed immediately before the {@code a(int)} call
+ * in the goal's own constructor bytecode. Not by grepping for {@code setMutexBits}, whose name
+ * {@code javap} never prints: such a grep finds nothing in <em>any</em> class and so silently
+ * implies a mask of {@code 0}. {@code PathfinderGoal.a(int)} is the obfuscated alias, and its
+ * bytecode is identical to {@code setMutexBits(int)} — both write field {@code a}.
  *
  * <p>Any custom ability goal that must be able to run <em>alongside</em> the shared set should
  * therefore use {@link #FREE_MUTEX_BIT}, which no vanilla goal claims.
