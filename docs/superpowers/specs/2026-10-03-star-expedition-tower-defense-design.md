@@ -179,12 +179,14 @@ Verified against the 1.12.2 NMS sources:
    spec claimed mask `0` and was wrong.
 2. `PathfinderGoalSelector.a(item, item2)` is `(item.a.h() & item2.a.h()) == 0` — the
    **mutex test**, reached from `b(item)`. This, not the aggregate mask `g`, is what
-   excludes a goal. `g` is never written for `targetSelector`: its setters `c(int)` and
-   `d(int)` are reached only via `a(int, boolean)`, and every caller of that passes
-   `goalSelector` — the leash branch in `EntityCreature.cZ()` and the mount checks in
-   `EntityInsentient`, which rewrite bits 1, 2 and 4 on every mob tick. So `g` is a
-   mount-and-leash suppression mask on `goalSelector`, and permanently `0` on
-   `targetSelector`. (That the mount check re-asserts bit 1 every fifth tick, undoing
+   excludes a goal. `g` is never written for `targetSelector`. Its three write forms are
+   `c(int)` (`g |= bit`), `d(int)` (`g &= ~bit`) and `a(int, boolean)` (delegates to one
+   or the other). Exactly two methods call them: the leash branch in
+   `EntityCreature.cZ()`, which calls `c(1)` and `d(1)` **directly** at lines 84 and 93,
+   and the mount checks in `EntityInsentient.B_()`, which call `a(1|2|4, flag)` — and
+   only on every fifth tick. Every one of those calls passes `goalSelector`. So `g` is
+   a mount-and-leash suppression mask on `goalSelector`, and permanently `0` on
+   `targetSelector`. (That the mount check clears bit 1 again on its next run, undoing
    the leash's own `g |= 1`, is exactly why `g` could never have been a summary of what
    is running.)
 3. `PathfinderGoalTarget.b()` — the continuation predicate inherited by
@@ -441,8 +443,8 @@ Wada managers are not unit-testable, as
    comment at the call site.
 2. **Slime splitting** on death, addressed via `SlimeSplitEvent`.
 3. **Vanilla target goals cannot be out-prioritised.** `NearestAttackableTarget`
-   and `HurtByTarget` both claim mutex bit 1 and re-assert the target on every
-   goalSetup pass, so leaving either on `targetSelector` alongside a tower goal
+   and `HurtByTarget` both claim mutex bit 1 and re-assert the target every tick,
+   so leaving either on `targetSelector` alongside a tower goal
    defeats it silently — no error, the aliens simply never attack the tower.
    `AlienTargetGoal` therefore claims bit 1 as well, so the same test excludes them,
    and `installTowerTargeting` additionally clears the selector outright. If a future
