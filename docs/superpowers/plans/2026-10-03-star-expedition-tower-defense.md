@@ -747,7 +747,7 @@ git commit -m "feat(event-plugin): add the tower-aware alien target goal"
 - Produces:
   - `AlienMobType` enum with `AbstractEntity create(net.minecraft.server.v1_12_R1.World world)`.
   - `static AlienMobProfile toProfile(RespawnableEntityDefinition definition)`
-  - `AlienSpawnService(EventWorldService, ConfigSupplier<EntityConfig>, ConfigSupplier<StarExpeditionConfig>, StarExpeditionArena, Supplier<? extends LivingEntity> towerSupplier)`
+  - `AlienSpawnService(EventWorldService, ConfigSupplier<EntityConfig>, ConfigSupplier<StarExpeditionConfig>, StarExpeditionArena, Supplier<? extends net.minecraft.server.v1_12_R1.EntityLiving> towerSupplier)` — the supplier yields the **NMS** handle, because `AlienTargetGoal` targets an NMS `EntityLiving`. `TowerEntity` holds a *Bukkit* `LivingEntity`, so the unwrap happens at the wiring site in Task 7 via `TowerService.getTowerNmsEntity()`.
   - `void tick()`
   - `void despawnAll()`
   - `boolean isSpawnedAlien(UUID id)`
@@ -938,7 +938,6 @@ import dev.matswuuu.simulator.event.world.EventWorldService;
 import net.minecraft.server.v1_12_R1.DamageSource;
 import net.minecraft.server.v1_12_R1.EntityHuman;
 import org.bukkit.Location;
-import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
@@ -1181,7 +1180,8 @@ git commit -m "feat(star-expedition): spawn the configured alien mobs and pay fo
   - `void tick()`
   - `void onTowerDeath()`
   - `boolean isTower(UUID id)`
-  - `LivingEntity getTowerEntity()` — `null` until spawned; feeds the alien supplier
+  - `LivingEntity getTowerEntity()` — the Bukkit handle, `null` until spawned
+  - `net.minecraft.server.v1_12_R1.EntityLiving getTowerNmsEntity()` — `null` until spawned; **this** is what feeds the alien target supplier
   - `void shutdown()`
 
 No unit test is possible — this drives Wada managers and the arena context.
@@ -1685,7 +1685,8 @@ public class StarExpeditionModule extends ArenaModule<StarExpeditionConfigModule
                 configModule.getEntityConfig(),
                 configModule.getStarExpeditionConfig(),
                 arena,
-                () -> towerService.getTowerEntity());
+                // NMS, not Bukkit: AlienTargetGoal targets net.minecraft EntityLiving.
+                towerService::getTowerNmsEntity);
     }
 
     @Override
