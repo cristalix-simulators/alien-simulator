@@ -45,7 +45,14 @@ public class AlienFactory implements GameObjectFactory<AlienDefinition, Alien> {
             alien.setRarity(definition.getRarity());
             alien.setProductionAmount(definition.getProductionAmount());
             gameObjectService.normalize(alien.getEvolutions());
-            definition.getStats().normalize(alien.getStats());
+            // Deliberately no StatRangeSet#normalize here. It clamps a stat into the range the
+            // definition rolls from, but that range only describes a fresh roll: AlienService#mergeAliens
+            // scales a stat by the tier-up percent on every merge and stores the result, so a merged
+            // alien sits above its range by design. Clamping on load therefore undid the tier bonus -
+            // silently, one login after the merge. A fresh roll is already inside the range
+            // (DoubleRange#random draws within it), so nothing is given up by not re-clamping.
+            //
+            // enrich still fills the display data a clamp would otherwise have copied off the range.
             statService.enrich(alien);
         }
     }

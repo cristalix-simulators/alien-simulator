@@ -34,7 +34,9 @@ public class AlienEvolutionFactory implements GameObjectFactory<AlienEvolutionDe
         if (definition.supports(evolution)) {
             evolution.setDisplayName(definition.getDisplayName());
             evolution.setRarity(definition.getRarity());
-            definition.getStats().normalize(evolution.getStats());
+            // No StatRangeSet#normalize: an evolution inherited through a tier-up is scaled past the
+            // range it was rolled from, and clamping it here undid that bonus on the next load. See
+            // AlienFactory#normalize.
             statService.enrich(evolution);
         }
     }
