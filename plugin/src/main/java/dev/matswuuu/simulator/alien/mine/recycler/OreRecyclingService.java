@@ -138,8 +138,13 @@ public class OreRecyclingService {
         log.info("Ore recycled. playerId={}, input={}, output={}",
                 simulatorPlayer.getId(), inputItemName, outputItemName);
 
-        requirementService.callListeners(new GuideRequirementContext(simulatorPlayer), RecycleOreRequirement.class, new RequirementListener.Context(
-                Map.of(RecycleOreRequirement.QUANTITY, oreRecyclerRecipe.getOutputItemCount().copy())));
+        requirementService.callListeners(
+                simulatorPlayer,
+                RecycleOreRequirement.class,
+                new RequirementListener.Context(Map.of(
+                        RecycleOreRequirement.QUANTITY, oreRecyclerRecipe.getOutputItemCount().copy()
+                ))
+        );
 
         if (!recycler.hasInputOres()) {
             return true;

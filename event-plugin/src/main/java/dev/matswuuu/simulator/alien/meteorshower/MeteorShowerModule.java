@@ -5,6 +5,7 @@ import dev.matswuuu.simulator.alien.meteorshower.ore.OreEventListener;
 import dev.matswuuu.simulator.alien.meteorshower.ore.OreService;
 import dev.matswuuu.simulator.alien.meteorshower.player.MeteorShowerPlayerInitializer;
 import dev.matswuuu.simulator.alien.mine.config.OreFactory;
+import dev.matswuuu.simulator.alien.mine.config.pickaxe.OrePickaxeFactory;
 import dev.matswuuu.simulator.event.ArenaModule;
 import dev.matswuuu.simulator.event.player.EventPlayerInitializer;
 import org.bukkit.event.entity.EntityDamageEvent;
@@ -38,7 +39,7 @@ public class MeteorShowerModule extends ArenaModule<MeteorShowerConfigModule, Me
         super.preInit();
 
         gameObjectService.registerConfig(configModule.getOreConfig());
-        gameObjectService.registerFactory(new OreFactory());
+        gameObjectService.registerFactory(new OrePickaxeFactory());
 
         this.oreService = new OreService(worldService, configModule.getEventOreConfig());
         this.entityService = new EntityService(worldService, configModule.getEntityConfig());

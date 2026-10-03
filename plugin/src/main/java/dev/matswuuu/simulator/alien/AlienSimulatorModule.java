@@ -145,6 +145,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
                 configModule.getGameResourceConfig(),
                 guideService,
                 battlePassService,
+                questService,
                 boosterService,
                 rebirthService,
                 vipService,
@@ -222,32 +223,32 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
             addDelegate(GuideRequirementContext.HANDLER);
             addDelegate(BattlePassRequirementContext.HANDLER);
         }});
-        requirementService.registerListener(new GrowAlienGuideRequirementListener() {{
+        requirementService.registerListener(new GrowAlienGuideRequirementListener(requirementService) {{
             addDelegate(questRequirementDelegateListener);
             addDelegate(battlePassRequirementDelegateListener);
             addDelegate(guideRequirementDelegateListener);
         }});
-        requirementService.registerListener(new PlaceEggGuideRequirementListener() {{
+        requirementService.registerListener(new PlaceEggGuideRequirementListener(requirementService) {{
             addDelegate(questRequirementDelegateListener);
             addDelegate(battlePassRequirementDelegateListener);
             addDelegate(guideRequirementDelegateListener);
         }});
-        requirementService.registerListener(new MergeAlienGuideRequirementListener() {{
+        requirementService.registerListener(new MergeAlienGuideRequirementListener(requirementService) {{
             addDelegate(questRequirementDelegateListener);
             addDelegate(battlePassRequirementDelegateListener);
             addDelegate(guideRequirementDelegateListener);
         }});
-        requirementService.registerListener(new MineOreGuideRequirementListener() {{
+        requirementService.registerListener(new MineOreGuideRequirementListener(requirementService) {{
             addDelegate(questRequirementDelegateListener);
             addDelegate(battlePassRequirementDelegateListener);
             addDelegate(guideRequirementDelegateListener);
         }});
-        requirementService.registerListener(new RecycleOreGuideRequirementListener() {{
+        requirementService.registerListener(new RecycleOreGuideRequirementListener(requirementService) {{
             addDelegate(questRequirementDelegateListener);
             addDelegate(battlePassRequirementDelegateListener);
             addDelegate(guideRequirementDelegateListener);
         }});
-        requirementService.registerListener(new ApplyEvoliteGuideRequirementListener() {{
+        requirementService.registerListener(new ApplyEvoliteGuideRequirementListener(requirementService) {{
             addDelegate(questRequirementDelegateListener);
             addDelegate(battlePassRequirementDelegateListener);
             addDelegate(guideRequirementDelegateListener);

@@ -57,9 +57,7 @@ public class MeteorShowerPlayerInitializer extends EventPlayerInitializer<Meteor
 
         Player player = eventPlayer.getPlayer();
         ItemStack itemStack = ((ItemDisplay) pickaxe.getDisplay()).getItem();
-        for (int i = 0; i < 9; i++) {
-            player.getInventory().setItem(i, itemStack);
-        }
+        player.getInventory().setItem(0, itemStack);
     }
 
 }

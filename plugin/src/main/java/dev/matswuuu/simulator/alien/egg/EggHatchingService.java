@@ -159,8 +159,13 @@ public class EggHatchingService {
         incubatorSlot.setAlien(alien);
         incubatorService.updateSlots(simulatorPlayer, Set.of(incubatorSlot));
 
-        requirementService.callListeners(new GuideRequirementContext(simulatorPlayer), GrowAlienRequirement.class, new RequirementListener.Context(
-                Map.of(GrowAlienRequirement.QUANTITY, new BigNumber(1))));
+        requirementService.callListeners(
+                simulatorPlayer,
+                GrowAlienRequirement.class,
+                new RequirementListener.Context(Map.of(
+                        GrowAlienRequirement.QUANTITY, new BigNumber(1)
+                ))
+        );
     }
 
 }

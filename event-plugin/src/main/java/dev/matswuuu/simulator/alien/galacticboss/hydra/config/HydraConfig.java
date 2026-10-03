@@ -24,7 +24,7 @@ public class HydraConfig {
     @NotBlank
     private String spawnPoint = "hydra-spawn";
     @NotNull
-    private EntityType entityType;
+    private EntityType entityType = EntityType.ZOMBIE;
     @Positive
     private int hitboxSize;
     @Positive
