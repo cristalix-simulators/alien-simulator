@@ -341,13 +341,16 @@ public class IncubatorService {
             return false;
         }
 
-        source.setAlien(alienService.mergeAliens(first, second));
+        // The result lands in source and target is emptied. Read it back off source for the notification
+        // and the log - reading target, which the line above just cleared, threw a NullPointerException on
+        // every manual merge.
+        Alien merged = alienService.mergeAliens(first, second);
+        source.setAlien(merged);
         target.setAlien(null);
         updateSlots(simulatorPlayer, Set.of(target, source));
         requirementService.callListeners(new GuideRequirementContext(simulatorPlayer), MergeAlienRequirement.class, new RequirementListener.Context(
                 Map.of(MergeAlienRequirement.QUANTITY, new BigNumber(1))));
 
-        Alien merged = target.getAlien();
         Notification notification = new Notification()
                 .setMessage("Скрещивание успешно! Вы получили пришельца %s«%s»§r (тир §a%s§r)§r".formatted(
                         merged.getDisplayNameColor(),
