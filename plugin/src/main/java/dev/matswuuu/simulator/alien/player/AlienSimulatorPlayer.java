@@ -119,7 +119,9 @@ public class AlienSimulatorPlayer extends SimulatorPlayer {
 
     @Override
     public boolean equals(Object object) {
-        if (!(object instanceof AlienSimulatorPlayer that)) return false;
+        if (!(object instanceof AlienSimulatorPlayer that)) {
+            return false;
+        }
         return Objects.equals(id, that.id);
     }
 
