@@ -37,9 +37,10 @@ public class TowerService {
      * {@code HydraService#END_DELAY_TICKS}: long enough for the players to watch the leaderboard
      * drop, short enough not to drag the round out.
      *
-     * <p>Unlike the spawn windows, these really are ticks: they are fed to
-     * {@code EventContext#after(long, Consumer)}, which is {@code runTaskLater} semantics, and never
-     * compared against {@link #currentTick}.
+     * <p>Genuinely ticks, by the same reasoning as {@link #currentTick}:
+     * {@code EventContext#after(long, Consumer)} forwards its delay straight to
+     * {@code BukkitRunnable#runTaskLater(Plugin, long)}, i.e. to {@code runTaskLater} on the Bukkit
+     * scheduler, whose unit is a 50 ms tick. So 100 ticks is 5 s.
      */
     private static final long END_DELAY_TICKS = 100L;
 
@@ -58,14 +59,19 @@ public class TowerService {
     private TowerEntity tower;
     private WorldText healthLabel;
     /**
-     * Seconds elapsed since the round started. Despite the name it counts SECONDS, not ticks: the
-     * arena schedules {@link #tick()} at 1 Hz, so one call is one second. Every threshold compared
-     * against it is denominated in seconds too — do not reintroduce a {@code toMillis() / 50}
-     * conversion here, that inflates the windows 20x.
+     * Ticks elapsed since the round started, counted one per {@link #tick()} call.
+     *
+     * <p>The arena schedules {@link #tick()} with {@code context.every(1L, ...)}, which is 20 Hz, not
+     * 1 Hz: {@code EventContext#every(long, Consumer)} passes its delay straight through to
+     * {@code BukkitRunnable#runTaskTimer(Plugin, long, long)}, i.e. to {@code runTaskTimer} on the
+     * Bukkit scheduler, whose arguments are 50 ms ticks. One call is therefore one tick, and every
+     * threshold compared against this counter must be tick-denominated too — which is why the spawn
+     * windows convert with {@code toMillis() / 50}. Dividing by 1000 here would shrink a configured
+     * 30 s arrival to 1.5 s and let the aliens chew the tower down before players can react.
      */
     private long currentTick;
-    private long invulnerableEndSecond;
-    private long spawnEndSecond;
+    private long invulnerableEndTick;
+    private long spawnEndTick;
     private boolean spawnComplete;
     private boolean fallen;
 
@@ -151,19 +157,19 @@ public class TowerService {
         Location location = worldService.requireLocation(towerConfig.getSpawnPoint());
         tower = TowerEntity.spawn(towerConfig, location);
 
-        long spawnSeconds = towerConfig.getSpawnDuration().toSeconds();
-        invulnerableEndSecond = currentTick + towerConfig.getInvulnerableDuration().toSeconds();
-        spawnEndSecond = currentTick + spawnSeconds;
+        long spawnTicks = towerConfig.getSpawnDuration().toMillis() / 50L;
+        invulnerableEndTick = currentTick + towerConfig.getInvulnerableDuration().toMillis() / 50L;
+        spawnEndTick = currentTick + spawnTicks;
 
         broadcastToast("§dВнимание! §7Оборонная башня высаживается...");
     }
 
     private void updateSpawnSequence() {
-        if (currentTick >= invulnerableEndSecond && tower.getEntity().isInvulnerable()) {
+        if (currentTick >= invulnerableEndTick && tower.getEntity().isInvulnerable()) {
             tower.allowDamage();
             broadcastToast("§aБашня больше не неуязвима — пришельцы атакуют!");
         }
-        if (currentTick >= spawnEndSecond) {
+        if (currentTick >= spawnEndTick) {
             spawnComplete = true;
             createHealthLabel();
             broadcastToast("§cБашня выставлена. §7Не дайте ей пасть.");
@@ -191,9 +197,9 @@ public class TowerService {
     }
 
     private void updateHealthLabel() {
-        // Every tick, which is every second. The tower's health is the most-watched number in this
-        // mode, so it must not lag: tick() already returns early until the label exists.
-        if (healthLabel == null) {
+        // currentTick counts 20 ticks a second, so this lands on 1 Hz — the spec's "refreshed at
+        // 1 Hz", and the same rate HydraService uses for its own label.
+        if (healthLabel == null || currentTick % 20L != 0L) {
             return;
         }
         Wada.get().getWorldTextManager().setText(healthLabel, labelText());
