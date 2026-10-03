@@ -51,7 +51,8 @@ public class AlienSpawnService {
 
     /**
      * @param worldService  the event's worlds, whose map points are the configured spawn locations
-     * @param entityConfig  supplies {@code simulator.entity}, the definitions to spawn
+     * @param entityConfig  supplies {@code simulator.event.starExpedition.entity}, the definitions
+     *                      to spawn
      * @param rewardConfig  supplies {@code simulator.event.starExpedition}, the per-kill reward
      * @param arena         the arena this service spawns into. Read by {@link #tick()} to hold off
      *                      spawning until the round has actually started
@@ -99,9 +100,13 @@ public class AlienSpawnService {
     public void tick() {
         // Load-bearing, not defensive, and the reason is the module's unconditional registration:
         // this task is scheduled as soon as the module initialises, so without the guard
-        // initialise() would run during the PREPARING countdown. The tower has not spawned by then,
-        // getTowerNmsEntity() returns null, every alien's target ladder falls through to
-        // nearest-player, and they hunt players who are still locked in the arena.
+        // initialise() would run while the arena is still WAITING. That window is wider than it
+        // looks: gameState is a field initialiser on EventArena, so WAITING covers everything from
+        // module registration onwards, including the stretch before
+        // EventLifecycleService#prepare() is ever called, not just the preparing countdown. The
+        // tower has not spawned by then, getTowerNmsEntity() returns null, every alien's target
+        // ladder falls through to nearest-player, and they hunt players who are still locked in
+        // the arena.
         if (arena.getGameState() != GameState.STARTED) return;
         if (!initialised) {
             initialise();

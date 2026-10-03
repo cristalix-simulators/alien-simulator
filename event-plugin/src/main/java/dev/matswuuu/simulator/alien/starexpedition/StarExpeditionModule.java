@@ -37,10 +37,13 @@ public class StarExpeditionModule extends ArenaModule<StarExpeditionConfigModule
                 worldService,
                 lifecycleService,
                 configModule.getTowerConfig(),
-                // The tower is constructed first because the spawn service below reads it back
-                // through this ref, and the ref is a lambda over the field rather than a direct
-                // reference. Null-guarded because the tower can report its own death during a tick
-                // that runs before the spawn service exists.
+                // The tower goes first because the spawn service's last argument below binds
+                // this field eagerly: towerService::getTowerNmsEntity captures its receiver at
+                // construction, not at call time. The other direction is the reverse — this ref is
+                // a lambda over the field, so it is read lazily — which is why the null check is
+                // belt-and-braces rather than load-bearing. TowerService's constructor only assigns
+                // fields, and onTowerDeath() is reachable only from its own tick() and from
+                // TowerEventListener, both of which are registered after preInit() has returned.
                 () -> {
                     if (alienSpawnService != null) {
                         alienSpawnService.despawnAll();
@@ -67,12 +70,20 @@ public class StarExpeditionModule extends ArenaModule<StarExpeditionConfigModule
         // Bukkit scheduler denominates both arguments in 50 ms ticks, so this task fires 20 times a
         // second. TowerService depends on that: its currentTick counts one per call, and the spawn
         // and invulnerability windows convert with Duration#toMillis() / 50, which is only correct
-        // while one call is one tick. Changing this number rescales every tower duration by the
-        // same factor, silently — a 30 s arrival becomes 1.5 s at every(20L) and 600 s at
-        // every(1L / 1000). Leave it at 1.
+        // while one call is one tick. Carry that arithmetic to its end: every tick-denominated
+        // window therefore lasts (configured duration × this period) seconds, so the number below
+        // scales every spawn and invulnerability window in TowerConfig at once. Both halves of that
+        // identity fail silently, in opposite directions: reading the 1 as seconds gives
+        // every(20L), which stretches a 30 s arrival to 600 s, while dividing the tick conversion
+        // by 1000 instead of 50 collapses that same arrival to 1.5 s. Leave it at 1. And 0 is not a
+        // distinct spelling of "every tick": CraftScheduler#runTaskTimer coerces a period of 0
+        // to 1, so every(0L, ...) is this same task at this same rate.
         context.every(1L, _ -> {
-            // Order is load-bearing: the tower must exist before the first alien, so that the
-            // aliens spawn with a target to walk at and never waste a round standing still.
+            // Tower first, so the very first spawn pass already has a target to hand the goal.
+            // Reversing the two would still work — installTowerTargeting takes the tower supplier
+            // lazily, so the goal recovers on its next evaluation — but the aliens would spend a
+            // tick with no target at all. The guarantee here is "has a target from the first pass",
+            // not "this order is required".
             towerService.tick();
             alienSpawnService.tick();
         });
