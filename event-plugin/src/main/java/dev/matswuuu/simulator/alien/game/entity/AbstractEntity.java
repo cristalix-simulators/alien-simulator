@@ -202,8 +202,13 @@ public abstract class AbstractEntity extends EntityZombie {
     /**
      * @param attribute the attribute to read
      * @return the current value, or {@code 0.0} when the entity does not have that attribute
+     *
+     * <p>Public rather than protected because goals in a sibling package read it too:
+     * {@code AlienTargetGoal} needs the mob's follow range to bound its nearest-player scan, and
+     * the unguarded {@code getAttributeMap().a(attribute)} would NPE on a mob type that never
+     * registers one.
      */
-    protected double getAttributeValue(IAttribute attribute) {
+    public double getAttributeValue(IAttribute attribute) {
         var instance = getAttributeMap().a(attribute);
         return instance == null ? 0.0D : instance.getValue();
     }

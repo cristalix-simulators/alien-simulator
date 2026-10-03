@@ -20,14 +20,17 @@ import java.util.function.Supplier;
  *
  * <ul>
  *   <li>{@code PathfinderGoalNearestAttackableTarget} and {@code PathfinderGoalHurtByTarget} both
- *       claim mutex bit 1. Not through {@code setMutexBits}, but through its obfuscated alias
+ *       claim mutex bit 1. Each vanilla constructor pushes {@code 1} and calls
  *       {@code PathfinderGoal.a(int)}, whose bytecode is byte-identical to
- *       {@code setMutexBits(int)} — both write field {@code a}. Each vanilla constructor therefore
- *       executes {@code this.a(1)}.</li>
+ *       {@code setMutexBits(int)} — both write field {@code a}.</li>
  *   <li>{@code PathfinderGoalSelector.a(item, item2)} tests {@code (h() & h()) == 0} — a mutex
- *       test. {@code PathfinderGoalSelector.b(item)} is the priority-aware admission test, and for
- *       a candidate whose priority is not strictly better than the running goal it falls through to
- *       that pairwise mutex test, so colliding bits are rejected there. (Its one earlier check is
+ *       test. {@code PathfinderGoalSelector.b(item)} is the priority-aware admission test, and it
+ *       reaches that pairwise test only for a candidate that does <em>tie or lose</em> on priority:
+ *       the loop compares the two priorities first and branches past the mutex test when the
+ *       candidate is strictly better, admitting it on {@code running.goal.g()} instead — which is
+ *       {@code PathfinderGoal.g()}, a bare delegate to {@code isInterrupting()}, hardcoded to
+ *       {@code true}. So a bit-1 collision blocks a tie but does not block a strictly better
+ *       candidate. (The one check that runs before priorities is
  *       {@code PathfinderGoalSelector.b(int)}, {@code (g & mask) > 0}, so {@code g} is a
  *       suppression mask rather than a summary of what is running. Enumerating every writer of it in
  *       this fork — the only entry points are {@code c(int)}, {@code d(int)} and
@@ -47,14 +50,23 @@ import java.util.function.Supplier;
  * <p>Leaving either vanilla goal installed alongside a tower goal therefore fails <em>silently</em>:
  * the aliens never touch the tower and nothing is logged.
  *
- * <p>Note for the next reader: {@code javap} prints the setter as {@code a:(I)V}, never as
- * {@code setMutexBits}. Grepping disassembly for {@code setMutexBits} therefore returns zero hits
- * for <em>every</em> class in the jar, including ones that do set a mask. Read the constructor
- * bytecode instead; that is what establishes the bit-1 claim this class relies on.
+ * <p>Note for the next reader: {@code javap} prints <em>both</em> names here —
+ * {@code public void setMutexBits(int)} and {@code public void a(int)} both appear in
+ * {@code PathfinderGoal}'s member list, so grepping disassembly for either name finds it. That is
+ * why the bit claims in this package are read off the constant pushed immediately before the
+ * {@code a(int)} call in each goal's own constructor bytecode, rather than off a method name: the
+ * name alone cannot tell you which of the two overloads a goal meant, and {@code h()} — the only
+ * reader of the mask — is the {@code a} alias rather than {@code getMutexBits()}.
  *
- * <p>This goal claims the same bit 1 in its constructor, which makes it mutually exclusive with
- * both vanilla target goals by construction. {@code clear()} remains a second line of defence:
- * exclusivity alone cannot stop a vanilla goal from competing once it is already running.
+ * <p>This goal claims the same bit 1 in its constructor. That is what excludes both vanilla target
+ * goals <em>in practice</em>, and the exclusion is priority-based rather than absolute:
+ * {@link HostileGoals#installTowerTargeting} installs at priority 1, which ties
+ * {@code PathfinderGoalHurtByTarget} and strictly beats
+ * {@code PathfinderGoalNearestAttackableTarget}, and a tie is exactly the case the pairwise mutex
+ * test does decide. A strictly-better candidate would still be admitted, so this is a claim about
+ * the priorities actually installed, not a guarantee from the bit alone. {@code clear()} remains a
+ * second line of defence: exclusivity alone cannot stop a vanilla goal from competing once it is
+ * already running.
  *
  * <p>It still deliberately does not claim {@link AlienGoal#FREE_MUTEX_BIT}: that bit exists so
  * ability goals can run alongside the shared movement set on {@code goalSelector}, and a target
@@ -79,8 +91,17 @@ public class AlienTargetGoal extends AlienGoal implements AlienDamageListener {
     private static final int RETALIATION_TICKS = 100;
 
     /**
-     * How often, in ticks, the nearest-player search runs. Matches the vanilla
-     * {@code PathfinderGoalNearestAttackableTarget} default of 10.
+     * How often, in ticks, the nearest-player scan re-runs.
+     *
+     * <p>{@code 10} is the vanilla {@code PathfinderGoalNearestAttackableTarget} default: its
+     * three-argument constructor pushes {@code bipush 10} into the interval field, which
+     * {@code shouldStart()} then spends as a per-tick {@code random.nextInt(10)} roll — vanilla
+     * throttles probabilistically, this class by a plain countdown.
+     *
+     * <p>Note that the countdown is spent faster than one per tick. {@link #desiredTarget()} is
+     * reached twice per tick — once from {@link #shouldStart()} and once from
+     * {@link #updateTask()} — so a scan actually re-runs roughly every half-interval. The constant
+     * is the length of the cooldown, not the observed period between scans.
      */
     private static final int PLAYER_SEARCH_INTERVAL = 10;
 
@@ -89,6 +110,14 @@ public class AlienTargetGoal extends AlienGoal implements AlienDamageListener {
 
     private EntityHuman retaliateAgainst;
     private int retaliationTicksLeft;
+    /**
+     * The last successful scan's answer, held across the {@link #searchCooldown} ticks so the
+     * ladder can be evaluated twice per tick without scanning twice. Without it the two evaluations
+     * would interleave — {@code shouldStart()} consumes the scan tick and returns the player, then
+     * {@code applyTarget()} on that same tick hits the cooldown, gets {@code null}, and returns
+     * early — so rung 3 could never actually set a target.
+     */
+    private EntityHuman cachedPlayer;
     private int searchCooldown;
 
     /**
@@ -100,12 +129,12 @@ public class AlienTargetGoal extends AlienGoal implements AlienDamageListener {
     public AlienTargetGoal(AbstractEntity mob, Supplier<? extends EntityLiving> towerSupplier) {
         this.mob = mob;
         this.towerSupplier = towerSupplier;
-        // Bit 1 is the bit both vanilla target goals claim, so claiming it makes this goal mutually
-        // exclusive with PathfinderGoalNearestAttackableTarget and PathfinderGoalHurtByTarget.
-        // PathfinderGoalSelector.b(item) reaches its pairwise mutex test a(item, item2) for any
-        // candidate that is not strictly better than the running goal, and 1 & 1 != 0 there, so the
-        // two can never run together whichever one holds the better priority. Deliberately not
-        // FREE_MUTEX_BIT (8) — see the class Javadoc.
+        // Bit 1 is the bit both vanilla target goals claim. installTowerTargeting installs this
+        // goal at priority 1, which ties PathfinderGoalHurtByTarget and strictly beats
+        // PathfinderGoalNearestAttackableTarget; PathfinderGoalSelector.b(item) compares the two
+        // priorities first and only reaches the pairwise mutex test a(item, item2) when the
+        // candidate does not strictly win, and 1 & 1 != 0 there — so a tie is refused and neither
+        // vanilla goal can start. Deliberately not FREE_MUTEX_BIT (8) — see the class Javadoc.
         setMutexBits(1);
     }
 
@@ -156,9 +185,14 @@ public class AlienTargetGoal extends AlienGoal implements AlienDamageListener {
      * tower's last-known coordinates for the rest of the round: player-visible, damage-dealing, and
      * logged as nothing. Mirrors {@code PathfinderGoalTarget.d()}, which clears with the same
      * reason and the same {@code fireEvent} value.
+     *
+     * <p>{@link #cachedPlayer} is dropped here for the same reason the target is: a goal that stops
+     * running has stopped watching, and a mob that restarts against the tower should not resume
+     * chasing whoever it last saw.
      */
     @Override
     public void onTaskReset() {
+        cachedPlayer = null;
         mob.setGoalTarget(null, EntityTargetEvent.TargetReason.FORGOT_TARGET, true);
     }
 
@@ -179,35 +213,52 @@ public class AlienTargetGoal extends AlienGoal implements AlienDamageListener {
         }
 
         EntityLiving tower = towerSupplier.get();
-        if (tower != null && isInRange(tower)) {
+        // Same-world only, and deliberately no distance gate. The supplier is caller-supplied, so it
+        // can hand back an entity from another world, which the mob must never path towards. Range,
+        // though, is the mob's problem to solve: vanilla pathfinding walks a mob to a stationary
+        // target from any distance, so gating the objective on follow range bought nothing and cost
+        // the round — an alien spawned more than a follow range from the tower had no reason to move
+        // toward it, fell through to rung 3, and (see nearestPlayer()) could not acquire a player
+        // either, so it strolled at random and the tower was never attacked at all.
+        if (tower != null && tower.world == mob.world) {
             return tower;
         }
 
         return nearestPlayer();
     }
 
-    private boolean isInRange(EntityLiving candidate) {
-        double range = mob.getAttributeMap().a(GenericAttributes.FOLLOW_RANGE).getValue();
-        return candidate.isAlive() && mob.h(candidate) <= range * range;
-    }
-
+    /**
+     * The throttled nearest-player lookup: scan at most once per {@link #PLAYER_SEARCH_INTERVAL},
+     * re-answering from {@link #cachedPlayer} in between.
+     *
+     * <p>Two rules make this safe to call twice per tick. The cooldown branch returns the cached
+     * player rather than {@code null}, so the second evaluation of a tick sees the same answer the
+     * first one did instead of cancelling it; and it re-validates that player, because up to half an
+     * interval can pass between the scan and this call, during which the player may have died,
+     * logged out or walked out of follow range. Returning a stale one would chase a player across
+     * the map on the strength of a scan that is no longer true.
+     */
     private EntityLiving nearestPlayer() {
         if (searchCooldown > 0) {
             searchCooldown--;
-            return null;
+            return isStillHuntable(cachedPlayer) ? cachedPlayer : null;
         }
         searchCooldown = PLAYER_SEARCH_INTERVAL;
+        cachedPlayer = scanForNearestPlayer();
+        return cachedPlayer;
+    }
 
+    private EntityHuman scanForNearestPlayer() {
         double range = followRange();
         List<Entity> candidates = mob.world.getEntities(
                 mob, mob.getBoundingBox().grow(range, 4.0D, range));
-        EntityLiving best = null;
+        EntityHuman best = null;
         double bestDistance = Double.MAX_VALUE;
         for (Entity candidate : candidates) {
             if (!(candidate instanceof EntityHuman player)) {
                 continue;
             }
-            if (!player.isAlive() || player.abilities.isInvulnerable) {
+            if (!isStillHuntable(player)) {
                 continue;
             }
             double distance = mob.h(player);
@@ -219,7 +270,16 @@ public class AlienTargetGoal extends AlienGoal implements AlienDamageListener {
         return best;
     }
 
+    private boolean isStillHuntable(EntityHuman player) {
+        if (player == null || !player.isAlive() || player.abilities.isInvulnerable) {
+            return false;
+        }
+        double range = followRange();
+        // Entity.h(Entity) is the squared distance, verified on its bytecode, hence the squared range.
+        return mob.h(player) <= range * range;
+    }
+
     private double followRange() {
-        return mob.getAttributeMap().a(GenericAttributes.FOLLOW_RANGE).getValue();
+        return mob.getAttributeValue(GenericAttributes.FOLLOW_RANGE);
     }
 }
