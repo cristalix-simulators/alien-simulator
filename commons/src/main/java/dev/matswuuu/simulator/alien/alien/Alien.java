@@ -25,8 +25,8 @@ public class Alien implements IdentifiableGameObject, HasRarity, HasStats {
     private ModelDisplay modelDisplay;
     private Rarity rarity;
     private BigNumber productionAmount;
-    private Set<AlienEvolution> evolutions;
-    private Set<Stat> stats;
+    private Set<AlienEvolution> evolutions = new LinkedHashSet<>();
+    private Set<Stat> stats = new LinkedHashSet<>();
     private int tier;
 
     @Override

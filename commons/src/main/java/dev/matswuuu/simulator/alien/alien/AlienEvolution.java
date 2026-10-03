@@ -15,7 +15,7 @@ public class AlienEvolution implements IdentifiableGameObject, HasRarity, HasSta
     private UUID id;
     private String name;
     private String displayName;
-    private Set<Stat> stats;
+    private Set<Stat> stats = new LinkedHashSet<>();
     private Rarity rarity;
 
     @Override

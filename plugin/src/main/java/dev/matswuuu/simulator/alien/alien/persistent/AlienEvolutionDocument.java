@@ -4,6 +4,7 @@ import dev.matswuuu.simulator.alien.alien.AlienEvolution;
 import dev.matswuuu.simulator.stat.persistent.StatDocument;
 import lombok.Data;
 
+import java.util.Collections;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -13,7 +14,7 @@ public class AlienEvolutionDocument {
 
     private UUID id;
     private String name;
-    private Set<StatDocument<?>> stats;
+    private Set<StatDocument<?>> stats = Collections.emptySet();
 
     public static AlienEvolutionDocument from(AlienEvolution evolution) {
         AlienEvolutionDocument document = new AlienEvolutionDocument();
