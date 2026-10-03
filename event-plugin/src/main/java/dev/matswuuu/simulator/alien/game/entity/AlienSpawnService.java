@@ -9,6 +9,7 @@ import dev.matswuuu.simulator.alien.player.AlienStatisticsKey;
 import dev.matswuuu.simulator.alien.starexpedition.StarExpeditionArena;
 import dev.matswuuu.simulator.alien.starexpedition.config.StarExpeditionConfig;
 import dev.matswuuu.simulator.alien.starexpedition.player.StarExpeditionPlayer;
+import dev.matswuuu.simulator.event.arena.GameState;
 import dev.matswuuu.simulator.event.world.EventWorld;
 import dev.matswuuu.simulator.event.world.EventWorldService;
 import net.minecraft.server.v1_12_R1.EntityHuman;
@@ -52,8 +53,8 @@ public class AlienSpawnService {
      * @param worldService  the event's worlds, whose map points are the configured spawn locations
      * @param entityConfig  supplies {@code simulator.entity}, the definitions to spawn
      * @param rewardConfig  supplies {@code simulator.event.starExpedition}, the per-kill reward
-     * @param arena         the arena this service spawns into. Carried for the module wiring that
-     *                      owns the round lifecycle; nothing here reads it yet
+     * @param arena         the arena this service spawns into. Read by {@link #tick()} to hold off
+     *                      spawning until the round has actually started
      * @param towerSupplier supplies the tower the mobs march on, or {@code null} once it has
      *                      fallen. An NMS handle rather than the Bukkit entity
      *                      {@code TowerEntity} wraps, because {@link AlienTargetGoal} targets an
@@ -96,6 +97,12 @@ public class AlienSpawnService {
      * Spawns everything once, then keeps dead aliens respawning on their configured interval.
      */
     public void tick() {
+        // Load-bearing, not defensive, and the reason is the module's unconditional registration:
+        // this task is scheduled as soon as the module initialises, so without the guard
+        // initialise() would run during the PREPARING countdown. The tower has not spawned by then,
+        // getTowerNmsEntity() returns null, every alien's target ladder falls through to
+        // nearest-player, and they hunt players who are still locked in the arena.
+        if (arena.getGameState() != GameState.STARTED) return;
         if (!initialised) {
             initialise();
             return;
