@@ -50,6 +50,7 @@ services:
       SIMULATOR_NAMESPACE: mtsw-simulator-test
       LOKI_APP: alien-simulator-test
       DISABLE_AUTO_HELPER: true
+      CORE_MOD_DELIVERY: true
       JVM_OPTS: >
         -Xms2048M
         -Xmx2048M
@@ -85,6 +86,7 @@ services:
       SIMULATOR_NAMESPACE: mtsw-simulator-test
       LOKI_APP: alien-simulator-test
       DISABLE_AUTO_HELPER: true
+      CORE_MOD_DELIVERY: true
       JVM_OPTS: >
         -Xms2048M
         -Xmx2048M
