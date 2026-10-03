@@ -41,7 +41,7 @@ services:
     environment:
       SERVER_PORT: 51100
       REALM_TYPE: YAST
-      REALM_ID: 1
+      REALM_ID: 201
       CONFIG_GIT_URL: https://config@gitlab.com/matswuuu_cristalix/simulators/configs.git
       CONFIG_GIT_BRANCH: test
       MONGO_PLAYER_COLLECTION: alien-players-test
@@ -76,7 +76,7 @@ services:
     environment:
       SERVER_PORT: 51101
       REALM_TYPE: YAST
-      REALM_ID: 2
+      REALM_ID: 202
       CONFIG_GIT_URL: https://config@gitlab.com/matswuuu_cristalix/simulators/configs.git
       CONFIG_GIT_BRANCH: test
       MONGO_PLAYER_COLLECTION: alien-players-test
