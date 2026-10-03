@@ -56,6 +56,17 @@ In `event-plugin/build.gradle.kts`, inside `dependencies { ... }`, after the `ev
 
 Do **not** add Mockito or DiamondPaper — nothing here needs them, and `plugin/build.gradle.kts` only needs them because it mocks the player hierarchy.
 
+Then add the test-framework block to the existing `tasks { ... }` section, matching
+`plugin/build.gradle.kts`. **This is required, not optional:** without it Gradle defaults to JUnit 4,
+discovers no tests, and reports `No tests found for given includes` — so every test task below would
+report success having run nothing.
+
+```kotlin
+    test {
+        useJUnitPlatform()
+    }
+```
+
 - [ ] **Step 2: Write the failing test**
 
 Create `event-plugin/src/test/java/dev/matswuuu/simulator/alien/starexpedition/tower/TowerRewardsTest.java`:
@@ -94,7 +105,7 @@ class TowerRewardsTest {
     @CsvSource({
             "1000, 50, 500",
             "999,  50, 500",   // 499.5 rounds up
-            "997,  50, 499",   // 498.5 rounds down (HALF_UP on .5 of an odd value)
+            "997,  50, 499",   // 498.5 rounds up to 499 under Math.round
             "10,   33, 3",     // 3.3 rounds to 3
             "10,   35, 4",     // 3.5 rounds up
             "7,    100, 7",
@@ -112,7 +123,7 @@ class TowerRewardsTest {
 }
 ```
 
-The two "rounds up / rounds down" rows pin `Math.round` (HALF_UP) semantics precisely. `999 * 0.5 = 499.5 -> 500`; `997 * 0.5 = 498.5 -> 499`. Both round up under `Math.round`, which is what the test asserts.
+The two fractional rows pin `Math.round` (HALF_UP) semantics precisely. `999 * 0.5 = 499.5 -> 500`; `997 * 0.5 = 498.5 -> 499`. Both round up, which is what the test asserts.
 
 - [ ] **Step 3: Run the test to verify it fails**
 
@@ -144,8 +155,10 @@ public final class TowerRewards {
      *
      * <p>A percentage rather than a fraction, because the rule the players are told is "the tower
      * fell, you keep N% of your points" and {@code 50} is unambiguous where {@code 0.5} would not
-     * be. Rounds half up, and clamps at zero so a rounding artefact can never hand out a negative
-     * score.
+     * be. Rounds half up, and clamps to {@code [0, points]}: the lower bound so a rounding
+     * artefact can never hand out a negative score, the upper so a percent above 100 — which
+     * validation rejects but a hand-built config could still carry — can never award more than the
+     * player had.
      *
      * @param points            the score the player held when the tower fell
      * @param lostPointsPercent the percentage of that score to keep, 0 to 100
@@ -506,7 +519,6 @@ import net.minecraft.server.v1_12_R1.Entity;
 import net.minecraft.server.v1_12_R1.EntityHuman;
 import net.minecraft.server.v1_12_R1.EntityLiving;
 import net.minecraft.server.v1_12_R1.GenericAttributes;
-import net.minecraft.server.v1_12_R1.PathfinderGoalNearestAttackableTarget;
 import org.bukkit.event.entity.EntityTargetEvent;
 
 import java.util.List;
@@ -638,10 +650,15 @@ public class AlienTargetGoal extends AlienGoal implements AlienDamageListener {
         }
         searchCooldown = PLAYER_SEARCH_INTERVAL;
 
-        List<EntityHuman> players = mob.world.a(EntityHuman.class, mob.getBoundingBox().grow(followRange(), 4.0D, followRange()));
+        double range = followRange();
+        List<Entity> candidates = mob.world.getEntities(
+                mob, mob.getBoundingBox().grow(range, 4.0D, range));
         EntityLiving best = null;
         double bestDistance = Double.MAX_VALUE;
-        for (EntityHuman player : players) {
+        for (Entity candidate : candidates) {
+            if (!(candidate instanceof EntityHuman player)) {
+                continue;
+            }
             if (!player.isAlive() || player.abilities.isInvulnerable) {
                 continue;
             }
@@ -660,10 +677,10 @@ public class AlienTargetGoal extends AlienGoal implements AlienDamageListener {
 }
 ```
 
-If `mob.world.a(EntityHuman.class, AABB, IEntitySelector)` does not resolve with that exact
-signature, use the two-argument world query `mob.world.a(EntityHuman.class, AABB)` and drop the
-explicit predicate — filter `isAlive()` in the loop instead. Do **not** fall back to
-`PathfinderGoalNearestAttackableTarget`; that reintroduces the bug this class exists to remove.
+The world query is `World.getEntities(Entity, AxisAlignedBB)`, verified present at
+`World.java:2639`. Do **not** substitute `PathfinderGoalNearestAttackableTarget` or a
+`World.getEntitiesByClass` call with a predicate argument — the first reintroduces exactly the bug
+this class exists to remove, and the second is not present in this fork's decompiled `World`.
 
 - [ ] **Step 4: Add `installTowerTargeting` to `HostileGoals`**
 
@@ -747,6 +764,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 class AlienSpawnServiceTest {
 
@@ -796,7 +814,7 @@ class AlienSpawnServiceTest {
     void modelDisplayIsOptional() {
         AlienMobProfile profile = AlienSpawnService.toProfile(
                 definition("Космический разведчик", 140, 11, 0.4D, 0.35D));
-        assertEquals(null, profile.getModelDisplay());
+        assertNull(profile.getModelDisplay());
     }
 }
 ```
@@ -917,15 +935,14 @@ import dev.matswuuu.simulator.alien.starexpedition.config.StarExpeditionConfig;
 import dev.matswuuu.simulator.alien.starexpedition.player.StarExpeditionPlayer;
 import dev.matswuuu.simulator.event.world.EventWorld;
 import dev.matswuuu.simulator.event.world.EventWorldService;
+import net.minecraft.server.v1_12_R1.DamageSource;
 import net.minecraft.server.v1_12_R1.EntityHuman;
 import org.bukkit.Location;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 import java.util.UUID;
 import java.util.function.Supplier;
 import java.util.logging.Level;
@@ -1029,7 +1046,7 @@ public class AlienSpawnService {
         }
         if (java.util.concurrent.ThreadLocalRandom.current().nextDouble() >= definition.getProbability()) {
             // Rolled out of this spawn attempt; do not leave a live mob behind.
-            alien.die(alien.damageSources().fire);
+            alien.die(DamageSource.FIRE);
             return null;
         }
 
