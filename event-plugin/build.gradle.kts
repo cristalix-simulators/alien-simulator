@@ -22,6 +22,8 @@ dependencies {
     implementation("dev.matswuuu.simulator:event-plugin:1.0.0-SNAPSHOT") {
         exclude(group = "ru.cristalix.core", module = "custom-blocks")
     }
+    testImplementation("org.junit.jupiter:junit-jupiter:5.11.4")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher:1.11.4")
 }
 
 tasks {
@@ -47,5 +49,9 @@ tasks {
     jar {
         dependsOn(":plugin:jar")
         archiveClassifier.set("thin")
+    }
+
+    test {
+        useJUnitPlatform()
     }
 }
