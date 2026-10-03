@@ -171,21 +171,27 @@ The obvious design — add a tower goal at priority 2 and push
 `PathfinderGoalNearestAttackableTarget<EntityHuman>` down to 3 — **does not work**.
 Verified against the 1.12.2 NMS sources:
 
-1. `PathfinderGoal.a` is the mutex mask and **defaults to `0`**. Neither
-   `PathfinderGoalNearestAttackableTarget` nor `PathfinderGoalHurtByTarget` ever
-   calls `setMutexBits`, so both have mask `0`.
-2. `PathfinderGoalSelector.a(item, item2)` is
-   `(item.a.h() & item2.a.h()) == 0` — a **mutex test, not a priority test**. A
-   mask of `0` overlaps nothing, so either vanilla target goal can never be
-   blocked by any other goal, at any priority.
+1. `PathfinderGoal.a` is the mutex mask, and its setter `a(int)` is an obfuscated
+   alias for `setMutexBits`. Both `PathfinderGoalNearestAttackableTarget` (line 33)
+   and `PathfinderGoalHurtByTarget` (line 18) call `this.a(1)`, so **both claim
+   mutex bit 1**. `javap` prints this call as `a:(I)V`, never as `setMutexBits`, so
+   grepping disassembly for the method name finds nothing. An earlier draft of this
+   spec claimed mask `0` and was wrong.
+2. `PathfinderGoalSelector.a(item, item2)` is `(item.a.h() & item2.a.h()) == 0` — a
+   **mutex test**. `b(item)` is the priority-aware admission test, but it
+   short-circuits on the aggregate mask `g` first, so a goal whose mask does not
+   overlap the running set is admitted.
 3. `PathfinderGoalTarget.b()` — the continuation predicate inherited by
    `NearestAttackableTarget` — ends with
    `this.e.setGoalTarget(entityliving, TargetReason.CLOSEST_ENTITY, true)`.
    `PathfinderGoalSelector` calls `b()` on every running goal **every tick**.
 
-So a player-targeting goal left on the selector would re-assert itself as the goal
-target every tick and the tower goal would never hold it, no matter what mutex
-bit or priority it was given.
+So a player-targeting goal left on the selector would fight the tower goal for
+`getGoalTarget()` and, being re-evaluated every tick, would usually win — by tick
+order rather than by any designed priority. `PathfinderGoalSelector.clear()` is
+also partial: it clears only the registered set `b`, not the running set `c` nor
+the aggregate mask `g`, so a mob that has already ticked keeps its old goal
+running forever with no registered goal left to reset it.
 
 ### The design that works: one goal owns targeting
 
@@ -195,7 +201,10 @@ bit or priority it was given.
 competes to set the target, so no stomping is possible.
 
 `AlienTargetGoal extends AlienGoal` implements the whole ladder itself, in
-priority order:
+priority order. It claims **mutex bit 1** — the same bit both vanilla target
+goals claim — so it is mutually exclusive with them by construction, and `clear()`
+guarantees exactly one goal as a second line of defence. Claiming no bit at all
+would be the most fragile option available.
 
 1. **Retaliate** — if a player damaged this mob recently, target that player.
 2. **The tower** — otherwise, if the tower is alive and within `FOLLOW_RANGE`,
@@ -203,7 +212,12 @@ priority order:
 3. **Nearest player** — otherwise, target the nearest player within range.
 
 It re-asserts the target in `updateTask()` each tick, and only when the desired
-target differs from `getGoalTarget()`, so it does not thrash.
+target differs from `getGoalTarget()`, so it does not thrash. Because it owns the
+target's whole lifetime — not extending `PathfinderGoalTarget` means it does not
+inherit that class's clearing behaviour — it must also override `onTaskReset()` to
+release the target. Without that, a fallen tower remains `getGoalTarget()` for the
+rest of the round, and `MagmaBruteFireGoal`, the only consumer that checks for
+`null` without also checking `isAlive()`, keeps igniting the tower's ruins.
 
 This preserves the intended feel exactly: players pull aggro by dealing damage
 (rule 1), cannot pull aggro by standing near the tower (rule 2 outranks rule 3),
@@ -429,11 +443,14 @@ Wada managers are not unit-testable, as
 4. **`shouldStart()` doubles as the continuation predicate** — `PathfinderGoal.b()`
    delegates to `a()`. `AlienTargetGoal` must not reset any cooldown in
    `startExecuting()`, or a momentarily-occluded tower stalls the mob permanently.
-5. **Free mutex bit.** `AlienTargetGoal` is the only goal on `targetSelector` for
-   these mobs, so it cannot collide with anything. It must **not** claim
-   `FREE_MUTEX_BIT` (8), which would be wrong here — that bit exists so ability
-   goals can run *alongside* the shared hostile set, and a target goal has no
-   business sharing a bit with a movement goal.
+5. **Mutex bits — corrected after an initially wrong premise.** The first draft of
+   this spec claimed both vanilla target goals had mask `0`. They claim **bit 1**,
+   via the obfuscated `a(int)` alias. `AlienTargetGoal` therefore claims bit 1 to
+   match. It must still **not** claim `FREE_MUTEX_BIT` (8): that bit exists so
+   ability goals can run alongside the shared hostile set on `goalSelector`, and a
+   target goal has no business sharing a bit with a movement goal. `AlienGoal`'s own
+   mutex table omits these two entries and should gain them, or the next reader
+   repeats the mistake.
 6. **Retaliation window semantics are unverified.** Which 1.12.2 API best expresses
    "recently damaged by a player" must be confirmed against the NMS source during
    implementation. Getting it wrong makes either retaliation permanent (mob ignores
