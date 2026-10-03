@@ -177,10 +177,12 @@ Verified against the 1.12.2 NMS sources:
    mutex bit 1**. `javap` prints this call as `a:(I)V`, never as `setMutexBits`, so
    grepping disassembly for the method name finds nothing. An earlier draft of this
    spec claimed mask `0` and was wrong.
-2. `PathfinderGoalSelector.a(item, item2)` is `(item.a.h() & item2.a.h()) == 0` — a
-   **mutex test**. `b(item)` is the priority-aware admission test, but it
-   short-circuits on the aggregate mask `g` first, so a goal whose mask does not
-   overlap the running set is admitted.
+2. `PathfinderGoalSelector.a(item, item2)` is `(item.a.h() & item2.a.h()) == 0` — the
+   **mutex test**, reached from `b(item)`. This, not the aggregate mask `g`, is what
+   excludes a goal: `g` is never written for `targetSelector` at all. Its two setters,
+   `c(int)` and `d(int)`, have no callers anywhere in the server, and the only writer of
+   any selector's `g` is `EntityCreature.cZ()`'s leash branch, which touches
+   `goalSelector`. So `g` is permanently `0` here and cannot exclude anything.
 3. `PathfinderGoalTarget.b()` — the continuation predicate inherited by
    `NearestAttackableTarget` — ends with
    `this.e.setGoalTarget(entityliving, TargetReason.CLOSEST_ENTITY, true)`.
@@ -189,9 +191,10 @@ Verified against the 1.12.2 NMS sources:
 So a player-targeting goal left on the selector would fight the tower goal for
 `getGoalTarget()` and, being re-evaluated every tick, would usually win — by tick
 order rather than by any designed priority. `PathfinderGoalSelector.clear()` is
-also partial: it clears only the registered set `b`, not the running set `c` nor
-the aggregate mask `g`, so a mob that has already ticked keeps its old goal
-running forever with no registered goal left to reset it.
+also partial: it clears only the registered set `b`, not the running set `c`, so a mob
+that has already ticked keeps its old goal running forever with no registered goal
+left to reset it. `installTowerTargeting` therefore clears `c` as well, and calls
+`setDamageListener` so the goal it creates is actually registered as the damage hook.
 
 ### The design that works: one goal owns targeting
 
