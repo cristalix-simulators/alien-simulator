@@ -22,7 +22,6 @@ import org.bukkit.event.entity.CreatureSpawnEvent;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Supplier;
 import java.util.logging.Level;
@@ -117,17 +116,55 @@ public class AlienSpawnService {
 
     private void initialise() {
         initialised = true;
+        long now = System.currentTimeMillis();
+        Logger logger = logger();
         for (RespawnableEntityDefinition definition : entityConfig.get().getEntities()) {
-            for (Location location : spawnLocations(definition)) {
-                // One alien per configured spawn point, capped by the definition's probability
-                // inside spawn(...). A spawn point whose roll loses its slot for the whole round,
-                // because nothing is recorded for it.
-                AbstractEntity alien = spawn(definition, location);
-                if (alien != null) {
-                    spawned.add(new SpawnedAlien(definition, location, alien));
+            List<Location> locations = spawnLocations(definition);
+            if (locations.isEmpty()) {
+                // The loudest silent failure in this service. getPoints returns an empty list for an
+                // unknown name rather than throwing, so one typo in spawnPoint means the definition
+                // spawns nothing for the whole round with nothing logged -- and from the players'
+                // side it presents as slow pathing, not as an error. Note the asymmetry with the
+                // tower's own spawnPoint, which goes through EventWorldService#requireLocation and
+                // crashes on the first tick: a typo there is obvious and a typo here is not.
+                logger.warning("No map point named '" + definition.getSpawnPoint() + "', so "
+                        + definition.getId() + " will spawn nothing this round.");
+            }
+
+            int spawnedNow = 0;
+            for (Location location : locations) {
+                if (initialiseSlot(definition, location, now) != null) {
+                    spawnedNow++;
                 }
             }
+            logger.info("Star expedition: " + definition.getId() + " has " + locations.size()
+                    + " spawn point(s) at '" + definition.getSpawnPoint() + "' and rolled "
+                    + spawnedNow + " alien(s).");
         }
+    }
+
+    /**
+     * Records one spawn slot, whether or not this round's roll produced a mob for it.
+     *
+     * <p>The entry is created either way, and a lost initial roll schedules the retry on the same
+     * cadence as a death. Recording only on success made the first roll final for the whole round:
+     * with the shipped config -- three definitions sharing one {@code r-entity} point at probability
+     * 0.6 / 0.3 / 0.1 -- a single-point map left roughly nine rounds in ten with no
+     * {@code artifact-guardian} at all, and no way to tell that apart from it having been killed.
+     *
+     * @param now {@code System.currentTimeMillis()} at the start of {@link #initialise()}, so every
+     *            slot in the initial roster shares one clock reading
+     * @return the mob that was spawned, or {@code null} when the roll was lost or the world refused
+     */
+    private AbstractEntity initialiseSlot(RespawnableEntityDefinition definition, Location location,
+                                          long now) {
+        AbstractEntity alien = spawn(definition, location);
+        long interval = definition.getRespawnInterval().toMillis();
+        // A negative interval is how a definition opts out of respawning, and tickRespawns() skips
+        // it on that basis; leaving nextSpawnTime alone keeps the slot from looking due.
+        long nextSpawnTime = interval < 0L ? 0L : now + interval;
+        spawned.add(new SpawnedAlien(definition, location, alien, nextSpawnTime));
+        return alien;
     }
 
     private List<Location> spawnLocations(RespawnableEntityDefinition definition) {
@@ -149,14 +186,18 @@ public class AlienSpawnService {
      * pick the chunk, so the position has to be set before it.
      *
      * <p>{@code setLocation} is enough to place the mob, and the collision box travels with it:
-     * on diamondpaper 1.5.4 {@code Entity.setLocation} (bytecode offsets 0-203) delegates to
-     * {@code Entity.setPosition} at offset 179, and that is the call which rebuilds the
-     * {@code AxisAlignedBB} from the new coordinates and hands it to {@code setBoundingBox} at
-     * offset 66. So although {@code EntityZombie}'s constructor leaves the box at the origin,
-     * calling {@code setLocation} afterwards moves it. Do not "fix" this to
-     * {@code setPositionRotation}: that method calls the same {@code setPosition}, so it moves the
-     * box no more reliably, while dropping the chunk pre-load {@code setLocation} performs at
-     * offset 175.
+     * {@code Entity.setLocation} (bytecode offsets 0-203) delegates to {@code Entity.setPosition} at
+     * offset 179, and that is the call which rebuilds the {@code AxisAlignedBB} at offset 63 and
+     * hands it to {@code setBoundingBox} at offset 66. So although {@code EntityZombie}'s
+     * constructor leaves the box at the origin, calling {@code setLocation} afterwards moves it.
+     * Do not "fix" this to {@code setPositionRotation}: that method calls the same
+     * {@code setPosition}, so it moves the box no more reliably, while dropping the chunk pre-load
+     * {@code setLocation} performs at offset 175.
+     *
+     * <p>Every offset above was read off {@code gg.cristalix:diamondpaper:1.5.4} with
+     * {@code javap -c}. Nothing in this source tree pins that jar version, so on the next server
+     * bump re-derive them rather than trusting the numbers: they would rot silently, still reading
+     * as authoritative.
      *
      * @return the mob, or {@code null} when the definition's probability rolled it out or the
      * world refused it, in which case the caller records nothing and nothing later dereferences a
@@ -203,7 +244,9 @@ public class AlienSpawnService {
     private void tickRespawns() {
         long now = System.currentTimeMillis();
         for (SpawnedAlien entry : spawned) {
-            if (entry.alien.isAlive()) {
+            // A null alien is a slot that lost its initial probability roll; it is exactly the
+            // state a dead mob is in, and it is retried on the same cadence below.
+            if (entry.alien != null && entry.alien.isAlive()) {
                 continue;
             }
             long interval = entry.definition.getRespawnInterval().toMillis();
@@ -250,14 +293,6 @@ public class AlienSpawnService {
     }
 
     /**
-     * @param id an entity UUID
-     * @return whether this service spawned that entity, and therefore whether its death is ours
-     */
-    public boolean isSpawnedAlien(UUID id) {
-        return spawned.stream().anyMatch(entry -> entry.alien.getUniqueID().equals(id));
-    }
-
-    /**
      * Removes every alien this service owns, alive or still playing out its death. Called when the
      * tower falls so nothing loiters during the results screen.
      */
@@ -266,8 +301,11 @@ public class AlienSpawnService {
             // Entity.die(), not die(DamageSource): it is the hard removal CraftEntity.remove()
             // delegates to, so a despawn cannot pay out a kill, and it is a no-op on an alien that
             // is already gone. Deliberately unconditional, because isAlive() is !dead and a mob
-            // playing out its death animation has not set that yet.
-            entry.alien.die();
+            // playing out its death animation has not set that yet. Null is a slot that never won
+            // its roll and so never spawned anything.
+            if (entry.alien != null) {
+                entry.alien.die();
+            }
         }
         spawned.clear();
     }
@@ -284,18 +322,44 @@ public class AlienSpawnService {
         return world.getServer().getLogger();
     }
 
+    /**
+     * The same server logger, reached from the arena rather than from a spawn location, so that it
+     * is available before anything has spawned. That is exactly when the two diagnostics that
+     * matter most need it: an unresolvable spawn point, and the resolved size of the opening roster.
+     *
+     * @return the server logger
+     */
+    private Logger logger() {
+        for (org.bukkit.World bukkitWorld : arena.getWorlds()) {
+            // The same cast spawn() already makes: org.bukkit.World has no getHandle() in this fork,
+            // and CraftWorld is the only implementation the server ever hands out.
+            return ((CraftWorld) bukkitWorld).getHandle().getServer().getLogger();
+        }
+        // Unreachable in practice: tick() only calls initialise() once the game state is STARTED,
+        // and a started arena has its world. Falling back anyway, because a diagnostic log
+        // statement must never be the thing that aborts a round.
+        return Logger.getLogger(AlienSpawnService.class.getName());
+    }
+
     private static final class SpawnedAlien {
 
         private final RespawnableEntityDefinition definition;
         private final Location location;
+        /**
+         * The live mob, or {@code null} for a slot that has not won a roll yet. Mutable because a
+         * respawn replaces it in place: appending instead would raise
+         * {@code ConcurrentModificationException} out of the for-each in {@link #tickRespawns()} and
+         * double the population per spawn point.
+         */
         private AbstractEntity alien;
         private long nextSpawnTime;
 
         private SpawnedAlien(RespawnableEntityDefinition definition, Location location,
-                             AbstractEntity alien) {
+                             AbstractEntity alien, long nextSpawnTime) {
             this.definition = definition;
             this.location = location;
             this.alien = alien;
+            this.nextSpawnTime = nextSpawnTime;
         }
     }
 }
