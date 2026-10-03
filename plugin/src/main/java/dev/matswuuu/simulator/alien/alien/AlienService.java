@@ -148,6 +148,10 @@ public class AlienService {
         newAlien.setId(UUID.randomUUID());
         newAlien.setName(first.getName());
         newAlien.setDisplayName(first.getDisplayName());
+        // Nothing normalizes a merged alien - it is built here rather than through the factory - so
+        // every field the tooltip reads has to be carried over, not just the ones the factory happens
+        // to fill in.
+        newAlien.setDescription(first.getDescription());
         newAlien.setModelDisplay(first.getModelDisplay());
         newAlien.setRarity(first.getRarity());
         newAlien.setProductionAmount(first.getProductionAmount());

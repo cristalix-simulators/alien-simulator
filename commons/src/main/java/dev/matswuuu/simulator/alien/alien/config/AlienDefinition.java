@@ -46,7 +46,7 @@ public class AlienDefinition implements GameObjectDefinition<Alien>, HasRarityDe
 
     @Override
     public String getDescription() {
-        return "";
+        return description;
     }
 
     @Override
