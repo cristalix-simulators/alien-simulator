@@ -35,15 +35,11 @@ class TowerRewardsTest {
             "10,   33, 3",     // 3.3 rounds to 3
             "10,   35, 4",     // 3.5 rounds up
             "7,    100, 7",
+            "1000, 150, 1000", // upper clamp: never awards more than the player had
+            "1000, -10, 0",    // lower clamp: never hands out a negative score
     })
-    @DisplayName("the haircut is proportional and rounds half up")
+    @DisplayName("the haircut is proportional, rounds half up, and clamps to the score")
     void proportionalRounding(int points, int percent, int expected) {
         assertEquals(expected, TowerRewards.keptPoints(points, percent));
-    }
-
-    @Test
-    @DisplayName("a score is never driven negative by rounding")
-    void neverNegative() {
-        assertEquals(0, TowerRewards.keptPoints(1, 1));
     }
 }
