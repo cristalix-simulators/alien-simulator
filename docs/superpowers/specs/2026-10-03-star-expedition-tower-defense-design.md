@@ -96,7 +96,7 @@ New package `starexpedition/tower/`, plus additive changes to `game/entity/`.
 - `EntityDefinition` — new `followRange` field (default `32.0`).
 - `StarExpeditionConfigModule` — register `TowerConfig`, `StarExpeditionConfig` and
   the currently-orphaned `EntityConfig`.
-- `StarExpeditionModule` — build services, subscribe the listener, tick at 1 Hz,
+- `StarExpeditionModule` — build services, subscribe the listener, tick at 20 Hz,
   shut down cleanly.
 
 ### Deliberately not done
@@ -108,7 +108,8 @@ blast radius of a tower feature for no functional gain. **Worth a follow-up.**
 
 ## Tower lifecycle
 
-Spawn is driven from `TowerService.tick()`, polled at 1 Hz and gated on
+Spawn is driven from `TowerService.tick()`, polled at 20 Hz (`context.every(1L, ...)`)
+and gated on
 `GameState.STARTED`. The arena exposes no game-start hook; polling is the
 `HydraService` pattern.
 
@@ -122,10 +123,19 @@ Spawn is driven from `TowerService.tick()`, polled at 1 Hz and gated on
    countdown, a portal-ambient sound, a toast.
 4. At `invulnerableDuration`: `allowDamage()` + toast.
 5. At `spawnDuration`: re-apply the model, then create the `WorldText` HP label,
-   refreshed at 1 Hz and scoped to `arena.getPlayers()`.
+   refreshed at 1 Hz (`currentTick % 20` against the 20 Hz tick) and scoped to
+   `arena.getPlayers()`.
 
 The invulnerability window is load-bearing, not decoration: without it the first
 aliens to arrive get free damage before players can react.
+
+**Units.** `EventContext.every(long, Consumer)` passes its delay straight through to
+`BukkitRunnable.runTaskTimer(Plugin, long, long)`, whose arguments are **ticks** of 50 ms.
+So `context.every(1L, ...)` — what `StarExpeditionModule` and `GalacticBossModule` both
+use — is **20 Hz**, and `TowerService`'s `currentTick` counts ticks. Duration thresholds
+are therefore converted with `Duration.toMillis() / 50`, and the health label is
+refreshed on `currentTick % 20` to land at 1 Hz. `after(...)` likewise takes ticks, which
+is what makes `END_DELAY_TICKS = 100` five seconds.
 
 ### Order is load-bearing: `setSize` clobbers attributes
 
@@ -296,7 +306,7 @@ without a server. It is the only genuinely pure piece of logic in this feature.
 ### Defeat sequence
 
 `onTowerFallen()`, idempotent behind a `fallen` flag, called by both the death
-listener and the 1 Hz safety-net poll:
+listener and the 20 Hz safety-net poll:
 
 1. Explosion particles at the tower; `ENTITY_WITHER_DEATH` sound.
 2. Remove the HP label, remove the tower, despawn all remaining aliens — nothing
