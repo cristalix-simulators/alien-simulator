@@ -40,10 +40,12 @@ import net.minecraft.server.v1_12_R1.PathfinderGoal;
  * </table>
  *
  * <p>Each of those bits was read off the constant pushed immediately before the {@code a(int)} call
- * in the goal's own constructor bytecode. Not by grepping for {@code setMutexBits}, whose name
- * {@code javap} never prints: such a grep finds nothing in <em>any</em> class and so silently
- * implies a mask of {@code 0}. {@code PathfinderGoal.a(int)} is the obfuscated alias, and its
- * bytecode is identical to {@code setMutexBits(int)} — both write field {@code a}.
+ * in the goal's own constructor bytecode. Not off a method name: {@code javap} prints
+ * <em>both</em> {@code public void setMutexBits(int)} and the {@code public void a(int)} alias for
+ * the very same method — they are two names for one body, both writing field {@code a} — and
+ * {@code h()}, the only reader of the mask, is the {@code a} alias rather than
+ * {@code getMutexBits()}. So a name tells you nothing about which overload a goal meant, and the
+ * constant in front of the call is the only thing that does.
  *
  * <p>Any custom ability goal that must be able to run <em>alongside</em> the shared set should
  * therefore use {@link #FREE_MUTEX_BIT}, which no vanilla goal claims.

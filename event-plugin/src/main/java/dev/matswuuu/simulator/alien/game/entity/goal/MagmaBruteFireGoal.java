@@ -82,11 +82,16 @@ public class MagmaBruteFireGoal extends AlienGoal {
         this.fireDurationTicks = Math.max(1, fireDurationTicks);
 
         // See AlienGoal.FREE_MUTEX_BIT for why a custom ability goal must avoid the low bits the
-        // shared goal set already claims. Bit 2 in particular is PathfinderGoalLookAtPlayer's, and
-        // PathfinderGoalSelector tests the running-goal mask before it compares priorities at all,
-        // so colliding on any of those bits blocks this goal outright rather than merely losing a
-        // priority contest. Running alongside melee is safe: both only write blocks and neither
-        // touches the brute's own state.
+        // shared goal set already claims. PathfinderGoalSelector.b(item) reaches its pairwise mutex
+        // test for any candidate that does not strictly win on priority, so a shared bit with a goal
+        // at the same or a better priority blocks this goal outright rather than merely losing the
+        // contest. Bit 3 is PathfinderGoalMeleeAttack's and melee is installed at priority 2, better
+        // than this goal's 3 — so sharing bit 3 would mean the fire goal can never start while melee
+        // is running, which is most of a tower-defense round. (The one check b(item) runs before
+        // priorities is b(mask), (g & mask) > 0, but g is a suppression mask written only by the
+        // leash and mount paths, not a summary of the running set, so it says nothing about whether
+        // another goal claims a bit.) Running alongside melee is safe: bit 8 collides with nothing,
+        // both only write blocks, and neither touches the brute's own state.
         setMutexBits(AlienGoal.FREE_MUTEX_BIT);
     }
 
