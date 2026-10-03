@@ -33,11 +33,12 @@ import java.util.function.Supplier;
  *       this fork — the only entry points are {@code c(int)}, {@code d(int)} and
  *       {@code a(int, boolean)}, the last delegating to the first two — leaves exactly two external
  *       writers: the leash branch of {@code EntityCreature.cZ()}, and the mount checks in
- *       {@code EntityInsentient.B_()}, which rewrite bits 1, 2 and 4. Every one of them passes
+ *       {@code EntityInsentient.B_()}, which rewrite bits 1, 2 and 4 on every fifth tick —
+ *       {@code B_()} returns early unless {@code ticksLived % 5 == 0}. Every one of them passes
  *       {@code goalSelector}, so nothing ever writes {@code targetSelector.g}: it stays
  *       {@code 0} there and the check can never exclude anything for a target goal. That is also
- *       why the leash's own {@code g |= 1} does not stick — the mount check re-asserts bit 1 on the
- *       next fifth tick for any mob not riding an {@code EntityInsentient}.)</li>
+ *       why the leash's own {@code g |= 1} does not stick — the mount check clears bit 1 again on
+ *       the next fifth tick for any mob not riding an {@code EntityInsentient}.)</li>
  *   <li>{@code PathfinderGoalTarget.b()} — the continuation predicate — ends in
  *       {@code setGoalTarget(...)}. The selector calls {@code b()} on every running goal every
  *       tick, so a surviving vanilla goal re-asserts itself as the target forever.</li>

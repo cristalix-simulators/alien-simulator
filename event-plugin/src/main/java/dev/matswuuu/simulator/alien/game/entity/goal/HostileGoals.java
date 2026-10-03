@@ -14,6 +14,7 @@ import net.minecraft.server.v1_12_R1.PathfinderGoalRandomStroll;
 import net.minecraft.server.v1_12_R1.PathfinderGoalSelector;
 
 import java.util.function.Supplier;
+import java.util.logging.Level;
 
 /**
  * The vanilla goal set shared by every hostile alien, so the mobs do not each hand-assemble it.
@@ -132,6 +133,17 @@ public final class HostileGoals {
      * {@code targetSelector.g} is already permanently {@code 0} and this line is defensive rather
      * than load-bearing.
      *
+     * <p>Each evicted goal is reset inside its own {@code try}/{@code catch}. {@code d()} is a
+     * virtual call into whatever goal happens to be registered — and for a vanilla target goal that
+     * is {@code PathfinderGoalTarget.d()}, which reaches
+     * {@code setGoalTarget(null, FORGOT_TARGET, true)} and therefore fires
+     * {@code EntityTargetLivingEntityEvent} into third-party plugin code. This method mutates the
+     * selector in stages, so an escape from that loop would strand the mob with an empty registered
+     * goal set, a half-drained running set, no damage listener and no {@link AlienTargetGoal} at
+     * all — the exact state this method exists to prevent, and silently, because the throw would
+     * surface somewhere else entirely. Same policy as {@link AbstractEntity#damageEntity}: contain
+     * it, log it at {@code SEVERE}, and carry on so the installation still completes.
+     *
      * @param mob           the mob to steer
      * @param towerSupplier supplies the structure to attack, or {@code null} when there is none
      */
@@ -144,9 +156,15 @@ public final class HostileGoals {
         // walk the running set directly and reset each evicted goal by hand before dropping the
         // items. Skipping this leaves mob.getGoalTarget() pointing at the old player until
         // AlienTargetGoal.startExecuting() runs, up to three ticks later. The running flag does not
-        // need clearing here because the items themselves are discarded.
+        // need clearing here because the items themselves are discarded. d() is contained per goal
+        // so that one misbehaving reset cannot abort the installation steps below it.
         for (PathfinderGoalSelector.PathfinderGoalSelectorItem item : mob.targetSelector.c) {
-            item.a.d();
+            try {
+                item.a.d();
+            } catch (RuntimeException e) {
+                mob.world.getServer().getLogger()
+                        .log(Level.SEVERE, "Alien target goal reset threw for " + mob, e);
+            }
         }
         mob.targetSelector.c.clear();
         mob.targetSelector.g = 0;
