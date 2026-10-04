@@ -15,6 +15,7 @@ import dev.matswuuu.simulator.game.resource.config.GameResourceConfig;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayerInventory;
 import dev.matswuuu.simulator.rebirth.RebornHandler;
+import dev.matswuuu.simulator.rebirth.config.RebirthConfig;
 import dev.matswuuu.simulator.rebirth.config.RebirthLevelProperties;
 
 import java.util.Collection;
@@ -27,10 +28,12 @@ public class AlienRebornHandler extends RebornHandler<AlienSimulatorPlayer> {
     private final GameObjectService gameObjectService;
     private final ConfigSupplier<GameResourceConfig> resourceConfig;
 
-    public AlienRebornHandler(IncubatorService incubatorService,
+    public AlienRebornHandler(ConfigSupplier<RebirthConfig> rebirthConfig,
+                              IncubatorService incubatorService,
                               AlienSimulatorPlayerService playerService,
                               GameObjectService gameObjectService,
                               ConfigSupplier<GameResourceConfig> resourceConfig) {
+        super(rebirthConfig);
         this.incubatorService = incubatorService;
         this.playerService = playerService;
         this.gameObjectService = gameObjectService;

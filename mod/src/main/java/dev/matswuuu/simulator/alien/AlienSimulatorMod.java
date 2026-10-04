@@ -37,6 +37,14 @@ import dev.matswuuu.simulator.player.notification.NotificationHistoryPage;
 import dev.matswuuu.simulator.shop.ShopMenu;
 import dev.matswuuu.simulator.shop.ShopMenuManager;
 import dev.matswuuu.simulator.visual.VisualObjectService;
+import dev.xdark.clientapi.event.chat.ChatSend;
+import dev.xdark.clientapi.resource.ResourceLocation;
+import dev.xdark.clientapi.sound.SoundCategory;
+import dev.xdark.clientapi.sound.SoundRequest;
+import gg.cristalix.enginex.Enginex;
+import gg.cristalix.enginex.math.MutableV3;
+import gg.cristalix.enginex.math.V3;
+import gg.cristalix.enginex.sound.SoundPlayer;
 
 public class AlienSimulatorMod extends SimulatorMod {
 

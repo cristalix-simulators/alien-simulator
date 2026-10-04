@@ -16,10 +16,12 @@ import dev.matswuuu.simulator.player.persistence.SimulatorPlayerDocument;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 
 import java.util.*;
 import java.util.stream.Collectors;
 
+@EqualsAndHashCode(callSuper = true)
 @Data
 public class AlienSimulatorPlayer extends SimulatorPlayer {
 
@@ -110,19 +112,6 @@ public class AlienSimulatorPlayer extends SimulatorPlayer {
         return ores.values().stream()
                 .flatMap(v -> v.values().stream())
                 .collect(Collectors.toSet());
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(id);
-    }
-
-    @Override
-    public boolean equals(Object object) {
-        if (!(object instanceof AlienSimulatorPlayer that)) {
-            return false;
-        }
-        return Objects.equals(id, that.id);
     }
 
 }

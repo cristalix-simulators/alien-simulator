@@ -33,7 +33,6 @@ public class AlienConfigModule extends ConfigModule {
     private ConfigSupplier<IncubatorConfig> incubatorConfig;
     private ConfigSupplier<AutoGrowerConfig> autoGrowerConfig;
     private ConfigSupplier<OreConfig> oreConfig;
-    private ConfigSupplier<GuideConfig> guideConfig;
     private ConfigSupplier<ProductionStatsConfig> productionStatsConfig;
 
     public AlienConfigModule(ObjectMapper objectMapper) {
@@ -42,7 +41,8 @@ public class AlienConfigModule extends ConfigModule {
 
     @Override
     public Predicate<Path> getConfigFilter() {
-        return path -> ROOT_MATCHER.matches(path) || (PATH_MATCHER.matches(path) && !EVENT_MATCHER.matches(path));
+        return path -> ROOT_MATCHER.matches(path)
+                || (PATH_MATCHER.matches(path) && !EVENT_MATCHER.matches(path));
     }
 
     @Override
@@ -53,7 +53,6 @@ public class AlienConfigModule extends ConfigModule {
         this.incubatorConfig = service.registerConfig(IncubatorConfig.class, "simulator.incubator");
         this.autoGrowerConfig = service.registerConfig(AutoGrowerConfig.class, "simulator.incubator.autoGrower");
         this.oreConfig = service.registerConfig(OreConfig.class, "simulator.ore");
-        this.guideConfig = service.registerConfig(GuideConfig.class, "simulator.guide");
         this.productionStatsConfig = service.registerConfig(ProductionStatsConfig.class, "simulator.alien.productionStats");
     }
 

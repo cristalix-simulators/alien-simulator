@@ -314,7 +314,13 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         glossaryService.addCategory(GlossaryCategory.AURA);
         glossaryService.addCategory(new GlossaryCategory("alien", "Пришельцы", AlienDefinition.class));
         zoneIntersectionService.addListener(new AlienMergeZoneIntersectionListener(hudService, worldService));
-        rebirthService.setRebornHandler(new AlienRebornHandler(incubatorService, (AlienSimulatorPlayerService) playerService, gameObjectService, configModule.getGameResourceConfig()));
+        rebirthService.setRebornHandler(new AlienRebornHandler(
+                configModule.getRebirthConfig(),
+                incubatorService,
+                (AlienSimulatorPlayerService) playerService,
+                gameObjectService,
+                configModule.getGameResourceConfig()
+        ));
 
         donateService.registerProcessor(new AutoGrowerDonateProcessor());
         donateService.registerProcessor(new AutoMergeDonateProcessor(perkService));

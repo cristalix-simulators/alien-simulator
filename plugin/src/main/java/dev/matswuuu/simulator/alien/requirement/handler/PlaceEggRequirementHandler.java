@@ -16,7 +16,7 @@ public class PlaceEggRequirementHandler
 
     @Override
     public RequirementDescription getDescription(RequirementContext context,
-                                      PlaceEggRequirement requirement) {
+                                                 PlaceEggRequirement requirement) {
         return RequirementDescription.builder()
                 .displayName("Поместите яйцо в инкубатор")
                 .build();
