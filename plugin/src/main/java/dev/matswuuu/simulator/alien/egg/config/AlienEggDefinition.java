@@ -38,6 +38,13 @@ public class AlienEggDefinition implements GameObjectDefinition<AlienEgg>, HasRa
     private Set<String> evolutions = Collections.emptySet();
     @NotNull
     private IntRange skipGrowPrice;
+    /** World ids the egg may be placed in. An empty set allows every world. */
+    @NotNull
+    private Set<String> placementAllowedWorlds = Collections.emptySet();
+
+    public boolean isPlacementAllowed(String worldId) {
+        return placementAllowedWorlds.isEmpty() || placementAllowedWorlds.contains(worldId);
+    }
 
     @Override
     public String getName() {

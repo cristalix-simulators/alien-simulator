@@ -44,6 +44,7 @@ public class GameEggFactory implements GameObjectFactory<AlienEggDefinition, Ali
             alienEgg.setRarity(definition.getRarity());
             alienEgg.setGrowDuration(definition.getGrowDuration());
             alienEgg.setSkipGrowPrice(definition.getSkipGrowPrice());
+            alienEgg.setPlacementAllowedWorlds(definition.getPlacementAllowedWorlds());
             alienEgg.setAlien(gameObjectService.requireDefinition(definition.getAlienId()));
             alienEgg.setEvolutions(definition.getEvolutions().stream()
                     .map(gameObjectService::<AlienEvolution, AlienEvolutionDefinition>requireDefinition)

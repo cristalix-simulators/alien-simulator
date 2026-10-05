@@ -29,6 +29,8 @@ public class AlienEgg implements IdentifiableGameObject, HasRarity {
     private Set<AlienEvolutionDefinition> evolutions = new HashSet<>();
     private IntRange evolutionRange;
     private IntRange skipGrowPrice;
+    /** World ids the egg may be placed in. An empty set allows every world. */
+    private Set<String> placementAllowedWorlds = new HashSet<>();
 
     private long growMillis;
 
@@ -115,6 +117,10 @@ public class AlienEgg implements IdentifiableGameObject, HasRarity {
 
     public int getCurrentSkipGrowPrice() {
         return getCurrentSkipGrowPrice(getGrowStartTime());
+    }
+
+    public boolean isPlacementAllowed(String worldId) {
+        return placementAllowedWorlds.isEmpty() || placementAllowedWorlds.contains(worldId);
     }
 
 }
