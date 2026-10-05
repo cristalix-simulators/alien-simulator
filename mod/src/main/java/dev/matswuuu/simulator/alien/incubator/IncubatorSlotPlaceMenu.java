@@ -34,6 +34,7 @@ public class IncubatorSlotPlaceMenu extends AbstractMenu {
     private final Map<String, Integer> totalCount = new HashMap<>();
     private List<String> categoryKeys = new ArrayList<>();
     private int slotId;
+    private String worldId;
     private String selectedCategory;
     private Comparator<GameObject> activeItemComparator;
     private int requestGeneration;
@@ -114,7 +115,7 @@ public class IncubatorSlotPlaceMenu extends AbstractMenu {
         o.put(category, offset);
         MessageService.get().sendAndAwait(
                 AlienChannel.REQUEST_INCUBATOR_SLOT_ITEMS_MENU,
-                new OpenSlotPlaceMenuPayload(o),
+                new OpenSlotPlaceMenuPayload(worldId, o),
                 AlienChannel.RESPONSE_INCUBATOR_SLOT_ITEMS_MENU,
                 OpenSlotPlaceMenuPayload.class
         ).whenComplete((response, throwable) -> {
@@ -186,7 +187,10 @@ public class IncubatorSlotPlaceMenu extends AbstractMenu {
 
     public void open(Set<String> categories,
                      String slotDisplayName,
+                     String worldId,
                      int slotId) {
+        this.worldId = worldId;
+        this.slotId = slotId;
         this.categoryKeys = new ArrayList<>(categories);
         categorySwitcher.setNames(categories.stream()
                 .map(this::categoryLabel)
@@ -199,7 +203,6 @@ public class IncubatorSlotPlaceMenu extends AbstractMenu {
         open();
         reset();
         scroll.manualLoading();
-        this.slotId = slotId;
         setHeader(slotDisplayName);
     }
 

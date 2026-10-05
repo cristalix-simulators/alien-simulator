@@ -129,8 +129,9 @@ public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, In
                 payload -> {
                     Set<String> categories = payload.getCategories();
                     String slotDisplayName = payload.getSlotDisplayName();
+                    String worldId = payload.getWorldId();
                     int slotId = payload.getSlotId();
-                    placeMenu.open(categories, slotDisplayName, slotId);
+                    placeMenu.open(categories, slotDisplayName, worldId, slotId);
                 }
         );
         MessageService.registerListener(

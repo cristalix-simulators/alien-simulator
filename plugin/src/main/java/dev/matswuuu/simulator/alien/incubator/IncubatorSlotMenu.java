@@ -39,6 +39,7 @@ public class IncubatorSlotMenu {
         var payload = new OpenSlotPlaceMenuPayload(
                 slot instanceof IncubatorSlot ? Set.of(AlienEgg.TYPE) : Set.of(Alien.TYPE),
                 slot.getDisplayName(),
+                slot.getWorldId(),
                 slot.getSlotId()
         );
         messageService.send(simulatorPlayer.getPlayer(), AlienChannel.OPEN_SLOT_PLACE_MENU, payload);
