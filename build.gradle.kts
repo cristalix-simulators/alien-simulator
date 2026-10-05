@@ -22,6 +22,9 @@ allprojects {
                 password = getValue("REPO_PASSWORD")
             }
         }
+        maven {
+            url = uri("https://maven.google.com")
+        }
     }
 
     dependencies {
