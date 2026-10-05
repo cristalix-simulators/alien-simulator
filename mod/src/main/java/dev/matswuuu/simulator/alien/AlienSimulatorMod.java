@@ -50,7 +50,7 @@ public class AlienSimulatorMod extends SimulatorMod {
 
     @Override
     public String getBindCategory() {
-        return "Alien Simulator";
+        return "Симулятор пришельцев";
     }
 
     @Override

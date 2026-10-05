@@ -7,7 +7,7 @@ public class AlienEventMod extends Mod {
 
     @Override
     public String getBindCategory() {
-        return "Alien Simulator";
+        return "Симулятор пришельцев";
     }
 
     @Override

@@ -34,7 +34,7 @@ import dev.matswuuu.simulator.world.SimulatorWorldService;
 
 public class AlienSimulatorPlayerInitializer extends SimulatorPlayerInitializer<AlienSimulatorPlayer> {
 
-    public static final String BIND_CATEGORY = "Alien Simulator";
+    public static final String BIND_CATEGORY = "Симулятор пришельцев";
 
     private final IncubatorService incubatorService;
     private final AutoGrowerService autoGrowerService;

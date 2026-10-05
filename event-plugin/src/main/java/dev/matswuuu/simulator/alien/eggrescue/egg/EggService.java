@@ -103,6 +103,7 @@ public class EggService {
         egg.setDefinition(newDefinition);
         egg.setArmorStand(placeEgg(location, newDefinition));
         egg.setPlaced(true);
+        egg.setNextRespawn(0);
     }
 
     private void initEggInputZones() {
