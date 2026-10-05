@@ -5,6 +5,7 @@ import dev.matswuuu.simulator.alien.alien.Alien;
 import dev.matswuuu.simulator.alien.alien.AlienEvolution;
 import dev.matswuuu.simulator.alien.alien.config.AlienEvolutionDefinition;
 import dev.matswuuu.simulator.alien.egg.config.AlienEggConfig;
+import dev.matswuuu.simulator.alien.egg.config.AlienEggDefinition;
 import dev.matswuuu.simulator.alien.requirement.config.GrowAlienRequirement;
 import dev.matswuuu.simulator.alien.incubator.IncubatorService;
 import dev.matswuuu.simulator.alien.incubator.IncubatorSlot;
@@ -25,8 +26,12 @@ import dev.matswuuu.simulator.world.SimulatorWorldService;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
+import java.util.Collection;
+import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 public class EggHatchingService {
@@ -36,6 +41,7 @@ public class EggHatchingService {
     private final IncubatorService incubatorService;
     private final RequirementService requirementService;
     private final ConfigSupplier<AlienEggConfig> eggConfig;
+    private volatile Map<String, AlienEggDefinition> eggDefinitionsByAlienId;
     private long lastHatchTimeMillis = System.currentTimeMillis();
 
     public EggHatchingService(GameObjectService gameObjectService,
@@ -48,6 +54,8 @@ public class EggHatchingService {
         this.incubatorService = incubatorService;
         this.requirementService = requirementService;
         this.eggConfig = eggConfig;
+        this.eggDefinitionsByAlienId = buildEggDefinitionsByAlienId();
+        eggConfig.onReload(_ -> this.eggDefinitionsByAlienId = buildEggDefinitionsByAlienId());
     }
 
     public void hatch() {
@@ -166,6 +174,43 @@ public class EggHatchingService {
                         GrowAlienRequirement.QUANTITY, new BigNumber(1)
                 ))
         );
+    }
+
+    private Map<String, AlienEggDefinition> buildEggDefinitionsByAlienId() {
+        return gameObjectService.getAllDefinitions(AlienEggDefinition.class).stream()
+                .collect(Collectors.toUnmodifiableMap(
+                        AlienEggDefinition::getAlienId,
+                        Function.identity(),
+                        (first, second) -> first
+                ));
+    }
+
+    public boolean isPlacementAllowed(AlienEgg egg, String worldId) {
+        return egg != null && egg.isPlacementAllowed(worldId);
+    }
+
+    public boolean isPlacementAllowed(Alien alien, String worldId) {
+        return alien != null && findEggDefinition(alien).map(egg -> egg.isPlacementAllowed(worldId)).orElse(false);
+    }
+
+    public Optional<AlienEggDefinition> findEggDefinition(Alien alien) {
+        return findEggDefinition(alien.getName());
+    }
+
+    public Optional<AlienEggDefinition> findEggDefinition(String alienName) {
+        return Optional.ofNullable(eggDefinitionsByAlienId.get(alienName));
+    }
+
+    public List<AlienEgg> filterPlaceableEggs(Collection<AlienEgg> eggs, String worldId) {
+        return eggs.stream()
+                .filter(egg -> isPlacementAllowed(egg, worldId))
+                .collect(Collectors.toList());
+    }
+
+    public List<Alien> filterPlaceableAliens(Collection<Alien> aliens, String worldId) {
+        return aliens.stream()
+                .filter(alien -> isPlacementAllowed(alien, worldId))
+                .collect(Collectors.toList());
     }
 
 }

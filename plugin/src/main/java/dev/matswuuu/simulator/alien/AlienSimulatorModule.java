@@ -292,7 +292,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         );
         this.eggHatchingService = new EggHatchingService(gameObjectService, worldService, incubatorService, requirementService, configModule.getEggConfig());
         Bukkit.getScheduler().runTaskTimer(plugin, eggHatchingService::hatch, 0, 20);
-        this.autoGrowerService = new AutoGrowerService(worldService, gameObjectService, incubatorService, alienService, configModule.getAutoGrowerConfig());
+        this.autoGrowerService = new AutoGrowerService(worldService, gameObjectService, eggHatchingService, incubatorService, alienService, configModule.getAutoGrowerConfig());
         Bukkit.getScheduler().runTaskTimer(plugin, autoGrowerService::process, 0, 20 * 3);
 
         this.oreService = new OreService(worldService, (AlienSimulatorPlayerService) playerService, gameObjectService, configModule.getOreConfig(), requirementService);
@@ -304,7 +304,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         Bukkit.getScheduler().runTaskTimer(plugin, ufoService::tick, 0, 1);
 
         this.incubatorSlotMenu = new IncubatorSlotMenu(donateService, messageService);
-        this.autoGrowerMenu = new AutoGrowerMenu(autoGrowerService, (AlienSimulatorPlayerService) playerService, messageService);
+        this.autoGrowerMenu = new AutoGrowerMenu(autoGrowerService, eggHatchingService, (AlienSimulatorPlayerService) playerService, messageService);
         this.controlPanelMenu = new ControlPanelMenu(worldService, messageService, incubatorService, productionStatsService);
 
         shopService.registerShopHandler(new EggShopHandler((AlienSimulatorPlayerService) playerService, gameObjectService));
@@ -378,8 +378,8 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         messageService.registerListener(new DeleteItemsUpdatePayloadAlienListener((AlienSimulatorPlayerService) playerService));
         messageService.registerListener(new RequestLoadItemsAlienPayloadListener(inventoryMenu));
         messageService.registerListener(new InteractIncubatorSlotPayloadListener(incubatorSlotMenu));
-        messageService.registerListener(new RequestIncubatorSlotItemsMenuPayloadListener(messageService));
-        messageService.registerListener(new PlaceSlotOccupantPayloadListener(incubatorService));
+        messageService.registerListener(new RequestIncubatorSlotItemsMenuPayloadListener(eggHatchingService, messageService));
+        messageService.registerListener(new PlaceSlotOccupantPayloadListener(eggHatchingService, incubatorService));
         messageService.registerListener(new RemoveSlotOccupantPayloadListener(incubatorService));
         messageService.registerListener(new MergeFactoryAliensPayloadListener(incubatorService));
         messageService.registerListener(new ApplyEvolitePayloadListener(incubatorService, incubatorSlotMenu, alienService, menuService));

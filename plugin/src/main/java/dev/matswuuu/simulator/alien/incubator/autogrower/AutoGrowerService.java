@@ -4,6 +4,7 @@ import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.simulator.alien.alien.Alien;
 import dev.matswuuu.simulator.alien.alien.AlienService;
 import dev.matswuuu.simulator.alien.egg.AlienEgg;
+import dev.matswuuu.simulator.alien.egg.EggHatchingService;
 import dev.matswuuu.simulator.alien.incubator.AutoMergeDonateProcessor;
 import dev.matswuuu.simulator.alien.incubator.IncubatorService;
 import dev.matswuuu.simulator.alien.incubator.IncubatorSlot;
@@ -24,17 +25,20 @@ public class AutoGrowerService {
 
     private final SimulatorWorldService worldService;
     private final GameObjectService gameObjectService;
+    private final EggHatchingService eggHatchingService;
     private final IncubatorService incubatorService;
     private final AlienService alienService;
     private final ConfigSupplier<AutoGrowerConfig> autoGrowerConfig;
 
     public AutoGrowerService(SimulatorWorldService worldService,
                              GameObjectService gameObjectService,
+                             EggHatchingService eggHatchingService,
                              IncubatorService incubatorService,
                              AlienService alienService,
                              ConfigSupplier<AutoGrowerConfig> autoGrowerConfig) {
         this.worldService = worldService;
         this.gameObjectService = gameObjectService;
+        this.eggHatchingService = eggHatchingService;
         this.incubatorService = incubatorService;
         this.alienService = alienService;
         this.autoGrowerConfig = autoGrowerConfig;
@@ -90,7 +94,9 @@ public class AutoGrowerService {
             }
 
             if (!inputEggs.isEmpty()) {
-                AlienEgg egg = inputEggs.removeFirst();
+                AlienEgg egg = pollPlaceableEgg(inputEggs, worldId);
+                if (egg == null) break;
+
                 autoGrower.addUsedSlot(slotId, egg.getId());
                 incubatorSlot.placeGrowingEgg(egg);
                 incubatorService.updateSlots(simulatorPlayer, Set.of(incubatorSlot));
@@ -102,6 +108,17 @@ public class AutoGrowerService {
                 && simulatorPlayer.<AlienPlayerSettings>getSettings().isEnableAutoMerge()) {
             mergeOutputAliens(autoGrower);
         }
+    }
+
+    private AlienEgg pollPlaceableEgg(List<AlienEgg> inputEggs, String worldId) {
+        for (int i = 0; i < inputEggs.size(); i++) {
+            AlienEgg egg = inputEggs.get(i);
+            if (!eggHatchingService.isPlacementAllowed(egg, worldId)) continue;
+
+            inputEggs.remove(i);
+            return egg;
+        }
+        return null;
     }
 
     private void mergeOutputAliens(AutoGrower autoGrower) {

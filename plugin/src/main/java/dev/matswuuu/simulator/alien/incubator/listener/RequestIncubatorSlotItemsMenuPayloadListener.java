@@ -5,6 +5,7 @@ import dev.matswuuu.message.PayloadListener;
 import dev.matswuuu.simulator.alien.AlienChannel;
 import dev.matswuuu.simulator.alien.alien.Alien;
 import dev.matswuuu.simulator.alien.egg.AlienEgg;
+import dev.matswuuu.simulator.alien.egg.EggHatchingService;
 import dev.matswuuu.simulator.alien.incubator.OpenSlotPlaceMenuPayload;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
 import dev.matswuuu.simulator.game.GameObject;
@@ -24,9 +25,12 @@ public class RequestIncubatorSlotItemsMenuPayloadListener
     private static final String ALIEN_CATEGORY = Alien.TYPE;
     private static final int PAGE_SIZE = 50;
 
+    private final EggHatchingService eggHatchingService;
     private final MessageService messageService;
 
-    public RequestIncubatorSlotItemsMenuPayloadListener(MessageService messageService) {
+    public RequestIncubatorSlotItemsMenuPayloadListener(EggHatchingService eggHatchingService,
+                                                        MessageService messageService) {
+        this.eggHatchingService = eggHatchingService;
         this.messageService = messageService;
     }
 
@@ -41,13 +45,18 @@ public class RequestIncubatorSlotItemsMenuPayloadListener
         Map.Entry<String, Integer> request = getRequestedCategory(payload);
 
         String category = request.getKey();
+        String worldId = payload.getWorldId();
         int offset = Math.max(request.getValue() == null ? 0 : request.getValue(), 0);
-        List<? extends GameObject> categoryItems = getCategoryItems(simulatorPlayer, category);
+
+        List<? extends GameObject> eggItems = getCategoryItems(simulatorPlayer, EGG_CATEGORY, worldId);
+        List<? extends GameObject> alienItems = getCategoryItems(simulatorPlayer, ALIEN_CATEGORY, worldId);
+        List<? extends GameObject> categoryItems = ALIEN_CATEGORY.equals(category) ? alienItems : eggItems;
 
         OpenSlotPlaceMenuPayload response = new OpenSlotPlaceMenuPayload();
+        response.setWorldId(worldId);
         response.setTotalCount(Map.of(
-                EGG_CATEGORY, getCategoryItems(simulatorPlayer, EGG_CATEGORY).size(),
-                ALIEN_CATEGORY, getCategoryItems(simulatorPlayer, ALIEN_CATEGORY).size()
+                EGG_CATEGORY, eggItems.size(),
+                ALIEN_CATEGORY, alienItems.size()
         ));
         response.setItems(Map.of(category, LazyLoadingUtils.getBatch(categoryItems, PAGE_SIZE, offset)));
 
@@ -62,11 +71,15 @@ public class RequestIncubatorSlotItemsMenuPayloadListener
         return offset.entrySet().iterator().next();
     }
 
-    private List<? extends GameObject> getCategoryItems(AlienSimulatorPlayer simulatorPlayer, String category) {
+    private List<? extends GameObject> getCategoryItems(AlienSimulatorPlayer simulatorPlayer,
+                                                         String category,
+                                                         String worldId) {
         SimulatorPlayerInventory playerInventory = simulatorPlayer.getInventory();
         return switch (category) {
-            case ALIEN_CATEGORY -> playerInventory.getItems(Alien.class);
-            default -> playerInventory.getItems(AlienEgg.class);
+            case ALIEN_CATEGORY -> eggHatchingService.filterPlaceableAliens(
+                    playerInventory.getItems(Alien.class), worldId);
+            default -> eggHatchingService.filterPlaceableEggs(
+                    playerInventory.getItems(AlienEgg.class), worldId);
         };
     }
 

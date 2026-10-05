@@ -4,6 +4,7 @@ import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.alien.AlienChannel;
 import dev.matswuuu.simulator.alien.alien.Alien;
 import dev.matswuuu.simulator.alien.egg.AlienEgg;
+import dev.matswuuu.simulator.alien.egg.EggHatchingService;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayerService;
 import dev.matswuuu.simulator.game.GameObject;
@@ -17,13 +18,16 @@ public class AutoGrowerMenu {
 
     private static final int PAGE_SIZE = 50;
     private final AutoGrowerService autoGrowerService;
+    private final EggHatchingService eggHatchingService;
     private final AlienSimulatorPlayerService playerService;
     private final MessageService messageService;
 
     public AutoGrowerMenu(AutoGrowerService autoGrowerService,
+                          EggHatchingService eggHatchingService,
                           AlienSimulatorPlayerService playerService,
                           MessageService messageService) {
         this.autoGrowerService = autoGrowerService;
+        this.eggHatchingService = eggHatchingService;
         this.playerService = playerService;
         this.messageService = messageService;
 
@@ -69,7 +73,8 @@ public class AutoGrowerMenu {
         Map<String, Integer> categoryOffsets = payload.getOffset();
         List<AlienEgg> inputEggs = autoGrower.getInputEggs();
         List<Alien> outputAliens = autoGrower.getOutputAliens();
-        List<AlienEgg> playerEggs = simulatorPlayer.getInventory().getItems(AlienEgg.class);
+        List<AlienEgg> playerEggs = eggHatchingService.filterPlaceableEggs(
+                simulatorPlayer.getInventory().getItems(AlienEgg.class), worldId);
 
         Map<String, Integer> totalCount = Map.of(
                 OpenAutoGrowerMenuPayload.INPUT_EGGS_CATEGORY, inputEggs.size(),
@@ -130,7 +135,8 @@ public class AutoGrowerMenu {
         }
 
         SimulatorPlayerInventory inventory = simulatorPlayer.getInventory();
-        List<AlienEgg> eggs = new ArrayList<>(inventory.getItems(AlienEgg.class));
+        List<AlienEgg> eggs = eggHatchingService.filterPlaceableEggs(
+                inventory.getItems(AlienEgg.class), worldId);
         List<AlienEgg> eggsToMove = LazyLoadingUtils.getBatch(eggs, availableSlots, 0);
         for (AlienEgg egg : eggsToMove) {
             playerService.takeItem(simulatorPlayer, egg);
@@ -170,6 +176,10 @@ public class AutoGrowerMenu {
             }
 
             inventory.<AlienEgg>getItem(eggId).ifPresent(egg -> {
+                if (!eggHatchingService.isPlacementAllowed(egg, worldId)) {
+                    return;
+                }
+
                 playerService.takeItem(simulatorPlayer, egg);
                 autoGrower.getInputEggs().add(egg);
             });

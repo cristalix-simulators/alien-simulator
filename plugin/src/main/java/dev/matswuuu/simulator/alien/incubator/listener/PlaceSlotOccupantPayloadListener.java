@@ -4,6 +4,7 @@ import dev.matswuuu.message.PayloadListener;
 import dev.matswuuu.simulator.alien.AlienChannel;
 import dev.matswuuu.simulator.alien.alien.Alien;
 import dev.matswuuu.simulator.alien.egg.AlienEgg;
+import dev.matswuuu.simulator.alien.egg.EggHatchingService;
 import dev.matswuuu.simulator.alien.incubator.FactorySlot;
 import dev.matswuuu.simulator.alien.incubator.IncubatorService;
 import dev.matswuuu.simulator.alien.incubator.IncubatorSlot;
@@ -19,9 +20,12 @@ import java.util.UUID;
 public class PlaceSlotOccupantPayloadListener
         implements PayloadListener<PlaceSlotOccupantPayload> {
 
+    private final EggHatchingService eggHatchingService;
     private final IncubatorService incubatorService;
 
-    public PlaceSlotOccupantPayloadListener(IncubatorService incubatorService) {
+    public PlaceSlotOccupantPayloadListener(EggHatchingService eggHatchingService,
+                                            IncubatorService incubatorService) {
+        this.eggHatchingService = eggHatchingService;
         this.incubatorService = incubatorService;
     }
 
@@ -46,6 +50,7 @@ public class PlaceSlotOccupantPayloadListener
             if (incubatorSlot == null) {
                 throw new IllegalStateException("Incubator slot not found");
             }
+            requirePlacementAllowed(egg, incubatorSlot.getWorldId());
             incubatorService.placeEgg(simulatorPlayer, egg, incubatorSlot);
             return;
         }
@@ -58,7 +63,22 @@ public class PlaceSlotOccupantPayloadListener
             if (factorySlot == null) {
                 throw new IllegalStateException("Factory slot not found");
             }
+            requirePlacementAllowed(alien, factorySlot.getWorldId());
             incubatorService.placeAlien(simulatorPlayer, alien, factorySlot);
+        }
+    }
+
+    private void requirePlacementAllowed(AlienEgg egg, String worldId) {
+        if (!eggHatchingService.isPlacementAllowed(egg, worldId)) {
+            throw new IllegalStateException("Egg %s cannot be placed in world %s"
+                    .formatted(egg.getName(), worldId));
+        }
+    }
+
+    private void requirePlacementAllowed(Alien alien, String worldId) {
+        if (!eggHatchingService.isPlacementAllowed(alien, worldId)) {
+            throw new IllegalStateException("Alien %s cannot be placed in world %s"
+                    .formatted(alien.getName(), worldId));
         }
     }
 
