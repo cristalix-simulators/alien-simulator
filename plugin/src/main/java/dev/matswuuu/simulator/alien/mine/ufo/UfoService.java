@@ -236,9 +236,13 @@ public class UfoService {
             oresToMine = Set.of(targetOre);
         }
 
-        oreService.breakOres(player, oresToMine);
+        // Read back what was really broken rather than crediting oresToMine: the radius of a pickaxe
+        // is wider than the space between ore points, so it regularly returns blocks that are already
+        // waiting to respawn, and those are the ones the player must not be paid for twice.
+        Set<Ore> mined = oreService.breakOres(player, oresToMine);
+        oreService.creditMinedOres(player, mined.size());
 
-        for (Ore ore : oresToMine) {
+        for (Ore ore : mined) {
             double multiplier = oreService.getLootMultiplier(player);
             ore.getLoot().forEach((name, amount) -> {
                 RawOreItem item = serverUfo.getBag().get(name);

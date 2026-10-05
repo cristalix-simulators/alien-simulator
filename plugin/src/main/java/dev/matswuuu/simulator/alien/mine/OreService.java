@@ -79,9 +79,7 @@ public class OreService {
         Set<Ore> toUpdate = new HashSet<>();
         for (Ore ore : simulatorPlayer.getOres()) {
             if (ore.getNextRespawnTime() > current) continue;
-
-            CustomBlockData blockData = ore.getCurrentBlockData();
-            if (blockData == null || blockData.getTypeId() != Material.AIR.getId()) continue;
+            if (!ore.isMined()) continue;
 
             randomizeOre(ore);
             ore.setNextRespawnTime(current + ore.getRespawnInterval().toMillis());
@@ -236,8 +234,7 @@ public class OreService {
         long current = System.currentTimeMillis();
         Set<Ore> toUpdate = new HashSet<>();
         for (Ore ore : simulatorPlayer.getOres()) {
-            CustomBlockData blockData = ore.getCurrentBlockData();
-            if (blockData == null || blockData.getTypeId() != Material.AIR.getId()) continue;
+            if (!ore.isMined()) continue;
 
             randomizeOre(ore);
             ore.setNextRespawnTime(current + ore.getRespawnInterval().toMillis());
@@ -246,9 +243,38 @@ public class OreService {
         updateOreBlocks(simulatorPlayer, toUpdate);
     }
 
-    public void breakOres(AlienSimulatorPlayer simulatorPlayer, Set<Ore> ores) {
+    /**
+     * Drops the ores of {@code ores} that are already waiting to respawn.
+     *
+     * <p>Every mining hit arrives as a whole neighbourhood rather than as the one block the player
+     * aimed at, because that is what an area pickaxe collects, so most of what reaches here on a
+     * radius-1 pickaxe are blocks the player mined a moment ago. They have to go before anything is
+     * done with them: re-breaking one pushes its {@link Ore#getNextRespawnTime()} forward again, so
+     * the same neighbourhood could hold an ore dead indefinitely, and handing one to a loot loop or
+     * a requirement credit pays out for a block that is not there.
+     */
+    private static Set<Ore> filterMined(Collection<Ore> ores) {
+        return ores.stream()
+                .filter(ore -> !ore.isMined())
+                .collect(Collectors.toSet());
+    }
+
+    /**
+     * Breaks the ores of {@code ores} that are still standing and returns exactly those.
+     *
+     * <p>Returning the set rather than void is what lets {@code UfoService} credit the same count the
+     * player would have earned by hand: it loots into the UFO's bag rather than the player's
+     * inventory, so it cannot go through {@link #mineOre}, and it has to read back what was really
+     * broken to keep its own progress in step with the blocks that disappeared.
+     */
+    public Set<Ore> breakOres(AlienSimulatorPlayer simulatorPlayer, Set<Ore> ores) {
+        Set<Ore> standing = filterMined(ores);
+        if (standing.isEmpty()) {
+            return Collections.emptySet();
+        }
+
         long now = System.currentTimeMillis();
-        for (Ore ore : ores) {
+        for (Ore ore : standing) {
             ore.setNextRespawnTime(now + ore.getRespawnInterval().toMillis());
 
             CustomBlockData playerBlock = ore.getCurrentBlockData();
@@ -256,11 +282,17 @@ public class OreService {
             playerBlock.setData((byte) 0);
         }
 
-        updateOreBlocks(simulatorPlayer, ores);
+        updateOreBlocks(simulatorPlayer, standing);
+        return standing;
     }
 
     public void mineOre(AlienSimulatorPlayer simulatorPlayer, Set<Ore> ores) {
-        for (Ore ore : ores) {
+        Set<Ore> standing = filterMined(ores);
+        if (standing.isEmpty()) {
+            return;
+        }
+
+        for (Ore ore : standing) {
             double multiplier = getLootMultiplier(simulatorPlayer);
             SimulatorPlayerInventory playerInventory = simulatorPlayer.getInventory();
             ore.getLoot().forEach((name, amount) -> {
@@ -274,17 +306,31 @@ public class OreService {
             });
         }
 
-        breakOres(simulatorPlayer, ores);
+        breakOres(simulatorPlayer, standing);
+        creditMinedOres(simulatorPlayer, standing.size());
+    }
 
-        if (!ores.isEmpty()) {
-            requirementService.callListeners(
-                    simulatorPlayer,
-                    MineOreRequirement.class,
-                    new RequirementListener.Context(Map.of(
-                            MineOreRequirement.QUANTITY, new BigNumber(ores.size())
-                    ))
-            );
+    /**
+     * Credits {@code count} mined ore blocks to everything a mining hit feeds.
+     *
+     * <p>Separate from {@link #mineOre} because the UFO mines without looting into the player's
+     * inventory - it fills its own bag, see {@code UfoService} - and used to break its ores outright,
+     * skipping the requirement entirely. A player whose ores were being mined for them therefore
+     * had a mine-ore quest, its guide stage and the battle pass dailies that could not advance at
+     * all, while the block count they were being credited for went up on screen.
+     */
+    public void creditMinedOres(AlienSimulatorPlayer simulatorPlayer, int count) {
+        if (count <= 0) {
+            return;
         }
+
+        requirementService.callListeners(
+                simulatorPlayer,
+                MineOreRequirement.class,
+                new RequirementListener.Context(Map.of(
+                        MineOreRequirement.QUANTITY, new BigNumber(count)
+                ))
+        );
     }
 
     public double getLootMultiplier(AlienSimulatorPlayer simulatorPlayer) {

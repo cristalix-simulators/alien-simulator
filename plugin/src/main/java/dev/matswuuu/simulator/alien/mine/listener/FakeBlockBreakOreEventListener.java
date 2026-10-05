@@ -14,7 +14,6 @@ import org.bukkit.event.Listener;
 import java.util.HashSet;
 import java.util.Optional;
 import java.util.Set;
-import java.util.function.BiFunction;
 import java.util.stream.Collectors;
 
 public class FakeBlockBreakOreEventListener implements Listener {
@@ -35,15 +34,7 @@ public class FakeBlockBreakOreEventListener implements Listener {
         OrePickaxe pickaxe = simulatorPlayer.getPickaxe();
         if (pickaxe == null) return;
 
-        int radius = pickaxe.getRadius();
-        Set<BlockPosition> blocks = switch (getPlane(player)) {
-            case XZ -> getBlocks(radius, position, (a, b) -> new int[]{a, 0, b});
-            case XY -> getBlocks(radius, position, (a, b) -> new int[]{a, b, 0});
-            case YZ -> getBlocks(radius, position, (a, b) -> new int[]{0, a, b});
-        };
-        blocks.add(position);
-
-        Set<Ore> ores = blocks.stream()
+        Set<Ore> ores = getCube(pickaxe.getRadius(), position).stream()
                 .map(pos -> simulatorPlayer.getOre(worldId, WorldUtils.getBlockKey(pos)))
                 .filter(Optional::isPresent)
                 .map(Optional::get)
@@ -51,48 +42,16 @@ public class FakeBlockBreakOreEventListener implements Listener {
         oreService.mineOre(simulatorPlayer, ores);
     }
 
-    private Set<BlockPosition> getBlocks(int radius,
-                                         BlockPosition mid,
-                                         BiFunction<Integer, Integer, int[]> function) {
+    private Set<BlockPosition> getCube(int radius, BlockPosition center) {
         Set<BlockPosition> blocks = new HashSet<>();
-        for (int a = -radius; a <= radius; a++) {
-            for (int b = -radius; b <= radius; b++) {
-                if (a == 0 && b == 0) continue;
-                int[] offset = function.apply(a, b);
-                blocks.add(mid.add(offset[0], offset[1], offset[2]));
+        for (int x = -radius; x <= radius; x++) {
+            for (int y = -radius; y <= radius; y++) {
+                for (int z = -radius; z <= radius; z++) {
+                    blocks.add(center.add(x, y, z));
+                }
             }
         }
         return blocks;
-    }
-
-    private Plane getPlane(Player player) {
-        float pitch = player.getLocation().getPitch();
-
-        // Looking mostly up/down -> horizontal plane
-        if (Math.abs(pitch) > 60) {
-            return Plane.XZ;
-        }
-
-        float yaw = player.getLocation().getYaw();
-        yaw = (yaw % 360 + 360) % 360; // Normalize to 0-360
-
-        if (yaw >= 45 && yaw < 135) {
-            // West
-            return Plane.YZ;
-        } else if (yaw >= 135 && yaw < 225) {
-            // North
-            return Plane.XY;
-        } else if (yaw >= 225 && yaw < 315) {
-            // East
-            return Plane.YZ;
-        } else {
-            // South
-            return Plane.XY;
-        }
-    }
-
-    private enum Plane {
-        XZ, XY, YZ
     }
 
 }
