@@ -53,20 +53,6 @@ ext.sshHosts = [
                 passphrase: getValue("SSH_PASSPHRASE"),
                 identity: file(getValue("SSH_IDENTITY")),
                 dest: getValue("SSH_DEST") + "/dev"
-        ],
-        test: [
-                host: getValue("SSH_HOST"),
-                user: getValue("SSH_USER"),
-                passphrase: getValue("SSH_PASSPHRASE"),
-                identity: file(getValue("SSH_IDENTITY")),
-                dest: getValue("SSH_DEST") + "/test"
-        ],
-        prod: [
-                host: getValue("SSH_HOST"),
-                user: getValue("SSH_USER"),
-                passphrase: getValue("SSH_PASSPHRASE"),
-                identity: file(getValue("SSH_IDENTITY")),
-                dest: getValue("SSH_DEST") + "/prod"
         ]
 ]
 
