@@ -62,6 +62,11 @@ public class AlienEvolution implements IdentifiableGameObject, HasRarity, HasSta
     }
 
     @Override
+    public Collection<Stat> getRawStats() {
+        return Collections.unmodifiableCollection(stats);
+    }
+
+    @Override
     public int compareTo(AlienEvolution o) {
         return getRarity().compareTo(o.getRarity());
     }

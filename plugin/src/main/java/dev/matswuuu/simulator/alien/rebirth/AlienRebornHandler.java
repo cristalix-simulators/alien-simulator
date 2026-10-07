@@ -18,7 +18,9 @@ import dev.matswuuu.simulator.rebirth.RebornHandler;
 import dev.matswuuu.simulator.rebirth.config.RebirthConfig;
 import dev.matswuuu.simulator.rebirth.config.RebirthLevelProperties;
 
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.HashSet;
 
 public class AlienRebornHandler extends RebornHandler<AlienSimulatorPlayer> {
@@ -65,6 +67,12 @@ public class AlienRebornHandler extends RebornHandler<AlienSimulatorPlayer> {
             slot.setEgg(null);
         });
         simulatorPlayer.getFactorySlots().values().forEach(slot -> slot.setAlien(null));
+
+        simulatorPlayer.getAutoGrowers().values().forEach(autoGrower -> {
+            autoGrower.setInputEggs(new ArrayList<>());
+            autoGrower.setOutputAliens(new ArrayList<>());
+            autoGrower.setUsedSlots(new HashMap<>());
+        });
 
         Collection<Slot> slots = new HashSet<>(simulatorPlayer.getIncubatorSlots().values());
         slots.addAll(simulatorPlayer.getFactorySlots().values());

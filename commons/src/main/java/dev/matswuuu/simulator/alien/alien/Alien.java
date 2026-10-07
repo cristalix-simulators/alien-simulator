@@ -73,6 +73,32 @@ public class Alien implements IdentifiableGameObject, HasRarity, HasStats {
         return rarity;
     }
 
+    @Override
+    public Collection<Stat> getStats() {
+        Map<String, Stat> stats = new HashMap<>();
+        for (Stat stat : this.stats) {
+            stats.put(stat.getName(), stat);
+        }
+
+        for (AlienEvolution evolution : evolutions) {
+            for (Stat stat : evolution.getStats()) {
+                Stat existing = stats.get(stat.getName());
+                if (existing != null && existing.canMerge(stat)) {
+                    existing.merge(stat);
+                } else {
+                    stats.put(stat.getName(), stat);
+                }
+            }
+        }
+
+        return stats.values();
+    }
+
+    @Override
+    public Collection<Stat> getRawStats() {
+        return this.stats;
+    }
+
     public boolean canMerge(Alien other) {
         if (!Objects.equals(getName(), other.getName())) {
             return false;

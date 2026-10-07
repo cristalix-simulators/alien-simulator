@@ -20,7 +20,7 @@ public class AlienEvolutionDocument {
         AlienEvolutionDocument document = new AlienEvolutionDocument();
         document.setId(evolution.getId());
         document.setName(evolution.getName());
-        document.setStats(evolution.getStats().stream()
+        document.setStats(evolution.getRawStats().stream()
                 .map(StatDocument::from)
                 .collect(Collectors.toSet()));
         return document;

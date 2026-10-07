@@ -29,7 +29,7 @@ public class AlienDocument extends IdentifiableGameObjectDocument<Alien> {
         setEvolutions(object.getEvolutions().stream()
                 .map(AlienEvolutionDocument::from)
                 .collect(Collectors.toSet()));
-        setStats(object.getStats().stream()
+        setStats(object.getRawStats().stream()
                 .map(StatDocument::from)
                 .collect(Collectors.toSet()));
         setTier(object.getTier());
