@@ -21,6 +21,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.UUID;
@@ -174,22 +175,24 @@ public class AlienService {
         }
         newAlien.setStats(newStats);
 
-        // Evolution stats are scaled here rather than inside the collector, and that moves behaviour:
-        // the scaling used to live in the accumulator, which only runs for a name BOTH aliens carry, so
-        // an evolution only one parent had was carried onto the tier-up alien unscaled. Scaling every
-        // survivor once matches what the stat block above does to stats on every merge.
+        // Same-named evolutions keep the stronger original stat set rather than whichever parent was
+        // iterated first. Survivors are then trimmed to the merged alien's rarity limit, preferring
+        // higher rarity, then a stronger original stat set, with the id as a stable tie-break.
         //
-        // Note the asymmetry with the stats above, which is deliberate and unchanged: stats keep the
-        // larger of the two, evolutions keep the first. A same-named evolution from the second alien
-        // therefore has its stats dropped rather than compared.
+        // Selection happens before scaling: "original" means the untouched rolls carried by the
+        // parents, so a later merge cannot make a weaker roll win through an earlier multiplier.
         Set<AlienEvolution> evolutions = new LinkedHashSet<>(Stream.concat(first.getEvolutions().stream(), second.getEvolutions().stream())
                 .map(this::copyEvolution)
+                .sorted(EVOLUTION_ORDER)
                 .collect(Collectors.toMap(
                         AlienEvolution::getName,
                         Function.identity(),
-                        (existing, _) -> existing
+                        (stronger, _) -> stronger,
+                        LinkedHashMap::new
                 ))
-                .values());
+                .values().stream()
+                .limit(getEvolutionsRange(newAlien.getRarity()).getMax())
+                .toList());
         for (AlienEvolution evolution : evolutions) {
             for (Stat stat : evolution.getRawStats()) {
                 stat.setValue(stat.getValue() * evolutionPercent);
@@ -197,6 +200,19 @@ public class AlienService {
         }
         newAlien.setEvolutions(evolutions);
         return newAlien;
+    }
+
+    private static final Comparator<AlienEvolution> EVOLUTION_ORDER = Comparator
+            .comparing(AlienEvolution::getRarity, Comparator.reverseOrder())
+            .thenComparing(Comparator.comparingDouble(AlienService::evolutionStrength).reversed())
+            .thenComparing(evolution -> String.valueOf(evolution.getId()));
+
+    private static double evolutionStrength(AlienEvolution evolution) {
+        double strength = 0;
+        for (Stat stat : evolution.getRawStats()) {
+            strength += stat.getValue();
+        }
+        return strength;
     }
 
     private AlienEvolution copyEvolution(AlienEvolution source) {

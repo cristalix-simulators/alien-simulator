@@ -29,7 +29,6 @@ public class AlienEventConfigModule extends EventConfigModule {
     private static final PathMatcher EVENT_JSON_MATCHER =
             FileSystems.getDefault().getPathMatcher("glob:**/alien/event.json");
 
-
     public AlienEventConfigModule(ObjectMapper objectMapper) {
         super(
                 objectMapper,

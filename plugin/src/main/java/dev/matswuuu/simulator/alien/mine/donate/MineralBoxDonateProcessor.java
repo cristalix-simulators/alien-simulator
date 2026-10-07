@@ -16,7 +16,7 @@ public class MineralBoxDonateProcessor implements DonateProcessor<AlienSimulator
 
     private static final String ID = "mineral-box";
     // TODO: Move to config
-    private static final int MINERALS_COUNT = 20;
+    private static final int MINERALS_COUNT = 100;
 
     private final GameObjectService gameObjectService;
     private final AlienSimulatorPlayerService playerService;
@@ -50,10 +50,12 @@ public class MineralBoxDonateProcessor implements DonateProcessor<AlienSimulator
     @Override
     public void process(AlienSimulatorPlayer simulatorPlayer, PurchaseData<Void> purchaseData) {
         var oreDefinitions = gameObjectService.getAllDefinitions(RawOreItemDefinition.class);
-        for (int i = 0; i < getTotalCount(purchaseData); i++) {
-            RawOreItemDefinition definition = RandomUtils.choice(oreDefinitions);
-            RawOreItem ore = gameObjectService.create(definition);
-            ore.setQuantity(new BigNumber(1));
+        int totalCount = getTotalCount(purchaseData);
+        int perType = totalCount / oreDefinitions.size();
+
+        for (RawOreItemDefinition oreDefinition : oreDefinitions) {
+            RawOreItem ore = gameObjectService.create(oreDefinition);
+            ore.setQuantity(new BigNumber(perType));
             playerService.addItem(simulatorPlayer, ore);
         }
     }

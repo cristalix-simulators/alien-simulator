@@ -10,7 +10,8 @@ import dev.matswuuu.simulator.alien.alien.persistent.EvolutionSelectorDocument;
 import dev.matswuuu.simulator.alien.alien.stats.AlienProductionStatsService;
 import dev.matswuuu.simulator.alien.alien.stats.ProductionStatsRepository;
 import dev.matswuuu.simulator.alien.config.AlienConfigModule;
-import dev.matswuuu.simulator.alien.donate.MoneyDonateCustomizer;
+import dev.matswuuu.simulator.alien.moneybag.MoneyBagDonateProcessor;
+import dev.matswuuu.simulator.alien.moneybag.MoneyDonateCustomizer;
 import dev.matswuuu.simulator.alien.egg.EggHatchingService;
 import dev.matswuuu.simulator.alien.egg.OfflineEggGrowDonateProcessor;
 import dev.matswuuu.simulator.alien.egg.AlienEgg;
@@ -338,6 +339,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         donateService.registerProcessor(new MineRefresherDonateProcessor(gameObjectService, (AlienSimulatorPlayerService) playerService));
         donateService.registerProcessor(new MineralBoxDonateProcessor(gameObjectService, (AlienSimulatorPlayerService) playerService));
         donateService.registerProcessor(new JetpackDonateProcessor(perkService));
+        donateService.registerProcessor(new MoneyBagDonateProcessor());
 
         hudService.<AlienSimulatorPlayer>registerDataProvider("ethereum",
                 simulatorPlayer -> simulatorPlayer.requireResource("ethereum").getValue().copy());
