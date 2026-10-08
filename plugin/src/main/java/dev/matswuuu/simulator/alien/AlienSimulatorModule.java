@@ -149,6 +149,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
                 questService,
                 boosterService,
                 rebirthService,
+                talentService,
                 vipService,
                 chatService,
                 leaderboardService,

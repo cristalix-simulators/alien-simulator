@@ -274,6 +274,8 @@ public class IncubatorService {
         updateSlots(simulatorPlayer, Set.of(factorySlot));
         log.info("Placed alien in factory slot. playerId={}, factorySlot={}, alienId={}",
                 simulatorPlayer.getId(), factorySlot.getSlotId(), alien.getId());
+
+        simulatorPlayer.invalidateStatCache();
     }
 
     public boolean moveAlienToFactory(AlienSimulatorPlayer simulatorPlayer,
@@ -377,6 +379,7 @@ public class IncubatorService {
 
         log.info("Manually merged factory aliens. playerId={}, targetFactorySlot={}, sourceFactorySlot={}, alienId={}",
                 simulatorPlayer.getId(), target.getSlotId(), source.getSlotId(), merged.getId());
+        simulatorPlayer.invalidateStatCache();
         return true;
     }
 
@@ -412,13 +415,15 @@ public class IncubatorService {
     public void removeOccupant(AlienSimulatorPlayer simulatorPlayer,
                                FactorySlot factorySlot) {
         Alien alien = factorySlot.getAlien();
-        if (alien != null) {
-            if (playerService.addItem(simulatorPlayer, alien)) {
-                factorySlot.setAlien(null);
-                updateSlots(simulatorPlayer, Set.of(factorySlot));
-                log.info("Removed alien from factory slot. playerId={}, factorySlot={}, alienId={}",
-                        simulatorPlayer.getId(), factorySlot.getSlotId(), alien.getId());
-            }
+        if (alien == null) return;
+
+        if (playerService.addItem(simulatorPlayer, alien)) {
+            factorySlot.setAlien(null);
+            updateSlots(simulatorPlayer, Set.of(factorySlot));
+            log.info("Removed alien from factory slot. playerId={}, factorySlot={}, alienId={}",
+                    simulatorPlayer.getId(), factorySlot.getSlotId(), alien.getId());
+
+            simulatorPlayer.invalidateStatCache();
         }
     }
 
@@ -481,6 +486,8 @@ public class IncubatorService {
                         ApplyEvoliteRequirement.QUANTITY, new BigNumber(1)
                 ))
         );
+        simulatorPlayer.invalidateStatCache();
+
         return true;
     }
 

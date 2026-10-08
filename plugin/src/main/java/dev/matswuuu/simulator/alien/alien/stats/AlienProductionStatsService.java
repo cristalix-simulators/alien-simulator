@@ -4,6 +4,7 @@ import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.simulator.alien.alien.Alien;
+import dev.matswuuu.simulator.alien.alien.AlienCalculator;
 import dev.matswuuu.simulator.alien.incubator.FactorySlot;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
 import dev.matswuuu.simulator.number.BigNumber;
@@ -163,7 +164,7 @@ public class AlienProductionStatsService {
             }
             slots.add(new SlotProductionStats(slot.getSlotId(), slot.getWorldId(),
                     alien.getId(), alien.getName(), alien.getTier(),
-                    ProductionStatsCalculator.expectedPerSecond(player, alien)));
+                    AlienCalculator.calculateProductionPerSecond(player, alien)));
         }
         PlayerStatsSnapshot snapshot = new PlayerStatsSnapshot(player.getId(), System.currentTimeMillis(), slots);
         cache.put(player.getId(), snapshot);

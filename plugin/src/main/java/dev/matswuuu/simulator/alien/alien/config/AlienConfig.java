@@ -4,10 +4,7 @@ import dev.matswuuu.simulator.game.GameObjectConfig;
 import dev.matswuuu.simulator.game.GameObjectDefinition;
 import dev.matswuuu.simulator.random.IntRange;
 import dev.matswuuu.simulator.rare.Rarity;
-import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.NotEmpty;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.*;
 import lombok.Data;
 
 import java.util.*;
@@ -17,9 +14,9 @@ public class AlienConfig implements GameObjectConfig {
 
     @Min(1)
     private int maxTier;
-    @Positive
+    @PositiveOrZero
     private double alienTierUpgradeStatPercent;
-    @Positive
+    @PositiveOrZero
     private double evolutionTierUpgradeStatPercent;
     @Positive
     private double offlineProductionPercent;

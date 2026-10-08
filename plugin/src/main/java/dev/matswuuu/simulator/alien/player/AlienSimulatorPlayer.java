@@ -40,7 +40,7 @@ public class AlienSimulatorPlayer extends SimulatorPlayer {
                         .map(FactorySlot::getAlien)
                         .filter(Objects::nonNull)
                         .flatMap(alien -> alien.getStats().stream())
-                        .collect(Collectors.toSet())
+                        .toList()
         );
     }
 

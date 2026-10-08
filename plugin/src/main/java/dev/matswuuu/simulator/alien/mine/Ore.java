@@ -25,12 +25,12 @@ public class Ore implements GameObject {
     private CustomBlockData currentBlockData;
     private String worldName;
     private UUID worldId;
-    private long nextRespawnTime;
+    private long lastBreakTime;
 
     /**
      * Whether this ore has already been mined and is waiting out its respawn interval.
      *
-     * <p>The liveness signal is the block, not {@link #getNextRespawnTime()}: that timestamp only
+     * <p>The liveness signal is the block, not {@link #getLastBreakTime()}: that timestamp only
      * says when the ore becomes eligible to come back, and an ore that has not been touched since
      * the last respawn also carries a timestamp in the future. The block is the thing that actually
      * moved, so it is what {@code OreService#updateOres}, {@code #refreshMine} and

@@ -58,12 +58,7 @@ public class AlienService {
     }
 
     private void produceResources(AlienSimulatorPlayer simulatorPlayer, Alien alien) {
-        BigNumber amount = simulatorPlayer.calculate(alien.getProductionAmount(), AlienStat.PRODUCTION_AMOUNT);
-        boolean doubleAmount = simulatorPlayer.getStatValue(AlienStat.DOUBLE_CHANCE)
-                .lessThan(ThreadLocalRandom.current().nextDouble());
-        if (doubleAmount) {
-            amount.multiply(2);
-        }
+        BigNumber amount = AlienCalculator.calculateProductionPerSecond(simulatorPlayer, alien);
 
         if (simulatorPlayer.hasPerk(AutoSellDonateProcessor.DONATE_ID)
                 && simulatorPlayer.<AlienPlayerSettings>getSettings().isEnableAutoSell()) {
@@ -78,25 +73,13 @@ public class AlienService {
 
         long now = System.currentTimeMillis();
         long offlineMillis = now - simulatorPlayer.getLastJoinTime();
-        if (offlineMillis <= 0) return;
-
-        double offlinePercent = alienConfig.get().getOfflineProductionPercent();
         long offlineSeconds = Math.floorDiv(offlineMillis, 1000);
         if (offlineSeconds <= 0) return;
 
-        BigNumber totalPerSecond = new BigNumber();
-        for (FactorySlot factorySlot : simulatorPlayer.getFactorySlots().values()) {
-            Alien alien = factorySlot.getAlien();
-            if (alien == null) continue;
-
-            BigNumber amount = simulatorPlayer.calculate(alien.getProductionAmount(), AlienStat.PRODUCTION_AMOUNT);
-            double doubleChance = simulatorPlayer.getStatValue(AlienStat.DOUBLE_CHANCE).toDouble();
-            amount.multiply(2 - doubleChance);
-            totalPerSecond.add(amount);
-        }
-
+        BigNumber totalPerSecond = AlienCalculator.calculateProductionPerSecond(simulatorPlayer);
         if (totalPerSecond.toDouble() <= 0) return;
 
+        double offlinePercent = alienConfig.get().getOfflineProductionPercent();
         BigNumber income = totalPerSecond.copy()
                 .multiply(offlineSeconds)
                 .multiply(offlinePercent)
@@ -121,7 +104,9 @@ public class AlienService {
 
     private void sellResources(AlienSimulatorPlayer simulatorPlayer, BigNumber value) {
         if (value.lessThan(new BigNumber(1))) return;
-        simulatorPlayer.addResource("money", value);
+
+        BigNumber ethereum = AlienCalculator.calculateMoney(simulatorPlayer, value);
+        simulatorPlayer.addResource("money", ethereum);
     }
 
     public void sellResources(AlienSimulatorPlayer simulatorPlayer) {

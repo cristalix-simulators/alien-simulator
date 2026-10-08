@@ -1,6 +1,6 @@
 package dev.matswuuu.simulator.alien.moneybag;
 
-import dev.matswuuu.simulator.alien.alien.stats.ProductionStatsCalculator;
+import dev.matswuuu.simulator.alien.alien.AlienCalculator;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
 import dev.matswuuu.simulator.donate.DonateProcessor;
 import dev.matswuuu.simulator.donate.PurchaseData;
@@ -19,7 +19,7 @@ public class MoneyBagDonateProcessor implements DonateProcessor<AlienSimulatorPl
 
     public static BigNumber calculate(AlienSimulatorPlayer simulatorPlayer, String id) {
         int minutes = IDS.get(id);
-        return ProductionStatsCalculator.expectedPerSecond(simulatorPlayer)
+        return AlienCalculator.calculateProductionPerSecond(simulatorPlayer)
                 .multiply(60)
                 .multiply(minutes);
     }

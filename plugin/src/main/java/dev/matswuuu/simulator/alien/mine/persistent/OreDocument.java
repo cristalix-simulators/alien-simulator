@@ -21,7 +21,7 @@ public class OreDocument extends GameObjectDocument<Ore> {
     @Override
     protected void write(Ore object) {
         super.write(object);
-        setNextRespawnTime(object.getNextRespawnTime());
+        setNextRespawnTime(object.getLastBreakTime());
         setWorldName(object.getWorldName());
         setBlockKey(object.getCurrentBlockData().getKey());
     }
@@ -29,7 +29,7 @@ public class OreDocument extends GameObjectDocument<Ore> {
     @Override
     protected void bind(Ore object) {
         object.setName(getName());
-        object.setNextRespawnTime(getNextRespawnTime());
+        object.setLastBreakTime(getNextRespawnTime());
         object.setWorldName(getWorldName());
     }
 

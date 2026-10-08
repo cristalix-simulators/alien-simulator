@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.alien.mine;
 
 import dev.matswuuu.config.ConfigSupplier;
+import dev.matswuuu.simulator.alien.AlienStat;
 import dev.matswuuu.simulator.alien.requirement.config.MineOreRequirement;
 import dev.matswuuu.simulator.alien.mine.config.OreConfig;
 import dev.matswuuu.simulator.alien.mine.config.OreDefinition;
@@ -10,7 +11,6 @@ import dev.matswuuu.simulator.alien.ore.RawOreItem;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayerService;
 import dev.matswuuu.simulator.game.GameObjectService;
-import dev.matswuuu.simulator.guide.GuideRequirementContext;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayerInventory;
 import dev.matswuuu.simulator.requirement.RequirementService;
@@ -74,15 +74,20 @@ public class OreService {
     }
 
     private void updateOres(AlienSimulatorPlayer simulatorPlayer) {
+        double oreRespawnSpeed = simulatorPlayer
+                .getStatValue(AlienStat.ORE_RESPAWN_SPEED).copy().add(1).toDouble();
         long current = System.currentTimeMillis();
 
         Set<Ore> toUpdate = new HashSet<>();
         for (Ore ore : simulatorPlayer.getOres()) {
-            if (ore.getNextRespawnTime() > current) continue;
+            long nextRespawn = (long) (ore.getLastBreakTime()
+                    + ore.getRespawnInterval().toMillis() / oreRespawnSpeed);
+
+            if (nextRespawn > current) continue;
             if (!ore.isMined()) continue;
 
             randomizeOre(ore);
-            ore.setNextRespawnTime(current + ore.getRespawnInterval().toMillis());
+            ore.setLastBreakTime(current);
             toUpdate.add(ore);
         }
         updateOreBlocks(simulatorPlayer, toUpdate);
@@ -237,22 +242,12 @@ public class OreService {
             if (!ore.isMined()) continue;
 
             randomizeOre(ore);
-            ore.setNextRespawnTime(current + ore.getRespawnInterval().toMillis());
+            ore.setLastBreakTime(current + ore.getRespawnInterval().toMillis());
             toUpdate.add(ore);
         }
         updateOreBlocks(simulatorPlayer, toUpdate);
     }
 
-    /**
-     * Drops the ores of {@code ores} that are already waiting to respawn.
-     *
-     * <p>Every mining hit arrives as a whole neighbourhood rather than as the one block the player
-     * aimed at, because that is what an area pickaxe collects, so most of what reaches here on a
-     * radius-1 pickaxe are blocks the player mined a moment ago. They have to go before anything is
-     * done with them: re-breaking one pushes its {@link Ore#getNextRespawnTime()} forward again, so
-     * the same neighbourhood could hold an ore dead indefinitely, and handing one to a loot loop or
-     * a requirement credit pays out for a block that is not there.
-     */
     private static Set<Ore> filterMined(Collection<Ore> ores) {
         return ores.stream()
                 .filter(ore -> !ore.isMined())
@@ -275,7 +270,7 @@ public class OreService {
 
         long now = System.currentTimeMillis();
         for (Ore ore : standing) {
-            ore.setNextRespawnTime(now + ore.getRespawnInterval().toMillis());
+            ore.setLastBreakTime(now + ore.getRespawnInterval().toMillis());
 
             CustomBlockData playerBlock = ore.getCurrentBlockData();
             playerBlock.setTypeId(Material.AIR.getId());
@@ -334,9 +329,11 @@ public class OreService {
     }
 
     public double getLootMultiplier(AlienSimulatorPlayer simulatorPlayer) {
+        if (!simulatorPlayer.hasPerk(MineralDoublerDonateProcessor.DONATE_ID)) {
+            return 0;
+        }
         double chance = oreConfig.get().getMineralDoublerChance();
-        if (chance <= 0 || !simulatorPlayer.hasPerk(MineralDoublerDonateProcessor.DONATE_ID)) return 1;
-        return ThreadLocalRandom.current().nextDouble() < chance ? 2 : 1;
+        return ThreadLocalRandom.current().nextDouble() < chance ? 1 : 0;
     }
 
     private record WorldOreDefinition(String worldName,

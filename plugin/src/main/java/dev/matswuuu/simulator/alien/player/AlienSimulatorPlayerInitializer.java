@@ -25,6 +25,7 @@ import dev.matswuuu.simulator.player.SimulatorPlayerInitializer;
 import dev.matswuuu.simulator.player.SimulatorPlayerService;
 import dev.matswuuu.simulator.quest.QuestService;
 import dev.matswuuu.simulator.rebirth.RebirthService;
+import dev.matswuuu.simulator.rebirth.talent.TalentService;
 import dev.matswuuu.simulator.resourcepack.ResourcePackService;
 import dev.matswuuu.simulator.settings.PlayerSettingsService;
 import dev.matswuuu.simulator.stat.StatService;
@@ -63,6 +64,7 @@ public class AlienSimulatorPlayerInitializer extends SimulatorPlayerInitializer<
                                            QuestService questService,
                                            BoosterService boosterService,
                                            RebirthService rebirthService,
+                                           TalentService talentService,
                                            VipService vipService,
                                            ChatService chatService,
                                            LeaderboardService leaderboardService,
@@ -94,6 +96,7 @@ public class AlienSimulatorPlayerInitializer extends SimulatorPlayerInitializer<
                 questService,
                 boosterService,
                 rebirthService,
+                talentService,
                 vipService,
                 chatService,
                 leaderboardService
