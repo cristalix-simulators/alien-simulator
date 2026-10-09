@@ -107,12 +107,20 @@ public class AlienEgg implements IdentifiableGameObject, HasRarity {
         return getGrowProgress(getGrowStartTime());
     }
 
+    public double getBaseWorkSeconds(long startTime) {
+        return Math.max(0, System.currentTimeMillis() - startTime) / 1000D;
+    }
+
     public int getCurrentSkipGrowPrice(long startTime) {
+        double baseGrowSeconds = getGrowDuration().toMillis() / 1000D;
+        double baseWork = getBaseWorkSeconds(startTime);
+        if (baseWork >= baseGrowSeconds) {
+            return 0;
+        }
+
+        double remainingFraction = Math.max(0, Math.min(1, (baseGrowSeconds - baseWork) / baseGrowSeconds));
         IntRange skipGrowPrice = getSkipGrowPrice();
-        int min = skipGrowPrice.getMin();
-        int max = skipGrowPrice.getMax();
-        int price = (int) Math.round(max - (max - min) * getGrowProgress(startTime));
-        return skipGrowPrice.normalize(price);
+        return Math.max(skipGrowPrice.getMin(), (int) Math.ceil(skipGrowPrice.getMax() * remainingFraction));
     }
 
     public int getCurrentSkipGrowPrice() {

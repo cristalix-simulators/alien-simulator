@@ -138,8 +138,10 @@ public class IncubatorAlienInfoMenu extends AbstractMenu {
         ConfirmationElement removeElement = new ConfirmationElement()
                 .setMessage("§cВы уверены, что хотите забрать пришельца?");
         removeElement.registerEvent(ConfirmEvent.class, event -> {
-            MessageService.get().sendJson(AlienChannel.REMOVE_SLOT_OCCUPANT, new RemoveSlotOccupantPayload(slotId));
-            close();
+            if (event.isConfirmed()) {
+                MessageService.get().sendJson(AlienChannel.REMOVE_SLOT_OCCUPANT, new RemoveSlotOccupantPayload(slotId));
+                close();
+            }
         });
         ConfirmationModal removeModal = new ConfirmationModal(removeElement);
         addModal(removeModal);

@@ -8,6 +8,7 @@ import dev.matswuuu.simulator.alien.alien.persistent.AlienDocument;
 import dev.matswuuu.simulator.alien.alien.persistent.EvolutionCleanserDocument;
 import dev.matswuuu.simulator.alien.alien.persistent.EvolutionSelectorDocument;
 import dev.matswuuu.simulator.alien.config.AlienConfigModule;
+import dev.matswuuu.simulator.alien.config.AlienObjectMapperModule;
 import dev.matswuuu.simulator.alien.egg.AlienEgg;
 import dev.matswuuu.simulator.alien.egg.persistent.GameEggDocument;
 import dev.matswuuu.simulator.alien.event.eggrescue.EggRescueMetadata;
@@ -48,54 +49,7 @@ public class AlienSimulatorPlugin extends SimulatorPlugin {
 
     @Override
     public void init() {
-        ObjectMapperModule objectMapperModule = registerModule(new ObjectMapperModule())
-                .configure(builder -> {
-                    builder.registerSubtypes(
-                            new NamedType(IncubatorSlotData.class, IncubatorSlotData.TYPE),
-                            new NamedType(OreRecyclerBarData.class, OreRecyclerBarData.TYPE),
-
-                            new NamedType(AlienEgg.class, AlienEgg.TYPE),
-                            new NamedType(Alien.class, Alien.TYPE),
-                            new NamedType(Ore.class, Ore.TYPE),
-                            new NamedType(RawOreItem.class, RawOreItem.TYPE),
-                            new NamedType(OrePickaxe.class, OrePickaxe.TYPE),
-                            new NamedType(Ufo.class, Ufo.TYPE),
-                            new NamedType(ServerUfo.class, Ufo.TYPE),
-                            new NamedType(Evolite.class, Evolite.TYPE),
-                            new NamedType(EvolutionCleanser.class, EvolutionCleanser.TYPE),
-                            new NamedType(EvolutionSelector.class, EvolutionSelector.TYPE),
-                            new NamedType(MineRefresher.class, MineRefresher.TYPE),
-
-                            new NamedType(AlienPlayerSettingsDocument.class, "alien"),
-                            new NamedType(GameEggDocument.class, AlienEgg.TYPE),
-                            new NamedType(AlienDocument.class, Alien.TYPE),
-                            new NamedType(OreDocument.class, Ore.TYPE),
-                            new NamedType(RawOreItemDocument.class, RawOreItem.TYPE),
-                            new NamedType(OrePickaxeDocument.class, OrePickaxe.TYPE),
-                            new NamedType(UfoDocument.class, Ufo.TYPE),
-                            new NamedType(EvoliteDocument.class, Evolite.TYPE),
-                            new NamedType(EvolutionCleanserDocument.class, EvolutionCleanser.TYPE),
-                            new NamedType(EvolutionSelectorDocument.class, EvolutionSelector.TYPE),
-                            new NamedType(MineRefresherDocument.class, MineRefresher.TYPE),
-
-                            new NamedType(EggRescueProperties.class, EggRescueMetadata.TYPE),
-                            new NamedType(GalacticBossProperties.class, GalacticBossMetadata.TYPE),
-                            new NamedType(MeteorShowerProperties.class, MeteorShowerMetadata.TYPE),
-                            new NamedType(StarExpeditionProperties.class, StarExpeditionMetadata.TYPE),
-
-                            new NamedType(EggRescuePlayerMetadata.class, EggRescueMetadata.TYPE),
-                            new NamedType(GalacticBossPlayerMetadata.class, GalacticBossMetadata.TYPE),
-                            new NamedType(MeteorShowerPlayerMetadata.class, MeteorShowerMetadata.TYPE),
-                            new NamedType(StarExpeditionPlayerMetadata.class, StarExpeditionMetadata.TYPE),
-
-                            new NamedType(GrowAlienRequirement.class, "grow-alien"),
-                            new NamedType(PlaceEggRequirement.class, "place-egg"),
-                            new NamedType(MergeAlienRequirement.class, "merge-alien"),
-                            new NamedType(MineOreRequirement.class, "mine-ore"),
-                            new NamedType(RecycleOreRequirement.class, "recycle-ore"),
-                            new NamedType(ApplyEvoliteRequirement.class, "apply-evolite")
-                    );
-                });
+        ObjectMapperModule objectMapperModule = registerModule(new AlienObjectMapperModule());
         ObjectMapper objectMapper = objectMapperModule.buildMapper();
 
         AlienConfigModule configModule = registerModule(new AlienConfigModule(objectMapper));

@@ -46,6 +46,8 @@ public class IncubatorEggInfoMenu extends AbstractMenu {
 
     public IncubatorEggInfoMenu() {
         this.donateModal = new DonateModal();
+        donateModal.setRequestChannel(AlienChannel.SKIP_EGG_GROWING);
+        donateModal.setRequestPaylodSupplier(() -> new SkipEggGrowingPayload(slotId));
 
         HorizontalLayout topLayout = topLayout();
         Container growProgressBlock = growProgressBlock(X);
@@ -115,8 +117,10 @@ public class IncubatorEggInfoMenu extends AbstractMenu {
         ConfirmationElement removeElement = new ConfirmationElement()
                 .setMessage("§cВы уверены, что хотите забрать яйцо? Время вылупления сбросится!");
         removeElement.registerEvent(ConfirmEvent.class, event -> {
-            MessageService.get().sendJson(AlienChannel.REMOVE_SLOT_OCCUPANT, new RemoveSlotOccupantPayload(slotId));
-            close();
+            if (event.isConfirmed()) {
+                MessageService.get().sendJson(AlienChannel.REMOVE_SLOT_OCCUPANT, new RemoveSlotOccupantPayload(slotId));
+                close();
+            }
         });
         ConfirmationModal removeModal = new ConfirmationModal(removeElement);
         addModal(removeModal);

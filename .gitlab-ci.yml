@@ -1,10 +1,14 @@
 stages:
   - build
+  - generate
   - push
 
 variables:
   GRADLE_USER_HOME: "$CI_PROJECT_DIR/.gradle"
   GRADLE_OPTS: "-Dorg.gradle.daemon=false"
+  TARGET_REPO_GIT_URL: "https://github.com/username/target-repo.git"
+  TARGET_REPO_TOKEN: ""
+  CI_DEPLOY_KEY: ""
 
 # NOTE: the image ships only JDK 25, but commons/event-commons/mod/event-mod require a
 # Java 8 toolchain. The Foojay resolver applied in settings.gradle.kts auto-provisions it.
@@ -24,6 +28,18 @@ variables:
       - .gradle/jdks
       - .m2/
     policy: pull-push
+
+generate-schemas:
+  stage: generate
+  image: gradle:9-jdk25
+  extends: .gradle-cache
+  script:
+    - chmod +x ./gradlew
+    - ./gradlew :plugin:generateSchemas --no-daemon --parallel
+  artifacts:
+    paths:
+      - plugin/alien-simulator.schema.json
+    expire_in: 1 day
 
 build:
   stage: build
@@ -94,3 +110,32 @@ push-event-server:
         --secret id=repo_password,env=C7X_PASSWORD
         .
     - docker push $CI_REGISTRY_IMAGE/event-server:latest
+
+upload-schemas:
+  stage: generate
+  image: alpine:latest
+  needs:
+    - job: generate-schemas
+      artifacts: true
+  variables:
+    GIT_STRATEGY: none
+  script:
+    - mkdir -p /tmp/schemas
+    - cp plugin/alien-simulator.schema.json /tmp/schemas/
+    - apk add --no-cache git
+    - git init /tmp/target-repo
+    - cd /tmp/target-repo
+    - git config user.email "ci@cristalix.dev"
+    - git config user.name "GitLab CI"
+    - BRANCH="${CI_COMMIT_REF_NAME:-main}"
+    - |
+      if [ -n "$TARGET_REPO_TOKEN" ]; then
+        git remote add target "https://$TARGET_REPO_TOKEN@github.com/username/target-repo.git" 2>/dev/null || true
+      else
+        git remote add target "https://$CI_DEPLOY_KEY@github.com/username/target-repo.git" 2>/dev/null || true
+      fi
+    - git pull target "$BRANCH" 2>/dev/null || true
+    - cp /tmp/schemas/alien-simulator.schema.json .
+    - git add alien-simulator.schema.json
+    - git commit -m "chore: update alien-simulator schema [ci skip]" || true
+    - git push target "$BRANCH" 2>/dev/null || true

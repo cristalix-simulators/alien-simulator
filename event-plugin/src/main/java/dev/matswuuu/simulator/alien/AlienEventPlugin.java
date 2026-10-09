@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.alien;
 
 import dev.matswuuu.simulator.alien.config.AlienEventConfigModule;
+import dev.matswuuu.simulator.alien.config.AlienObjectMapperModule;
 import dev.matswuuu.simulator.alien.event.eggrescue.EggRescueMetadata;
 import dev.matswuuu.simulator.alien.event.eggrescue.EggRescuePlayerMetadata;
 import dev.matswuuu.simulator.alien.event.galacticboss.GalacticBossMetadata;
@@ -19,15 +20,7 @@ public class AlienEventPlugin extends EventPlugin {
 
     @Override
     public void init() {
-        ObjectMapperModule objectMapperModule = registerModule(new ObjectMapperModule())
-                .configure(builder -> {
-                    builder.registerSubtypes(
-                            new NamedType(EggRescuePlayerMetadata.class, EggRescueMetadata.TYPE),
-                            new NamedType(GalacticBossPlayerMetadata.class, GalacticBossMetadata.TYPE),
-                            new NamedType(MeteorShowerPlayerMetadata.class, MeteorShowerMetadata.TYPE),
-                            new NamedType(StarExpeditionPlayerMetadata.class, StarExpeditionMetadata.TYPE)
-                    );
-                });
+        ObjectMapperModule objectMapperModule = registerModule(new AlienObjectMapperModule());
         ObjectMapper objectMapper = objectMapperModule.buildMapper();
 
         AlienEventConfigModule configModule = registerModule(new AlienEventConfigModule(objectMapper));

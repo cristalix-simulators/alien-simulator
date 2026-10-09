@@ -18,6 +18,8 @@ java {
     }
 }
 
+val schemaGenerator = configurations.create("schemaGenerator")
+
 dependencies {
     api(project(":commons"))
     api("dev.matswuuu.simulator:plugin:1.0.0-SNAPSHOT") {
@@ -25,7 +27,12 @@ dependencies {
     }
     api("dev.matswuuu.simulator:pet-plugin:1.0.0-SNAPSHOT")
     api("dev.matswuuu.simulator:aura-plugin:1.0.0-SNAPSHOT")
-    implementation("com.github.ben-manes.caffeine:caffeine:3.2.1")
+
+    schemaGenerator(rootProject.libs.diamondpaper)
+    schemaGenerator(rootProject.libs.bukkit.api) {
+        exclude(group = "ru.cristalix.core", module = "custom-blocks")
+    }
+
     testImplementation("org.junit.jupiter:junit-jupiter:5.11.4")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher:1.11.4")
     testImplementation("org.mockito:mockito-core:5.14.2")
@@ -62,5 +69,12 @@ tasks {
     test {
         useJUnitPlatform()
         systemProperty("net.bytebuddy.experimental", "true")
+    }
+
+    register<JavaExec>("generateSchemas") {
+        group = "build"
+        description = "Generate configuration JSON schemas"
+        classpath = sourceSets["main"].runtimeClasspath + schemaGenerator
+        mainClass.set("dev.matswuuu.simulator.alien.config.AlienSchemaGenerator")
     }
 }
