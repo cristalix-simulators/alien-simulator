@@ -10,9 +10,6 @@ variables:
   TARGET_REPO_TOKEN: ""
   CI_DEPLOY_KEY: ""
 
-# NOTE: the image ships only JDK 25, but commons/event-commons/mod/event-mod require a
-# Java 8 toolchain. The Foojay resolver applied in settings.gradle.kts auto-provisions it.
-# .gradle/jdks is cached below so that JDK 8 is downloaded once, not on every job.
 .gradle-cache:
   cache:
     key:
@@ -48,9 +45,6 @@ build:
   script:
     - chmod +x ./gradlew
     - ./gradlew :plugin:shadowJar :event-plugin:shadowJar :mod:bundle :event-mod:bundle --no-daemon --parallel
-  # The push jobs only assemble a runtime image, so the deployable jars travel as
-  # artifacts. The *-thin.jar is an intermediate consumed by event-plugin, and
-  # mod/event-mod also emit a *-raw-*.jar input for the bundler; none are deployable.
   artifacts:
     paths:
       - plugin/build/libs/plugin-*.jar
@@ -69,9 +63,6 @@ build:
     - name: docker:28-dind
       command: ["--tls=false"]
   variables:
-    # The docker:28 image bakes in DOCKER_TLS_CERTDIR=/certs, which would make the dind
-    # service listen on TLS 2376 while the client dials plaintext 2375. Pin plain TCP on
-    # both ends so the two always agree.
     DOCKER_HOST: tcp://docker:2375
     DOCKER_TLS_CERTDIR: ""
   before_script:
@@ -111,31 +102,26 @@ push-event-server:
         .
     - docker push $CI_REGISTRY_IMAGE/event-server:latest
 
-upload-schemas:
-  stage: generate
-  image: alpine:latest
-  needs:
-    - job: generate-schemas
-      artifacts: true
-  variables:
-    GIT_STRATEGY: none
-  script:
-    - mkdir -p /tmp/schemas
-    - cp plugin/alien-simulator.schema.json /tmp/schemas/
-    - apk add --no-cache git
-    - git init /tmp/target-repo
-    - cd /tmp/target-repo
-    - git config user.email "ci@cristalix.dev"
-    - git config user.name "GitLab CI"
-    - BRANCH="${CI_COMMIT_REF_NAME:-main}"
-    - |
-      if [ -n "$TARGET_REPO_TOKEN" ]; then
-        git remote add target "https://$TARGET_REPO_TOKEN@github.com/username/target-repo.git" 2>/dev/null || true
-      else
-        git remote add target "https://$CI_DEPLOY_KEY@github.com/username/target-repo.git" 2>/dev/null || true
-      fi
-    - git pull target "$BRANCH" 2>/dev/null || true
-    - cp /tmp/schemas/alien-simulator.schema.json .
-    - git add alien-simulator.schema.json
-    - git commit -m "chore: update alien-simulator schema [ci skip]" || true
-    - git push target "$BRANCH" 2>/dev/null || true
+#upload-schemas:
+#  stage: generate
+#  image: alpine:latest
+#  needs:
+#    - job: generate-schemas
+#      artifacts: true
+#  variables:
+#    GIT_STRATEGY: none
+#  script:
+#    - mkdir -p /tmp/schemas
+#    - cp plugin/alien-simulator.schema.json /tmp/schemas/
+#    - apk add --no-cache git
+#    - git init /tmp/target-repo
+#    - cd /tmp/target-repo
+#    - git config user.email "ci@cristalix.dev"
+#    - git config user.name "GitLab CI"
+#    - BRANCH="${CI_COMMIT_REF_NAME:-main}"
+#    - git remote add target "https://${TARGET_REPO_TOKEN:-$CI_DEPLOY_KEY}@github.com/username/target-repo.git" || true
+#    - git pull target "$BRANCH" || true
+#    - cp /tmp/schemas/alien-simulator.schema.json .
+#    - git add alien-simulator.schema.json
+#    - git commit -m "chore: update alien-simulator schema [ci skip]" || true
+#    - git push target "$BRANCH" || true
