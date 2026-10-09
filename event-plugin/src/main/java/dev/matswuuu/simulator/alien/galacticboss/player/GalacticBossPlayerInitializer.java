@@ -14,9 +14,8 @@ import java.util.UUID;
 public class GalacticBossPlayerInitializer extends EventPlayerInitializer<GalacticBossPlayer> {
 
     public GalacticBossPlayerInitializer(EventWorldService worldService,
-                                         ResourcePackService resourcePackService,
                                          VisualObjectService visualObjectService) {
-        super(AlienSimulatorPlayerInitializer.BIND_CATEGORY, worldService, resourcePackService, visualObjectService);
+        super(AlienSimulatorPlayerInitializer.BIND_CATEGORY, worldService, visualObjectService);
     }
 
     @Override

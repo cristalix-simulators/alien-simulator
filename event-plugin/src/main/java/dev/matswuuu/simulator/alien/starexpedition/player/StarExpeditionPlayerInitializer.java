@@ -14,9 +14,8 @@ import java.util.UUID;
 public class StarExpeditionPlayerInitializer extends EventPlayerInitializer<StarExpeditionPlayer> {
 
     public StarExpeditionPlayerInitializer(EventWorldService worldService,
-                                           ResourcePackService resourcePackService,
                                            VisualObjectService visualObjectService) {
-        super(AlienSimulatorPlayerInitializer.BIND_CATEGORY, worldService, resourcePackService, visualObjectService);
+        super(AlienSimulatorPlayerInitializer.BIND_CATEGORY, worldService, visualObjectService);
     }
 
     @Override

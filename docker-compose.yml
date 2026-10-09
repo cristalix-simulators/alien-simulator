@@ -7,7 +7,6 @@ x-defaults: &defaults
   environment:
     TOWER_IP: tower.c7x.dev
     TOWER_PORT: 8587
-#    CORE_MOD_DELIVERY: true
 
 services:
   queue-server:

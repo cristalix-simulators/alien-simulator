@@ -25,7 +25,6 @@ public class GalacticBossModule extends ArenaModule<GalacticBossConfigModule, Ga
     protected EventPlayerInitializer<?> getPlayerInitializer() {
         return new GalacticBossPlayerInitializer(
                 worldService,
-                resourcePackService,
                 visualObjectService
         );
     }

@@ -23,11 +23,10 @@ public class MeteorShowerPlayerInitializer extends EventPlayerInitializer<Meteor
     private final ConfigSupplier<OreConfig> oreConfig;
 
     public MeteorShowerPlayerInitializer(EventWorldService worldService,
-                                         ResourcePackService resourcePackService,
                                          VisualObjectService visualObjectService,
                                          GameObjectService gameObjectService,
                                          ConfigSupplier<OreConfig> oreConfig) {
-        super(AlienSimulatorPlayerInitializer.BIND_CATEGORY, worldService, resourcePackService, visualObjectService);
+        super(AlienSimulatorPlayerInitializer.BIND_CATEGORY, worldService, visualObjectService);
         this.gameObjectService = gameObjectService;
         this.oreConfig = oreConfig;
     }

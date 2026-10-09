@@ -21,7 +21,9 @@ public class EggShopHandler implements ShopHandler<AlienSimulatorPlayer> {
     @Override
     public boolean proceedPurchase(AlienSimulatorPlayer simulatorPlayer, ShopProduct product) {
         if (!(product.getGameObject() instanceof AlienEgg egg)) return false;
-        return playerService.addItem(simulatorPlayer, egg);
+
+        AlienEgg playerEgg = gameObjectService.create(egg.getName(), simulatorPlayer);
+        return playerService.addItem(simulatorPlayer, playerEgg);
     }
 
 }

@@ -7,6 +7,7 @@ import dev.matswuuu.simulator.alien.starexpedition.config.StarExpeditionConfig;
 import dev.matswuuu.simulator.alien.starexpedition.tower.config.TowerConfig;
 import dev.matswuuu.simulator.event.config.ArenaConfigModule;
 import lombok.Getter;
+import tools.jackson.databind.ObjectMapper;
 
 @Getter
 public class StarExpeditionConfigModule extends ArenaConfigModule {

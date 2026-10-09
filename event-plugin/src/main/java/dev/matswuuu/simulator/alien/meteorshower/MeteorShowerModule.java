@@ -8,6 +8,7 @@ import dev.matswuuu.simulator.alien.mine.config.OreFactory;
 import dev.matswuuu.simulator.alien.mine.config.pickaxe.OrePickaxeFactory;
 import dev.matswuuu.simulator.event.ArenaModule;
 import dev.matswuuu.simulator.event.player.EventPlayerInitializer;
+import dev.matswuuu.simulator.resourcepack.ResourcePackService;
 import org.bukkit.event.entity.EntityDamageEvent;
 import ru.cristalix.core.event.EventContext;
 import tools.jackson.databind.ObjectMapper;
@@ -27,7 +28,6 @@ public class MeteorShowerModule extends ArenaModule<MeteorShowerConfigModule, Me
     protected EventPlayerInitializer<?> getPlayerInitializer() {
         return new MeteorShowerPlayerInitializer(
                 worldService,
-                resourcePackService,
                 visualObjectService,
                 gameObjectService,
                 configModule.getEventOreConfig()

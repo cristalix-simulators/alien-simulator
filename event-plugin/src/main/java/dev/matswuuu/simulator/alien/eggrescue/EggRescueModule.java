@@ -24,7 +24,6 @@ public class EggRescueModule extends ArenaModule<EggRescueConfigModule, EggRescu
     protected EventPlayerInitializer<?> getPlayerInitializer() {
         return new EggRescuePlayerInitializer(
                 worldService,
-                resourcePackService,
                 visualObjectService
         );
     }

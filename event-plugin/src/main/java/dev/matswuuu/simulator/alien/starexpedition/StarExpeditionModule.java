@@ -24,7 +24,6 @@ public class StarExpeditionModule extends ArenaModule<StarExpeditionConfigModule
     protected EventPlayerInitializer<?> getPlayerInitializer() {
         return new StarExpeditionPlayerInitializer(
                 worldService,
-                resourcePackService,
                 visualObjectService
         );
     }
