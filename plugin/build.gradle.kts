@@ -22,20 +22,18 @@ val schemaGenerator = configurations.create("schemaGenerator")
 
 dependencies {
     api(project(":commons"))
-    api("dev.matswuuu.simulator:plugin:1.0.1-SNAPSHOT") {
+    api(rootProject.libs.simulator.plugin) {
         exclude(group = "ru.cristalix.core", module = "custom-blocks")
     }
-    api("dev.matswuuu.simulator:pet-plugin:1.0.1-SNAPSHOT")
-    api("dev.matswuuu.simulator:aura-plugin:1.0.1-SNAPSHOT")
 
     schemaGenerator(rootProject.libs.diamondpaper)
     schemaGenerator(rootProject.libs.bukkit.api) {
         exclude(group = "ru.cristalix.core", module = "custom-blocks")
     }
 
-    testImplementation(rootProject.libs.junit_jupiter)
-    testRuntimeOnly(rootProject.libs.junit_platform_launcher)
-    testImplementation(rootProject.libs.mockito_core)
+    testImplementation(rootProject.libs.junit.jupiter)
+    testRuntimeOnly(rootProject.libs.junit.platform.launcher)
+    testImplementation(rootProject.libs.mockito.core)
     // diamondpaper (Bukkit API) is provided-scope transitively; tests need it at runtime (mocking player hierarchy)
     testRuntimeOnly(rootProject.libs.diamondpaper)
 }

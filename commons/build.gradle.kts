@@ -7,6 +7,6 @@ java {
 }
 
 dependencies {
-    implementation(rootProject.libs.simulator_commons)
+    implementation(rootProject.libs.simulator.commons)
     compileOnly(rootProject.libs.jakarta.validation)
 }

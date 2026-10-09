@@ -77,7 +77,7 @@ public class Alien implements IdentifiableGameObject, HasRarity, HasStats {
     public Collection<Stat> getStats() {
         Map<String, Stat> stats = new HashMap<>();
         for (Stat stat : this.stats) {
-            stats.put(stat.getName(), stat);
+            stats.put(stat.getName(), stat.copy());
         }
 
         for (AlienEvolution evolution : evolutions) {

@@ -49,8 +49,7 @@ bundle {
 
 dependencies {
     implementation(project(":event-commons"))
-    implementation(rootProject.libs.simulator_event_mod)
-    implementation(rootProject.libs.simulator_mod)
+    implementation(rootProject.libs.simulator.mod)
 }
 
 tasks {
