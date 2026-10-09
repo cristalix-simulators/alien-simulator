@@ -128,4 +128,11 @@ public class AlienSimulatorMod extends SimulatorMod {
         hudService.registerHudUpdater("location", String.class, data -> topHud.updateText("location", data));
     }
 
+    @Override
+    public void onLoad() {
+        super.onLoad();
+
+
+    }
+
 }
