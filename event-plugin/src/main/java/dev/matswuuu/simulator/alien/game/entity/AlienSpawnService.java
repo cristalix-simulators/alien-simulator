@@ -289,7 +289,7 @@ public class AlienSpawnService {
             return;
         }
         int points = rewardConfig.get().getPointsPerAlien();
-        eventPlayer.setPoints(eventPlayer.getPoints() + points);
+        eventPlayer.setGamePoints(eventPlayer.getGamePoints() + points);
         eventPlayer.addStatistic(AlienStatisticsKey.KILLED_ALIENS, 1);
     }
 

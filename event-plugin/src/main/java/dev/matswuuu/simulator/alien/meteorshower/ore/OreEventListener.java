@@ -19,7 +19,7 @@ public class OreEventListener implements Listener {
         MeteorShowerPlayer eventPlayer = event.getPlayer().getBungeePlayer();
         oreService.getOre(event.getBlock()).ifPresent(ore -> {
             if (ore.getNextRespawn() > 0) return;
-            eventPlayer.setPoints(eventPlayer.getPoints() + ore.getPoints());
+            eventPlayer.setGamePoints(eventPlayer.getGamePoints() + ore.getPoints());
             ore.setNextRespawn(System.currentTimeMillis() + ore.getRespawnInterval());
             event.getBlock().setType(Material.AIR);
         });

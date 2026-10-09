@@ -270,12 +270,12 @@ public class TowerService {
      * @return the percentage of points every player was left with
      */
     private int applyPointPenalty() {
-        int percent = Math.max(0, Math.min(100, config.get().getLostPointsPercent()));
+        int percent = Math.clamp(config.get().getLostPointsPercent(), 0, 100);
         for (EventPlayer player : arena.getEventPlayers()) {
             if (!(player instanceof StarExpeditionPlayer eventPlayer)) {
                 continue;
             }
-            eventPlayer.setPoints(TowerRewards.keptPoints(eventPlayer.getPoints(), percent));
+            eventPlayer.setGamePoints(TowerRewards.keptPoints(eventPlayer.getGamePoints(), percent));
         }
         return percent;
     }

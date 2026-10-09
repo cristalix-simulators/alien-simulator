@@ -119,7 +119,7 @@ public class EggService {
 
                 Egg currentEgg = eventPlayer.getCurrentEgg();
                 EggDefinition eggDefinition = currentEgg.getDefinition();
-                eventPlayer.setPoints(eventPlayer.getPoints() + eggDefinition.getPoints());
+                eventPlayer.setGamePoints(eventPlayer.getGamePoints() + eggDefinition.getPoints());
                 eventPlayer.setCurrentEgg(null);
 
                 for (int i = 0; i < 9; i++) {

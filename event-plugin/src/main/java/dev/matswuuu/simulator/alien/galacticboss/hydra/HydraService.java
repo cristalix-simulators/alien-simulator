@@ -426,7 +426,7 @@ public class HydraService {
                     break;
                 }
             }
-            player.setPoints(player.getPoints() + points);
+            player.setGamePoints(player.getGamePoints() + points);
         }
     }
 
