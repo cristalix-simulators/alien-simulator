@@ -212,14 +212,12 @@ public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, In
         update(incubatorSlot, visualData);
         WorldContext.add(incubatorSlot);
 
-        WorldHintElement hintElement = new WorldHintElement();
-        hintElement.setTarget(incubatorSlot);
-        hintElement.getText()
-                .setValue("asdfadfasdf asdfdfa adf afsd df  a  afa sdfaf af daf df  dfaf af adf f a f afaf")
-                .setClientAutoSkip(100);
-        WorldPostContext.add(hintElement);
-
-        Enginex.sendChatMessage(hintElement);
+//        WorldHintElement hintElement = new WorldHintElement();
+//        hintElement.setTarget(incubatorSlot);
+//        hintElement.getText()
+//                .setValue("asdfadfasdf asdfdfa adf afsd df  a  afa sdfaf af daf df  dfaf af adf f a f afaf")
+//                .setClientAutoSkip(100);
+//        WorldPostContext.add(hintElement);
     }
 
     @Override

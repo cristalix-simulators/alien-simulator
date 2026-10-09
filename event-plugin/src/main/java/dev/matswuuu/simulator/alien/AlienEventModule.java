@@ -8,9 +8,11 @@ import dev.matswuuu.simulator.alien.event.meteorshower.MeteorShowerMetadata;
 import dev.matswuuu.simulator.alien.event.starexpedition.StarExpeditionMetadata;
 import dev.matswuuu.simulator.alien.galacticboss.GalacticBossArena;
 import dev.matswuuu.simulator.alien.meteorshower.MeteorShowerArena;
+import dev.matswuuu.simulator.alien.player.AlienGlobalPlayerInitializer;
 import dev.matswuuu.simulator.alien.starexpedition.StarExpeditionArena;
 import dev.matswuuu.simulator.event.EventModule;
 import dev.matswuuu.simulator.event.EventPlugin;
+import dev.matswuuu.simulator.event.player.GlobalPlayerInitializer;
 import org.bukkit.plugin.Plugin;
 import tools.jackson.databind.ObjectMapper;
 
@@ -20,6 +22,11 @@ public class AlienEventModule extends EventModule<AlienEventConfigModule> {
                             ObjectMapper objectMapper,
                             AlienEventConfigModule configModule) {
         super(plugin, objectMapper, configModule);
+    }
+
+    @Override
+    public GlobalPlayerInitializer getGlobalPlayerInitializer() {
+        return new AlienGlobalPlayerInitializer(resourcePackService);
     }
 
     @Override
