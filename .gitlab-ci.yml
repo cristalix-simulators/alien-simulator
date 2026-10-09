@@ -1,6 +1,6 @@
 stages:
   - build
-  - generate
+#  - generate
   - push
 
 variables:
@@ -25,18 +25,18 @@ variables:
       - .gradle/jdks
       - .m2/
     policy: pull-push
-
-generate-schemas:
-  stage: generate
-  image: gradle:9-jdk25
-  extends: .gradle-cache
-  script:
-    - chmod +x ./gradlew
-    - ./gradlew :plugin:generateSchemas --no-daemon --parallel
-  artifacts:
-    paths:
-      - plugin/alien-simulator.schema.json
-    expire_in: 1 day
+#
+#generate-schemas:
+#  stage: generate
+#  image: gradle:9-jdk25
+#  extends: .gradle-cache
+#  script:
+#    - chmod +x ./gradlew
+#    - ./gradlew :plugin:generateSchemas --no-daemon --parallel
+#  artifacts:
+#    paths:
+#      - plugin/alien-simulator.schema.json
+#    expire_in: 1 day
 
 build:
   stage: build
