@@ -127,10 +127,9 @@ public class AlienSimulatorPlayerInitializer extends SimulatorPlayerInitializer<
         autoGrowerService.initializeAutoGrowers(simulatorPlayer);
         oreService.initializeOres(simulatorPlayer);
         alienService.giveOfflineIncome(simulatorPlayer);
-        // Non-blocking: the service logs failures internally.
-        productionStatsService.warmUp(simulatorPlayer);
         oreRecyclingService.giveOfflineRecyclerOres(simulatorPlayer);
         eggHatchingService.giveOfflineEggGrow(simulatorPlayer);
+        productionStatsService.warmUp(simulatorPlayer);
     }
 
     @Override

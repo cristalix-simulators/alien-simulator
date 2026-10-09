@@ -1,7 +1,6 @@
 package dev.matswuuu.simulator.alien.alien;
 
 import dev.matswuuu.config.ConfigSupplier;
-import dev.matswuuu.simulator.alien.AlienStat;
 import dev.matswuuu.simulator.alien.alien.config.AlienConfig;
 import dev.matswuuu.simulator.alien.alien.config.AlienEvolutionDefinition;
 import dev.matswuuu.simulator.alien.incubator.FactorySlot;
@@ -25,7 +24,6 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.UUID;
-import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.TimeUnit;
 import java.util.function.BinaryOperator;
 import java.util.function.Function;
@@ -58,7 +56,7 @@ public class AlienService {
     }
 
     private void produceResources(AlienSimulatorPlayer simulatorPlayer, Alien alien) {
-        BigNumber amount = AlienCalculator.calculateProductionPerSecond(simulatorPlayer, alien);
+        BigNumber amount = AlienCalculator.productionPerSecond(simulatorPlayer, alien);
 
         if (simulatorPlayer.hasPerk(AutoSellDonateProcessor.DONATE_ID)
                 && simulatorPlayer.<AlienPlayerSettings>getSettings().isEnableAutoSell()) {
@@ -76,7 +74,7 @@ public class AlienService {
         long offlineSeconds = Math.floorDiv(offlineMillis, 1000);
         if (offlineSeconds <= 0) return;
 
-        BigNumber totalPerSecond = AlienCalculator.calculateProductionPerSecond(simulatorPlayer);
+        BigNumber totalPerSecond = AlienCalculator.productionPerSecond(simulatorPlayer);
         if (totalPerSecond.toDouble() <= 0) return;
 
         double offlinePercent = alienConfig.get().getOfflineProductionPercent();
@@ -102,11 +100,14 @@ public class AlienService {
                 simulatorPlayer.getId(), offlineSeconds, income);
     }
 
-    private void sellResources(AlienSimulatorPlayer simulatorPlayer, BigNumber value) {
-        if (value.lessThan(new BigNumber(1))) return;
+    private BigNumber sellResources(AlienSimulatorPlayer simulatorPlayer, BigNumber value) {
+        if (value.lessThan(new BigNumber(1))) {
+            return BigNumber.ZERO;
+        }
 
-        BigNumber ethereum = AlienCalculator.calculateMoney(simulatorPlayer, value);
-        simulatorPlayer.addResource("money", ethereum);
+        BigNumber money = AlienCalculator.money(simulatorPlayer, value);
+        simulatorPlayer.addResource("money", money);
+        return money;
     }
 
     public void sellResources(AlienSimulatorPlayer simulatorPlayer) {
@@ -114,11 +115,14 @@ public class AlienService {
         BigNumber value = resource.getValue();
         if (value.lessThan(new BigNumber(1))) return;
 
-        sellResources(simulatorPlayer, value);
+        BigNumber moneyValue = sellResources(simulatorPlayer, value);
 
         GameResource money = simulatorPlayer.requireResource("money");
         NotificationService.send(simulatorPlayer,
-                "Вы продали весь эфир за §r%s§a%s§r".formatted(money.getTextDisplay().getText(), value.getFormatted()));
+                "Вы продали весь эфир за §r%s§a%s§r",
+                money.getTextDisplay().getText(),
+                moneyValue.getFormatted()
+        );
 
         value.set(BigNumber.ZERO);
     }

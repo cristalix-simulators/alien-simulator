@@ -7,6 +7,6 @@ java {
 }
 
 dependencies {
-    implementation("dev.matswuuu.simulator:commons:1.0.0-SNAPSHOT")
+    implementation(rootProject.libs.simulator_commons)
     compileOnly(rootProject.libs.jakarta.validation)
 }

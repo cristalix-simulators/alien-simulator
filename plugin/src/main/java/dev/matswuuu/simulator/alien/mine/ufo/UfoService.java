@@ -1,13 +1,16 @@
 package dev.matswuuu.simulator.alien.mine.ufo;
 
+import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.fakeentity.FakeEntityAPI;
 import dev.matswuuu.simulator.alien.mine.Ore;
+import dev.matswuuu.simulator.alien.mine.OreCalculator;
 import dev.matswuuu.simulator.alien.mine.OreService;
 import dev.matswuuu.simulator.alien.mine.recycler.OreRecycler;
 import dev.matswuuu.simulator.alien.ore.OrePickaxe;
 import dev.matswuuu.simulator.alien.ore.RawOreItem;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
 import dev.matswuuu.simulator.game.GameObjectService;
+import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.util.WorldUtils;
 import dev.matswuuu.simulator.visual.display.model.EntityModelDisplay;
 import dev.matswuuu.simulator.world.CustomBlockData;
@@ -226,12 +229,14 @@ public class UfoService {
         return hover;
     }
 
-    private void mineOre(AlienSimulatorPlayer player, ServerUfo serverUfo, Ore targetOre) {
-        OrePickaxe pickaxe = player.getPickaxe();
+    private void mineOre(AlienSimulatorPlayer simulatorPlayer,
+                         ServerUfo serverUfo,
+                         Ore targetOre) {
+        OrePickaxe pickaxe = simulatorPlayer.getPickaxe();
         Set<Ore> oresToMine;
 
         if (pickaxe != null && targetOre.getCurrentBlockData() != null) {
-            oresToMine = findOresInRadius(player, targetOre, pickaxe.getRadius());
+            oresToMine = findOresInRadius(simulatorPlayer, targetOre, pickaxe.getRadius());
         } else {
             oresToMine = Set.of(targetOre);
         }
@@ -239,18 +244,18 @@ public class UfoService {
         // Read back what was really broken rather than crediting oresToMine: the radius of a pickaxe
         // is wider than the space between ore points, so it regularly returns blocks that are already
         // waiting to respawn, and those are the ones the player must not be paid for twice.
-        Set<Ore> mined = oreService.breakOres(player, oresToMine);
-        oreService.creditMinedOres(player, mined.size());
+        Set<Ore> mined = oreService.breakOres(simulatorPlayer, oresToMine);
+        oreService.creditMinedOres(simulatorPlayer, mined.size());
 
         for (Ore ore : mined) {
-            double multiplier = oreService.getLootMultiplier(player);
             ore.getLoot().forEach((name, amount) -> {
                 RawOreItem item = serverUfo.getBag().get(name);
                 if (item == null) {
                     item = gameObjectService.create(name);
                     serverUfo.getBag().put(name, item);
                 }
-                item.getQuantity().add(amount.copy().multiply(multiplier));
+
+                item.getQuantity().add(oreService.calculateOreCount(simulatorPlayer, amount));
             });
         }
     }

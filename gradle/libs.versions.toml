@@ -24,6 +24,15 @@ guava = "33.5.0-jre"
 jakarta-inject = "2.0.1"
 javax-inject = "1"
 config = "1.0.0-SNAPSHOT"
+junit_jupiter = "5.11.4"
+junit_platform_launcher = "1.11.4"
+mockito_core = "5.14.2"
+simulator_commons = "1.0.0-SNAPSHOT"
+simulator_mod = "1.0.0-SNAPSHOT"
+simulator_pet_mod = "1.0.0-SNAPSHOT"
+simulator_aura_mod = "1.0.0-SNAPSHOT"
+simulator_event_mod = "1.0.0-SNAPSHOT"
+simulator_event_plugin = "1.0.0-SNAPSHOT"
 
 [plugins]
 advanced-bundler = { id = "dev.matswuuu.bundler", version.ref = "advanced-bundler" }
@@ -61,3 +70,13 @@ diamondpaper = { group = "gg.cristalix", name = "diamondpaper", version.ref = "d
 bukkit-api = { group = "ru.cristalix.core", name = "bukkit-api", version.ref = "bukkit-api" }
 wada = { group = "gg.cristalix", name = "wada", version.ref = "wada" }
 wada-addons = { group = "dev.matswuuu.wada", name = "addons", version.ref = "wada-addons" }
+
+junit_jupiter = { group = "org.junit.jupiter", name = "junit-jupiter", version.ref = "junit_jupiter" }
+junit_platform_launcher = { group = "org.junit.platform", name = "junit-platform-launcher", version.ref = "junit_platform_launcher" }
+mockito_core = { group = "org.mockito", name = "mockito-core", version.ref = "mockito_core" }
+simulator_commons = { group = "dev.matswuuu.simulator", name = "commons", version.ref = "simulator_commons" }
+simulator_mod = { group = "dev.matswuuu.simulator", name = "mod", version.ref = "simulator_mod" }
+simulator_pet_mod = { group = "dev.matswuuu.simulator", name = "pet-mod", version.ref = "simulator_pet_mod" }
+simulator_aura_mod = { group = "dev.matswuuu.simulator", name = "aura-mod", version.ref = "simulator_aura_mod" }
+simulator_event_mod = { group = "dev.matswuuu.simulator", name = "event-mod", version.ref = "simulator_event_mod" }
+simulator_event_plugin = { group = "dev.matswuuu.simulator", name = "event-plugin", version.ref = "simulator_event_plugin" }

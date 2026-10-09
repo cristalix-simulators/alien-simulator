@@ -19,7 +19,7 @@ public class MoneyBagDonateProcessor implements DonateProcessor<AlienSimulatorPl
 
     public static BigNumber calculate(AlienSimulatorPlayer simulatorPlayer, String id) {
         int minutes = IDS.get(id);
-        return AlienCalculator.calculateProductionPerSecond(simulatorPlayer)
+        return AlienCalculator.moneyPerSecond(simulatorPlayer)
                 .multiply(60)
                 .multiply(minutes);
     }

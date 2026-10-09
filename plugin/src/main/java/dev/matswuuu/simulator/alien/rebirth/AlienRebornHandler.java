@@ -53,8 +53,6 @@ public class AlienRebornHandler extends RebornHandler<AlienSimulatorPlayer> {
         SimulatorPlayerInventory inventory = simulatorPlayer.getInventory();
         inventory.getItems(AlienEgg.class).forEach(egg -> playerService.takeItem(simulatorPlayer, egg));
         inventory.getItems(Alien.class).forEach(alien -> playerService.takeItem(simulatorPlayer, alien));
-        inventory.getItems(RawOreItem.class).forEach(rawOreItem -> playerService.takeItem(simulatorPlayer, rawOreItem));
-        inventory.getItems(Evolite.class).forEach(evolite -> playerService.takeItem(simulatorPlayer, evolite));
 
         resourceConfig.get().getInitialResources().forEach((itemName, quantity) -> {
             GameResource resource = gameObjectService.create(itemName);
