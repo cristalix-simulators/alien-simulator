@@ -46,6 +46,14 @@ tasks {
         dependsOn("clean")
     }
 
+    // compileJava wipes build/ via clean, which can delete processResources output
+    // if clean runs after it (leaving shadowJar without our own plugin.yml, so only
+    // the transitive :plugin plugin.yml survives). Force resources to always be
+    // (re)produced after clean.
+    processResources {
+        dependsOn("clean")
+    }
+
     build {
         dependsOn(shadowJar)
     }

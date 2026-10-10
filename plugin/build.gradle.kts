@@ -55,6 +55,13 @@ tasks {
         dependsOn("clean")
     }
 
+    // compileJava wipes build/ via clean, which can delete processResources output
+    // if clean runs after it (leaving shadowJar without plugin.yml). Force resources
+    // to always be (re)produced after clean.
+    processResources {
+        dependsOn("clean")
+    }
+
     build {
         dependsOn(shadowJar)
     }
@@ -62,6 +69,13 @@ tasks {
     jar {
         dependsOn(":commons:jar")
         archiveClassifier.set("thin")
+        // This plain jar is only an intermediate consumed by :event-plugin's shadowJar
+        // (never deployed: *-thin.jar is stripped from Docker images and CI artifacts).
+        // It must not carry plugin.yml, otherwise :event-plugin:shadowJar ends up with
+        // two plugin.yml files (this one and event-plugin's own) and the winner is
+        // order-dependent. :plugin's deployable shadowJar is unaffected: it picks up
+        // its own plugin.yml from sourceSets.main.output directly.
+        exclude("plugin.yml")
     }
 
     test {
