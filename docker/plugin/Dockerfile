@@ -8,8 +8,8 @@ RUN apk add --no-cache libgcc
 WORKDIR /server
 COPY docker/plugin/entrypoint.sh entrypoint.sh
 COPY docker/plugin/jvm.options jvm.options
-COPY docker/plugin/libs/diamondpaper-*.jar paper.jar
-COPY docker/plugin/libs/bukkit-api-*.jar ./plugins/CoreAPI.jar
+COPY libs/diamondpaper-*.jar paper.jar
+COPY libs/bukkit-api-*.jar ./plugins/CoreAPI.jar
 COPY ${MODULE}/server-config/ ./
 COPY ${MODULE}/build/libs/ /plugin/dist/
 # build/libs also holds *-thin.jar (intermediate consumed by event-plugin) and

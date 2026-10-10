@@ -67,7 +67,7 @@ pull-dependencies:
       : "${C7X_USERNAME:?FATAL: C7X_USERNAME is missing}"
       : "${C7X_PASSWORD:?FATAL: C7X_PASSWORD is missing}"
 
-      mkdir -p /root/.m2 docker/plugin/libs
+      mkdir -p /root/.m2 "$CI_PROJECT_DIR/libs"
 
       # Escape XML special characters in credentials.
       xml_escape() {
@@ -105,7 +105,7 @@ pull-dependencies:
           -f docker/plugin/runtime-dependencies.pom \
           dependency:resolve \
           dependency:copy-dependencies \
-          -DoutputDirectory=docker/plugin/libs \
+          -DoutputDirectory="$CI_PROJECT_DIR/libs" \
           -DstripVersion=true; then
           echo "==> Dependencies downloaded successfully"
           exit 0
@@ -122,7 +122,7 @@ pull-dependencies:
 
   artifacts:
     paths:
-      - docker/plugin/libs/
+      - libs/
     expire_in: 1 day
 
 .docker-build: &docker-build
