@@ -127,7 +127,10 @@ pull-dependencies:
 
 .docker-build: &docker-build
   stage: push
-  image: docker:28-cli
+  image: docker:28
+  services:
+    - name: docker:28-dind
+      command: [ "--tls=false" ]
   variables:
     DOCKER_HOST: tcp://docker:2375
     DOCKER_TLS_CERTDIR: ""
