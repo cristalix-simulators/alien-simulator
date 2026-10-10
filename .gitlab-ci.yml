@@ -67,18 +67,7 @@ pull-dependencies:
         exit 1
       fi
     - mkdir -p /root/.m2
-    - |
-      cat > /root/.m2/settings.xml <<EOF
-      <settings>
-        <servers>
-          <server>
-            <id>c7x-repo</id>
-            <username>${C7X_USERNAME}</username>
-            <password>${C7X_PASSWORD}</password>
-          </server>
-        </servers>
-      </settings>
-      EOF
+    - printf '%s\n' '<settings>' '  <servers>' '    <server>' '      <id>c7x-repo</id>' "      <username>${C7X_USERNAME}</username>" "      <password>${C7X_PASSWORD}</password>" '    </server>' '  </servers>' '</settings>' > /root/.m2/settings.xml
     - |
       success=false
       for attempt in 1 2 3; do
@@ -102,10 +91,7 @@ pull-dependencies:
 
 .docker-build: &docker-build
   stage: push
-  image: docker:28
-  services:
-    - name: docker:28-dind
-      command: ["--tls=false"]
+  image: docker:28-cli
   variables:
     DOCKER_HOST: tcp://docker:2375
     DOCKER_TLS_CERTDIR: ""
@@ -125,9 +111,6 @@ push-game-server:
         -f docker/plugin/Dockerfile
         --build-arg MODULE=plugin
         --build-arg MOD=mod
-        --build-arg REPO_ID=c7x-repo
-        --secret id=repo_user,env=C7X_USERNAME
-        --secret id=repo_password,env=C7X_PASSWORD
         .
     - docker push $CI_REGISTRY_IMAGE/game-server:latest
 
@@ -144,9 +127,6 @@ push-event-server:
         -f docker/plugin/Dockerfile
         --build-arg MODULE=event-plugin
         --build-arg MOD=event-mod
-        --build-arg REPO_ID=c7x-repo
-        --secret id=repo_user,env=C7X_USERNAME
-        --secret id=repo_password,env=C7X_PASSWORD
         .
     - docker push $CI_REGISTRY_IMAGE/event-server:latest
 
