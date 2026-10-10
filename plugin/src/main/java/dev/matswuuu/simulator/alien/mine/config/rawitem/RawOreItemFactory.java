@@ -26,6 +26,7 @@ public class RawOreItemFactory implements GameObjectFactory<RawOreItemDefinition
             oreItem.setDisplayName(definition.getDisplayName());
             oreItem.setDescription(definition.getDescription());
             oreItem.setModelDisplay(definition.getModelDisplay());
+            oreItem.setRecycleProbability(definition.getRecycleProbability());
         }
     }
 

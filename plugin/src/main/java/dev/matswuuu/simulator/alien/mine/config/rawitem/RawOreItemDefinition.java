@@ -7,6 +7,7 @@ import dev.matswuuu.simulator.visual.display.model.ModelDisplay;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
+import org.hibernate.validator.constraints.Range;
 
 @Data
 public class RawOreItemDefinition implements GameObjectDefinition<RawOreItem> {
@@ -19,6 +20,8 @@ public class RawOreItemDefinition implements GameObjectDefinition<RawOreItem> {
     private String description;
     @NotNull
     private ModelDisplay modelDisplay;
+    @Range(min = 0, max = 1)
+    private double recycleProbability;
 
     @Override
     public String getName() {

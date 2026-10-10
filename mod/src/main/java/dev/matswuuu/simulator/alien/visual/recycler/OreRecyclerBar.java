@@ -27,12 +27,10 @@ public class OreRecyclerBar extends VerticalLayout implements VisualObject {
                 .setScale(0.36);
         Image inputImage = new Image(AlienTexture.CRYSTALS)
                 .setSize(new V3(16, 16));
-        Image outputImage = new Image(AlienTexture.EVOLITE)
-                .setSize(new V3(16, 16));
         HorizontalLayout layout = new HorizontalLayout()
                 .setSpacing(2)
                 .setOriginAndAlign(Relative.CENTER)
-                .addChild(inputImage, text, outputImage);
+                .addChild(inputImage, text);
 
         this.progressBar = new ProgressBar()
                 .setAutoTextOnTimer(true)
@@ -52,13 +50,11 @@ public class OreRecyclerBar extends VerticalLayout implements VisualObject {
         registerEvent(PreTickEvent.class, event -> {
             boolean working = progressBar.getTimerEnd() > System.currentTimeMillis();
             if (working) {
-                text.setValue(String.format("%s \uE430 %s",
-                        data.getInputCount().getFormatted(), data.getOutputCount().getFormatted()));
+                text.setValue(data.getInputCount().getFormatted());
             } else {
                 text.setValue("Не в работе");
             }
             inputImage.setEnabled(working);
-            outputImage.setEnabled(working);
             progressBar.setEnabled(working);
         });
     }

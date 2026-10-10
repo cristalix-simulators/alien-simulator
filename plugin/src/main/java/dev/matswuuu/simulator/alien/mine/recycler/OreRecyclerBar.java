@@ -32,7 +32,6 @@ public class OreRecyclerBar extends WorldVisualObject {
     public VisualObjectData serialize(VisualViewer visualViewer) {
         OreRecyclerBarData data = this.data.copy();
         data.setInputCount(inputCountProvider.apply((AlienSimulatorPlayer) visualViewer));
-        data.setOutputCount(outputCountProvider.apply((AlienSimulatorPlayer) visualViewer));
         data.setTotalProcessDuration(totalProcessDurationProvider.apply((AlienSimulatorPlayer) visualViewer));
         data.setRecyclingStartTime(recyclingStartTimeProvider.apply((AlienSimulatorPlayer) visualViewer));
         return data;

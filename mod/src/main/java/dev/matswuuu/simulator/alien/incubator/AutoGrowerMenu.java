@@ -15,6 +15,7 @@ import dev.matswuuu.simulator.element.scroll.LazyVerticalScroll;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.rare.HasRarity;
 import dev.matswuuu.simulator.tutorial.TutorialHintElement;
+import gg.cristalix.enginex.animation.Animation;
 import gg.cristalix.enginex.color.palette.ButtonColor;
 import gg.cristalix.enginex.color.palette.MinecraftColor;
 import gg.cristalix.enginex.element.AbstractElement;
@@ -219,9 +220,13 @@ public class AutoGrowerMenu extends AbstractMenu {
         this.enableToggle = new Toggle();
         enableToggle.registerEvent(ToggleUpdateEvent.class, event -> {
             if (!openModalIfNotAvailable()) {
-                enableToggle.setStatusInstant(!enableToggle.isActive(), false);
+                Animation.stop(enableToggle);
+                enableToggle.setStatusInstant(!enableToggle.getBooleanStatus(), false);
+                enableToggle.setStatusInstant(!enableToggle.getBooleanStatus(), false);
+                enableToggle.setInteractive(true);
                 return;
             }
+
             sendUpdateAutoGrower(
                     Collections.emptyList(),
                     Collections.emptyList(),
@@ -237,9 +242,12 @@ public class AutoGrowerMenu extends AbstractMenu {
         this.autoMergeToggle = new Toggle();
         autoMergeToggle.registerEvent(ToggleUpdateEvent.class, event -> {
             if (!openAutoMergeModalIfNotAvailable()) {
-                autoMergeToggle.setStatusInstant(!autoMergeToggle.isActive(), false);
+                Animation.stop(autoMergeToggle);
+                autoMergeToggle.setInteractive(true);
+                autoMergeToggle.setStatusInstant(!autoMergeToggle.getBooleanStatus(), false);
                 return;
             }
+
             sendUpdateAutoGrower(
                     Collections.emptyList(),
                     Collections.emptyList(),
@@ -336,8 +344,6 @@ public class AutoGrowerMenu extends AbstractMenu {
                 LoggerUtils.error("Unexpected error while loading auto-grower items", throwable);
                 return;
             }
-
-//            updateStatistics(response);
 
             Map<String, Integer> responseTotalCount = response.getTotalCount();
             int newTotalCount = responseTotalCount == null ? 0 : responseTotalCount.getOrDefault(category, 0);
@@ -533,7 +539,10 @@ public class AutoGrowerMenu extends AbstractMenu {
         );
     }
 
-    private void sendUpdateAutoGrower(List<UUID> addInputEggs, List<UUID> removeInputEggs, boolean enabled, boolean autoMerge) {
+    private void sendUpdateAutoGrower(List<UUID> addInputEggs,
+                                      List<UUID> removeInputEggs,
+                                      boolean enabled,
+                                      boolean autoMerge) {
         MessageService.get().sendJson(
                 AlienChannel.UPDATE_AUTO_GROWER,
                 new UpdateAutoGrowerPayload(

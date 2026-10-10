@@ -29,6 +29,7 @@ import org.bukkit.entity.Player;
 
 import java.time.Duration;
 import java.util.*;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.TimeUnit;
 
 @Slf4j
@@ -125,26 +126,31 @@ public class OreRecyclingService {
 
         recycler.decrementInputOre(inputItemName);
 
-        String outputItemName = oreRecyclerRecipe.getOutputItemName();
-        Optional<Evolite> existingEvolite = playerInventory.getItem(outputItemName);
-        if (existingEvolite.isPresent()) {
-            existingEvolite.get().getQuantity().add(oreRecyclerRecipe.getOutputItemCount());
+        if (isRecycleSuccessful(first.getValue())) {
+            String outputItemName = oreRecyclerRecipe.getOutputItemName();
+            Optional<Evolite> existingEvolite = playerInventory.getItem(outputItemName);
+            if (existingEvolite.isPresent()) {
+                existingEvolite.get().getQuantity().add(oreRecyclerRecipe.getOutputItemCount());
+            } else {
+                Evolite evolite = gameObjectService.create(outputItemName);
+                evolite.setQuantity(oreRecyclerRecipe.getOutputItemCount().copy());
+                playerService.addItem(simulatorPlayer, evolite);
+            }
+
+            log.info("Ore recycled. playerId={}, input={}, output={}",
+                    simulatorPlayer.getId(), inputItemName, outputItemName);
+
+            requirementService.callListeners(
+                    simulatorPlayer,
+                    RecycleOreRequirement.class,
+                    new RequirementListener.Context(Map.of(
+                            RecycleOreRequirement.QUANTITY, oreRecyclerRecipe.getOutputItemCount().copy()
+                    ))
+            );
         } else {
-            Evolite evolite = gameObjectService.create(outputItemName);
-            evolite.setQuantity(oreRecyclerRecipe.getOutputItemCount().copy());
-            playerService.addItem(simulatorPlayer, evolite);
+            log.info("Ore recycling failed. playerId={}, input={}",
+                    simulatorPlayer.getId(), inputItemName);
         }
-
-        log.info("Ore recycled. playerId={}, input={}, output={}",
-                simulatorPlayer.getId(), inputItemName, outputItemName);
-
-        requirementService.callListeners(
-                simulatorPlayer,
-                RecycleOreRequirement.class,
-                new RequirementListener.Context(Map.of(
-                        RecycleOreRequirement.QUANTITY, oreRecyclerRecipe.getOutputItemCount().copy()
-                ))
-        );
 
         if (!recycler.hasInputOres()) {
             return true;
@@ -155,6 +161,23 @@ public class OreRecyclingService {
         long processDurationMillis = getProcessDurationMillis(nextRecipe, simulatorPlayer.getId());
         recycler.setNextRecycleTime(elapsedCycleEnd + processDurationMillis);
         return true;
+    }
+
+    private boolean isRecycleSuccessful(RawOreItem inputOre) {
+        double recycleProbability = Math.min(1.0, Math.max(0.0, inputOre.getRecycleProbability()));
+        return ThreadLocalRandom.current().nextDouble() < recycleProbability;
+    }
+
+    private long rollSuccessfulRecycles(RawOreItem inputOre, long attempts) {
+        double recycleProbability = Math.min(1.0, Math.max(0.0, inputOre.getRecycleProbability()));
+        if (attempts <= 0 || recycleProbability <= 0.0) return 0;
+        if (recycleProbability >= 1.0) return attempts;
+        long successes = 0;
+        ThreadLocalRandom random = ThreadLocalRandom.current();
+        for (long i = 0; i < attempts; i++) {
+            if (random.nextDouble() < recycleProbability) successes++;
+        }
+        return successes;
     }
 
     private Optional<OreRecyclerRecipe> getRecipe(String inputItemName) {
@@ -193,8 +216,16 @@ public class OreRecyclingService {
             long consumedInput = (long) Math.floor(cyclesToProcess * offlinePercent);
             if (consumedInput <= 0) continue;
 
+            long successfulRecycles = rollSuccessfulRecycles(inputOre, consumedInput);
+            recycler.decrementInputOre(inputItemName, consumedInput);
+            if (successfulRecycles <= 0) {
+                log.info("Offline recycler ores failed. playerId={}, input={}, consumed={}",
+                        simulatorPlayer.getId(), inputItemName, consumedInput);
+                continue;
+            }
+
             BigNumber outputCount = oreRecyclerRecipe.getOutputItemCount().copy()
-                    .multiply(consumedInput);
+                    .multiply(successfulRecycles);
 
             SimulatorPlayerInventory playerInventory = simulatorPlayer.getInventory();
             Optional<Evolite> existingEvolite = playerInventory.getItem(oreRecyclerRecipe.getOutputItemName());
@@ -207,8 +238,6 @@ public class OreRecyclingService {
                 evolite.setQuantity(outputCount);
                 playerService.addItem(simulatorPlayer, evolite);
             }
-
-            recycler.decrementInputOre(inputItemName, consumedInput);
             totalOutput.add(outputCount);
             log.info("Offline recycler ores granted. playerId={}, input={}, consumed={}, output={}",
                     simulatorPlayer.getId(), inputItemName, consumedInput, outputCount);

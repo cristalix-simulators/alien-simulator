@@ -19,7 +19,6 @@ public class OreRecyclerBarData implements VisualObjectData {
     private double[] rotation;
 
     private BigNumber inputCount;
-    private BigNumber outputCount;
     private Duration totalProcessDuration;
     private long recyclingStartTime;
 
