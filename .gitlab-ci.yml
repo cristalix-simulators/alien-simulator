@@ -147,10 +147,12 @@ push-game-server:
   script:
     - docker build
         -t $CI_REGISTRY_IMAGE/game-server:latest
+        -t $CI_REGISTRY_IMAGE/$CI_COMMIT_SHORT_SHA:latest
         -f docker/plugin/Dockerfile
         --build-arg MODULE=plugin
         --build-arg MOD=mod
         .
+    - docker push $CI_REGISTRY_IMAGE/$CI_COMMIT_SHORT_SHA:latest
     - docker push $CI_REGISTRY_IMAGE/game-server:latest
 
 push-event-server:
@@ -163,8 +165,10 @@ push-event-server:
   script:
     - docker build
         -t $CI_REGISTRY_IMAGE/event-server:latest
+        -t $CI_REGISTRY_IMAGE/$CI_COMMIT_SHORT_SHA:latest
         -f docker/plugin/Dockerfile
         --build-arg MODULE=event-plugin
         --build-arg MOD=event-mod
         .
+    - docker push $CI_REGISTRY_IMAGE/$CI_COMMIT_SHORT_SHA:latest
     - docker push $CI_REGISTRY_IMAGE/event-server:latest
