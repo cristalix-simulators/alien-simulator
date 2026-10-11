@@ -1,0 +1,112 @@
+package dev.matswuuu.simulator.alien.alien;
+
+import dev.matswuuu.simulator.game.IdentifiableGameObject;
+import dev.matswuuu.simulator.number.BigNumber;
+import dev.matswuuu.simulator.rare.HasRarity;
+import dev.matswuuu.simulator.rare.Rarity;
+import dev.matswuuu.simulator.stat.HasStats;
+import dev.matswuuu.simulator.stat.Stat;
+import dev.matswuuu.simulator.util.NumberUtils;
+import dev.matswuuu.simulator.visual.display.Display;
+import dev.matswuuu.simulator.visual.display.model.ModelDisplay;
+import lombok.Data;
+
+import java.util.*;
+
+@Data
+public class Alien implements IdentifiableGameObject, HasRarity, HasStats {
+
+    public static final String TYPE = "alien";
+
+    private UUID id;
+    private String name;
+    private String displayName;
+    private String description;
+    private ModelDisplay modelDisplay;
+    private Rarity rarity;
+    private BigNumber productionAmount;
+    private Set<AlienEvolution> evolutions = new LinkedHashSet<>();
+    private Set<Stat> stats = new LinkedHashSet<>();
+    private int tier;
+
+    @Override
+    public UUID getId() {
+        return id;
+    }
+
+    @Override
+    public String getName() {
+        return name;
+    }
+
+    @Override
+    public String getDisplayName() {
+        return displayName;
+    }
+
+    @Override
+    public String getDisplayNameColor() {
+        return HasRarity.super.getDisplayNameColor();
+    }
+
+    @Override
+    public String getDescription() {
+        return description;
+    }
+
+    @Override
+    public List<String> getExtraDescription() {
+        List<String> extraDescription = new ArrayList<>();
+        extraDescription.addAll(HasRarity.super.getExtraDescription());
+        extraDescription.add("Тир §9" + NumberUtils.toRoman(getTier()));
+        extraDescription.addAll(getDisplayStats());
+        return extraDescription;
+    }
+
+    @Override
+    public Display getDisplay() {
+        return modelDisplay;
+    }
+
+    @Override
+    public Rarity getRarity() {
+        return rarity;
+    }
+
+    @Override
+    public Collection<Stat> getStats() {
+        Map<String, Stat> stats = new HashMap<>();
+        for (Stat stat : this.stats) {
+            stats.put(stat.getName(), stat.copy());
+        }
+
+        for (AlienEvolution evolution : evolutions) {
+            for (Stat stat : evolution.getStats()) {
+                Stat existing = stats.get(stat.getName());
+                if (existing != null && existing.canMerge(stat)) {
+                    existing.merge(stat);
+                } else {
+                    stats.put(stat.getName(), stat);
+                }
+            }
+        }
+
+        return stats.values();
+    }
+
+    @Override
+    public Collection<Stat> getRawStats() {
+        return this.stats;
+    }
+
+    public boolean canMerge(Alien other) {
+        if (!Objects.equals(getName(), other.getName())) {
+            return false;
+        }
+        if (getTier() != other.getTier()) {
+            return false;
+        }
+        return getRarity() == other.getRarity();
+    }
+
+}

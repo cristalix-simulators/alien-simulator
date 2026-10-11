@@ -1,0 +1,31 @@
+package dev.matswuuu.simulator.alien.incubator;
+
+import lombok.Data;
+
+import java.util.Objects;
+
+@Data
+public abstract class Slot {
+
+    private final String id;
+    private final String worldId;
+    private final int index;
+
+    private String displayName;
+    private boolean available;
+
+    protected Slot(String id, String worldId, int index) {
+        this.id = id;
+        this.worldId = worldId;
+        this.index = index;
+    }
+
+    public static int getSlotId(String worldId, String id, int index) {
+        return Objects.hash(worldId, id, index);
+    }
+
+    public int getSlotId() {
+        return getSlotId(worldId, id, index);
+    }
+
+}

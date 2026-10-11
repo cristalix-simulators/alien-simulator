@@ -1,0 +1,60 @@
+package dev.matswuuu.simulator.alien.alien.stats;
+
+import dev.matswuuu.config.ConfigSupplier;
+import lombok.extern.slf4j.Slf4j;
+import ru.cristalix.core.database.nosql.mongo.MongoDatabase;
+import tools.jackson.databind.ObjectMapper;
+
+import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
+
+@Slf4j
+public class ProductionStatsRepository {
+
+    private final MongoDatabase database;
+    private final ObjectMapper objectMapper;
+    private final ConfigSupplier<ProductionStatsConfig> config;
+    private final Executor executor;
+
+    public ProductionStatsRepository(MongoDatabase database,
+                                     ObjectMapper objectMapper,
+                                     ConfigSupplier<ProductionStatsConfig> config,
+                                     Executor executor) {
+        this.database = database;
+        this.objectMapper = objectMapper;
+        this.config = config;
+        this.executor = executor;
+    }
+
+    public CompletableFuture<Void> save(PlayerStatsSnapshot snapshot) {
+        return CompletableFuture.runAsync(() -> {
+            try {
+                PlayerStatsDocument doc = PlayerStatsDocument.from(snapshot);
+                var document = database.createDocument().fromJson(objectMapper.writeValueAsString(doc));
+                var query = database.createDocument().put("playerId", snapshot.getPlayerId().toString());
+                var update = database.createDocument().put("$set", document);
+                database.upsert(config.get().getMongoCollection(), query, update).join();
+            } catch (Exception ex) {
+                log.warn("Failed to persist production stats. playerId={}", snapshot.getPlayerId(), ex);
+            }
+        }, executor);
+    }
+
+    public CompletableFuture<PlayerStatsSnapshot> load(UUID playerId) {
+        return CompletableFuture.supplyAsync(() -> {
+            try {
+                var query = database.createDocument().put("playerId", playerId.toString());
+                var found = database.findFirst(config.get().getMongoCollection(), query).join();
+                if (found == null) {
+                    return new PlayerStatsSnapshot(playerId, 0L, List.of());
+                }
+                return PlayerStatsDocument.readLenient(objectMapper, found.toJson());
+            } catch (Exception ex) {
+                log.warn("Failed to load production stats. playerId={}", playerId, ex);
+                return new PlayerStatsSnapshot(playerId, 0L, List.of());
+            }
+        }, executor);
+    }
+}

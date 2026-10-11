@@ -1,0 +1,29 @@
+package dev.matswuuu.simulator.alien.mine.ufo.listener;
+
+import dev.matswuuu.simulator.alien.mine.ufo.UfoService;
+import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerChangedWorldEvent;
+
+public class UfoWorldListener implements Listener {
+
+    private final UfoService ufoService;
+
+    public UfoWorldListener(UfoService ufoService) {
+        this.ufoService = ufoService;
+    }
+
+    @EventHandler
+    public void onPlayerChangedWorld(PlayerChangedWorldEvent event) {
+        Player player = event.getPlayer();
+        AlienSimulatorPlayer simulatorPlayer = player.getBungeePlayer();
+        ufoService.despawnUfo(simulatorPlayer);
+
+        if (ufoService.isInMiningWorld(simulatorPlayer)) {
+            ufoService.spawnUfo(simulatorPlayer);
+        }
+    }
+
+}

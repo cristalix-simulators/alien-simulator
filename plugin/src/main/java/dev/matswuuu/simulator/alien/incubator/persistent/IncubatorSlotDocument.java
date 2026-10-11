@@ -1,0 +1,46 @@
+package dev.matswuuu.simulator.alien.incubator.persistent;
+
+import dev.matswuuu.simulator.alien.alien.persistent.AlienDocument;
+import dev.matswuuu.simulator.alien.egg.persistent.GameEggDocument;
+import dev.matswuuu.simulator.alien.incubator.IncubatorSlot;
+import dev.matswuuu.simulator.game.persistent.GameObjectDocument;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+
+@Data
+@EqualsAndHashCode(callSuper = true)
+public class IncubatorSlotDocument extends SlotDocument {
+
+    private long startTime;
+    private GameEggDocument egg;
+
+    private AlienDocument alien;
+
+    public static IncubatorSlotDocument from(IncubatorSlot slot) {
+        IncubatorSlotDocument document = new IncubatorSlotDocument();
+        document.writeBase(slot);
+        if (slot.getEgg() != null) {
+            document.setEgg(GameObjectDocument.from(slot.getEgg()));
+        }
+        if (slot.getAlien() != null) {
+            document.setAlien(AlienDocument.from(slot.getAlien()));
+        }
+        return document;
+    }
+
+    public static IncubatorSlot to(IncubatorSlotDocument document) {
+        IncubatorSlot slot = new IncubatorSlot(
+                document.getId(),
+                document.getWorldId(),
+                document.getIndex()
+        );
+        if (document.getEgg() != null) {
+            slot.setEgg(GameObjectDocument.to(document.getEgg()));
+        }
+        if (document.getAlien() != null) {
+            slot.setAlien(AlienDocument.to(document.getAlien()));
+        }
+        return slot;
+    }
+
+}
