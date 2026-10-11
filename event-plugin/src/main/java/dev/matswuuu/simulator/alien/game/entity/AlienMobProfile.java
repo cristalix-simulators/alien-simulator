@@ -4,7 +4,7 @@ import dev.matswuuu.simulator.visual.display.model.EntityModelDisplay;
 import lombok.Builder;
 import lombok.Data;
 
-
+@Builder
 @Data
 public class AlienMobProfile {
 
