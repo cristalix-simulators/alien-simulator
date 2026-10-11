@@ -25,20 +25,13 @@ public class TowerConfig {
     private String displayName;
     @NotBlank
     private String spawnPoint = "tower";
-    @NotNull
-    private EntityType entityType = EntityType.MAGMA_CUBE;
     @Positive
-    private int hitboxSize = 4;
+    private float width = 4;
     @Positive
-    private double maxHealth = 1000.0D;
+    private float height = 4;
+    @Positive
+    private float maxHealth = 1000;
     @NotNull
     private EntityModelDisplay modelDisplay;
-    @NotNull
-    private Duration spawnDuration;
-    @NotNull
-    private Duration invulnerableDuration;
-    @Min(0)
-    @Max(100)
-    private int lostPointsPercent = 50;
 
 }

@@ -2,19 +2,10 @@ package dev.matswuuu.simulator.alien.game.entity;
 
 import dev.matswuuu.simulator.alien.game.entity.hook.AlienDamageListener;
 import dev.matswuuu.simulator.alien.game.entity.hook.AlienDeathListener;
-import dev.matswuuu.simulator.alien.game.entity.hook.StealableProvider;
 import dev.matswuuu.simulator.util.ModelDisplayUtils;
 import lombok.Getter;
-import net.minecraft.server.v1_12_R1.DamageSource;
-import net.minecraft.server.v1_12_R1.Entity;
-import net.minecraft.server.v1_12_R1.EntityDamageSource;
-import net.minecraft.server.v1_12_R1.EntityHuman;
-import net.minecraft.server.v1_12_R1.EntityZombie;
-import net.minecraft.server.v1_12_R1.EnumMonsterType;
-import net.minecraft.server.v1_12_R1.GenericAttributes;
-import net.minecraft.server.v1_12_R1.IAttribute;
-import net.minecraft.server.v1_12_R1.SoundEffect;
-import net.minecraft.server.v1_12_R1.World;
+import lombok.Setter;
+import net.minecraft.server.v1_12_R1.*;
 import org.bukkit.Location;
 
 import java.util.logging.Level;
@@ -54,9 +45,10 @@ import java.util.logging.Level;
 public abstract class AbstractEntity extends EntityZombie {
 
     private AlienMobProfile profile;
-    private StealableProvider stealableProvider;
-    private AlienDeathListener deathListener;
-    private AlienDamageListener damageListener;
+    @Setter
+    private AlienDeathListener deathListener = (_, _) -> {};
+    @Setter
+    private AlienDamageListener damageListener = (_, _) -> {};
 
     public AbstractEntity(World world) {
         super(world);
@@ -85,15 +77,6 @@ public abstract class AbstractEntity extends EntityZombie {
     }
 
     @Override
-    public void initAttributes() {
-        super.initAttributes();
-        getAttributeMap().b(GenericAttributes.maxHealth).setValue(20.0D);
-        getAttributeMap().b(GenericAttributes.MOVEMENT_SPEED).setValue(0.28D);
-        getAttributeMap().b(GenericAttributes.FOLLOW_RANGE).setValue(32.0D);
-        getAttributeMap().b(GenericAttributes.ATTACK_DAMAGE).setValue(3.0D);
-    }
-
-    @Override
     public void i() {
         super.i();
         tickAbilities();
@@ -109,29 +92,6 @@ public abstract class AbstractEntity extends EntityZombie {
      * Invoked before the mob is removed, so subclasses can resolve what they were carrying.
      */
     protected void onDeath(DamageSource source) {
-    }
-
-    /**
-     * @param stealableProvider supplies what this mob carries, or {@code null} when it carries
-     *                          nothing
-     */
-    public void setStealableProvider(StealableProvider stealableProvider) {
-        this.stealableProvider = stealableProvider;
-    }
-
-    /**
-     * @param deathListener notified when this mob dies, or {@code null} for no notification
-     */
-    public void setDeathListener(AlienDeathListener deathListener) {
-        this.deathListener = deathListener;
-    }
-
-    /**
-     * @param damageListener notified when this mob takes damage from a player, or {@code null} for
-     *                       no notification
-     */
-    public void setDamageListener(AlienDamageListener damageListener) {
-        this.damageListener = damageListener;
     }
 
     /**
@@ -157,13 +117,11 @@ public abstract class AbstractEntity extends EntityZombie {
         setAttributeValue(GenericAttributes.KNOCKBACK_RESISTANCE, profile.getKnockbackResistance());
 
         if (profile.getDisplayName() != null) {
-            this.setCustomName(profile.getDisplayName());
-            this.setCustomNameVisible(true);
+            setCustomName(profile.getDisplayName());
+            setCustomNameVisible(true);
         }
         if (profile.getModelDisplay() != null) {
-            // The NMS overload is selected explicitly: AbstractEntity is an NMS Entity, not a
-            // Bukkit one, but the cast documents which of the two overloads is meant.
-            ModelDisplayUtils.applyModel((Entity) this, profile.getModelDisplay());
+            ModelDisplayUtils.applyModel(this, profile.getModelDisplay());
         }
     }
 
@@ -186,45 +144,26 @@ public abstract class AbstractEntity extends EntityZombie {
     @Override
     public boolean damageEntity(DamageSource source, float amount) {
         boolean damaged = super.damageEntity(source, amount);
-        if (damaged && damageListener != null
+        if (damaged
                 && source instanceof EntityDamageSource damage
                 && damage.getEntity() instanceof EntityHuman attacker) {
-            try {
-                damageListener.onAlienDamaged(this, attacker);
-            } catch (RuntimeException e) {
-                this.world.getServer().getLogger()
-                        .log(Level.SEVERE, "Alien damage listener threw for " + this, e);
-            }
+            damageListener.onAlienDamaged(this, attacker);
         }
         return damaged;
     }
 
-    /**
-     * @param attribute the attribute to read
-     * @return the current value, or {@code 0.0} when the entity does not have that attribute
-     *
-     * <p>Public rather than protected because goals in a sibling package read it too:
-     * {@code AlienTargetGoal} needs the mob's follow range to bound its nearest-player scan, and
-     * the unguarded {@code getAttributeMap().a(attribute)} would NPE on a mob type that never
-     * registers one.
-     */
     public double getAttributeValue(IAttribute attribute) {
         var instance = getAttributeMap().a(attribute);
-        return instance == null ? 0.0D : instance.getValue();
+        return instance == null ? 0 : instance.getValue();
     }
 
-    /**
-     * @param attribute the attribute to write, creating it if the entity does not have it yet
-     * @param value     the new value
-     */
-    protected void setAttributeValue(IAttribute attribute, double value) {
-        getAttributeMap().b(attribute).setValue(value);
+    public void setAttributeValue(IAttribute attribute, double value) {
+        AttributeMapBase attributes = getAttributeMap();
+        var instance = attributes.a(attribute) == null ? attributes.b(attribute) : attributes.a(attribute);
+        instance.setValue(value);
     }
 
-    /**
-     * @return this mob's current position as a Bukkit {@link Location}
-     */
-    protected Location getBukkitLocation() {
+    protected Location getLocation() {
         return new Location(this.world.getWorld(), this.locX, this.locY, this.locZ);
     }
 
@@ -232,22 +171,9 @@ public abstract class AbstractEntity extends EntityZombie {
     public void die(DamageSource source) {
         onDeath(source);
 
-        if (deathListener != null && source instanceof EntityDamageSource damage
+        if (source instanceof EntityDamageSource damage
                 && damage.getEntity() instanceof EntityHuman human) {
-            try {
-                deathListener.onAlienDeath(this, human);
-            } catch (RuntimeException e) {
-                // die() is reached from EntityLiving.damageEntity during the entity tick, and this
-                // call runs before super.die(source). A throwing host would therefore abort the
-                // method before the dead flag is ever set, so the mob is never removed and the
-                // same throw repeats every tick — an undeletable mob plus continuous log spam.
-                // Contain it here and let the teardown finish; the throw is always logged, never
-                // swallowed silently. damageEntity() contains its listener too, but for a weaker
-                // reason: it calls super first, so there a throw could only stop the exception
-                // escaping and the returned value being lost, not the hit being applied.
-                this.world.getServer().getLogger()
-                        .log(Level.SEVERE, "Alien death listener threw for " + this, e);
-            }
+            deathListener.onAlienDeath(this, human);
         }
         super.die(source);
     }

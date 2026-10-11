@@ -10,6 +10,11 @@ import dev.matswuuu.simulator.event.ArenaModule;
 import dev.matswuuu.simulator.event.player.EventPlayerInitializer;
 import dev.matswuuu.simulator.resourcepack.ResourcePackService;
 import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryDragEvent;
+import org.bukkit.event.inventory.InventoryMoveItemEvent;
+import org.bukkit.event.inventory.InventoryPickupItemEvent;
+import org.bukkit.event.player.PlayerDropItemEvent;
 import ru.cristalix.core.event.EventContext;
 import tools.jackson.databind.ObjectMapper;
 
@@ -49,6 +54,11 @@ public class MeteorShowerModule extends ArenaModule<MeteorShowerConfigModule, Me
     protected void registerEventListeners() {
         super.registerEventListeners();
         EventContext context = arena.getContext();
+        context.cancel(InventoryClickEvent.class);
+        context.cancel(InventoryDragEvent.class);
+        context.cancel(InventoryMoveItemEvent.class);
+        context.cancel(InventoryPickupItemEvent.class);
+        context.cancel(PlayerDropItemEvent.class);
         context.filter(EntityDamageEvent.class, event -> event.getCause() != EntityDamageEvent.DamageCause.FALL);
         context.subscribe(new OreEventListener(oreService));
         context.every(20L, _ -> oreService.tickRespawns());

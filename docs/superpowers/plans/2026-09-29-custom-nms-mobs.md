@@ -363,8 +363,6 @@ has no `a(double, double, double)` at all, and vanilla 1.12.2's knockback is `b(
 package dev.matswuuu.simulator.alien.game.entity;
 
 import dev.matswuuu.simulator.alien.game.entity.hook.AlienDeathListener;
-import dev.matswuuu.simulator.alien.game.entity.hook.StealableProvider;
-import dev.matswuuu.simulator.alien.game.entity.hook.Stealable;
 import dev.matswuuu.simulator.util.ModelDisplayUtils;
 import lombok.Getter;
 import net.minecraft.server.v1_12_R1.DamageSource;
@@ -378,89 +376,89 @@ import org.bukkit.Location;
 @Getter                                     // no @Setter: see the note on setProfile above
 public abstract class AbstractEntity extends EntityZombie {
 
-    private AlienMobProfile profile;
-    private StealableProvider stealableProvider;
-    private AlienDeathListener deathListener;
+  private AlienMobProfile profile;
+  private StealableProvider stealableProvider;
+  private AlienDeathListener deathListener;
 
-    public AbstractEntity(World world) {
-        super(world);
-        this.goalSelector.clear();
-        this.targetSelector.clear();
-        setupGoals();
+  public AbstractEntity(World world) {
+    super(world);
+    this.goalSelector.clear();
+    this.targetSelector.clear();
+    setupGoals();
+  }
+
+  /**
+   * Installs this mob's goals. Called from the constructor body, after the vanilla goal
+   * selectors exist — never from {@link #r()}, which runs before subclass state is ready.
+   */
+  protected abstract void setupGoals();
+
+  @Override
+  public void r() {
+    // Intentionally empty. EntityInsentient's constructor invokes r() before any subclass
+    // field initialiser runs, so goals are wired from the constructor body instead.
+  }
+
+  @Override
+  public void initAttributes() {
+    super.initAttributes();
+    getAttributeMap().b(GenericAttributes.maxHealth).setValue(20.0);
+    getAttributeMap().b(GenericAttributes.MOVEMENT_SPEED).setValue(0.28);
+    getAttributeMap().b(GenericAttributes.FOLLOW_RANGE).setValue(32.0);
+    getAttributeMap().b(GenericAttributes.ATTACK_DAMAGE).setValue(3.0);
+  }
+
+  @Override
+  public void i() {
+    super.i();
+    tickAbilities();
+  }
+
+  /**
+   * Per-tick ability state. Mobs with timers or placed blocks override this.
+   */
+  protected void tickAbilities() {
+  }
+
+  /**
+   * Invoked before the mob is removed, so subclasses can resolve what they were carrying.
+   */
+  protected void onDeath(DamageSource source) {
+  }
+
+  /**
+   * Applies post-construction tuning. Attributes, Bedrock model and display name.
+   */
+  public void applyProfile(AlienMobProfile profile) {
+    this.profile = profile;
+    setAttributeValue(GenericAttributes.maxHealth, profile.getMaxHealth());
+    setHealth((float) profile.getMaxHealth());
+    setAttributeValue(GenericAttributes.ATTACK_DAMAGE, profile.getDamage());
+    setAttributeValue(GenericAttributes.MOVEMENT_SPEED, profile.getMovementSpeed());
+    setAttributeValue(GenericAttributes.FOLLOW_RANGE, profile.getFollowRange());
+    setAttributeValue(GenericAttributes.KNOCKBACK_RESISTANCE, profile.getKnockbackResistance());
+
+    if (profile.getDisplayName() != null) {
+      this.setCustomName(profile.getDisplayName());
+      this.setCustomNameVisible(true);
     }
-
-    /**
-     * Installs this mob's goals. Called from the constructor body, after the vanilla goal
-     * selectors exist — never from {@link #r()}, which runs before subclass state is ready.
-     */
-    protected abstract void setupGoals();
-
-    @Override
-    public void r() {
-        // Intentionally empty. EntityInsentient's constructor invokes r() before any subclass
-        // field initialiser runs, so goals are wired from the constructor body instead.
+    if (profile.getModelDisplay() != null) {
+      ModelDisplayUtils.applyModel((Entity) this, profile.getModelDisplay());
     }
+  }
 
-    @Override
-    public void initAttributes() {
-        super.initAttributes();
-        getAttributeMap().b(GenericAttributes.maxHealth).setValue(20.0);
-        getAttributeMap().b(GenericAttributes.MOVEMENT_SPEED).setValue(0.28);
-        getAttributeMap().b(GenericAttributes.FOLLOW_RANGE).setValue(32.0);
-        getAttributeMap().b(GenericAttributes.ATTACK_DAMAGE).setValue(3.0);
-    }
+  protected double getAttributeValue(IAttribute attribute) {
+    var instance = getAttributeMap().a(attribute);
+    return instance == null ? 0.0 : instance.getValue();
+  }
 
-    @Override
-    public void i() {
-        super.i();
-        tickAbilities();
-    }
+  protected void setAttributeValue(IAttribute attribute, double value) {
+    getAttributeMap().b(attribute).setValue(value);
+  }
 
-    /**
-     * Per-tick ability state. Mobs with timers or placed blocks override this.
-     */
-    protected void tickAbilities() {
-    }
-
-    /**
-     * Invoked before the mob is removed, so subclasses can resolve what they were carrying.
-     */
-    protected void onDeath(DamageSource source) {
-    }
-
-    /**
-     * Applies post-construction tuning. Attributes, Bedrock model and display name.
-     */
-    public void applyProfile(AlienMobProfile profile) {
-        this.profile = profile;
-        setAttributeValue(GenericAttributes.maxHealth, profile.getMaxHealth());
-        setHealth((float) profile.getMaxHealth());
-        setAttributeValue(GenericAttributes.ATTACK_DAMAGE, profile.getDamage());
-        setAttributeValue(GenericAttributes.MOVEMENT_SPEED, profile.getMovementSpeed());
-        setAttributeValue(GenericAttributes.FOLLOW_RANGE, profile.getFollowRange());
-        setAttributeValue(GenericAttributes.KNOCKBACK_RESISTANCE, profile.getKnockbackResistance());
-
-        if (profile.getDisplayName() != null) {
-            this.setCustomName(profile.getDisplayName());
-            this.setCustomNameVisible(true);
-        }
-        if (profile.getModelDisplay() != null) {
-            ModelDisplayUtils.applyModel((Entity) this, profile.getModelDisplay());
-        }
-    }
-
-    protected double getAttributeValue(IAttribute attribute) {
-        var instance = getAttributeMap().a(attribute);
-        return instance == null ? 0.0 : instance.getValue();
-    }
-
-    protected void setAttributeValue(IAttribute attribute, double value) {
-        getAttributeMap().b(attribute).setValue(value);
-    }
-
-    protected Location getBukkitLocation() {
-        return new Location(this.world.getWorld(), this.locX, this.locY, this.locZ);
-    }
+  protected Location getBukkitLocation() {
+    return new Location(this.world.getWorld(), this.locX, this.locY, this.locZ);
+  }
 ```
 
 Note `AttributeMapBase` has both `a(IAttribute)` and `b(IAttribute)`; `b` is the

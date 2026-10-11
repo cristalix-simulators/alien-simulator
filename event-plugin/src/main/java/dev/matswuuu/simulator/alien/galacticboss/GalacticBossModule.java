@@ -7,6 +7,11 @@ import dev.matswuuu.simulator.alien.galacticboss.hydra.HydraService;
 import dev.matswuuu.simulator.alien.galacticboss.player.GalacticBossPlayerInitializer;
 import dev.matswuuu.simulator.event.ArenaModule;
 import dev.matswuuu.simulator.event.player.EventPlayerInitializer;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryDragEvent;
+import org.bukkit.event.inventory.InventoryMoveItemEvent;
+import org.bukkit.event.inventory.InventoryPickupItemEvent;
+import org.bukkit.event.player.PlayerDropItemEvent;
 import ru.cristalix.core.event.EventContext;
 import tools.jackson.databind.ObjectMapper;
 
@@ -41,6 +46,11 @@ public class GalacticBossModule extends ArenaModule<GalacticBossConfigModule, Ga
     protected void registerEventListeners() {
         super.registerEventListeners();
         EventContext context = arena.getContext();
+        context.cancel(InventoryClickEvent.class);
+        context.cancel(InventoryDragEvent.class);
+        context.cancel(InventoryMoveItemEvent.class);
+        context.cancel(InventoryPickupItemEvent.class);
+        context.cancel(PlayerDropItemEvent.class);
         context.subscribe(new GunEventListener(gunService));
         context.subscribe(new HydraEventListener(arena, hydraService, gunService));
         context.every(1L, _ -> hydraService.tick());

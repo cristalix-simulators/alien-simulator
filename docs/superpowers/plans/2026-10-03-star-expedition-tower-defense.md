@@ -4,7 +4,7 @@
 
 **Goal:** Add a configurable, HP-bearing tower to the `star-expedition` event that aliens attack while players protect it; when the tower falls, every player keeps only a configured percentage of their points and the event ends immediately.
 
-**Architecture:** A `TowerEntity` wraps a resizable `MAGMA_CUBE` and acts as a stationary health-bearing objective. A new `AlienTargetGoal` becomes the *only* goal on the NMS mobs' `targetSelector`, owning the whole priority ladder (retaliate → tower → nearest player) because the vanilla target goals cannot be out-prioritised. `AlienSpawnService` spawns the existing NMS mobs from config and awards points per kill through the already-provided `AlienDeathListener`. `TowerService` owns the tower lifecycle and applies the points haircut, which `EventLifecycleService.end()` then ships without any change to `simulator-core`.
+**Architecture:** A `EntityTower` wraps a resizable `MAGMA_CUBE` and acts as a stationary health-bearing objective. A new `AlienTargetGoal` becomes the *only* goal on the NMS mobs' `targetSelector`, owning the whole priority ladder (retaliate → tower → nearest player) because the vanilla target goals cannot be out-prioritised. `AlienSpawnService` spawns the existing NMS mobs from config and awards points per kill through the already-provided `AlienDeathListener`. `TowerService` owns the tower lifecycle and applies the points haircut, which `EventLifecycleService.end()` then ships without any change to `simulator-core`.
 
 **Tech Stack:** Java 25, Bukkit/Paper (`gg.cristalix:diamondpaper`), NMS `net.minecraft.server.v1_12_R1`, Lombok, Jackson (`tools.jackson`), `jakarta.validation`, Wada (client visuals), Gradle.
 
@@ -274,7 +274,7 @@ git commit -m "feat(star-expedition): add the tower config and the points penalt
 
 ---
 
-### Task 2: `TowerEntity` — a spawnable, damageable objective
+### Task 2: `EntityTower` — a spawnable, damageable objective
 
 **Files:**
 - Create: `event-plugin/src/main/java/dev/matswuuu/simulator/alien/starexpedition/tower/TowerEntity.java`
@@ -293,7 +293,7 @@ git commit -m "feat(star-expedition): add the tower config and the points penalt
 
 No unit test is possible — this constructs a Bukkit entity. Gated on compile plus the manual checklist in Task 8.
 
-- [ ] **Step 1: Create `TowerEntity`**
+- [ ] **Step 1: Create `EntityTower`**
 
 Create `event-plugin/src/main/java/dev/matswuuu/simulator/alien/starexpedition/tower/TowerEntity.java`:
 
@@ -747,7 +747,7 @@ git commit -m "feat(event-plugin): add the tower-aware alien target goal"
 - Produces:
   - `AlienMobType` enum with `AbstractEntity create(net.minecraft.server.v1_12_R1.World world)`.
   - `static AlienMobProfile toProfile(RespawnableEntityDefinition definition)`
-  - `AlienSpawnService(EventWorldService, ConfigSupplier<EntityConfig>, ConfigSupplier<StarExpeditionConfig>, StarExpeditionArena, Supplier<? extends net.minecraft.server.v1_12_R1.EntityLiving> towerSupplier)` — the supplier yields the **NMS** handle, because `AlienTargetGoal` targets an NMS `EntityLiving`. `TowerEntity` holds a *Bukkit* `LivingEntity`, so the unwrap happens at the wiring site in Task 7 via `TowerService.getTowerNmsEntity()`.
+  - `AlienSpawnService(EventWorldService, ConfigSupplier<EntityConfig>, ConfigSupplier<StarExpeditionConfig>, StarExpeditionArena, Supplier<? extends net.minecraft.server.v1_12_R1.EntityLiving> towerSupplier)` — the supplier yields the **NMS** handle, because `AlienTargetGoal` targets an NMS `EntityLiving`. `EntityTower` holds a *Bukkit* `LivingEntity`, so the unwrap happens at the wiring site in Task 7 via `TowerService.getTowerNmsEntity()`.
   - `void tick()`
   - `void despawnAll()`
   - `boolean isSpawnedAlien(UUID id)`
@@ -1174,7 +1174,7 @@ git commit -m "feat(star-expedition): spawn the configured alien mobs and pay fo
 - Create: `event-plugin/src/main/java/dev/matswuuu/simulator/alien/starexpedition/tower/TowerService.java`
 
 **Interfaces:**
-- Consumes: `TowerEntity` (Task 2), `TowerConfig` (Task 1), `TowerRewards` (Task 1), `AlienSpawnService` (Task 4).
+- Consumes: `EntityTower` (Task 2), `TowerConfig` (Task 1), `TowerRewards` (Task 1), `AlienSpawnService` (Task 4).
 - Produces:
   - `TowerService(StarExpeditionArena arena, EventWorldService worldService, EventLifecycleService lifecycleService, ConfigSupplier<TowerConfig> config, AlienSpawnService alienSpawnService)`
   - `void tick()`

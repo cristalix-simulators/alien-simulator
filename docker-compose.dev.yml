@@ -122,7 +122,7 @@ services:
       LOKI_APP: alien-simulator-dev
       JVM_OPTS: >
         -Xms128M
-        -Xmx128M
+        -Xmx256M
     volumes:
       - ./event-service/app.jar:/app/app.jar
     deploy:
@@ -147,11 +147,11 @@ services:
       LOKI_APP: alien-simulator-dev
       JVM_OPTS: >
         -Xms128M
-        -Xmx128M
+        -Xmx256M
     deploy:
       resources:
         limits:
-          memory: 256M
+          memory: 512M
 
   bot-service:
     container_name: alien-dev-bot-service
@@ -170,13 +170,11 @@ services:
       LOKI_APP: alien-simulator-dev
       JVM_OPTS: >
         -Xms128M
-        -Xmx128M
-#    volumes:
-#      - ./bot-service/app.jar:/app/app.jar
+        -Xmx256M
     deploy:
       resources:
         limits:
-          memory: 256M
+          memory: 512M
 
 networks:
   alien-simulator-dev-network:

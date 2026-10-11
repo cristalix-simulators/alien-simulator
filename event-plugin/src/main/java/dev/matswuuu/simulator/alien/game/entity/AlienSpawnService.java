@@ -48,18 +48,6 @@ public class AlienSpawnService {
     private final List<SpawnedAlien> spawned = new ArrayList<>();
     private boolean initialised;
 
-    /**
-     * @param worldService  the event's worlds, whose map points are the configured spawn locations
-     * @param entityConfig  supplies {@code simulator.event.starExpedition.entity}, the definitions
-     *                      to spawn
-     * @param rewardConfig  supplies {@code simulator.event.starExpedition}, the per-kill reward
-     * @param arena         the arena this service spawns into. Read by {@link #tick()} to hold off
-     *                      spawning until the round has actually started
-     * @param towerSupplier supplies the tower the mobs march on, or {@code null} once it has
-     *                      fallen. An NMS handle rather than the Bukkit entity
-     *                      {@code TowerEntity} wraps, because {@link AlienTargetGoal} targets an
-     *                      NMS {@code EntityLiving}
-     */
     public AlienSpawnService(EventWorldService worldService,
                              ConfigSupplier<EntityConfig> entityConfig,
                              ConfigSupplier<StarExpeditionConfig> rewardConfig,

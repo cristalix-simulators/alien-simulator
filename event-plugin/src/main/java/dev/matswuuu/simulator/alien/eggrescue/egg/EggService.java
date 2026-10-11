@@ -7,6 +7,8 @@ import dev.matswuuu.simulator.alien.eggrescue.player.EggRescuePlayer;
 import dev.matswuuu.simulator.alien.player.AlienStatisticsKey;
 import dev.matswuuu.simulator.event.world.EventWorld;
 import dev.matswuuu.simulator.event.world.EventWorldService;
+import dev.matswuuu.simulator.notification.NotificationService;
+import dev.matswuuu.simulator.util.Humanizer;
 import dev.matswuuu.simulator.util.ModelDisplayUtils;
 import dev.matswuuu.simulator.util.WeightedRandomPicker;
 import gg.cristalix.wada.Wada;
@@ -133,10 +135,11 @@ public class EggService {
 
                 eventPlayer.addStatistic(AlienStatisticsKey.EGG_RESCUED, 1);
 
-                ToastMessage toastMessage = ToastMessage.builder()
-                        .message("§7Вы спасли яйцо и получили §a%s§7 очков!".formatted(eggDefinition.getPoints()))
-                        .build();
-                Wada.get().getAlertManager().sendToastMessage(toastMessage, player);
+                NotificationService.send(eventPlayer,
+                        "§7Вы спасли яйцо и получили §a%s§7 %s!",
+                        eggDefinition.getPoints(),
+                        Humanizer.plural(eggDefinition.getPoints(), "очко", "очка", "очков")
+                );
             });
         }
     }
@@ -163,8 +166,13 @@ public class EggService {
     }
 
     public void giveEgg(EggRescuePlayer eventPlayer, Egg egg) {
-        if (eventPlayer.hasEgg()) return;
-        if (egg.getNextRespawn() > 0) return;
+        if (eventPlayer.hasEgg()) {
+            NotificationService.send(eventPlayer, "§cВы не можете взять больше 1 яйца за раз!");
+            return;
+        }
+        if (egg.getNextRespawn() > 0) {
+            return;
+        }
 
         eventPlayer.setCurrentEgg(egg);
 

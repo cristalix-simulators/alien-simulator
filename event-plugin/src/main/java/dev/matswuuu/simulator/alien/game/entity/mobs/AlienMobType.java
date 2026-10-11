@@ -33,14 +33,7 @@ public enum AlienMobType {
      * Melee bruiser that ignites the ground under its target. Note this damages the tower's
      * surroundings, not the tower itself.
      */
-    BRUTE(MagmaBrute::new),
-
-    /**
-     * Egg thief. Carries nothing unless a {@code StealableProvider} is supplied, and star-expedition
-     * supplies none, so a thief spawned here idles instead of attacking. Pick {@link #BRUISER} or
-     * {@link #SPITTER} for this event.
-     */
-    THIEF(EggThief::new);
+    BRUTE(MagmaBrute::new);
 
     private final Function<World, AbstractEntity> factory;
 

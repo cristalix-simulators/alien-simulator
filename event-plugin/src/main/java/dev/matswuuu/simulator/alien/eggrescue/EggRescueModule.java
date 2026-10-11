@@ -6,6 +6,8 @@ import dev.matswuuu.simulator.alien.eggrescue.player.EggRescuePlayerInitializer;
 import dev.matswuuu.simulator.alien.game.entity.EntityService;
 import dev.matswuuu.simulator.event.ArenaModule;
 import dev.matswuuu.simulator.event.player.EventPlayerInitializer;
+import org.bukkit.event.inventory.*;
+import org.bukkit.event.player.PlayerDropItemEvent;
 import ru.cristalix.core.event.EventContext;
 import tools.jackson.databind.ObjectMapper;
 
@@ -40,6 +42,11 @@ public class EggRescueModule extends ArenaModule<EggRescueConfigModule, EggRescu
         super.registerEventListeners();
         EventContext context = arena.getContext();
         context.subscribe(new EggEventListener(eggService));
+        context.cancel(InventoryClickEvent.class);
+        context.cancel(InventoryDragEvent.class);
+        context.cancel(InventoryMoveItemEvent.class);
+        context.cancel(InventoryPickupItemEvent.class);
+        context.cancel(PlayerDropItemEvent.class);
         context.every(20L, _ -> entityService.tickRespawns());
         context.every(20L, _ -> eggService.tickRespawns());
     }

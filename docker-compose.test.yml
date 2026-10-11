@@ -21,12 +21,12 @@ services:
       LOKI_APP: alien-simulator-test
       DISABLE_AUTO_HELPER: true
       JVM_OPTS: >
-        -Xms1024M
+        -Xms128M
         -Xmx1024M
     deploy:
       resources:
         limits:
-          memory: 1280M
+          memory: 1536M
 
   game-server-1:
     extends:
@@ -51,8 +51,8 @@ services:
       LOKI_APP: alien-simulator-test
       DISABLE_AUTO_HELPER: true
       JVM_OPTS: >
-        -Xms2048M
-        -Xmx2048M
+        -Xms128M
+        -Xmx1024M
     volumes:
       - ./game-server-1/dumps:/server/dumps
       - ./game-server-1/crash_logs:/server/crash_logs
@@ -60,7 +60,7 @@ services:
     deploy:
       resources:
         limits:
-          memory: 2560M
+          memory: 1536M
 
 
   game-server-2:
@@ -86,8 +86,8 @@ services:
       LOKI_APP: alien-simulator-test
       DISABLE_AUTO_HELPER: true
       JVM_OPTS: >
-        -Xms2048M
-        -Xmx2048M
+        -Xms128M
+        -Xmx1024M
     volumes:
       - ./game-server-2/dumps:/server/dumps
       - ./game-server-2/crash_logs:/server/crash_logs
@@ -95,7 +95,7 @@ services:
     deploy:
       resources:
         limits:
-          memory: 2560M
+          memory: 1536M
 
   event-server:
     container_name: alien-test-event
@@ -118,12 +118,12 @@ services:
       MULTIARENA_SERVER: true
       DISABLE_AUTO_HELPER: true
       JVM_OPTS: >
-        -Xms2048M
-        -Xmx2048M
+        -Xms128M
+        -Xmx1024M
     deploy:
       resources:
         limits:
-          memory: 2560M
+          memory: 1536M
 
   event-service:
     container_name: alien-test-event-service
@@ -142,7 +142,7 @@ services:
       LOKI_APP: alien-simulator-test
       JVM_OPTS: >
         -Xms128M
-        -Xmx128M
+        -Xmx256M
     deploy:
       resources:
         limits:
@@ -165,11 +165,11 @@ services:
       LOKI_APP: alien-simulator-test
       JVM_OPTS: >
         -Xms128M
-        -Xmx128M
+        -Xmx256M
     deploy:
       resources:
         limits:
-          memory: 256M
+          memory: 512M
 
   bot-service:
     container_name: alien-test-bot-service
@@ -188,11 +188,11 @@ services:
       LOKI_APP: alien-simulator-test
       JVM_OPTS: >
         -Xms128M
-        -Xmx128M
+        -Xmx256M
     deploy:
       resources:
         limits:
-          memory: 256M
+          memory: 512M
 
 networks:
   alien-simulator-test-network:

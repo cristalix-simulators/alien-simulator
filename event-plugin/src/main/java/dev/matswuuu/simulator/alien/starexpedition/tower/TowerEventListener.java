@@ -109,27 +109,4 @@ public class TowerEventListener implements Listener {
         towerService.onTowerDeath();
     }
 
-    /**
-     * Cancels the tower's split at the only supported hook.
-     *
-     * <p>{@code EntitySlime.die()} spawns 2-4 children of half the size whenever
-     * {@code size > 1 && health <= 0}, and {@code EntityMagmaCube} overrides only {@code setSize}, so
-     * the tower inherits it. This is load-bearing in the ordinary death path rather than a backstop
-     * for a hypothetical later split: CraftBukkit fires {@link SlimeSplitEvent} after
-     * {@link EntityDeathEvent} has been dispatched, by which point
-     * {@link TowerService#onTowerDeath()} has already run, so it is this handler that stops the
-     * tower's corpse from bursting into four cubes as it falls.
-     *
-     * <p>It also covers {@link TowerService#shutdown()}, which tears a still-living tower down when
-     * the round ends: in this fork {@code CraftEntity#remove()} delegates to {@code Entity#die()},
-     * so {@link TowerEntity#remove()} — called from both {@code onTowerDeath()} and {@code
-     * shutdown()} — reaches {@code EntitySlime.die()} itself. Cancelling the event is the whole
-     * mechanism; the alternative would be reaching into NMS.
-     */
-    @EventHandler
-    public void onSlimeSplit(SlimeSplitEvent event) {
-        if (towerService.isTower(event.getEntity().getUniqueId())) {
-            event.setCancelled(true);
-        }
-    }
 }

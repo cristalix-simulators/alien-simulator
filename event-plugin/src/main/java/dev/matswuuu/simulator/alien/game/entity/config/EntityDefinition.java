@@ -20,10 +20,6 @@ public class EntityDefinition {
     private int damage;
     private double movementSpeed = 0.3;
     private double knockbackResistance;
-    /**
-     * How far the mob notices its target, in blocks. Defaults to the same 32 blocks as
-     * {@link AlienMobProfile#defaults()}, which is also the vanilla zombie value.
-     */
     private double followRange = 32.0;
     private EntityModelDisplay modelDisplay;
 

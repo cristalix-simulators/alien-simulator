@@ -70,7 +70,7 @@ New package `starexpedition/tower/`, plus additive changes to `game/entity/`.
 ### New — `starexpedition/tower/`
 
 - **`TowerConfig`** — the config from the request, including `maxHealth`.
-- **`TowerEntity`** — thin wrapper over a Bukkit `LivingEntity`, modelled on
+- **`EntityTower`** — thin wrapper over a Bukkit `LivingEntity`, modelled on
   `HydraEntity`.
 - **`TowerService`** — tower lifecycle, HP label, fall reaction, penalty.
 - **`TowerEventListener`** — damage gating, death, and slime-split suppression.
@@ -101,7 +101,7 @@ New package `starexpedition/tower/`, plus additive changes to `game/entity/`.
 
 ### Deliberately not done
 
-`TowerEntity` duplicates `HydraEntity` rather than extracting a shared
+`EntityTower` duplicates `HydraEntity` rather than extracting a shared
 `ArenaObjectiveEntity` base. The two are near-identical and the honest long-term
 move is one class, but extracting it puts a shipped event (`galactic-boss`) in the
 blast radius of a tower feature for no functional gain. **Worth a follow-up.**
