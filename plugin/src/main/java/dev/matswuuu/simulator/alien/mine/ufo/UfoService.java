@@ -301,6 +301,7 @@ public class UfoService {
                 (EntityModelDisplay) ufo.getModelDisplay()
         );
         entity.setDimensions(ufo.getWidth(), ufo.getHeight());
+        entity.setOwner(simulatorPlayer.getPlayer());
         entity.spawn();
 
         ufo.setEntity(entity);

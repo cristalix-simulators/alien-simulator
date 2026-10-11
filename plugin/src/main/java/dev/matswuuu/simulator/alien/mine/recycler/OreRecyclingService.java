@@ -128,12 +128,13 @@ public class OreRecyclingService {
 
         if (isRecycleSuccessful(first.getValue())) {
             String outputItemName = oreRecyclerRecipe.getOutputItemName();
+            BigNumber outputCount = oreRecyclerRecipe.getOutputItemCount().copy().floor();
             Optional<Evolite> existingEvolite = playerInventory.getItem(outputItemName);
             if (existingEvolite.isPresent()) {
-                existingEvolite.get().getQuantity().add(oreRecyclerRecipe.getOutputItemCount());
+                existingEvolite.get().getQuantity().add(outputCount);
             } else {
                 Evolite evolite = gameObjectService.create(outputItemName);
-                evolite.setQuantity(oreRecyclerRecipe.getOutputItemCount().copy());
+                evolite.setQuantity(outputCount);
                 playerService.addItem(simulatorPlayer, evolite);
             }
 
@@ -144,7 +145,7 @@ public class OreRecyclingService {
                     simulatorPlayer,
                     RecycleOreRequirement.class,
                     new RequirementListener.Context(Map.of(
-                            RecycleOreRequirement.QUANTITY, oreRecyclerRecipe.getOutputItemCount().copy()
+                            RecycleOreRequirement.QUANTITY, outputCount
                     ))
             );
         } else {
@@ -225,7 +226,8 @@ public class OreRecyclingService {
             }
 
             BigNumber outputCount = oreRecyclerRecipe.getOutputItemCount().copy()
-                    .multiply(successfulRecycles);
+                    .multiply(successfulRecycles)
+                    .floor();
 
             SimulatorPlayerInventory playerInventory = simulatorPlayer.getInventory();
             Optional<Evolite> existingEvolite = playerInventory.getItem(oreRecyclerRecipe.getOutputItemName());
