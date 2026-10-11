@@ -186,8 +186,6 @@ sync:
     - git clone --branch main --single-branch "$CI_REPOSITORY_URL" source
     - cd source
     - git remote add destination "https://oauth2:${SYNC_DESTINATION_TOKEN}@${SYNC_DESTINATION_URL#https://}"
-    - git fetch destination refs/heads/main/remotes/destination/main
-    - EXPECTED_COMMIT=$(git rev-parse refs/remotes/destination/main)
-    - git push --force-with-lease=refs/heads/main:$EXPECTED_COMMIT destination HEAD/heads/main
+    - git push destination HEAD:main
   rules:
     - if: '$CI_COMMIT_BRANCH == "main" && $CI_PIPELINE_SOURCE != "merge_request_event"'
