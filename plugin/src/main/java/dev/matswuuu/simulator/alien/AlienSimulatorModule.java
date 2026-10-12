@@ -9,6 +9,7 @@ import dev.matswuuu.simulator.alien.alien.persistent.EvolutionCleanserDocument;
 import dev.matswuuu.simulator.alien.alien.persistent.EvolutionSelectorDocument;
 import dev.matswuuu.simulator.alien.alien.stats.AlienProductionStatsService;
 import dev.matswuuu.simulator.alien.alien.stats.ProductionStatsRepository;
+import dev.matswuuu.simulator.alien.booster.AlienBoosterThxHandler;
 import dev.matswuuu.simulator.alien.config.AlienConfigModule;
 import dev.matswuuu.simulator.alien.moneybag.MoneyBagDonateProcessor;
 import dev.matswuuu.simulator.alien.moneybag.MoneyDonateCustomizer;
@@ -330,6 +331,8 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
                 gameObjectService,
                 configModule.getGameResourceConfig()
         ));
+
+        boosterService.setBoosterThxHandler(new AlienBoosterThxHandler());
 
         donateService.registerProcessor(new AutoGrowerDonateProcessor());
         donateService.registerProcessor(new AutoMergeDonateProcessor(perkService));
