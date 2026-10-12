@@ -11,24 +11,18 @@ public class AlienMergeZoneIntersectionListener extends ZoneIntersectionListener
 
     public static final String ZONE = "merge-zone";
     private final HudService hudService;
-    private final WorldZone zone;
 
     public AlienMergeZoneIntersectionListener(HudService hudService,
                                               WorldZone zone) {
+        super(zone);
         this.hudService = hudService;
-        this.zone = zone;
     }
 
     @Override
     public String getZoneName() {
-        return zone.getName() + zone.getWorld().getUID();
-    }
-
-    @Override
-    public boolean isIntersecting(AlienSimulatorPlayer simulatorPlayer) {
-        Player player = simulatorPlayer.getPlayer();
-        Location location = player.getLocation();
-        return zone.contains(location);
+        return zone.getName()
+                + zone.getWorld().getUID()
+                + zone.getCenter().getBlock().getBlockKey();
     }
 
     @Override
