@@ -329,6 +329,7 @@ public class AutoGrowerMenu extends AbstractMenu {
         scroll.prepareLoading();
 
         int generation = requestGeneration;
+        String requestWorldId = worldId;
         MessageService.get().sendAndAwait(
                 AlienChannel.REQUEST_AUTO_GROWER_MENU,
                 new OpenAutoGrowerMenuPayload(worldId, category, offset),
@@ -342,6 +343,11 @@ public class AutoGrowerMenu extends AbstractMenu {
             if (throwable != null) {
                 renderItems(category);
                 LoggerUtils.error("Unexpected error while loading auto-grower items", throwable);
+                return;
+            }
+
+            if (response == null || !Objects.equals(requestWorldId, response.getWorldId())
+                    || !Objects.equals(worldId, response.getWorldId())) {
                 return;
             }
 
@@ -373,6 +379,7 @@ public class AutoGrowerMenu extends AbstractMenu {
         scrolls.values().forEach(LazyVerticalScroll::prepareLoading);
 
         int generation = requestGeneration;
+        String requestWorldId = worldId;
         Map<String, Integer> offsets = new HashMap<>();
         CATEGORIES.forEach(category -> offsets.put(category, getLoadedItemCount(category)));
 
@@ -393,6 +400,11 @@ public class AutoGrowerMenu extends AbstractMenu {
             if (throwable != null) {
                 CATEGORIES.forEach(this::renderItems);
                 LoggerUtils.error("Unexpected error while loading auto-grower items", throwable);
+                return;
+            }
+
+            if (response == null || !Objects.equals(requestWorldId, response.getWorldId())
+                    || !Objects.equals(worldId, response.getWorldId())) {
                 return;
             }
 

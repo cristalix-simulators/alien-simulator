@@ -18,7 +18,6 @@ services:
       - ${HOME}/maps_cache:/home/root/maps_cache
       - ./queue-server/dumps:/server/dumps
       - ./queue-server/crash_logs:/server/crash_logs
-      - ./queue-server/logs:/server/logs
     cap_add:
       - SYS_PTRACE
 
@@ -31,7 +30,6 @@ services:
       - ${HOME}/maps_cache:/home/root/maps_cache
       - ./game-server/dumps:/server/dumps
       - ./game-server/crash_logs:/server/crash_logs
-      - ./game-server/logs:/server/logs
     cap_add:
       - SYS_PTRACE
 
@@ -44,7 +42,6 @@ services:
       - ${HOME}/maps_cache:/home/root/maps_cache
       - ./event-server/dumps:/server/dumps
       - ./event-server/crash_logs:/server/crash_logs
-      - ./event-server/logs:/server/logs
     cap_add:
       - SYS_PTRACE
 
