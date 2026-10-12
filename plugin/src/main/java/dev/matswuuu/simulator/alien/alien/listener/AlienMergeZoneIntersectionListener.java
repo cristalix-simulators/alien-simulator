@@ -2,37 +2,33 @@ package dev.matswuuu.simulator.alien.alien.listener;
 
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
 import dev.matswuuu.simulator.player.hud.HudService;
-import dev.matswuuu.simulator.world.SimulatorWorldService;
 import dev.matswuuu.simulator.world.zone.ZoneIntersectionListener;
 import dev.matswuuu.world.zone.WorldZone;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 
-import java.util.Optional;
-import java.util.Set;
-import java.util.stream.Collectors;
-
 public class AlienMergeZoneIntersectionListener extends ZoneIntersectionListener<AlienSimulatorPlayer> {
 
-    private static final String ZONE = "merge-zone";
+    public static final String ZONE = "merge-zone";
     private final HudService hudService;
-    private final Set<WorldZone> zones;
+    private final WorldZone zone;
 
     public AlienMergeZoneIntersectionListener(HudService hudService,
-                                              SimulatorWorldService worldService) {
+                                              WorldZone zone) {
         this.hudService = hudService;
-        this.zones = worldService.getWorlds().stream()
-                .map(simulatorWorld -> simulatorWorld.getMap().getZone(ZONE))
-                .filter(Optional::isPresent)
-                .map(Optional::get)
-                .collect(Collectors.toSet());
+        this.zone = zone;
+    }
+
+    @Override
+    public String getZoneName() {
+        return zone.getName() + zone.getWorld().getUID();
     }
 
     @Override
     public boolean isIntersecting(AlienSimulatorPlayer simulatorPlayer) {
         Player player = simulatorPlayer.getPlayer();
         Location location = player.getLocation();
-        return zones.stream().anyMatch(zone -> zone.contains(location));
+        return zone.contains(location);
     }
 
     @Override

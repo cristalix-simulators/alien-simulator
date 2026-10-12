@@ -44,6 +44,10 @@ public class AutoGrowerMenu {
                 this::claimAliens
         );
         messageService.registerListener(
+                AlienChannel.CLAIM_GROWER_ALIEN, AutoGrowerClaimAlienPayload.class,
+                this::claimAlien
+        );
+        messageService.registerListener(
                 AlienChannel.UPDATE_AUTO_GROWER, UpdateAutoGrowerPayload.class,
                 this::updateAutoGrower
         );
@@ -154,6 +158,25 @@ public class AutoGrowerMenu {
                 .orElseThrow(() -> new IllegalStateException("No auto grower found for %s".formatted(worldId)));
 
         autoGrower.getOutputAliens().removeIf(alien -> playerService.addItem(simulatorPlayer, alien));
+        updateAutoGrower(simulatorPlayer, autoGrower);
+    }
+
+    public void claimAlien(Player player, AutoGrowerClaimAlienPayload payload) {
+        AlienSimulatorPlayer simulatorPlayer = player.getBungeePlayer();
+        if (!autoGrowerService.isAutoGrowerAvailable(simulatorPlayer)) return;
+        if (payload.getAlienId() == null) return;
+        String worldId = payload.getWorldId();
+        AutoGrower autoGrower = simulatorPlayer.getAutoGrower(worldId)
+                .orElseThrow(() -> new IllegalStateException("No auto grower found for %s".formatted(worldId)));
+
+        autoGrower.getOutputAliens().stream()
+                .filter(alien -> payload.getAlienId().equals(alien.getId()))
+                .findFirst()
+                .ifPresent(alien -> {
+                    if (playerService.addItem(simulatorPlayer, alien)) {
+                        autoGrower.getOutputAliens().remove(alien);
+                    }
+                });
         updateAutoGrower(simulatorPlayer, autoGrower);
     }
 

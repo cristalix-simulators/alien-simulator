@@ -86,7 +86,7 @@ public class Alien implements IdentifiableGameObject, HasRarity, HasStats {
                 if (existing != null && existing.canMerge(stat)) {
                     existing.merge(stat);
                 } else {
-                    stats.put(stat.getName(), stat);
+                    stats.put(stat.getName(), stat.copy());
                 }
             }
         }

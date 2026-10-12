@@ -29,6 +29,7 @@ public class AlienChannel {
     public final String RESPONSE_AUTO_GROWER_MENU = register("res-auto-grow");
     public final String FILL_AUTO_GROWER_EGGS = register("fill-auto-eggs");
     public final String CLAIM_ALL_GROWER_ALIENS = register("claim-aw-al");
+    public final String CLAIM_GROWER_ALIEN = register("claim-gr-al");
     public final String UPDATE_AUTO_GROWER = register("upd-auto-grow");
 
     private String register(String name) {

@@ -97,6 +97,7 @@ import org.bukkit.plugin.PluginManager;
 import ru.cristalix.core.database.nosql.mongo.MongoDatabase;
 import tools.jackson.databind.ObjectMapper;
 
+import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 
 public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
@@ -317,7 +318,11 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         glossaryService.addCategory(GlossaryCategory.PET);
         glossaryService.addCategory(GlossaryCategory.AURA);
         glossaryService.addCategory(new GlossaryCategory("alien", "Пришельцы", AlienDefinition.class));
-        zoneIntersectionService.addListener(new AlienMergeZoneIntersectionListener(hudService, worldService));
+        worldService.getWorlds().stream()
+                .map(simulatorWorld -> simulatorWorld.getMap().getZone(AlienMergeZoneIntersectionListener.ZONE))
+                .filter(Optional::isPresent)
+                .map(Optional::get)
+                .forEach(zone -> zoneIntersectionService.addListener(new AlienMergeZoneIntersectionListener(hudService, zone)));
         rebirthService.setRebornHandler(new AlienRebornHandler(
                 configModule.getRebirthConfig(),
                 incubatorService,
