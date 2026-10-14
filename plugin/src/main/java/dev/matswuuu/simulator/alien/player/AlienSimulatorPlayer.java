@@ -29,8 +29,8 @@ public class AlienSimulatorPlayer extends SimulatorPlayer {
     private Map<Integer, FactorySlot> factorySlots = new HashMap<>();
     private Map<String, AutoGrower> autoGrowers = new HashMap<>();
     private Map<String, Map<Long, Ore>> ores = new Object2ObjectOpenHashMap<>();
-    private OrePickaxe pickaxe;
     private OreRecycler oreRecycler = new OreRecycler();
+    private OrePickaxe pickaxe;
     private ServerUfo ufo;
 
     public AlienSimulatorPlayer(UUID id) {

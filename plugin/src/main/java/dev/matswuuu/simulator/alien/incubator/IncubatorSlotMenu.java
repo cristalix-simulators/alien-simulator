@@ -25,7 +25,7 @@ public class IncubatorSlotMenu {
 
     private boolean openDonateIfNotAvailable(SimulatorPlayer simulatorPlayer, Slot slot) {
         if (slot.isAvailable()
-                || simulatorPlayer.getPurchasedDonate().containsKey(AdditionalSlotsDonateProcessor.DONATE_ID)) {
+                || simulatorPlayer.hasPerk(AdditionalSlotsDonateProcessor.DONATE_ID)) {
             return false;
         }
 

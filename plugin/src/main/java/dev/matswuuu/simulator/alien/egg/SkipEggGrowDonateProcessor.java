@@ -28,7 +28,7 @@ public class SkipEggGrowDonateProcessor implements DonateProcessor<AlienSimulato
         int maxPrice = gameObjectService.getAllDefinitions(AlienEggDefinition.class).stream()
                 .mapToInt(definition -> definition.getSkipGrowPrice().getMax())
                 .max()
-                .orElse(1);
+                .orElseThrow();
 
         DonateProductProperties product = new DonateProductProperties();
         product.setId(DONATE_ID);

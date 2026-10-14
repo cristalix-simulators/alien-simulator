@@ -224,7 +224,14 @@ public class OreService {
             ore.setWorldName(worldName);
             ore.setWorldId(worldId);
             ore.setOriginalBlockData(blockData);
-            ore.setCurrentBlockData(new CustomBlockData(blockData));
+
+            if (ore.getCurrentBlockData() == null) {
+                ore.setCurrentBlockData(new CustomBlockData(blockData));
+            } else {
+                CustomBlockData currentBlockData = ore.getCurrentBlockData();
+                currentBlockData.setHardness(blockData.getHardness());
+            }
+
             gameObjectService.normalize(oreDefinition, ore);
             simulatorPlayer.addOre(ore);
 
@@ -290,12 +297,13 @@ public class OreService {
         SimulatorPlayerInventory playerInventory = simulatorPlayer.getInventory();
         for (Ore ore : standing) {
             ore.getLoot().forEach((name, amount) -> {
-                RawOreItem rawOreItem = playerInventory.<RawOreItem>getItem(name)
-                        .orElseGet(() -> {
-                            RawOreItem item = gameObjectService.create(name);
-                            playerService.addItem(simulatorPlayer, item);
-                            return item;
-                        });
+                RawOreItem rawOreItem = playerInventory.<RawOreItem>getItem(name).orElse(null);
+                if (rawOreItem == null) {
+                    rawOreItem = gameObjectService.create(name);
+                    if (!playerService.addItem(simulatorPlayer, rawOreItem)) {
+                        return;
+                    }
+                }
 
                 rawOreItem.getQuantity().add(calculateOreCount(simulatorPlayer, amount));
             });

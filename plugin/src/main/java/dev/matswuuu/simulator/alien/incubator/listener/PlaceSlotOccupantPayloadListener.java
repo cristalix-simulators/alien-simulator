@@ -10,6 +10,8 @@ import dev.matswuuu.simulator.alien.incubator.IncubatorService;
 import dev.matswuuu.simulator.alien.incubator.IncubatorSlot;
 import dev.matswuuu.simulator.alien.incubator.PlaceSlotOccupantPayload;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
+import dev.matswuuu.simulator.game.GameObject;
+import dev.matswuuu.simulator.game.IdentifiableGameObject;
 import dev.matswuuu.simulator.player.SimulatorPlayerInventory;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
@@ -38,48 +40,46 @@ public class PlaceSlotOccupantPayloadListener
     public void onMessage(@NotNull Player player, @NonNull PlaceSlotOccupantPayload payload) {
         AlienSimulatorPlayer simulatorPlayer = player.getBungeePlayer();
         SimulatorPlayerInventory playerInventory = simulatorPlayer.getInventory();
-        IncubatorSlot incubatorSlot = simulatorPlayer.getIncubatorSlot(payload.getSlotId()).orElse(null);
-        FactorySlot factorySlot = simulatorPlayer.getFactorySlot(payload.getSlotId()).orElse(null);
         UUID objectId = payload.getObjectId();
 
-        AlienEgg egg = playerInventory.getItems(AlienEgg.class).stream()
-                .filter(item -> item.getId().equals(objectId))
+        GameObject item = playerInventory.getItems().values().stream()
+                .filter(v -> v instanceof IdentifiableGameObject)
+                .filter(v -> ((IdentifiableGameObject) v).getId().equals(objectId))
                 .findFirst()
                 .orElse(null);
-        if (egg != null) {
-            if (incubatorSlot == null) {
-                throw new IllegalStateException("Incubator slot not found");
-            }
-            requirePlacementAllowed(egg, incubatorSlot.getWorldId());
-            incubatorService.placeEgg(simulatorPlayer, egg, incubatorSlot);
-            return;
-        }
-
-        Alien alien = playerInventory.getItems(Alien.class).stream()
-                .filter(item -> item.getId().equals(objectId))
-                .findFirst()
-                .orElse(null);
-        if (alien != null) {
-            if (factorySlot == null) {
-                throw new IllegalStateException("Factory slot not found");
-            }
-            requirePlacementAllowed(alien, factorySlot.getWorldId());
-            incubatorService.placeAlien(simulatorPlayer, alien, factorySlot);
+        if (item instanceof AlienEgg egg) {
+            IncubatorSlot incubatorSlot = simulatorPlayer.getIncubatorSlot(payload.getSlotId())
+                    .orElseThrow(() -> new IllegalStateException("Incubator slot not found"));
+            placeEgg(simulatorPlayer, incubatorSlot, egg);
+        } else if (item instanceof Alien alien) {
+            FactorySlot factorySlot = simulatorPlayer.getFactorySlot(payload.getSlotId())
+                    .orElseThrow(() -> new IllegalStateException("Factory slot not found"));
+            placeAlien(simulatorPlayer, factorySlot, alien);
         }
     }
 
-    private void requirePlacementAllowed(AlienEgg egg, String worldId) {
+    private void placeEgg(AlienSimulatorPlayer simulatorPlayer,
+                          IncubatorSlot incubatorSlot,
+                          AlienEgg egg) {
+        String worldId = incubatorSlot.getWorldId();
         if (!eggHatchingService.isPlacementAllowed(egg, worldId)) {
             throw new IllegalStateException("Egg %s cannot be placed in world %s"
                     .formatted(egg.getName(), worldId));
         }
+
+        incubatorService.placeEgg(simulatorPlayer, egg, incubatorSlot);
     }
 
-    private void requirePlacementAllowed(Alien alien, String worldId) {
+    private void placeAlien(AlienSimulatorPlayer simulatorPlayer,
+                            FactorySlot factorySlot,
+                            Alien alien) {
+        String worldId = factorySlot.getWorldId();
         if (!eggHatchingService.isPlacementAllowed(alien, worldId)) {
             throw new IllegalStateException("Alien %s cannot be placed in world %s"
                     .formatted(alien.getName(), worldId));
         }
+
+        incubatorService.placeAlien(simulatorPlayer, alien, factorySlot);
     }
 
 }

@@ -5,6 +5,7 @@ import dev.matswuuu.simulator.alien.ore.RawOreItem;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayerService;
 import dev.matswuuu.simulator.donate.DonateProcessor;
+import dev.matswuuu.simulator.donate.ItemDonateProcessor;
 import dev.matswuuu.simulator.donate.PurchaseData;
 import dev.matswuuu.simulator.donate.PurchaseStatus;
 import dev.matswuuu.simulator.game.GameObjectService;
@@ -12,7 +13,7 @@ import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayerInventory;
 import dev.matswuuu.simulator.util.RandomUtils;
 
-public class MineralBoxDonateProcessor implements DonateProcessor<AlienSimulatorPlayer, Void> {
+public class MineralBoxDonateProcessor extends ItemDonateProcessor<AlienSimulatorPlayer, Void> {
 
     private static final String ID = "mineral-box";
     // TODO: Move to config
@@ -27,19 +28,14 @@ public class MineralBoxDonateProcessor implements DonateProcessor<AlienSimulator
         this.playerService = playerService;
     }
 
-    private int getTotalCount(PurchaseData<Void> purchaseData) {
-        return MINERALS_COUNT * purchaseData.count();
+    @Override
+    protected String getItemType() {
+        return RawOreItem.TYPE;
     }
 
     @Override
-    public PurchaseStatus canPurchase(AlienSimulatorPlayer simulatorPlayer, PurchaseData<Void> purchaseData) {
-        SimulatorPlayerInventory playerInventory = simulatorPlayer.getInventory();
-        int limit = playerInventory.getLimit(RawOreItem.TYPE);
-        long existing = playerInventory.countItem(RawOreItem.TYPE);
-        int total = getTotalCount(purchaseData);
-        return total + existing >= limit
-                ? PurchaseStatus.denied("Недостаточно места в инвентаре")
-                : PurchaseStatus.allowed();
+    protected long getCount() {
+        return MINERALS_COUNT;
     }
 
     @Override
@@ -50,8 +46,8 @@ public class MineralBoxDonateProcessor implements DonateProcessor<AlienSimulator
     @Override
     public void process(AlienSimulatorPlayer simulatorPlayer, PurchaseData<Void> purchaseData) {
         var oreDefinitions = gameObjectService.getAllDefinitions(RawOreItemDefinition.class);
-        int totalCount = getTotalCount(purchaseData);
-        int perType = totalCount / oreDefinitions.size();
+        long totalCount = getTotalCount(purchaseData);
+        long perType = totalCount / oreDefinitions.size();
 
         for (RawOreItemDefinition oreDefinition : oreDefinitions) {
             RawOreItem ore = gameObjectService.create(oreDefinition);

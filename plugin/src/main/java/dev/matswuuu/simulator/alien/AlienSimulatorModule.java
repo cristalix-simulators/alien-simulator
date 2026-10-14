@@ -336,7 +336,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
 
         donateService.registerProcessor(new AutoGrowerDonateProcessor());
         donateService.registerProcessor(new AutoMergeDonateProcessor(perkService));
-        donateService.registerProcessor(new AdditionalSlotsDonateProcessor(incubatorService));
+        donateService.registerProcessor(new AdditionalSlotsDonateProcessor(perkService, incubatorService));
         donateService.registerProcessor(new EvolutionSelectorDonateProcessor(gameObjectService, (AlienSimulatorPlayerService) playerService));
         donateService.registerProcessor(new EvolutionCleanserDonateProcessor(gameObjectService, (AlienSimulatorPlayerService) playerService));
         donateService.registerProcessor(new ControlPanelMenuDonateProcessor());
