@@ -45,33 +45,13 @@ services:
     cap_add:
       - SYS_PTRACE
 
-  event-service:
+  core-service:
     <<: *defaults
-    image: registry.gitlab.com/matswuuu_cristalix/simulators/core/event-service:latest
+    image: registry.gitlab.com/matswuuu_cristalix/simulators/core/simulator-service:latest
     secrets:
       - app_secrets
     volumes:
-      - ./event-service/dumps:/dumps
-    cap_add:
-      - SYS_PTRACE
-
-  booster-service:
-    <<: *defaults
-    image: registry.gitlab.com/matswuuu_cristalix/simulators/core/booster-service:latest
-    secrets:
-      - app_secrets
-    volumes:
-      - ./booster-service/dumps:/dumps
-    cap_add:
-      - SYS_PTRACE
-
-  bot-service:
-    <<: *defaults
-    image: registry.gitlab.com/matswuuu_cristalix/simulators/core/bot-service:latest
-    secrets:
-      - app_secrets
-    volumes:
-      - ./bot-service/dumps:/dumps
+      - ./simulator-service/dumps:/dumps
     cap_add:
       - SYS_PTRACE
 

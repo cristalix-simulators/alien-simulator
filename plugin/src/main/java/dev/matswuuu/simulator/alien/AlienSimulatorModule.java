@@ -323,7 +323,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
                 .map(simulatorWorld -> simulatorWorld.getMap().getZone(AlienMergeZoneIntersectionListener.ZONE))
                 .filter(Optional::isPresent)
                 .map(Optional::get)
-                .forEach(zone -> zoneIntersectionService.addListener(new AlienMergeZoneIntersectionListener(hudService, zone)));
+                .forEach(zone -> zoneIntersectionService.addListener(new AlienMergeZoneIntersectionListener(zone)));
         rebirthService.setRebornHandler(new AlienRebornHandler(
                 configModule.getRebirthConfig(),
                 incubatorService,
