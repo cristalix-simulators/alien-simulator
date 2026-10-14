@@ -157,10 +157,8 @@ public class UfoService {
         World world = entityLoc.getWorld();
         if (world == null) return Optional.empty();
 
-        long now = System.currentTimeMillis();
-
         return player.getOres().stream()
-                .filter(ore -> ore.getLastBreakTime() <= now)
+                .filter(ore -> !ore.isMined())
                 .filter(ore -> ore.getCurrentBlockData() != null)
                 .filter(ore -> world.getUID().equals(ore.getWorldId()))
                 .min(Comparator.comparingDouble(ore -> {

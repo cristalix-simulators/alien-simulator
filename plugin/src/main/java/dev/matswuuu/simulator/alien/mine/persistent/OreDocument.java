@@ -11,7 +11,7 @@ import org.bukkit.Material;
 @Data
 public class OreDocument extends GameObjectDocument<Ore> {
 
-    private long nextRespawnTime;
+    private long lastBreakTime;
     private String worldName;
     private long blockKey;
     private boolean broken;
@@ -24,7 +24,7 @@ public class OreDocument extends GameObjectDocument<Ore> {
     @Override
     protected void write(Ore object) {
         super.write(object);
-        setNextRespawnTime(object.getLastBreakTime());
+        setLastBreakTime(object.getLastBreakTime());
         setWorldName(object.getWorldName());
 
         CustomBlockData currentBlockData = object.getCurrentBlockData();
@@ -35,7 +35,7 @@ public class OreDocument extends GameObjectDocument<Ore> {
     @Override
     protected void bind(Ore object) {
         object.setName(getName());
-        object.setLastBreakTime(getNextRespawnTime());
+        object.setLastBreakTime(getLastBreakTime());
         object.setWorldName(getWorldName());
 
         CustomBlockData currentBlockData = new CustomBlockData(getBlockKey());

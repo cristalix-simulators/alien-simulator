@@ -249,7 +249,7 @@ public class OreService {
             if (!ore.isMined()) continue;
 
             randomizeOre(ore);
-            ore.setLastBreakTime(current + ore.getRespawnInterval().toMillis());
+            ore.setLastBreakTime(current - ore.getRespawnInterval().toMillis());
             toUpdate.add(ore);
         }
         updateOreBlocks(simulatorPlayer, toUpdate);
@@ -277,7 +277,7 @@ public class OreService {
 
         long now = System.currentTimeMillis();
         for (Ore ore : standing) {
-            ore.setLastBreakTime(now + ore.getRespawnInterval().toMillis());
+            ore.setLastBreakTime(now);
 
             CustomBlockData playerBlock = ore.getCurrentBlockData();
             playerBlock.setTypeId(Material.AIR.getId());
