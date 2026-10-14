@@ -165,6 +165,22 @@ public class EggService {
         }
     }
 
+    public void removeEgg(EggRescuePlayer eventPlayer) {
+        if (!eventPlayer.hasEgg()) return;
+
+        Player player = eventPlayer.getPlayer();
+        for (int i = 0; i < 9; i++) {
+            player.getInventory().setItem(i, null);
+        }
+
+        Wada.get().getPathArrowManager().removeAll(player);
+        Wada.get().getWorldMarkerManager().getMarkers(player).stream()
+                .filter(m -> EGG_INPUT_METADATA.equals(m.getKey()))
+                .forEach(m -> Wada.get().getWorldMarkerManager().remove(m, player));
+
+        eventPlayer.setCurrentEgg(null);
+    }
+
     public void giveEgg(EggRescuePlayer eventPlayer, Egg egg) {
         if (eventPlayer.hasEgg()) {
             NotificationService.send(eventPlayer, "§cВы не можете взять больше 1 яйца за раз!");
