@@ -237,7 +237,7 @@ public class IncubatorService {
         if (!incubatorSlot.isAvailable()) {
             throw new IllegalStateException("Incubator slot not available");
         }
-        if (incubatorSlot.getEgg() != null) {
+        if (incubatorSlot.getEgg() != null || incubatorSlot.getAlien() != null) {
             throw new IllegalStateException("Slot is already occupied");
         }
 

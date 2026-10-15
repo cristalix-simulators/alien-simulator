@@ -15,7 +15,7 @@ public class MineRefresherFactory implements GameObjectFactory<MineRefresherDefi
     public MineRefresher create(MineRefresherDefinition definition) {
         MineRefresher mineRefresher = new MineRefresher();
         mineRefresher.setName(definition.getName());
-        mineRefresher.setQuantity(new BigNumber());
+        mineRefresher.setQuantity(new BigNumber(1));
         normalize(definition, mineRefresher);
         return mineRefresher;
     }

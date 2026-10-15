@@ -2,6 +2,7 @@ package dev.matswuuu.simulator.alien.mine.config.evolite;
 
 import dev.matswuuu.simulator.alien.ore.Evolite;
 import dev.matswuuu.simulator.game.GameObjectFactory;
+import dev.matswuuu.simulator.number.BigNumber;
 
 public class EvoliteFactory implements GameObjectFactory<EvoliteDefinition, Evolite> {
 
@@ -14,6 +15,7 @@ public class EvoliteFactory implements GameObjectFactory<EvoliteDefinition, Evol
     public Evolite create(EvoliteDefinition definition) {
         Evolite evolite = new Evolite();
         evolite.setName(definition.getName());
+        evolite.setQuantity(new BigNumber(1));
         normalize(definition, evolite);
         return evolite;
     }
