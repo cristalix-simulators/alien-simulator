@@ -35,8 +35,12 @@ public class UfoService {
     private static final double ANCHOR_MAX_DISTANCE = 4;
 
     private final Map<UUID, Location> depositLocations = new HashMap<>();
+    private final Map<UUID, AnchorCache> anchorCaches = new HashMap<>();
     private final OreService oreService;
     private final GameObjectService gameObjectService;
+
+    private record AnchorCache(Location target, Location anchor) {
+    }
 
     public UfoService(OreService oreService,
                       GameObjectService gameObjectService) {
@@ -113,17 +117,17 @@ public class UfoService {
             if (now >= serverUfo.getNextMineTime()) {
                 mineOre(player, serverUfo, ore);
                 serverUfo.setNextMineTime(now + serverUfo.getMiningSpeed().toMillis());
-            }
 
-            if (serverUfo.isBagFull()) {
-                serverUfo.setBehavior(UfoBehavior.RETURNING);
-                serverUfo.setTargetOre(null);
-                return;
-            }
+                if (serverUfo.isBagFull()) {
+                    serverUfo.setBehavior(UfoBehavior.RETURNING);
+                    serverUfo.setTargetOre(null);
+                    return;
+                }
 
-            findNearestOre(player, serverUfo).ifPresent(serverUfo::setTargetOre);
+                findNearestOre(player, serverUfo).ifPresent(serverUfo::setTargetOre);
+            }
         } else {
-            entity.navigateTo(findNearbyAir(oreLocation), serverUfo.getMovementSpeed());
+            entity.navigateTo(findNearbyAir(player.getId(), oreLocation), serverUfo.getMovementSpeed());
         }
     }
 
@@ -145,7 +149,7 @@ public class UfoService {
             depositBag(player, serverUfo);
             serverUfo.setBehavior(UfoBehavior.IDLE);
         } else {
-            entity.navigateTo(findNearbyAir(depositLocation), serverUfo.getMovementSpeed());
+            entity.navigateTo(findNearbyAir(player.getId(), depositLocation), serverUfo.getMovementSpeed());
         }
     }
 
@@ -157,7 +161,7 @@ public class UfoService {
         World world = entityLoc.getWorld();
         if (world == null) return Optional.empty();
 
-        return player.getOres().stream()
+        return player.streamOres()
                 .filter(ore -> !ore.isMined())
                 .filter(ore -> ore.getCurrentBlockData() != null)
                 .filter(ore -> world.getUID().equals(ore.getWorldId()))
@@ -176,6 +180,22 @@ public class UfoService {
 
         CustomBlockData blockData = ore.getCurrentBlockData();
         return new Location(world, blockData.getX(), blockData.getY(), blockData.getZ());
+    }
+
+    /**
+     * Memoized {@link #findNearbyAir(Location)} keyed by player. The anchor only depends on the
+     * target's block position, so re-evaluating the 125-block search every tick while the UFO
+     * walks toward an unchanged target is pure waste.
+     */
+    private Location findNearbyAir(UUID playerId, Location target) {
+        AnchorCache cache = anchorCaches.get(playerId);
+        if (cache != null && cache.target().equals(target)) {
+            return cache.anchor().clone();
+        }
+
+        Location anchor = findNearbyAir(target);
+        anchorCaches.put(playerId, new AnchorCache(target, anchor));
+        return anchor.clone();
     }
 
     /**

@@ -20,8 +20,8 @@ import lombok.EqualsAndHashCode;
 
 import java.util.*;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
-@EqualsAndHashCode(callSuper = true)
 @Data
 public class AlienSimulatorPlayer extends SimulatorPlayer {
 
@@ -108,10 +108,17 @@ public class AlienSimulatorPlayer extends SimulatorPlayer {
         });
     }
 
-    public Set<Ore> getOres() {
+    /**
+     * Streams the live ore collection without copying it into a new set, so hot paths
+     * (for example the UFO scan) do not pay for hashing every {@link Ore} on each tick.
+     */
+    public Stream<Ore> streamOres() {
         return ores.values().stream()
-                .flatMap(v -> v.values().stream())
-                .collect(Collectors.toSet());
+                .flatMap(v -> v.values().stream());
+    }
+
+    public Set<Ore> getOres() {
+        return streamOres().collect(Collectors.toSet());
     }
 
     @Override
