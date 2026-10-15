@@ -90,7 +90,7 @@ import dev.matswuuu.simulator.player.SimulatorPlayerInitializer;
 import dev.matswuuu.simulator.player.SimulatorPlayerService;
 import dev.matswuuu.simulator.player.statistics.StatisticsKey;
 import dev.matswuuu.simulator.quest.QuestRequirementContext;
-import dev.matswuuu.simulator.settings.listener.PlayerSettingsUpdateListener;
+import dev.matswuuu.simulator.settings.listener.PlayerSettingsUpdatePayloadListener;
 import dev.matswuuu.simulator.util.TimeUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.Plugin;
@@ -389,7 +389,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
     @Override
     protected void registerMessageListeners() {
         super.registerMessageListeners();
-        messageService.registerListener(new PlayerSettingsUpdateListener<>(settingsService, AlienPlayerSettings.class));
+        messageService.registerListener(new PlayerSettingsUpdatePayloadListener<>(settingsService, AlienPlayerSettings.class));
         messageService.registerListener(new DeleteItemsUpdatePayloadAlienListener((AlienSimulatorPlayerService) playerService));
         messageService.registerListener(new DeleteItemsUpdatePayloadEggListener((AlienSimulatorPlayerService) playerService));
         messageService.registerListener(new RequestLoadItemsAlienPayloadListener(inventoryMenu));

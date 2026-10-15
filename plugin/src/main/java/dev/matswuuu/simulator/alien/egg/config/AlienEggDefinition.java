@@ -14,7 +14,9 @@ import lombok.Data;
 import org.hibernate.validator.constraints.time.DurationMin;
 
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.List;
 import java.util.Set;
 
 @Data
@@ -59,6 +61,13 @@ public class AlienEggDefinition implements GameObjectDefinition<AlienEgg>, HasRa
     @Override
     public String getDescription() {
         return description;
+    }
+
+    @Override
+    public List<String> getExtraDescription() {
+        List<String> extraDescription = new ArrayList<>();
+        extraDescription.addAll(HasRarityDefinition.super.getExtraDescription());
+        return extraDescription;
     }
 
     @Override
