@@ -29,7 +29,7 @@ public class AlienFactory implements GameObjectFactory<AlienDefinition, Alien> {
         Alien alien = new Alien();
         alien.setId(UUID.randomUUID());
         alien.setName(definition.getName());
-        alien.setStats(definition.getStats().random());
+        alien.setRawStats(definition.getStats().random());
         alien.setEvolutions(new HashSet<>());
         alien.setTier(1);
         normalize(definition, alien);

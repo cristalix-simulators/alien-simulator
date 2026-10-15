@@ -374,8 +374,10 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
                         .map(leaderboard -> "#" + (leaderboard.getPlayerRank(simulatorPlayer.getId()) + 1))
                         .orElse("#?")
         );
-        hudService.registerDataProvider(StatisticsKey.PLAYTIME,
-                simulatorPlayer -> TimeUtils.formatDuration(TimeUnit.MILLISECONDS, simulatorPlayer.getStatistic(StatisticsKey.PLAYTIME).toLong()));
+        hudService.registerDataProvider(StatisticsKey.PLAYTIME, simulatorPlayer ->
+                TimeUtils.formatDuration(TimeUnit.MILLISECONDS,
+                        simulatorPlayer.getStatistic(StatisticsKey.PLAYTIME).toLong())
+        );
         hudService.registerDataProvider("location",
                 simulatorPlayer -> simulatorPlayer.getCurrentWorld().getDisplayName());
 

@@ -24,7 +24,7 @@ public class AlienEvolutionFactory implements GameObjectFactory<AlienEvolutionDe
         AlienEvolution evolution = new AlienEvolution();
         evolution.setId(UUID.randomUUID());
         evolution.setName(definition.getName());
-        evolution.setStats(definition.getStats().random());
+        evolution.setRawStats(definition.getStats().random());
         normalize(definition, evolution);
         return evolution;
     }

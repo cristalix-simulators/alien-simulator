@@ -162,7 +162,7 @@ public class AlienService {
         for (Stat newStat : newStats) {
             newStat.setValue(newStat.getValue() * statPercent);
         }
-        newAlien.setStats(newStats);
+        newAlien.setRawStats(newStats);
 
         // Same-named evolutions keep the stronger original stat set rather than whichever parent was
         // iterated first. Survivors are then trimmed to the merged alien's rarity limit, preferring
@@ -210,7 +210,7 @@ public class AlienService {
         copy.setName(source.getName());
         copy.setDisplayName(source.getDisplayName());
         copy.setRarity(source.getRarity());
-        copy.setStats(source.getRawStats().stream()
+        copy.setRawStats(source.getRawStats().stream()
                 .map(Stat::copy)
                 .collect(Collectors.toCollection(LinkedHashSet::new)));
         return copy;
