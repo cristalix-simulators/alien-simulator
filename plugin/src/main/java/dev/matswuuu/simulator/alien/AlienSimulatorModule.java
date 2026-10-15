@@ -82,8 +82,10 @@ import dev.matswuuu.simulator.alien.shop.handler.OrePickaxeHandler;
 import dev.matswuuu.simulator.battlepass.BattlePassRequirementContext;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.persistent.GameObjectDocument;
+import dev.matswuuu.simulator.game.resource.GameResource;
 import dev.matswuuu.simulator.glossary.GlossaryCategory;
 import dev.matswuuu.simulator.guide.GuideRequirementContext;
+import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.player.SimulatorPlayerFactory;
 import dev.matswuuu.simulator.player.SimulatorPlayerInitializer;
@@ -354,12 +356,24 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         donateService.registerProcessor(new JetpackDonateProcessor(perkService));
         donateService.registerProcessor(new MoneyBagDonateProcessor());
 
-        hudService.<AlienSimulatorPlayer>registerDataProvider("ethereum",
-                simulatorPlayer -> simulatorPlayer.requireResource("ethereum").getValue().copy());
-        hudService.<AlienSimulatorPlayer>registerDataProvider("money",
-                simulatorPlayer -> simulatorPlayer.requireResource("money").getValue().copy());
+        hudService.<AlienSimulatorPlayer>registerDataProvider("ethereum", simulatorPlayer ->
+                simulatorPlayer.getResource("ethereum")
+                        .map(GameResource::getValue)
+                        .orElse(BigNumber.ZERO)
+                        .copy()
+        );
+        hudService.<AlienSimulatorPlayer>registerDataProvider("money", simulatorPlayer ->
+            simulatorPlayer.getResource("money")
+                    .map(GameResource::getValue)
+                    .orElse(BigNumber.ZERO)
+                    .copy()
+        );
         hudService.registerDataProvider("rebirth", SimulatorPlayer::getRebirth);
-        hudService.registerDataProvider("top", simulatorPlayer -> "#?"); // or #number
+        hudService.registerDataProvider("top", simulatorPlayer ->
+                leaderboardService.getLeaderboard("lb-money0")
+                        .map(leaderboard -> "#" + (leaderboard.getPlayerRank(simulatorPlayer.getId()) + 1))
+                        .orElse("#?")
+        );
         hudService.registerDataProvider(StatisticsKey.PLAYTIME,
                 simulatorPlayer -> TimeUtils.formatDuration(TimeUnit.MILLISECONDS, simulatorPlayer.getStatistic(StatisticsKey.PLAYTIME).toLong()));
         hudService.registerDataProvider("location",

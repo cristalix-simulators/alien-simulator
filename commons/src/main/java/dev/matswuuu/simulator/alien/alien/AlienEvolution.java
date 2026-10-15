@@ -10,12 +10,16 @@ import lombok.Data;
 import java.util.*;
 
 @Data
-public class AlienEvolution implements IdentifiableGameObject, HasRarity, HasStats, Comparable<AlienEvolution> {
+public class AlienEvolution implements
+        IdentifiableGameObject,
+        HasRarity,
+        HasStats,
+        Comparable<AlienEvolution> {
 
     private UUID id;
     private String name;
     private String displayName;
-    private Set<Stat> stats = new LinkedHashSet<>();
+    private Set<Stat> rawStats = new LinkedHashSet<>();
     private Rarity rarity;
 
     @Override
@@ -58,12 +62,12 @@ public class AlienEvolution implements IdentifiableGameObject, HasRarity, HasSta
 
     @Override
     public Set<Stat> getStats() {
-        return stats;
+        return rawStats;
     }
 
     @Override
     public Collection<Stat> getRawStats() {
-        return Collections.unmodifiableCollection(stats);
+        return rawStats;
     }
 
     @Override

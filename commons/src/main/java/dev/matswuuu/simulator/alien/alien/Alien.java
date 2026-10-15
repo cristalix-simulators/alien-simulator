@@ -26,7 +26,7 @@ public class Alien implements IdentifiableGameObject, HasRarity, HasStats {
     private Rarity rarity;
     private BigNumber productionAmount;
     private Set<AlienEvolution> evolutions = new LinkedHashSet<>();
-    private Set<Stat> stats = new LinkedHashSet<>();
+    private Set<Stat> rawStats = new LinkedHashSet<>();
     private int tier;
 
     @Override
@@ -76,7 +76,7 @@ public class Alien implements IdentifiableGameObject, HasRarity, HasStats {
     @Override
     public Collection<Stat> getStats() {
         Map<String, Stat> stats = new HashMap<>();
-        for (Stat stat : this.stats) {
+        for (Stat stat : this.rawStats) {
             stats.put(stat.getName(), stat.copy());
         }
 
@@ -96,7 +96,7 @@ public class Alien implements IdentifiableGameObject, HasRarity, HasStats {
 
     @Override
     public Collection<Stat> getRawStats() {
-        return this.stats;
+        return rawStats;
     }
 
     public boolean canMerge(Alien other) {
