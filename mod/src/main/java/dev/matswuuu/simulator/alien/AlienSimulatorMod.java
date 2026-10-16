@@ -19,12 +19,15 @@ import dev.matswuuu.simulator.alien.visual.incubator.IncubatorSlotManager;
 import dev.matswuuu.simulator.alien.visual.recycler.OreRecyclerBarManager;
 import dev.matswuuu.simulator.alien.world.*;
 import dev.matswuuu.simulator.aura.Aura;
+import dev.matswuuu.simulator.aura.AuraDefinition;
 import dev.matswuuu.simulator.aura.AuraPage;
 import dev.matswuuu.simulator.element.HudService;
 import dev.matswuuu.simulator.game.GameObject;
 
+import dev.matswuuu.simulator.game.GameObjectDefinition;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.pet.Pet;
+import dev.matswuuu.simulator.pet.PetDefinition;
 import dev.matswuuu.simulator.pet.PetPage;
 import dev.matswuuu.simulator.pet.PetService;
 import dev.matswuuu.simulator.player.ExternalPage;
@@ -72,6 +75,9 @@ public class AlienSimulatorMod extends SimulatorMod {
         GameObject.REGISTRY.registerSubtype(EvolutionCleanser.TYPE, EvolutionCleanser.class);
         GameObject.REGISTRY.registerSubtype(EvolutionSelector.TYPE, EvolutionSelector.class);
         GameObject.REGISTRY.registerSubtype(MineRefresher.TYPE, MineRefresher.class);
+
+        GameObjectDefinition.REGISTRY.registerSubtype(Aura.TYPE, AuraDefinition.class);
+        GameObjectDefinition.REGISTRY.registerSubtype(Pet.TYPE, PetDefinition.class);
 
         ShopMenuManager shopMenuManager = getBean(ShopMenuManager.class);
         ShopMenu shopMenu = shopMenuManager.getMenu();

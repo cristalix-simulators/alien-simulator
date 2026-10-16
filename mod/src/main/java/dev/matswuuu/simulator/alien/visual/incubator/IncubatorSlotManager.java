@@ -57,12 +57,21 @@ public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, In
         Enginex.registerEvent(GameTickPre.class, event -> {
             HudService hudService = SimulatorMod.get().getBean(HudService.class);
             ZoneIntersectionService zoneService = SimulatorMod.get().getBean(ZoneIntersectionService.class);
+            MainHud mainHud = hudService.getMainHud();
             TopHud topHud = hudService.getTopHud();
 
             IncubatorSlot hoveredSlot = getHoverSlot();
             if (hoveredSlot == null) {
                 hoverInfo.setEnabled(false);
                 topHud.setEnabled(true);
+
+                boolean inMergeZone = zoneService.getInsideZones().stream()
+                        .anyMatch(zone -> zone.startsWith("merge-zone"));
+                if (inMergeZone) {
+                    mainHud.setInfo(null, "§aНажмите §r\uE3FE ЛКМ §aпо пришельцу в слоте, чтобы объединить его с подходящим пришельцем", Duration.ZERO);
+                } else {
+                    mainHud.removeInfo();
+                }
             } else {
                 IncubatorSlotData hoveredData = hoveredSlot.getData();
                 GameObject occupant = hoveredData.getOccupant();
@@ -85,7 +94,6 @@ public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, In
                     hoverInfo.setElements(slotText, occupantText, footerText);
                 }
 
-                MainHud mainHud = hudService.getMainHud();
                 if (selectedSlot != null) {
                     Alien selectedAlien = alienOf(selectedSlot.getData());
                     Alien hoveredAlien = alienOf(hoveredData);
@@ -98,13 +106,7 @@ public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, In
                         mainHud.setInfo(null, "§cВы не можете объединить пришельцев разного вида и тира!", Duration.ZERO);
                     }
                 } else {
-                    boolean inMergeZone = zoneService.getInsideZones().stream()
-                            .anyMatch(zone -> zone.startsWith("merge-zone"));
-                    if (inMergeZone) {
-                        mainHud.setInfo(null, "§aНажмите §r\uE3FE ЛКМ §aпо пришельцу в слоте, чтобы объединить его с подходящим пришельцем", Duration.ZERO);
-                    } else {
-                        mainHud.setInfo(null, null, Duration.ofSeconds(-1));
-                    }
+                    mainHud.setInfo(null, "§aНажмите §r\uE3FE ЛКМ §aпо пришельцу в слоте, чтобы объединить его с подходящим пришельцем", Duration.ZERO);
                 }
 
                 hoverInfo.setEnabled(true);
