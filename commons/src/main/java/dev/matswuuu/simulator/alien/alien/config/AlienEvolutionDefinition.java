@@ -11,6 +11,9 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Data
 public class AlienEvolutionDefinition implements GameObjectDefinition<AlienEvolution>, HasRarityDefinition, HasStatsDefinition {
 
@@ -39,6 +42,14 @@ public class AlienEvolutionDefinition implements GameObjectDefinition<AlienEvolu
     @Override
     public String getDescription() {
         return "";
+    }
+
+    @Override
+    public List<String> getExtraDescription() {
+        List<String> extraDescription = new ArrayList<>();
+        extraDescription.addAll(HasRarityDefinition.super.getExtraDescription());
+        extraDescription.addAll(getDisplayStats());
+        return extraDescription;
     }
 
     @Override

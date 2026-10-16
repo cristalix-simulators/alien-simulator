@@ -2,6 +2,7 @@ package dev.matswuuu.simulator.alien.rebirth;
 
 import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.simulator.alien.alien.Alien;
+import dev.matswuuu.simulator.alien.alien.stats.AlienProductionStatsService;
 import dev.matswuuu.simulator.alien.egg.AlienEgg;
 import dev.matswuuu.simulator.alien.incubator.IncubatorService;
 import dev.matswuuu.simulator.alien.incubator.Slot;
@@ -29,17 +30,20 @@ public class AlienRebornHandler extends RebornHandler<AlienSimulatorPlayer> {
     private final AlienSimulatorPlayerService playerService;
     private final GameObjectService gameObjectService;
     private final ConfigSupplier<GameResourceConfig> resourceConfig;
+    private final AlienProductionStatsService productionStatsService;
 
     public AlienRebornHandler(ConfigSupplier<RebirthConfig> rebirthConfig,
                               IncubatorService incubatorService,
                               AlienSimulatorPlayerService playerService,
                               GameObjectService gameObjectService,
-                              ConfigSupplier<GameResourceConfig> resourceConfig) {
+                              ConfigSupplier<GameResourceConfig> resourceConfig,
+                              AlienProductionStatsService productionStatsService) {
         super(rebirthConfig);
         this.incubatorService = incubatorService;
         this.playerService = playerService;
         this.gameObjectService = gameObjectService;
         this.resourceConfig = resourceConfig;
+        this.productionStatsService = productionStatsService;
     }
 
     @Override
@@ -75,6 +79,10 @@ public class AlienRebornHandler extends RebornHandler<AlienSimulatorPlayer> {
         Collection<Slot> slots = new HashSet<>(simulatorPlayer.getIncubatorSlots().values());
         slots.addAll(simulatorPlayer.getFactorySlots().values());
         incubatorService.updateSlots(simulatorPlayer, slots);
+
+        if (productionStatsService != null) {
+            productionStatsService.invalidate(simulatorPlayer.getId());
+        }
     }
 
 }

@@ -3,14 +3,18 @@ package dev.matswuuu.simulator.alien.incubator;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
 import dev.matswuuu.simulator.donate.DonateProcessor;
 import dev.matswuuu.simulator.donate.PurchaseData;
+import dev.matswuuu.simulator.game.perk.PerkService;
 
 public class AdditionalSlotsDonateProcessor implements DonateProcessor<AlienSimulatorPlayer, Void> {
 
     public static final String DONATE_ID = "additional-slots";
 
+    private final PerkService perkService;
     private final IncubatorService incubatorService;
 
-    public AdditionalSlotsDonateProcessor(IncubatorService incubatorService) {
+    public AdditionalSlotsDonateProcessor(PerkService perkService,
+                                          IncubatorService incubatorService) {
+        this.perkService = perkService;
         this.incubatorService = incubatorService;
     }
 
@@ -23,6 +27,7 @@ public class AdditionalSlotsDonateProcessor implements DonateProcessor<AlienSimu
     @Override
     public void process(AlienSimulatorPlayer simulatorPlayer,
                         PurchaseData<Void> purchaseData) {
+        perkService.initializePerks(simulatorPlayer);
         incubatorService.normalizeSlots(simulatorPlayer);
     }
 

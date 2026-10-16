@@ -9,6 +9,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.bukkit.Location;
 import org.bukkit.entity.EntityType;
+import org.bukkit.entity.Player;
+import org.bukkit.entity.Player;
 import ru.cristalix.core.model.BedrockModelParameters;
 
 @Slf4j
@@ -33,6 +35,10 @@ public class UfoEntity extends SimpleFakeLivingEntity {
         setNoAI(true);
         setMaxHealth(999);
         setHealth(999);
+    }
+
+    public void setOwner(Player owner) {
+        setVisibility(player -> player.equals(owner));
     }
 
     @Override

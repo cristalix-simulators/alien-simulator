@@ -3,7 +3,9 @@ package dev.matswuuu.simulator.alien.incubator;
 import dev.matswuuu.message.LoggerUtils;
 import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.alien.AlienChannel;
+import dev.matswuuu.simulator.alien.alien.Alien;
 import dev.matswuuu.simulator.alien.egg.AlienEgg;
+import dev.matswuuu.simulator.alien.incubator.autogrower.AutoGrowerClaimAlienPayload;
 import dev.matswuuu.simulator.alien.incubator.autogrower.AutoGrowerClaimAllPayload;
 import dev.matswuuu.simulator.alien.incubator.autogrower.AutoGrowerFillEggsPayload;
 import dev.matswuuu.simulator.alien.incubator.autogrower.OpenAutoGrowerMenuPayload;
@@ -329,6 +331,7 @@ public class AutoGrowerMenu extends AbstractMenu {
         scroll.prepareLoading();
 
         int generation = requestGeneration;
+        String requestWorldId = worldId;
         MessageService.get().sendAndAwait(
                 AlienChannel.REQUEST_AUTO_GROWER_MENU,
                 new OpenAutoGrowerMenuPayload(worldId, category, offset),
@@ -342,6 +345,11 @@ public class AutoGrowerMenu extends AbstractMenu {
             if (throwable != null) {
                 renderItems(category);
                 LoggerUtils.error("Unexpected error while loading auto-grower items", throwable);
+                return;
+            }
+
+            if (response == null || !Objects.equals(requestWorldId, response.getWorldId())
+                    || !Objects.equals(worldId, response.getWorldId())) {
                 return;
             }
 
@@ -373,6 +381,7 @@ public class AutoGrowerMenu extends AbstractMenu {
         scrolls.values().forEach(LazyVerticalScroll::prepareLoading);
 
         int generation = requestGeneration;
+        String requestWorldId = worldId;
         Map<String, Integer> offsets = new HashMap<>();
         CATEGORIES.forEach(category -> offsets.put(category, getLoadedItemCount(category)));
 
@@ -393,6 +402,11 @@ public class AutoGrowerMenu extends AbstractMenu {
             if (throwable != null) {
                 CATEGORIES.forEach(this::renderItems);
                 LoggerUtils.error("Unexpected error while loading auto-grower items", throwable);
+                return;
+            }
+
+            if (response == null || !Objects.equals(requestWorldId, response.getWorldId())
+                    || !Objects.equals(worldId, response.getWorldId())) {
                 return;
             }
 
@@ -421,6 +435,9 @@ public class AutoGrowerMenu extends AbstractMenu {
                 break;
             case OpenAutoGrowerMenuPayload.PLAYER_EGGS_CATEGORY:
                 element.registerEvent(ButtonLeftActionEvent.class, event -> addInputEgg(element));
+                break;
+            case OpenAutoGrowerMenuPayload.OUTPUT_ALIENS_CATEGORY:
+                element.registerEvent(ButtonLeftActionEvent.class, event -> claimOutputAlien(element));
                 break;
         }
 
@@ -536,6 +553,27 @@ public class AutoGrowerMenu extends AbstractMenu {
                 Collections.singletonList(((AlienEgg) item).getId()),
                 enableToggle.getBooleanStatus(),
                 autoMergeToggle.getBooleanStatus()
+        );
+    }
+
+    private void claimOutputAlien(HasRarityElement element) {
+        if (!openModalIfNotAvailable()) return;
+
+        GameObject item = (GameObject) element.getHasRarity();
+        if (!(item instanceof Alien)) return;
+
+        totalCount.merge(OpenAutoGrowerMenuPayload.OUTPUT_ALIENS_CATEGORY, -1, Integer::sum);
+
+        List<GameObject> outputAliens = items.get(OpenAutoGrowerMenuPayload.OUTPUT_ALIENS_CATEGORY);
+        if (outputAliens != null) {
+            outputAliens.remove(item);
+        }
+
+        renderItems(OpenAutoGrowerMenuPayload.OUTPUT_ALIENS_CATEGORY);
+
+        MessageService.get().sendJson(
+                AlienChannel.CLAIM_GROWER_ALIEN,
+                new AutoGrowerClaimAlienPayload(worldId, ((Alien) item).getId())
         );
     }
 

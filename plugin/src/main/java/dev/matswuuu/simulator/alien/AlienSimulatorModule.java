@@ -9,6 +9,7 @@ import dev.matswuuu.simulator.alien.alien.persistent.EvolutionCleanserDocument;
 import dev.matswuuu.simulator.alien.alien.persistent.EvolutionSelectorDocument;
 import dev.matswuuu.simulator.alien.alien.stats.AlienProductionStatsService;
 import dev.matswuuu.simulator.alien.alien.stats.ProductionStatsRepository;
+import dev.matswuuu.simulator.alien.booster.AlienBoosterThxHandler;
 import dev.matswuuu.simulator.alien.config.AlienConfigModule;
 import dev.matswuuu.simulator.alien.moneybag.MoneyBagDonateProcessor;
 import dev.matswuuu.simulator.alien.moneybag.MoneyDonateCustomizer;
@@ -81,15 +82,17 @@ import dev.matswuuu.simulator.alien.shop.handler.OrePickaxeHandler;
 import dev.matswuuu.simulator.battlepass.BattlePassRequirementContext;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.persistent.GameObjectDocument;
+import dev.matswuuu.simulator.game.resource.GameResource;
 import dev.matswuuu.simulator.glossary.GlossaryCategory;
 import dev.matswuuu.simulator.guide.GuideRequirementContext;
+import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayer;
 import dev.matswuuu.simulator.player.SimulatorPlayerFactory;
 import dev.matswuuu.simulator.player.SimulatorPlayerInitializer;
 import dev.matswuuu.simulator.player.SimulatorPlayerService;
 import dev.matswuuu.simulator.player.statistics.StatisticsKey;
 import dev.matswuuu.simulator.quest.QuestRequirementContext;
-import dev.matswuuu.simulator.settings.listener.PlayerSettingsUpdateListener;
+import dev.matswuuu.simulator.settings.listener.PlayerSettingsUpdatePayloadListener;
 import dev.matswuuu.simulator.util.TimeUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.Plugin;
@@ -97,6 +100,7 @@ import org.bukkit.plugin.PluginManager;
 import ru.cristalix.core.database.nosql.mongo.MongoDatabase;
 import tools.jackson.databind.ObjectMapper;
 
+import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 
 public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
@@ -272,8 +276,8 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         registerStatConfig(configModule.getAlienConfig());
         gameObjectService.registerConfig(configModule.getEggConfig());
         gameObjectService.registerConfig(configModule.getOreConfig());
-        gameObjectService.registerFactory(new AlienFactory(gameObjectService, statService));
-        gameObjectService.registerFactory(new AlienEvolutionFactory(statService));
+        gameObjectService.registerFactory(new AlienFactory(gameObjectService, statService, configModule.getAlienConfig()));
+        gameObjectService.registerFactory(new AlienEvolutionFactory(statService, configModule.getAlienConfig()));
         gameObjectService.registerFactory(new GameEggFactory(gameObjectService, alienService));
         gameObjectService.registerFactory(new OreFactory());
         gameObjectService.registerFactory(new RawOreItemFactory());
@@ -292,7 +296,8 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
                 alienService,
                 menuService,
                 configModule.getIncubatorConfig(),
-                requirementService
+                requirementService,
+                productionStatsService
         );
         this.eggHatchingService = new EggHatchingService(gameObjectService, worldService, incubatorService, requirementService, configModule.getEggConfig());
         Bukkit.getScheduler().runTaskTimer(plugin, eggHatchingService::hatch, 0, 20);
@@ -317,18 +322,25 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         glossaryService.addCategory(GlossaryCategory.PET);
         glossaryService.addCategory(GlossaryCategory.AURA);
         glossaryService.addCategory(new GlossaryCategory("alien", "Пришельцы", AlienDefinition.class));
-        zoneIntersectionService.addListener(new AlienMergeZoneIntersectionListener(hudService, worldService));
+        worldService.getWorlds().stream()
+                .map(simulatorWorld -> simulatorWorld.getMap().getZone(AlienMergeZoneIntersectionListener.ZONE))
+                .filter(Optional::isPresent)
+                .map(Optional::get)
+                .forEach(zone -> zoneIntersectionService.addListener(new AlienMergeZoneIntersectionListener(zone)));
         rebirthService.setRebornHandler(new AlienRebornHandler(
                 configModule.getRebirthConfig(),
                 incubatorService,
                 (AlienSimulatorPlayerService) playerService,
                 gameObjectService,
-                configModule.getGameResourceConfig()
+                configModule.getGameResourceConfig(),
+                productionStatsService
         ));
+
+        boosterService.setBoosterThxHandler(new AlienBoosterThxHandler());
 
         donateService.registerProcessor(new AutoGrowerDonateProcessor());
         donateService.registerProcessor(new AutoMergeDonateProcessor(perkService));
-        donateService.registerProcessor(new AdditionalSlotsDonateProcessor(incubatorService));
+        donateService.registerProcessor(new AdditionalSlotsDonateProcessor(perkService, incubatorService));
         donateService.registerProcessor(new EvolutionSelectorDonateProcessor(gameObjectService, (AlienSimulatorPlayerService) playerService));
         donateService.registerProcessor(new EvolutionCleanserDonateProcessor(gameObjectService, (AlienSimulatorPlayerService) playerService));
         donateService.registerProcessor(new ControlPanelMenuDonateProcessor());
@@ -346,14 +358,28 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         donateService.registerProcessor(new JetpackDonateProcessor(perkService));
         donateService.registerProcessor(new MoneyBagDonateProcessor());
 
-        hudService.<AlienSimulatorPlayer>registerDataProvider("ethereum",
-                simulatorPlayer -> simulatorPlayer.requireResource("ethereum").getValue().copy());
-        hudService.<AlienSimulatorPlayer>registerDataProvider("money",
-                simulatorPlayer -> simulatorPlayer.requireResource("money").getValue().copy());
+        hudService.<AlienSimulatorPlayer>registerDataProvider("ethereum", simulatorPlayer ->
+                simulatorPlayer.getResource("ethereum")
+                        .map(GameResource::getValue)
+                        .orElse(BigNumber.ZERO)
+                        .copy()
+        );
+        hudService.<AlienSimulatorPlayer>registerDataProvider("money", simulatorPlayer ->
+            simulatorPlayer.getResource("money")
+                    .map(GameResource::getValue)
+                    .orElse(BigNumber.ZERO)
+                    .copy()
+        );
         hudService.registerDataProvider("rebirth", SimulatorPlayer::getRebirth);
-        hudService.registerDataProvider("top", simulatorPlayer -> "#?"); // or #number
-        hudService.registerDataProvider(StatisticsKey.PLAYTIME,
-                simulatorPlayer -> TimeUtils.formatDuration(TimeUnit.MILLISECONDS, simulatorPlayer.getStatistic(StatisticsKey.PLAYTIME).toLong()));
+        hudService.registerDataProvider("top", simulatorPlayer ->
+                leaderboardService.getLeaderboard("lb-money0")
+                        .map(leaderboard -> "#" + (leaderboard.getPlayerRank(simulatorPlayer.getId()) + 1))
+                        .orElse("#?")
+        );
+        hudService.registerDataProvider(StatisticsKey.PLAYTIME, simulatorPlayer ->
+                TimeUtils.formatDuration(TimeUnit.MILLISECONDS,
+                        simulatorPlayer.getStatistic(StatisticsKey.PLAYTIME).toLong())
+        );
         hudService.registerDataProvider("location",
                 simulatorPlayer -> simulatorPlayer.getCurrentWorld().getDisplayName());
 
@@ -381,8 +407,9 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
     @Override
     protected void registerMessageListeners() {
         super.registerMessageListeners();
-        messageService.registerListener(new PlayerSettingsUpdateListener<>(settingsService, AlienPlayerSettings.class));
+        messageService.registerListener(new PlayerSettingsUpdatePayloadListener<>(settingsService, AlienPlayerSettings.class));
         messageService.registerListener(new DeleteItemsUpdatePayloadAlienListener((AlienSimulatorPlayerService) playerService));
+        messageService.registerListener(new DeleteItemsUpdatePayloadEggListener((AlienSimulatorPlayerService) playerService));
         messageService.registerListener(new RequestLoadItemsAlienPayloadListener(inventoryMenu));
         messageService.registerListener(new InteractIncubatorSlotPayloadListener(incubatorSlotMenu));
         messageService.registerListener(new RequestIncubatorSlotItemsMenuPayloadListener(eggHatchingService, messageService));

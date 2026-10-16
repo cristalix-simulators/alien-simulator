@@ -15,7 +15,7 @@ public class RawOreItemFactory implements GameObjectFactory<RawOreItemDefinition
     public RawOreItem create(RawOreItemDefinition definition) {
         RawOreItem oreItem = new RawOreItem();
         oreItem.setName(definition.getName());
-        oreItem.setQuantity(new BigNumber());
+        oreItem.setQuantity(new BigNumber(1));
         normalize(definition, oreItem);
         return oreItem;
     }

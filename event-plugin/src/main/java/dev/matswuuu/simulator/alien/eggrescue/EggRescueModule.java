@@ -8,6 +8,7 @@ import dev.matswuuu.simulator.event.ArenaModule;
 import dev.matswuuu.simulator.event.player.EventPlayerInitializer;
 import org.bukkit.event.inventory.*;
 import org.bukkit.event.player.PlayerDropItemEvent;
+import org.bukkit.event.player.PlayerSwapHandItemsEvent;
 import ru.cristalix.core.event.EventContext;
 import tools.jackson.databind.ObjectMapper;
 
@@ -47,6 +48,7 @@ public class EggRescueModule extends ArenaModule<EggRescueConfigModule, EggRescu
         context.cancel(InventoryMoveItemEvent.class);
         context.cancel(InventoryPickupItemEvent.class);
         context.cancel(PlayerDropItemEvent.class);
+        context.cancel(PlayerSwapHandItemsEvent.class);
         context.every(20L, _ -> entityService.tickRespawns());
         context.every(20L, _ -> eggService.tickRespawns());
     }

@@ -8,11 +8,11 @@ services:
     container_name: alien-dev-game-1
     restart: unless-stopped
     ports:
-      - "50100:50100"
+      - "${PORT_1}:${PORT_1}"
     networks:
       - alien-simulator-dev-network
     environment:
-      SERVER_PORT: 50100
+      SERVER_PORT: "${PORT_1}"
       REALM_TYPE: YAS
       REALM_ID: 1
       CONFIG_GIT_URL: https://config@gitlab.com/matswuuu_cristalix/simulators/configs.git
@@ -24,19 +24,17 @@ services:
       LOKI_APP: alien-simulator-dev
       DISABLE_AUTO_HELPER: true
       JVM_OPTS: >
-        -Xms2048M
-        -Xmx2048M
+        -Xms128M
+        -Xmx1024M
     volumes:
-      - ./game-server/plugins:/server/plugins
+      - ./game-server/plugins/app-plugin.jar:/server/plugins/app-plugin.jar
       - ./game-server/mods:/server/mods
       - ./game-server-1/dumps:/server/dumps
       - ./game-server-1/crash_logs:/server/crash_logs
-      - ./game-server-1/logs:/server/logs
     deploy:
       resources:
         limits:
-          memory: 2560M
-
+          memory: 1536M
 
   game-server-2:
     extends:
@@ -45,11 +43,11 @@ services:
     container_name: alien-dev-game-2
     restart: unless-stopped
     ports:
-      - "50101:50101"
+      - "${PORT_2}:${PORT_2}"
     networks:
       - alien-simulator-dev-network
     environment:
-      SERVER_PORT: 50101
+      SERVER_PORT: "${PORT_2}"
       REALM_TYPE: YAS
       REALM_ID: 2
       CONFIG_GIT_URL: https://config@gitlab.com/matswuuu_cristalix/simulators/configs.git
@@ -61,28 +59,27 @@ services:
       LOKI_APP: alien-simulator-dev
       DISABLE_AUTO_HELPER: true
       JVM_OPTS: >
-        -Xms2048M
-        -Xmx2048M
+        -Xms128M
+        -Xmx1024M
     volumes:
-      - ./game-server/plugins:/server/plugins
+      - ./game-server/plugins/app-plugin.jar:/server/plugins/app-plugin.jar
       - ./game-server/mods:/server/mods
       - ./game-server-2/dumps:/server/dumps
       - ./game-server-2/crash_logs:/server/crash_logs
-      - ./game-server-2/logs:/server/logs
     deploy:
       resources:
         limits:
-          memory: 2560M
+          memory: 1536M
 
   event-server:
     container_name: alien-dev-event
     restart: unless-stopped
     ports:
-      - "50150:50150"
+      - "${PORT_3}:${PORT_3}"
     networks:
       - alien-simulator-dev-network
     environment:
-      SERVER_PORT: 50150
+      SERVER_PORT: "${PORT_3}"
       REALM_TYPE: YASE
       REALM_ID: 1
       CONFIG_GIT_URL: https://config@gitlab.com/matswuuu_cristalix/simulators/configs.git
@@ -95,23 +92,23 @@ services:
       MULTIARENA_SERVER: true
       DISABLE_AUTO_HELPER: true
       JVM_OPTS: >
-        -Xms2048M
-        -Xmx2048M
+        -Xms128M
+        -Xmx1024M
     volumes:
-      - ./event-server/plugins:/server/plugins
+      - ./event-server/plugins/app-plugin.jar:/server/plugins/app-plugin.jar
       - ./event-server/mods:/server/mods
     deploy:
       resources:
         limits:
-          memory: 2560M
+          memory: 1536M
 
-  event-service:
-    container_name: alien-dev-event-service
+  core-service:
+    container_name: alien-dev-core-service
     restart: unless-stopped
     networks:
       - alien-simulator-dev-network
     environment:
-      REALM_TYPE: YASA
+      REALM_TYPE: YASS
       REALM_ID: 1000
       CONFIG_GIT_URL: https://config@gitlab.com/matswuuu_cristalix/simulators/configs.git
       CONFIG_GIT_BRANCH: dev
@@ -122,59 +119,11 @@ services:
       LOKI_APP: alien-simulator-dev
       JVM_OPTS: >
         -Xms128M
-        -Xmx256M
-    volumes:
-      - ./event-service/app.jar:/app/app.jar
+        -Xmx512M
     deploy:
       resources:
         limits:
-          memory: 512M
-
-  booster-service:
-    container_name: alien-dev-booster-service
-    restart: unless-stopped
-    networks:
-      - alien-simulator-dev-network
-    environment:
-      REALM_TYPE: YASB
-      REALM_ID: 1001
-      CONFIG_GIT_URL: https://config@gitlab.com/matswuuu_cristalix/simulators/configs.git
-      CONFIG_GIT_BRANCH: dev
-      MONGO_PLAYER_COLLECTION: alien-players-dev
-      MONGO_PRODUCTION_STATS_COLLECTION: alien-stats-dev
-      PROFILE: dev
-      SIMULATOR_NAMESPACE: mtsw-simulator-dev
-      LOKI_APP: alien-simulator-dev
-      JVM_OPTS: >
-        -Xms128M
-        -Xmx256M
-    deploy:
-      resources:
-        limits:
-          memory: 512M
-
-  bot-service:
-    container_name: alien-dev-bot-service
-    restart: unless-stopped
-    networks:
-      - alien-simulator-dev-network
-    environment:
-      REALM_TYPE: YASC
-      REALM_ID: 1002
-      CONFIG_GIT_URL: https://config@gitlab.com/matswuuu_cristalix/simulators/configs.git
-      CONFIG_GIT_BRANCH: dev
-      MONGO_PLAYER_COLLECTION: alien-players-dev
-      MONGO_PRODUCTION_STATS_COLLECTION: alien-stats-dev
-      PROFILE: dev
-      SIMULATOR_NAMESPACE: mtsw-simulator-dev
-      LOKI_APP: alien-simulator-dev
-      JVM_OPTS: >
-        -Xms128M
-        -Xmx256M
-    deploy:
-      resources:
-        limits:
-          memory: 512M
+          memory: 768M
 
 networks:
   alien-simulator-dev-network:

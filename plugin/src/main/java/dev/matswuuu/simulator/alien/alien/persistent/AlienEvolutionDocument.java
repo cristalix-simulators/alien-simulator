@@ -15,6 +15,7 @@ public class AlienEvolutionDocument {
     private UUID id;
     private String name;
     private Set<StatDocument<?>> stats = Collections.emptySet();
+    private int tier;
 
     public static AlienEvolutionDocument from(AlienEvolution evolution) {
         AlienEvolutionDocument document = new AlienEvolutionDocument();
@@ -23,6 +24,7 @@ public class AlienEvolutionDocument {
         document.setStats(evolution.getRawStats().stream()
                 .map(StatDocument::from)
                 .collect(Collectors.toSet()));
+        document.setTier(evolution.getTier());
         return document;
     }
 
@@ -30,9 +32,10 @@ public class AlienEvolutionDocument {
         AlienEvolution alienEvolution = new AlienEvolution();
         alienEvolution.setId(document.getId());
         alienEvolution.setName(document.getName());
-        alienEvolution.setStats(document.getStats().stream()
+        alienEvolution.setRawStats(document.getStats().stream()
                 .map(StatDocument::to)
                 .collect(Collectors.toSet()));
+        alienEvolution.setTier(document.getTier());
         return alienEvolution;
     }
 

@@ -18,6 +18,7 @@ import dev.matswuuu.simulator.player.hud.TopHud;
 import dev.matswuuu.simulator.rare.HasRarity;
 import dev.matswuuu.simulator.visual.VisualManager;
 import dev.matswuuu.simulator.visual.hint.WorldHintElement;
+import dev.matswuuu.simulator.world.ZoneIntersectionService;
 import dev.xdark.clientapi.event.input.MousePress;
 import dev.xdark.clientapi.event.lifecycle.GameTickPre;
 import dev.xdark.clientapi.render.font.Font;
@@ -55,6 +56,7 @@ public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, In
     public void init() {
         Enginex.registerEvent(GameTickPre.class, event -> {
             HudService hudService = SimulatorMod.get().getBean(HudService.class);
+            ZoneIntersectionService zoneService = SimulatorMod.get().getBean(ZoneIntersectionService.class);
             TopHud topHud = hudService.getTopHud();
 
             IncubatorSlot hoveredSlot = getHoverSlot();
@@ -95,8 +97,14 @@ public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, In
                     } else {
                         mainHud.setInfo(null, "§cВы не можете объединить пришельцев разного вида и тира!", Duration.ZERO);
                     }
-                }  else {
-                    mainHud.setInfo(null, "§aНажмите §r\uE3FE ЛКМ §aпо пришельцу в слоте, чтобы объединить его с подходящим пришельцем", Duration.ZERO);
+                } else {
+                    boolean inMergeZone = zoneService.getInsideZones().stream()
+                            .anyMatch(zone -> zone.startsWith("merge-zone"));
+                    if (inMergeZone) {
+                        mainHud.setInfo(null, "§aНажмите §r\uE3FE ЛКМ §aпо пришельцу в слоте, чтобы объединить его с подходящим пришельцем", Duration.ZERO);
+                    } else {
+                        mainHud.setInfo(null, null, Duration.ofSeconds(-1));
+                    }
                 }
 
                 hoverInfo.setEnabled(true);

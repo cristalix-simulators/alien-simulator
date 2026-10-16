@@ -164,7 +164,7 @@ public class AlienProductionStatsService {
             }
             slots.add(new SlotProductionStats(slot.getSlotId(), slot.getWorldId(),
                     alien.getId(), alien.getName(), alien.getTier(),
-                    AlienCalculator.productionPerSecond(player, alien)));
+                    AlienCalculator.expectedPerSecond(player, alien)));
         }
         PlayerStatsSnapshot snapshot = new PlayerStatsSnapshot(player.getId(), System.currentTimeMillis(), slots);
         cache.put(player.getId(), snapshot);

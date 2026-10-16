@@ -31,8 +31,8 @@ public class Ore implements GameObject {
      * Whether this ore has already been mined and is waiting out its respawn interval.
      *
      * <p>The liveness signal is the block, not {@link #getLastBreakTime()}: that timestamp only
-     * says when the ore becomes eligible to come back, and an ore that has not been touched since
-     * the last respawn also carries a timestamp in the future. The block is the thing that actually
+     * says when the ore was broken, and an ore that has not been touched since
+     * the last respawn also carries a timestamp in the past. The block is the thing that actually
      * moved, so it is what {@code OreService#updateOres}, {@code #refreshMine} and
      * {@code #breakOres} all key off - and what a mining hit has to be filtered against so that an
      * area-mining pickaxe cannot re-break and re-loot the same dead blocks.

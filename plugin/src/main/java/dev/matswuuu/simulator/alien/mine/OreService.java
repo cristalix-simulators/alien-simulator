@@ -224,7 +224,14 @@ public class OreService {
             ore.setWorldName(worldName);
             ore.setWorldId(worldId);
             ore.setOriginalBlockData(blockData);
-            ore.setCurrentBlockData(new CustomBlockData(blockData));
+
+            if (ore.getCurrentBlockData() == null) {
+                ore.setCurrentBlockData(new CustomBlockData(blockData));
+            } else {
+                CustomBlockData currentBlockData = ore.getCurrentBlockData();
+                currentBlockData.setHardness(blockData.getHardness());
+            }
+
             gameObjectService.normalize(oreDefinition, ore);
             simulatorPlayer.addOre(ore);
 
@@ -242,7 +249,7 @@ public class OreService {
             if (!ore.isMined()) continue;
 
             randomizeOre(ore);
-            ore.setLastBreakTime(current + ore.getRespawnInterval().toMillis());
+            ore.setLastBreakTime(current - ore.getRespawnInterval().toMillis());
             toUpdate.add(ore);
         }
         updateOreBlocks(simulatorPlayer, toUpdate);
@@ -270,7 +277,7 @@ public class OreService {
 
         long now = System.currentTimeMillis();
         for (Ore ore : standing) {
-            ore.setLastBreakTime(now + ore.getRespawnInterval().toMillis());
+            ore.setLastBreakTime(now);
 
             CustomBlockData playerBlock = ore.getCurrentBlockData();
             playerBlock.setTypeId(Material.AIR.getId());
@@ -290,12 +297,13 @@ public class OreService {
         SimulatorPlayerInventory playerInventory = simulatorPlayer.getInventory();
         for (Ore ore : standing) {
             ore.getLoot().forEach((name, amount) -> {
-                RawOreItem rawOreItem = playerInventory.<RawOreItem>getItem(name)
-                        .orElseGet(() -> {
-                            RawOreItem item = gameObjectService.create(name);
-                            playerService.addItem(simulatorPlayer, item);
-                            return item;
-                        });
+                RawOreItem rawOreItem = playerInventory.<RawOreItem>getItem(name).orElse(null);
+                if (rawOreItem == null) {
+                    rawOreItem = gameObjectService.create(name);
+                    if (!playerService.addItem(simulatorPlayer, rawOreItem)) {
+                        return;
+                    }
+                }
 
                 rawOreItem.getQuantity().add(calculateOreCount(simulatorPlayer, amount));
             });

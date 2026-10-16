@@ -74,7 +74,7 @@ public class AlienService {
         long offlineSeconds = Math.floorDiv(offlineMillis, 1000);
         if (offlineSeconds <= 0) return;
 
-        BigNumber totalPerSecond = AlienCalculator.productionPerSecond(simulatorPlayer);
+        BigNumber totalPerSecond = AlienCalculator.expectedPerSecond(simulatorPlayer);
         if (totalPerSecond.toDouble() <= 0) return;
 
         double offlinePercent = alienConfig.get().getOfflineProductionPercent();
@@ -162,7 +162,7 @@ public class AlienService {
         for (Stat newStat : newStats) {
             newStat.setValue(newStat.getValue() * statPercent);
         }
-        newAlien.setStats(newStats);
+        newAlien.setRawStats(newStats);
 
         // Same-named evolutions keep the stronger original stat set rather than whichever parent was
         // iterated first. Survivors are then trimmed to the merged alien's rarity limit, preferring
@@ -210,7 +210,11 @@ public class AlienService {
         copy.setName(source.getName());
         copy.setDisplayName(source.getDisplayName());
         copy.setRarity(source.getRarity());
-        copy.setStats(source.getRawStats().stream()
+        // Each merge scales the survivor once more, so its bonus stack grows with it. Copying the
+        // increment here keeps the tier on the object before it enters any set, and lets
+        // AlienEvolutionFactory#normalize recover the same base roll on load.
+        copy.setTier(Math.max(1, source.getTier()) + 1);
+        copy.setRawStats(source.getRawStats().stream()
                 .map(Stat::copy)
                 .collect(Collectors.toCollection(LinkedHashSet::new)));
         return copy;

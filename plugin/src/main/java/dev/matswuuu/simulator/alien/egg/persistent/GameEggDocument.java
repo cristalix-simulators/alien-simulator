@@ -11,8 +11,6 @@ import java.util.UUID;
 @Data
 public class GameEggDocument extends IdentifiableGameObjectDocument<AlienEgg> {
 
-    private UUID id;
-    private String name;
     private long growMillis;
 
     @Override
