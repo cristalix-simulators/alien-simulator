@@ -9,6 +9,7 @@ import dev.matswuuu.simulator.alien.alien.AlienService;
 import dev.matswuuu.simulator.alien.alien.EvolutionCleanser;
 import dev.matswuuu.simulator.alien.alien.EvolutionSelector;
 import dev.matswuuu.simulator.alien.alien.config.AlienEvolutionDefinition;
+import dev.matswuuu.simulator.alien.alien.stats.AlienProductionStatsService;
 import dev.matswuuu.simulator.alien.egg.AlienEgg;
 import dev.matswuuu.simulator.alien.requirement.config.ApplyEvoliteRequirement;
 import dev.matswuuu.simulator.alien.requirement.config.MergeAlienRequirement;
@@ -52,6 +53,7 @@ public class IncubatorService {
     private final MenuService menuService;
     private final ConfigSupplier<IncubatorConfig> incubatorConfig;
     private final RequirementService requirementService;
+    private final AlienProductionStatsService productionStatsService;
 
     public IncubatorService(VisualObjectService visualObjectService,
                             SimulatorWorldService worldService,
@@ -60,7 +62,8 @@ public class IncubatorService {
                             AlienService alienService,
                             MenuService menuService,
                             ConfigSupplier<IncubatorConfig> incubatorSlotConfig,
-                            RequirementService requirementService) {
+                            RequirementService requirementService,
+                            AlienProductionStatsService productionStatsService) {
         this.visualObjectService = visualObjectService;
         this.worldService = worldService;
         this.gameObjectService = gameObjectService;
@@ -69,6 +72,7 @@ public class IncubatorService {
         this.menuService = menuService;
         this.incubatorConfig = incubatorSlotConfig;
         this.requirementService = requirementService;
+        this.productionStatsService = productionStatsService;
         init(incubatorSlotConfig.get());
     }
 
@@ -283,6 +287,7 @@ public class IncubatorService {
                 simulatorPlayer.getId(), factorySlot.getSlotId(), alien.getId());
 
         simulatorPlayer.invalidateStatCache();
+        invalidateProductionStats(simulatorPlayer);
     }
 
     public boolean moveAlienToFactory(AlienSimulatorPlayer simulatorPlayer,
@@ -306,6 +311,7 @@ public class IncubatorService {
         factorySlot.setAlien(alien);
         updateSlots(simulatorPlayer, Set.of(incubatorSlot, factorySlot));
         simulatorPlayer.invalidateStatCache();
+        invalidateProductionStats(simulatorPlayer);
 
         log.info("Moved hatched alien to factory slot. playerId={}, incubatorSlot={}, factorySlot={}, alienId={}",
                 simulatorPlayer.getId(), incubatorSlot.getSlotId(), factorySlot.getSlotId(), alien.getId());
@@ -353,6 +359,7 @@ public class IncubatorService {
         } while (merged);
 
         simulatorPlayer.invalidateStatCache();
+        invalidateProductionStats(simulatorPlayer);
     }
 
     public boolean mergeFactorySlots(AlienSimulatorPlayer simulatorPlayer,
@@ -395,6 +402,7 @@ public class IncubatorService {
         log.info("Manually merged factory aliens. playerId={}, targetFactorySlot={}, sourceFactorySlot={}, alienId={}",
                 simulatorPlayer.getId(), target.getSlotId(), source.getSlotId(), merged.getId());
         simulatorPlayer.invalidateStatCache();
+        invalidateProductionStats(simulatorPlayer);
         return true;
     }
 
@@ -427,6 +435,8 @@ public class IncubatorService {
             if (factoryAlien != null && playerService.addItem(simulatorPlayer, factoryAlien)) {
                 factorySlot.setAlien(null);
                 updateSlots(simulatorPlayer, Set.of(factorySlot));
+                simulatorPlayer.invalidateStatCache();
+                invalidateProductionStats(simulatorPlayer);
             }
         });
     }
@@ -443,6 +453,7 @@ public class IncubatorService {
                     simulatorPlayer.getId(), factorySlot.getSlotId(), alien.getId());
 
             simulatorPlayer.invalidateStatCache();
+            invalidateProductionStats(simulatorPlayer);
         }
     }
 
@@ -485,6 +496,7 @@ public class IncubatorService {
         playerService.takeItem(simulatorPlayer, evolite, new BigNumber(1));
         updateSlots(simulatorPlayer, Set.of(slot));
         simulatorPlayer.invalidateStatCache();
+        invalidateProductionStats(simulatorPlayer);
 
         NotificationService.success(simulatorPlayer, "%s«%s»§r получил эволюцию %s«%s»§r!",
                 alien.getDisplayNameColor(),
@@ -529,11 +541,18 @@ public class IncubatorService {
         playerService.takeItem(simulatorPlayer, cleanser, new BigNumber(1));
         updateSlots(simulatorPlayer, Set.of(slot));
         simulatorPlayer.invalidateStatCache();
+        invalidateProductionStats(simulatorPlayer);
 
         NotificationService.success(simulatorPlayer, "Эволюция «%s» удалена", evolution.getDisplayName());
         log.info("Cleared evolution. playerId={}, slotId={}, alienId={}, evolution={}",
                 simulatorPlayer.getId(), slot.getSlotId(), alien.getId(), evolution.getName());
         return true;
+    }
+
+    private void invalidateProductionStats(AlienSimulatorPlayer simulatorPlayer) {
+        if (productionStatsService != null) {
+            productionStatsService.invalidate(simulatorPlayer.getId());
+        }
     }
 
     private record SlotData(String id,

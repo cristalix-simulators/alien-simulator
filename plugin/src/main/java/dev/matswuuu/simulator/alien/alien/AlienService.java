@@ -74,7 +74,7 @@ public class AlienService {
         long offlineSeconds = Math.floorDiv(offlineMillis, 1000);
         if (offlineSeconds <= 0) return;
 
-        BigNumber totalPerSecond = AlienCalculator.productionPerSecond(simulatorPlayer);
+        BigNumber totalPerSecond = AlienCalculator.expectedPerSecond(simulatorPlayer);
         if (totalPerSecond.toDouble() <= 0) return;
 
         double offlinePercent = alienConfig.get().getOfflineProductionPercent();

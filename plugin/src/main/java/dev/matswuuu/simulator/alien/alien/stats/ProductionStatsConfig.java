@@ -17,7 +17,7 @@ public class ProductionStatsConfig {
     private Set<@NotNull Duration> periods = defaultPeriods();
 
     @Positive
-    private long cacheTtlSeconds = 30;
+    private long cacheTtlSeconds = 2;
     @Positive
     private long persistIntervalSeconds = 60;
     @NotBlank

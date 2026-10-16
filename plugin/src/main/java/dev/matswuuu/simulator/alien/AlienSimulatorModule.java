@@ -296,7 +296,8 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
                 alienService,
                 menuService,
                 configModule.getIncubatorConfig(),
-                requirementService
+                requirementService,
+                productionStatsService
         );
         this.eggHatchingService = new EggHatchingService(gameObjectService, worldService, incubatorService, requirementService, configModule.getEggConfig());
         Bukkit.getScheduler().runTaskTimer(plugin, eggHatchingService::hatch, 0, 20);
@@ -331,7 +332,8 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
                 incubatorService,
                 (AlienSimulatorPlayerService) playerService,
                 gameObjectService,
-                configModule.getGameResourceConfig()
+                configModule.getGameResourceConfig(),
+                productionStatsService
         ));
 
         boosterService.setBoosterThxHandler(new AlienBoosterThxHandler());
