@@ -210,6 +210,10 @@ public class AlienService {
         copy.setName(source.getName());
         copy.setDisplayName(source.getDisplayName());
         copy.setRarity(source.getRarity());
+        // Each merge scales the survivor once more, so its bonus stack grows with it. Copying the
+        // increment here keeps the tier on the object before it enters any set, and lets
+        // AlienEvolutionFactory#normalize recover the same base roll on load.
+        copy.setTier(Math.max(1, source.getTier()) + 1);
         copy.setRawStats(source.getRawStats().stream()
                 .map(Stat::copy)
                 .collect(Collectors.toCollection(LinkedHashSet::new)));

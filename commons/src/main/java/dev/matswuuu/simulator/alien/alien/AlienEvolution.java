@@ -21,6 +21,7 @@ public class AlienEvolution implements
     private String displayName;
     private Set<Stat> rawStats = new LinkedHashSet<>();
     private Rarity rarity;
+    private int tier = 1;
 
     @Override
     public UUID getId() {

@@ -276,8 +276,8 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         registerStatConfig(configModule.getAlienConfig());
         gameObjectService.registerConfig(configModule.getEggConfig());
         gameObjectService.registerConfig(configModule.getOreConfig());
-        gameObjectService.registerFactory(new AlienFactory(gameObjectService, statService));
-        gameObjectService.registerFactory(new AlienEvolutionFactory(statService));
+        gameObjectService.registerFactory(new AlienFactory(gameObjectService, statService, configModule.getAlienConfig()));
+        gameObjectService.registerFactory(new AlienEvolutionFactory(statService, configModule.getAlienConfig()));
         gameObjectService.registerFactory(new GameEggFactory(gameObjectService, alienService));
         gameObjectService.registerFactory(new OreFactory());
         gameObjectService.registerFactory(new RawOreItemFactory());
