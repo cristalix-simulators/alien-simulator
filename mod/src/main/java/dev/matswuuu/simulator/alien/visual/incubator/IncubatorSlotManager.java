@@ -68,9 +68,14 @@ public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, In
                 boolean inMergeZone = zoneService.getInsideZones().stream()
                         .anyMatch(zone -> zone.startsWith("merge-zone"));
                 if (inMergeZone) {
-                    mainHud.setInfo(null, "§aНажмите §r\uE3FE ЛКМ §aпо пришельцу в слоте, чтобы объединить его с подходящим пришельцем", Duration.ZERO);
+                    mainHud.setInfo(
+                            "merge",
+                            null,
+                            "§aНажмите §r\uE3FE ЛКМ §aпо пришельцу в слоте, чтобы объединить его с подходящим пришельцем",
+                            Duration.ZERO
+                    );
                 } else {
-                    mainHud.removeInfo();
+                    mainHud.removeInfo("merge");
                 }
             } else {
                 IncubatorSlotData hoveredData = hoveredSlot.getData();
@@ -99,14 +104,27 @@ public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, In
                     Alien hoveredAlien = alienOf(hoveredData);
 
                     if (selectedSlot == hoveredSlot) {
-                        mainHud.setInfo(null, "§eНажмите §r\uE3FE ЛКМ§e по другому пришельцу такого же вида и тира, чтобы объединить его с выбранным", Duration.ZERO);
+                        mainHud.setInfo(
+                                "merge",
+                                null,
+                                "§eНажмите §r\uE3FE ЛКМ§e по другому пришельцу такого же вида и тира, чтобы объединить его с выбранным",
+                                Duration.ZERO
+                        );
                     } else if (canMerge(selectedAlien, hoveredAlien, hoveredData.getMaxTier())) {
-                        mainHud.setInfo(null, "§aНажмите §r\uE3FE ЛКМ§a, чтобы объединить выбранного пришельца с этим", Duration.ZERO);
+                        mainHud.setInfo(
+                                "merge",
+                                null,
+                                "§aНажмите §r\uE3FE ЛКМ§a, чтобы объединить выбранного пришельца с этим",
+                                Duration.ZERO
+                        );
                     } else {
-                        mainHud.setInfo(null, "§cВы не можете объединить пришельцев разного вида и тира!", Duration.ZERO);
+                        mainHud.setInfo(
+                                "merge",
+                                null,
+                                "§cВы не можете объединить пришельцев разного вида и тира!",
+                                Duration.ZERO
+                        );
                     }
-                } else {
-                    mainHud.setInfo(null, "§aНажмите §r\uE3FE ЛКМ §aпо пришельцу в слоте, чтобы объединить его с подходящим пришельцем", Duration.ZERO);
                 }
 
                 hoverInfo.setEnabled(true);

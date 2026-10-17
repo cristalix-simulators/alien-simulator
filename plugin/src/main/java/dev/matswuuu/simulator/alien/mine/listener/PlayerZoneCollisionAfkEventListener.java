@@ -6,6 +6,7 @@ import dev.matswuuu.simulator.alien.mine.config.OreConfig;
 import dev.matswuuu.simulator.alien.mine.recycler.OreRecyclingService;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
 import dev.matswuuu.simulator.player.hud.HudService;
+import dev.matswuuu.simulator.util.NumberUtils;
 import gg.cristalix.wada.common.world.collision.data.CollisionState;
 import gg.cristalix.wada.component.zone.data.Zone;
 import gg.cristalix.wada.component.zone.event.PlayerZoneCollisionEvent;
@@ -37,9 +38,12 @@ public class PlayerZoneCollisionAfkEventListener implements Listener {
         if (event.getState() == CollisionState.JOIN) {
             oreRecyclingService.addAfkZonePlayer(simulatorPlayer.getId());
             double multiplier = oreConfig.get().getRecycler().getAfkSpeedMultiplier();
-            hudService.setHudInfo(simulatorPlayer, null,
+            hudService.setHudInfo(
+                    simulatorPlayer,
+                    "recycler",
+                    null,
                     "§aВы стоите в §6§lАФК-зоне§r§a. §aПока Вы находитесь в ней, переработчик руды работает на §e§l%s%%§r§a быстрее",
-                    (int) ((multiplier - 1) * 100)
+                    NumberUtils.formatPercent(multiplier - 1)
             );
         } else if (event.getState() == CollisionState.LEAVE) {
             oreRecyclingService.removeAfkZonePlayer(simulatorPlayer.getId());
