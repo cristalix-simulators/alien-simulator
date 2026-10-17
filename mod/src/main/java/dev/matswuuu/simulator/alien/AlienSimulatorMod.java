@@ -6,6 +6,7 @@ import dev.matswuuu.simulator.alien.alien.Alien;
 import dev.matswuuu.simulator.alien.alien.EvolutionCleanser;
 import dev.matswuuu.simulator.alien.alien.EvolutionSelector;
 import dev.matswuuu.simulator.alien.egg.AlienEgg;
+import dev.matswuuu.simulator.alien.glossary.AlienGlossaryPage;
 import dev.matswuuu.simulator.alien.mine.MineRefresher;
 import dev.matswuuu.simulator.alien.ore.Evolite;
 import dev.matswuuu.simulator.alien.ore.OrePickaxe;
@@ -25,6 +26,7 @@ import dev.matswuuu.simulator.element.HudService;
 import dev.matswuuu.simulator.game.GameObject;
 
 import dev.matswuuu.simulator.game.GameObjectDefinition;
+import dev.matswuuu.simulator.glossary.GlossaryMenuManager;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.pet.Pet;
 import dev.matswuuu.simulator.pet.PetDefinition;
@@ -98,6 +100,9 @@ public class AlienSimulatorMod extends SimulatorMod {
     @Override
     public void init() {
         super.init();
+
+        GlossaryMenuManager glossaryMenuManager = getBean(GlossaryMenuManager.class);
+        glossaryMenuManager.getMenu().registerPage("alien", AlienGlossaryPage::new);
 
         InventoryMenu inventoryMenu = getBean(InventoryMenuManager.class).getInventoryMenu();
         inventoryMenu.addPage(new AlienPage(inventoryMenu));

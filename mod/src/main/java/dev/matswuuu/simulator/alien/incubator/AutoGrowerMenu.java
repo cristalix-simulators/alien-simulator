@@ -62,6 +62,8 @@ public class AutoGrowerMenu extends AbstractMenu {
     private final Text aliensText;
     private Toggle enableToggle;
     private Toggle autoMergeToggle;
+    private Button fillEggButton;
+    private Button claimAllButton;
 
     @Setter
     private boolean available;
@@ -267,7 +269,9 @@ public class AutoGrowerMenu extends AbstractMenu {
                 .setOriginAndAlign(Relative.LEFT)
                 .addChild(enableLayout, mergeLayout);
 
-        Button fillEggButton = new Button("Заполнить яйцами");
+        this.fillEggButton = new Button("Нет яиц")
+                .setButtonColorInstant(ButtonColor.RED)
+                .setActiveInstant(false);
         fillEggButton.registerEvent(ButtonLeftActionEvent.class, event -> {
             if (openModalIfNotAvailable()) {
                 MessageService.get().sendJson(
@@ -276,8 +280,9 @@ public class AutoGrowerMenu extends AbstractMenu {
                 );
             }
         });
-        Button claimAllButton = new Button("Забрать готовых")
-                .setButtonColor(ButtonColor.GREEN);
+        this.claimAllButton = new Button("Нет пришельцев")
+                .setButtonColorInstant(ButtonColor.RED)
+                .setActiveInstant(false);
         claimAllButton.registerEvent(ButtonLeftActionEvent.class, event -> {
             if (openModalIfNotAvailable()) {
                 MessageService.get().sendJson(
@@ -457,8 +462,26 @@ public class AutoGrowerMenu extends AbstractMenu {
             }
         }
 
+        if (!scroll.isLoading()) {
+            scroll.startLoading();
+        }
         scroll.renderLoadedChildren(elements);
         updateState(category);
+        updateActionButtons();
+    }
+
+    private void updateActionButtons() {
+        boolean hasEggs = getTotalItemCount(OpenAutoGrowerMenuPayload.PLAYER_EGGS_CATEGORY) > 0;
+        fillEggButton
+                .setButtonColorInstant(hasEggs ? ButtonColor.BLUE : ButtonColor.RED)
+                .setTextAndResize(hasEggs ? "Заполнить яйцами" : "Нет яиц")
+                .setActiveInstant(hasEggs);
+
+        boolean hasAliens = getTotalItemCount(OpenAutoGrowerMenuPayload.OUTPUT_ALIENS_CATEGORY) > 0;
+        claimAllButton
+                .setButtonColorInstant(hasAliens ? ButtonColor.BLUE : ButtonColor.RED)
+                .setTextAndResize(hasAliens ? "Забрать готовых" : "Нет пришельцев")
+                .setActiveInstant(hasAliens);
     }
 
     private void updateState(String category) {

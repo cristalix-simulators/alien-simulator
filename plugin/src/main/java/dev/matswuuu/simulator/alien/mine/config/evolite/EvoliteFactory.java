@@ -27,7 +27,6 @@ public class EvoliteFactory implements GameObjectFactory<EvoliteDefinition, Evol
             evolite.setDescription(definition.getDescription());
             evolite.setDisplay(definition.getTextureDisplay());
             evolite.setRarity(definition.getRarity());
-            evolite.setIncreaseProbability(definition.getIncreaseProbability());
         }
     }
 

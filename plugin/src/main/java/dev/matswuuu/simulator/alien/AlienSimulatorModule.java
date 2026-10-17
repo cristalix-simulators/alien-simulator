@@ -27,6 +27,7 @@ import dev.matswuuu.simulator.alien.event.meteorshower.MeteorShowerMetadata;
 import dev.matswuuu.simulator.alien.event.meteorshower.MeteorShowerPlayerMetadataProvider;
 import dev.matswuuu.simulator.alien.event.starexpedition.StarExpeditionMetadata;
 import dev.matswuuu.simulator.alien.event.starexpedition.StarExpeditionPlayerMetadataProvider;
+import dev.matswuuu.simulator.alien.glossary.AlienGlossaryItemsPayloadListener;
 import dev.matswuuu.simulator.alien.glossary.EggShopDetailsProvider;
 import dev.matswuuu.simulator.alien.incubator.*;
 import dev.matswuuu.simulator.alien.incubator.autogrower.AutoGrowerDonateProcessor;
@@ -419,6 +420,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         messageService.registerListener(new SkipEggGrowingPayloadListener(donateService, messageService));
         messageService.registerListener(new MineRefresherUseItemHandler((AlienSimulatorPlayerService) playerService, oreService, messageService));
         messageService.registerListener(new AlienInfoPayloadListener(alienService, gameObjectService, messageService));
+        messageService.registerListener(new AlienGlossaryItemsPayloadListener(glossaryMenu, gameObjectService, messageService, alienService));
     }
 
 }

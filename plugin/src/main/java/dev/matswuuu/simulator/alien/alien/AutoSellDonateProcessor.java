@@ -4,6 +4,8 @@ import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
 import dev.matswuuu.simulator.donate.DonateProcessor;
 import dev.matswuuu.simulator.donate.PurchaseData;
 import dev.matswuuu.simulator.game.perk.PerkService;
+import gg.cristalix.wada.color.palette.Palette;
+import gg.cristalix.wada.component.confimation.data.Confirmation;
 
 public class AutoSellDonateProcessor implements DonateProcessor<AlienSimulatorPlayer, Void> {
 
@@ -25,5 +27,10 @@ public class AutoSellDonateProcessor implements DonateProcessor<AlienSimulatorPl
     public void process(AlienSimulatorPlayer simulatorPlayer,
                         PurchaseData<Void> purchaseData) {
         perkService.initializePerks(simulatorPlayer);
+
+        Confirmation confirmation = Confirmation.builder()
+                .backgroundColor(Palette.GRAY_DARK_62)
+                .build();
     }
+
 }

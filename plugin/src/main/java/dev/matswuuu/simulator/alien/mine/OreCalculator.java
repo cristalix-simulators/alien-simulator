@@ -24,7 +24,7 @@ public class OreCalculator {
         double doublerMultiplier = simulatorPlayer.hasPerk(MineralDoublerDonateProcessor.DONATE_ID)
                 && ThreadLocalRandom.current().nextDouble() < chance ? 2 : 1;
 
-        return baseQuantity.add(bonus).multiply(doublerMultiplier);
+        return baseQuantity.add(bonus).multiply(doublerMultiplier).round();
     }
 
 }

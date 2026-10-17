@@ -22,7 +22,6 @@ public class Evolite implements GameObject, HasRarity, CountableItem {
     private String description;
     private TextureDisplay display;
     private Rarity rarity;
-    private double increaseProbability;
     private BigNumber quantity;
 
     @Override
