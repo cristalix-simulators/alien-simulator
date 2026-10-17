@@ -19,7 +19,7 @@ public class OreRecycler {
             recyclingStartTime = System.currentTimeMillis();
         }
         inputItems.merge(rawOre.getName(), rawOre, (existing, incoming) -> {
-            existing.getQuantity().add(incoming.getQuantity());
+            existing.setQuantity(existing.getQuantity().add(incoming.getQuantity()));
             return existing;
         });
     }
@@ -45,7 +45,7 @@ public class OreRecycler {
                 nextRecycleTime = 0;
             }
         } else {
-            item.getQuantity().set(new BigNumber(remaining));
+            item.setQuantity(new BigNumber(remaining));
         }
     }
 

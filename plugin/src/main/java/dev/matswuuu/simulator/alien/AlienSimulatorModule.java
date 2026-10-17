@@ -362,13 +362,11 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
                 simulatorPlayer.getResource("ethereum")
                         .map(GameResource::getValue)
                         .orElse(BigNumber.ZERO)
-                        .copy()
         );
         hudService.<AlienSimulatorPlayer>registerDataProvider("money", simulatorPlayer ->
             simulatorPlayer.getResource("money")
                     .map(GameResource::getValue)
                     .orElse(BigNumber.ZERO)
-                    .copy()
         );
         hudService.registerDataProvider("rebirth", SimulatorPlayer::getRebirth);
         hudService.registerDataProvider("top", simulatorPlayer ->

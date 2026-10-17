@@ -18,10 +18,10 @@ public class AlienCalculator {
      */
     private BigNumber basePerSecond(AlienSimulatorPlayer simulatorPlayer,
                                     Alien alien) {
-        BigNumber productionAmount = simulatorPlayer.getStatValue(AlienStat.PRODUCTION_AMOUNT).copy().add(1);
+        BigNumber productionAmount = simulatorPlayer.getStatValue(AlienStat.PRODUCTION_AMOUNT).add(1);
         int rebirth = simulatorPlayer.getRebirth();
 
-        BigNumber base = alien.getProductionAmount().copy()
+        BigNumber base = alien.getProductionAmount()
                 .multiply(Math.pow(2.2, alien.getTier() - 1))
                 .multiply(Math.pow(1.1, rebirth));
         return base.multiply(productionAmount);
@@ -38,13 +38,11 @@ public class AlienCalculator {
     }
 
     public BigNumber expectedPerSecond(AlienSimulatorPlayer simulatorPlayer) {
-        BigNumber total = new BigNumber();
-        simulatorPlayer.getFactorySlots().values().stream()
+        return simulatorPlayer.getFactorySlots().values().stream()
                 .map(FactorySlot::getAlien)
                 .filter(Objects::nonNull)
                 .map(alien -> expectedPerSecond(simulatorPlayer, alien))
-                .forEach(total::add);
-        return total;
+                .reduce(BigNumber.ZERO, BigNumber::add);
     }
 
     /**
@@ -62,17 +60,15 @@ public class AlienCalculator {
     }
 
     public BigNumber productionPerSecond(AlienSimulatorPlayer simulatorPlayer) {
-        BigNumber total = new BigNumber();
-        simulatorPlayer.getFactorySlots().values().stream()
+        return simulatorPlayer.getFactorySlots().values().stream()
                 .map(FactorySlot::getAlien)
                 .filter(Objects::nonNull)
                 .map(alien -> productionPerSecond(simulatorPlayer, alien))
-                .forEach(total::add);
-        return total;
+                .reduce(BigNumber.ZERO, BigNumber::add);
     }
 
     public BigNumber moneyPerSecond(AlienSimulatorPlayer simulatorPlayer, Alien alien) {
-        BigNumber money = simulatorPlayer.getStatValue(AlienStat.MONEY).copy().add(1);
+        BigNumber money = simulatorPlayer.getStatValue(AlienStat.MONEY).add(1);
         return productionPerSecond(simulatorPlayer, alien).multiply(money);
     }
 
@@ -81,34 +77,30 @@ public class AlienCalculator {
      * Deterministic - use for money-bag previews and grants.
      */
     public BigNumber expectedMoneyPerSecond(AlienSimulatorPlayer simulatorPlayer, Alien alien) {
-        BigNumber money = simulatorPlayer.getStatValue(AlienStat.MONEY).copy().add(1);
+        BigNumber money = simulatorPlayer.getStatValue(AlienStat.MONEY).add(1);
         return expectedPerSecond(simulatorPlayer, alien).multiply(money);
     }
 
     public BigNumber moneyPerSecond(AlienSimulatorPlayer simulatorPlayer) {
-        BigNumber total = new BigNumber();
-        simulatorPlayer.getFactorySlots().values().stream()
+        return simulatorPlayer.getFactorySlots().values().stream()
                 .map(FactorySlot::getAlien)
                 .filter(Objects::nonNull)
                 .map(alien -> moneyPerSecond(simulatorPlayer, alien))
-                .forEach(total::add);
-        return total;
+                .reduce(BigNumber.ZERO, BigNumber::add);
     }
 
     public BigNumber expectedMoneyPerSecond(AlienSimulatorPlayer simulatorPlayer) {
-        BigNumber total = new BigNumber();
-        simulatorPlayer.getFactorySlots().values().stream()
+        return simulatorPlayer.getFactorySlots().values().stream()
                 .map(FactorySlot::getAlien)
                 .filter(Objects::nonNull)
                 .map(alien -> expectedMoneyPerSecond(simulatorPlayer, alien))
-                .forEach(total::add);
-        return total;
+                .reduce(BigNumber.ZERO, BigNumber::add);
     }
 
     public BigNumber money(AlienSimulatorPlayer simulatorPlayer,
                            BigNumber ethereum) {
-        BigNumber money = simulatorPlayer.getStatValue(AlienStat.MONEY).copy().add(1);
-        return ethereum.copy()
+        BigNumber money = simulatorPlayer.getStatValue(AlienStat.MONEY).add(1);
+        return ethereum
                 .multiply(money);
     }
 

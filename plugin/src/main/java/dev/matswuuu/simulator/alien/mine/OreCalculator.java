@@ -18,13 +18,13 @@ public class OreCalculator {
                               BigNumber baseQuantity,
                               ConfigSupplier<OreConfig> oreConfig) {
         BigNumber mineralAmount = simulatorPlayer.getStatValue(AlienStat.MINERAL_AMOUNT);
-        BigNumber bonus = baseQuantity.copy().multiply(mineralAmount);
+        BigNumber bonus = baseQuantity.multiply(mineralAmount);
 
         double chance = oreConfig.get().getMineralDoublerChance();
         double doublerMultiplier = simulatorPlayer.hasPerk(MineralDoublerDonateProcessor.DONATE_ID)
                 && ThreadLocalRandom.current().nextDouble() < chance ? 2 : 1;
 
-        return baseQuantity.copy().add(bonus).multiply(doublerMultiplier);
+        return baseQuantity.add(bonus).multiply(doublerMultiplier);
     }
 
 }

@@ -51,8 +51,8 @@ public class AlienRebornHandler extends RebornHandler<AlienSimulatorPlayer> {
                          RebirthLevelProperties rebirthLevel) {
         super.onReborn(simulatorPlayer, rebirthLevel);
 
-        simulatorPlayer.requireResource("money").setValue(BigNumber.ZERO.copy());
-        simulatorPlayer.requireResource("ethereum").setValue(BigNumber.ZERO.copy());
+        simulatorPlayer.requireResource("money").setValue(BigNumber.ZERO);
+        simulatorPlayer.requireResource("ethereum").setValue(BigNumber.ZERO);
 
         SimulatorPlayerInventory inventory = simulatorPlayer.getInventory();
         inventory.getItems(AlienEgg.class).forEach(egg -> playerService.takeItem(simulatorPlayer, egg));

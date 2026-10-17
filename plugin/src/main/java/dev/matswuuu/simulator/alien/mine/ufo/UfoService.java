@@ -273,7 +273,7 @@ public class UfoService {
                     serverUfo.getBag().put(name, item);
                 }
 
-                item.getQuantity().add(oreService.calculateOreCount(simulatorPlayer, amount));
+                item.setQuantity(item.getQuantity().add(oreService.calculateOreCount(simulatorPlayer, amount)));
             });
         }
     }

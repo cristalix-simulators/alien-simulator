@@ -78,7 +78,7 @@ public class AlienService {
         if (totalPerSecond.toDouble() <= 0) return;
 
         double offlinePercent = alienConfig.get().getOfflineProductionPercent();
-        BigNumber income = totalPerSecond.copy()
+        BigNumber income = totalPerSecond
                 .multiply(offlineSeconds)
                 .multiply(offlinePercent)
                 .floor();
@@ -124,7 +124,7 @@ public class AlienService {
                 moneyValue.getFormatted()
         );
 
-        value.set(BigNumber.ZERO);
+        resource.setValue(BigNumber.ZERO);
     }
 
     public Alien mergeAliens(Alien first, Alien second) {

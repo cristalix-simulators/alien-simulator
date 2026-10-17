@@ -15,7 +15,7 @@ public class EvolutionCleanserFactory implements GameObjectFactory<EvolutionClea
     public EvolutionCleanser create(EvolutionCleanserDefinition definition) {
         EvolutionCleanser evolutionCleanser = new EvolutionCleanser();
         evolutionCleanser.setName(definition.getName());
-        evolutionCleanser.setQuantity(new BigNumber());
+        evolutionCleanser.setQuantity(BigNumber.ZERO);
         normalize(definition, evolutionCleanser);
         return evolutionCleanser;
     }
