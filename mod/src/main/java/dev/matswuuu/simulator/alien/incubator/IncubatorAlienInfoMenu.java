@@ -164,7 +164,7 @@ public class IncubatorAlienInfoMenu extends AbstractMenu {
         return TUTORIAL_ID;
     }
 
-    public void setAlien(String slotDisplayName, int slotId, Alien alien) {
+    public void setAlien(String slotDisplayName, int slotId, Alien alien, int maxEvolutions) {
         this.slotId = slotId;
         this.alienEvolutions = alien.getEvolutions();
 
@@ -172,6 +172,18 @@ public class IncubatorAlienInfoMenu extends AbstractMenu {
         nameText.setValue(alien.getDisplayName() + " " + NumberUtils.toRoman(alien.getTier()));
         statsLayout.setStats(alien.getStats());
         evolutionLayout.setEvolutions(alien.getEvolutions());
+
+        boolean canAddEvolution = alien.getEvolutions().size() < maxEvolutions;
+        applyEvoliteButton
+                .setButtonColorInstant(canAddEvolution ? ButtonColor.BLUE : ButtonColor.RED)
+                .setText(canAddEvolution ? "Применить эволит" : "Максимум эволюций")
+                .setActiveInstant(canAddEvolution);
+
+        boolean hasEvolutions = !alien.getEvolutions().isEmpty();
+        clearEvolutionButton
+                .setButtonColorInstant(hasEvolutions ? ButtonColor.BLUE : ButtonColor.RED)
+                .setText(hasEvolutions ? "Очистить эволюцию" : "Нет эволюций")
+                .setActiveInstant(hasEvolutions);
 
         setHeader(slotDisplayName);
     }

@@ -3,6 +3,7 @@ package dev.matswuuu.simulator.alien.incubator;
 import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.alien.AlienChannel;
 import dev.matswuuu.simulator.alien.alien.Alien;
+import dev.matswuuu.simulator.alien.alien.AlienService;
 import dev.matswuuu.simulator.alien.egg.AlienEgg;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
 import dev.matswuuu.simulator.donate.DonateService;
@@ -16,11 +17,14 @@ public class IncubatorSlotMenu {
 
     private final DonateService donateService;
     private final MessageService messageService;
+    private final AlienService alienService;
 
     public IncubatorSlotMenu(DonateService donateService,
-                             MessageService messageService) {
+                             MessageService messageService,
+                             AlienService alienService) {
         this.donateService = donateService;
         this.messageService = messageService;
+        this.alienService = alienService;
     }
 
     private boolean openDonateIfNotAvailable(SimulatorPlayer simulatorPlayer, Slot slot) {
@@ -65,7 +69,8 @@ public class IncubatorSlotMenu {
                 slot.getDisplayName(),
                 slot.getSlotId(),
                 donateService.getDiscount(simulatorPlayer),
-                alien
+                alien,
+                alienService.getEvolutionsRange(alien.getRarity()).getMax()
         );
         messageService.send(simulatorPlayer.getPlayer(), AlienChannel.OPEN_SLOT_INFO_MENU, payload);
     }

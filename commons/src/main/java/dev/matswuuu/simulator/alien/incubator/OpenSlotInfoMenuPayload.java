@@ -17,6 +17,7 @@ public class OpenSlotInfoMenuPayload {
 
     private AlienEgg egg;
     private Alien alien;
+    private int maxEvolutions;
 
     public OpenSlotInfoMenuPayload(String slotDisplayName,
                                    int slotId,
@@ -31,11 +32,13 @@ public class OpenSlotInfoMenuPayload {
     public OpenSlotInfoMenuPayload(String slotDisplayName,
                                    int slotId,
                                    double discount,
-                                   Alien alien) {
+                                   Alien alien,
+                                   int maxEvolutions) {
         this.slotDisplayName = slotDisplayName;
         this.slotId = slotId;
         this.discount = discount;
         this.alien = alien;
+        this.maxEvolutions = maxEvolutions;
     }
 
 }

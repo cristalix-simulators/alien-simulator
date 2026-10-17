@@ -179,7 +179,7 @@ public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, In
 
                     Alien alien = payload.getAlien();
                     if (alien != null) {
-                        alienInfoMenu.setAlien(slotDisplayName, slotId, alien);
+                        alienInfoMenu.setAlien(slotDisplayName, slotId, alien, payload.getMaxEvolutions());
                         alienInfoMenu.open();
                     }
                 }

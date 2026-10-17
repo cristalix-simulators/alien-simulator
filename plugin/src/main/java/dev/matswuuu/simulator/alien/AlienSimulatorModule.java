@@ -312,7 +312,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         this.ufoService = new UfoService(oreService, gameObjectService);
         Bukkit.getScheduler().runTaskTimer(plugin, ufoService::tick, 0, 1);
 
-        this.incubatorSlotMenu = new IncubatorSlotMenu(donateService, messageService);
+        this.incubatorSlotMenu = new IncubatorSlotMenu(donateService, messageService, alienService);
         this.autoGrowerMenu = new AutoGrowerMenu(autoGrowerService, eggHatchingService, (AlienSimulatorPlayerService) playerService, messageService);
         this.controlPanelMenu = new ControlPanelMenu(worldService, messageService, incubatorService, productionStatsService);
 
