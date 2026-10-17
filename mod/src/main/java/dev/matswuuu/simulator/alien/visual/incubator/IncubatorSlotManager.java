@@ -60,22 +60,30 @@ public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, In
             MainHud mainHud = hudService.getMainHud();
             TopHud topHud = hudService.getTopHud();
 
+            boolean inMergeZone = zoneService.getInsideZones().stream()
+                    .anyMatch(zone -> zone.startsWith("merge-zone"));
+
             IncubatorSlot hoveredSlot = getHoverSlot();
             if (hoveredSlot == null) {
                 hoverInfo.setEnabled(false);
                 topHud.setEnabled(true);
 
-                boolean inMergeZone = zoneService.getInsideZones().stream()
-                        .anyMatch(zone -> zone.startsWith("merge-zone"));
-                if (inMergeZone) {
+                if (!inMergeZone) {
+                    mainHud.removeInfo("merge");
+                } else if (selectedSlot != null) {
+                    mainHud.setInfo(
+                            "merge",
+                            null,
+                            "§eНажмите §r\uE3FE ЛКМ§e по другому пришельцу такого же вида и тира, чтобы объединить его с выбранным",
+                            Duration.ZERO
+                    );
+                } else {
                     mainHud.setInfo(
                             "merge",
                             null,
                             "§aНажмите §r\uE3FE ЛКМ §aпо пришельцу в слоте, чтобы объединить его с подходящим пришельцем",
                             Duration.ZERO
                     );
-                } else {
-                    mainHud.removeInfo("merge");
                 }
             } else {
                 IncubatorSlotData hoveredData = hoveredSlot.getData();
@@ -102,8 +110,9 @@ public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, In
                 if (selectedSlot != null) {
                     Alien selectedAlien = alienOf(selectedSlot.getData());
                     Alien hoveredAlien = alienOf(hoveredData);
-
-                    if (selectedSlot == hoveredSlot) {
+                    if (!inMergeZone) {
+                        mainHud.removeInfo("merge");
+                    } else if (selectedSlot == hoveredSlot || hoveredAlien == null) {
                         mainHud.setInfo(
                                 "merge",
                                 null,
