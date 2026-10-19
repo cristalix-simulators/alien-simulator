@@ -10,7 +10,6 @@ import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.element.Rectangle;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
-import gg.cristalix.enginex.element.mask.AbstractMask;
 import gg.cristalix.enginex.element.mask.Mask;
 import gg.cristalix.enginex.event.element.LayoutRescaleEvent;
 import gg.cristalix.enginex.math.Relative;

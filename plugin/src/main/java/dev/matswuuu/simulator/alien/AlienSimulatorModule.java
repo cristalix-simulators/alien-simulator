@@ -410,6 +410,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         messageService.registerListener(new DeleteItemsUpdatePayloadAlienListener((AlienSimulatorPlayerService) playerService));
         messageService.registerListener(new DeleteItemsUpdatePayloadEggListener((AlienSimulatorPlayerService) playerService));
         messageService.registerListener(new RequestLoadItemsAlienPayloadListener(inventoryMenu));
+        messageService.registerListener(new RequestLoadItemsEggPayloadListener(inventoryMenu));
         messageService.registerListener(new InteractIncubatorSlotPayloadListener(incubatorSlotMenu));
         messageService.registerListener(new RequestIncubatorSlotItemsMenuPayloadListener(eggHatchingService, messageService));
         messageService.registerListener(new PlaceSlotOccupantPayloadListener(eggHatchingService, incubatorService));

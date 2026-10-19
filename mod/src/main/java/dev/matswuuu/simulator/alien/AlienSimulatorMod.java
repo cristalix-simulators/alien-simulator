@@ -15,6 +15,7 @@ import dev.matswuuu.simulator.alien.ore.Ufo;
 import dev.matswuuu.simulator.alien.player.inventory.AlienPage;
 import dev.matswuuu.simulator.alien.player.inventory.AlienSettingsPage;
 import dev.matswuuu.simulator.alien.player.inventory.AlienOtherItemsPage;
+import dev.matswuuu.simulator.alien.player.inventory.EggPage;
 import dev.matswuuu.simulator.alien.shop.EggInfoElement;
 import dev.matswuuu.simulator.alien.visual.incubator.IncubatorSlotManager;
 import dev.matswuuu.simulator.alien.visual.recycler.OreRecyclerBarManager;
@@ -106,6 +107,7 @@ public class AlienSimulatorMod extends SimulatorMod {
 
         InventoryMenu inventoryMenu = getBean(InventoryMenuManager.class).getInventoryMenu();
         inventoryMenu.addPage(new AlienPage(inventoryMenu));
+        inventoryMenu.addPage(new EggPage(inventoryMenu));
         inventoryMenu.addPage(new PetPage(inventoryMenu));
         inventoryMenu.addPage(new AuraPage(inventoryMenu));
         inventoryMenu.addPage(new AlienOtherItemsPage(inventoryMenu));

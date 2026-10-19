@@ -1,6 +1,5 @@
 package dev.matswuuu.simulator.alien.player.inventory;
 
-import dev.matswuuu.simulator.alien.egg.AlienEgg;
 import dev.matswuuu.simulator.alien.mine.MineRefresher;
 import dev.matswuuu.simulator.element.confirmation.ConfirmationElement;
 import dev.matswuuu.simulator.game.GameObject;
@@ -10,16 +9,10 @@ import dev.matswuuu.simulator.player.OtherItemsPage;
 import dev.matswuuu.simulator.player.SelectableItemElement;
 import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
 
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
-
 public class AlienOtherItemsPage extends OtherItemsPage {
 
     public AlienOtherItemsPage(InventoryMenu menu) {
         super(menu);
-        setDeletionEnabled(true);
-        setDeletableFilter(item -> item instanceof AlienEgg);
     }
 
     @Override
@@ -44,11 +37,6 @@ public class AlienOtherItemsPage extends OtherItemsPage {
             });
         }
         return element;
-    }
-
-    @Override
-    protected List<String> getFooterText() {
-        return Collections.singletonList("\uE3FF Удалить");
     }
 
 }

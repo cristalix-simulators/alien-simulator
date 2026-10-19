@@ -39,6 +39,14 @@ public class AlienConfigModule extends ConfigModule {
         super(objectMapper);
     }
 
+    public AlienConfigModule(ObjectMapper objectMapper,
+                             String username,
+                             String token,
+                             String gitUrl,
+                             String branch) {
+        super(objectMapper, username, token, gitUrl, branch);
+    }
+
     @Override
     public Predicate<Path> getConfigFilter() {
         return path -> ROOT_MATCHER.matches(path)
