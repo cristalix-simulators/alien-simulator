@@ -1,16 +1,17 @@
 package dev.matswuuu.simulator.alien.mine.recycler;
 
 import dev.matswuuu.config.ConfigSupplier;
-import dev.matswuuu.simulator.alien.requirement.config.RecycleOreRequirement;
-import dev.matswuuu.simulator.alien.mine.donate.OfflineRecyclerDonateProcessor;
+import dev.matswuuu.simulator.alien.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.alien.mine.config.OreConfig;
 import dev.matswuuu.simulator.alien.mine.config.recycler.OreRecyclerBarDefinition;
 import dev.matswuuu.simulator.alien.mine.config.recycler.OreRecyclerProperties;
 import dev.matswuuu.simulator.alien.mine.config.recycler.OreRecyclerRecipe;
+import dev.matswuuu.simulator.alien.mine.donate.OfflineRecyclerDonateProcessor;
 import dev.matswuuu.simulator.alien.ore.Evolite;
 import dev.matswuuu.simulator.alien.ore.RawOreItem;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayerService;
+import dev.matswuuu.simulator.alien.requirement.config.RecycleOreRequirement;
 import dev.matswuuu.simulator.game.GameObjectService;
 import dev.matswuuu.simulator.guide.GuideRequirementContext;
 import dev.matswuuu.simulator.notification.Notification;
@@ -249,7 +250,7 @@ public class OreRecyclingService {
         if (totalOutput.greaterThan(BigNumber.ZERO)) {
             Notification notification = new Notification()
                     .setMessage(
-                            "§dОфлайн-переработка§r: Вы получили §a%s§r эволита за §a%s§r".formatted(
+                            SimulatorI18n.of(SimulatorI18n.OFFLINE_RECYCLING,
                                     totalOutput.getFormatted(),
                                     TimeUtils.formatDuration(TimeUnit.MILLISECONDS, offlineMillis)
                             )

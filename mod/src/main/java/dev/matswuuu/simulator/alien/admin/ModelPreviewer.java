@@ -4,6 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import dev.matswuuu.message.JsonUtils;
 import dev.matswuuu.simulator.Bean;
+import dev.matswuuu.simulator.alien.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.element.CompoundDisplay;
 import dev.matswuuu.simulator.visual.display.model.ModelDisplay;
 import dev.xdark.clientapi.entity.FakeEntityArmorStand;
@@ -204,16 +205,21 @@ public class ModelPreviewer implements Bean {
     }
 
     private void printHelp() {
-        Enginex.sendChatMessage(PREFIX + "§aspawn§7 <path> - заспавнить модель");
-        Enginex.sendChatMessage(PREFIX + "§amenu§7 <path> - открыть меню с разными размерами элементов-оберток для моделей");
-        Enginex.sendChatMessage(PREFIX + "§atexture§7 <path> - изменить текстуру");
-        Enginex.sendChatMessage(PREFIX + "§aanimation§7 <animationId> - изменить анимацию");
-        Enginex.sendChatMessage(PREFIX + "§arotation§7 <x> <y> <z> - изменить поворот");
-        Enginex.sendChatMessage(PREFIX + "§abasesize§7 <size> - изменить размер, от которого отталкивается скейл");
-        Enginex.sendChatMessage(PREFIX + "§apos§7 <x> <y> - изменить отступ модели");
-        Enginex.sendChatMessage(PREFIX + "§ascale§7 <scale> - изменить масштаб");
-        Enginex.sendChatMessage(PREFIX + "§ainfo§7 - вывести информацию о моделе в JSON формате");
-        Enginex.sendChatMessage(PREFIX + "§ahelp§7 - помогите мне!");
+        Enginex.sendChatMessage(PREFIX + localized(SimulatorI18n.ADMIN_HELP_SPAWN));
+        Enginex.sendChatMessage(PREFIX + localized(SimulatorI18n.ADMIN_HELP_MENU));
+        Enginex.sendChatMessage(PREFIX + localized(SimulatorI18n.ADMIN_HELP_TEXTURE));
+        Enginex.sendChatMessage(PREFIX + localized(SimulatorI18n.ADMIN_HELP_ANIMATION));
+        Enginex.sendChatMessage(PREFIX + localized(SimulatorI18n.ADMIN_HELP_ROTATION));
+        Enginex.sendChatMessage(PREFIX + localized(SimulatorI18n.ADMIN_HELP_BASE_SIZE));
+        Enginex.sendChatMessage(PREFIX + localized(SimulatorI18n.ADMIN_HELP_POS));
+        Enginex.sendChatMessage(PREFIX + localized(SimulatorI18n.ADMIN_HELP_SCALE));
+        Enginex.sendChatMessage(PREFIX + localized(SimulatorI18n.ADMIN_HELP_INFO));
+        Enginex.sendChatMessage(PREFIX + localized(SimulatorI18n.ADMIN_HELP_HELP));
+    }
+
+    private static String localized(String key) {
+        return Enginex.getClientApi().languageManager().getCurrentLocale()
+                .formatMessage(SimulatorI18n.of(key));
     }
 
     private JsonArray toArray(double[] array) {

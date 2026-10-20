@@ -4,6 +4,7 @@ import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.alien.AlienChannel;
 import dev.matswuuu.simulator.alien.alien.Alien;
 import dev.matswuuu.simulator.alien.alien.AlienEvolution;
+import dev.matswuuu.simulator.alien.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.element.CompoundDisplay;
 import dev.matswuuu.simulator.element.StatsLayout;
 import dev.matswuuu.simulator.element.confirmation.ConfirmEvent;
@@ -59,10 +60,10 @@ public class IncubatorAlienInfoMenu extends AbstractMenu {
         statsLayout.setMaxWidth(X);
         this.evolutionLayout = new AlienEvolutionLayout(X);
         this.statsHint = new TutorialHintElement(statsLayout)
-                .setText("%color%Здесь вы можете увидеть все характеристики пришельца")
+                .setText(SimulatorI18n.of(SimulatorI18n.ALIEN_INFO_STATS_HINT))
                 .setTextOriginAndAlign(Relative.LEFT, Relative.RIGHT);
         this.evolutionHint = new TutorialHintElement(evolutionLayout)
-                .setText("%color%Здесь показаны все эволюции пришельца")
+                .setText(SimulatorI18n.of(SimulatorI18n.ALIEN_INFO_EVOLUTIONS_HINT))
                 .setTextOriginAndAlign(Relative.LEFT, Relative.RIGHT);
         HorizontalLayout evolutionButtons = evolutionButtonsBlock(X);
         HorizontalLayout buttonsBlock = buttonsBlock(X);
@@ -104,14 +105,14 @@ public class IncubatorAlienInfoMenu extends AbstractMenu {
         V3 buttonSize = new V3((x - 10) / 2, 38);
         this.applyEvoliteButton = new Button()
                 .setButtonColorInstant(ButtonColor.BLUE)
-                .setText("Применить эволит")
+                .setText(SimulatorI18n.of(SimulatorI18n.APPLY_EVOLITE_BUTTON))
                 .setSize(buttonSize);
         applyEvoliteButton.registerEvent(ButtonLeftActionEvent.class, event -> {
             applyEvoliteModal.setSlotId(slotId);
             applyEvoliteModal.open();
         });
 
-        this.clearEvolutionButton = new Button("Очистить эволюцию")
+        this.clearEvolutionButton = new Button(SimulatorI18n.of(SimulatorI18n.CLEAR_EVOLUTION_BUTTON))
                 .setButtonColorInstant(ButtonColor.PURPLE)
                 .setSize(buttonSize);
         clearEvolutionButton.registerEvent(ButtonLeftActionEvent.class, event -> {
@@ -121,10 +122,10 @@ public class IncubatorAlienInfoMenu extends AbstractMenu {
         });
 
         this.applyEvoliteHint = new TutorialHintElement(applyEvoliteButton)
-                .setText("%color%Нажмите §r\uE3FE %color%ЛКМ, чтобы выбрать эволит и добавить пришельцу новую эволюцию. Вы можете использовать «Выборщик эволюции» для выбора конкретной эволюции")
+                .setText(SimulatorI18n.of(SimulatorI18n.ALIEN_INFO_APPLY_HINT))
                 .setTextOriginAndAlign(Relative.RIGHT, Relative.LEFT);
         this.clearEvolutionHint = new TutorialHintElement(clearEvolutionButton)
-                .setText("%color%Нажмите §r\uE3FE %color%ЛКМ, чтобы выбрать эволюцию для удаления. Для этого вам понадобится «Очиститель эволюции»")
+                .setText(SimulatorI18n.of(SimulatorI18n.ALIEN_INFO_CLEAR_HINT))
                 .setTextOriginAndAlign(Relative.LEFT, Relative.RIGHT);
 
         return new HorizontalLayout()
@@ -136,7 +137,7 @@ public class IncubatorAlienInfoMenu extends AbstractMenu {
         V3 buttonSize = new V3(x, 38);
 
         ConfirmationElement removeElement = new ConfirmationElement()
-                .setMessage("§cВы уверены, что хотите забрать пришельца?");
+                .setMessage(SimulatorI18n.of(SimulatorI18n.ALIEN_INFO_TAKE_CONFIRM));
         removeElement.registerEvent(ConfirmEvent.class, event -> {
             if (event.isConfirmed()) {
                 MessageService.get().sendJson(AlienChannel.REMOVE_SLOT_OCCUPANT, new RemoveSlotOccupantPayload(slotId));
@@ -146,13 +147,13 @@ public class IncubatorAlienInfoMenu extends AbstractMenu {
         ConfirmationModal removeModal = new ConfirmationModal(removeElement);
         addModal(removeModal);
         Button removeButton = new Button()
-                .setText("Убрать")
+                .setText(SimulatorI18n.of(SimulatorI18n.ALIEN_INFO_REMOVE))
                 .setButtonColor(ButtonColor.RED)
                 .setSize(buttonSize);
         removeButton.registerEvent(ButtonLeftActionEvent.class, event -> removeModal.open());
 
         this.removeHint = new TutorialHintElement(removeButton)
-                .setText("%color%Нажмите §r\uE3FE %color%ЛКМ, чтобы забрать пришельца в инвентарь и освободить слот")
+                .setText(SimulatorI18n.of(SimulatorI18n.ALIEN_INFO_TAKE_HINT))
                 .setTextOriginAndAlign(Relative.TOP, Relative.BOTTOM);
 
         return new HorizontalLayout()
@@ -169,20 +170,21 @@ public class IncubatorAlienInfoMenu extends AbstractMenu {
         this.alienEvolutions = alien.getEvolutions();
 
         display.apply(alien);
-        nameText.setValue(alien.getDisplayName() + " " + NumberUtils.toRoman(alien.getTier()));
+        nameText.setValue(SimulatorI18n.of("i18n.simulator.alien.common.name_with_tier",
+                alien.getDisplayName(), NumberUtils.toRoman(alien.getTier())));
         statsLayout.setStats(alien.getStats());
         evolutionLayout.setEvolutions(alien.getEvolutions());
 
         boolean canAddEvolution = alien.getEvolutions().size() < maxEvolutions;
         applyEvoliteButton
                 .setButtonColorInstant(canAddEvolution ? ButtonColor.BLUE : ButtonColor.RED)
-                .setText(canAddEvolution ? "Применить эволит" : "Максимум эволюций")
+                .setText(canAddEvolution ? SimulatorI18n.of(SimulatorI18n.APPLY_EVOLITE_BUTTON) : SimulatorI18n.of(SimulatorI18n.MAX_EVOLUTIONS_BUTTON))
                 .setActiveInstant(canAddEvolution);
 
         boolean hasEvolutions = !alien.getEvolutions().isEmpty();
         clearEvolutionButton
                 .setButtonColorInstant(hasEvolutions ? ButtonColor.BLUE : ButtonColor.RED)
-                .setText(hasEvolutions ? "Очистить эволюцию" : "Нет эволюций")
+                .setText(hasEvolutions ? SimulatorI18n.of(SimulatorI18n.CLEAR_EVOLUTION_BUTTON) : SimulatorI18n.of(SimulatorI18n.EVOLUTION_NONE))
                 .setActiveInstant(hasEvolutions);
 
         setHeader(slotDisplayName);

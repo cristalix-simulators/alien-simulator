@@ -4,6 +4,7 @@ import dev.matswuuu.message.LoggerUtils;
 import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.SimulatorTexture;
 import dev.matswuuu.simulator.alien.AlienChannel;
+import dev.matswuuu.simulator.alien.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.alien.incubator.InteractIncubatorSlotPayload;
 import dev.matswuuu.simulator.element.CompoundDisplay;
 import dev.matswuuu.simulator.element.Wrapper;
@@ -87,7 +88,7 @@ public class ControlPanelMenu extends AbstractMenu {
         getRootElement()
                 .addChild(layout);
 
-        setHeader("Панель управления");
+        setHeader(SimulatorI18n.of(SimulatorI18n.CONTROL_PANEL_HEADER));
     }
 
     private AbstractElement<?> topBlock() {
@@ -108,7 +109,7 @@ public class ControlPanelMenu extends AbstractMenu {
         worldScroll.getBar()
                 .setColor(Palette.GREY_DARK_62);
 
-        return AbstractMenu.getBlock("Локации", LEFT_X - inset * 2, new Wrapper(worldScroll))
+        return AbstractMenu.getBlock(SimulatorI18n.of(SimulatorI18n.LOCATIONS_BLOCK), LEFT_X - inset * 2, new Wrapper(worldScroll))
                 .setInset(inset)
                 .setColor(AbstractMenu.BACKGROUND_COLOR);
     }
@@ -116,7 +117,7 @@ public class ControlPanelMenu extends AbstractMenu {
     private AbstractElement<?> rightBlock() {
         double blockX = X - LEFT_X - 14;
 
-        Tabs slotTabs = new Tabs("Инкубатор", "Лаборатория")
+        Tabs slotTabs = new Tabs(SimulatorI18n.of(SimulatorI18n.INCUBATOR_TAB), SimulatorI18n.of(SimulatorI18n.LABORATORY_TAB))
                 .setPos(new V3(14, 18));
         slotTabs.registerEvent(TabsUpdateEvent.class, event -> {
             this.selectedTabIndex = event.getIndex();
@@ -139,7 +140,7 @@ public class ControlPanelMenu extends AbstractMenu {
         });
 
         this.worldStatsText = new Text()
-                .setTooltip("Занято / Всего");
+                .setTooltip(SimulatorI18n.of(SimulatorI18n.SLOTS_USED_TOOLTIP));
         this.headerStatsText = new Text();
         HorizontalLayout textLayout = new HorizontalLayout()
                 .setSpacing(10)
@@ -156,7 +157,7 @@ public class ControlPanelMenu extends AbstractMenu {
                 .addChild(slotTabs, textLayout);
 
         this.slotScroll = new LazyVerticalScroll();
-        slotScroll.setEmptyText("Здесь будут слоты")
+        slotScroll.setEmptyText(SimulatorI18n.of(SimulatorI18n.SLOTS_EMPTY))
                 .setElementSize(SLOT_SIZE)
                 .setGrid(COLUMNS, ROWS)
                 .setSpacing(SLOT_SPACING)
@@ -219,7 +220,7 @@ public class ControlPanelMenu extends AbstractMenu {
     }
 
     private static String formatProduction(String productionPerSecond, int trend) {
-        return productionPerSecond != null ? trendPrefix(trend) + productionPerSecond + "/мин" : "";
+        return productionPerSecond != null ? SimulatorI18n.of(SimulatorI18n.PRODUCTION_PER_MINUTE, trendPrefix(trend) + productionPerSecond) : "";
     }
 
     private void load(int offset) {
@@ -288,14 +289,14 @@ public class ControlPanelMenu extends AbstractMenu {
             Tooltip.add(button, () -> Tooltip.update(occupant));
         } else if (slot.isAvailable()) {
             TextDisplay textDisplay = new TextDisplay();
-            textDisplay.setText("Пусто");
+            textDisplay.setText(SimulatorI18n.of(SimulatorI18n.SLOT_EMPTY_TEXT));
             displayElement.apply(textDisplay);
-            button.setTooltip("Слот никем не занят");
+            button.setTooltip(SimulatorI18n.of(SimulatorI18n.SLOT_FREE_TOOLTIP));
         } else {
             TextureDisplay textureDisplay = new TextureDisplay();
             textureDisplay.setPath(SimulatorTexture.LOCK.toString());
             displayElement.apply(textureDisplay);
-            button.setTooltip("Слот недоступен");
+            button.setTooltip(SimulatorI18n.of(SimulatorI18n.SLOT_UNAVAILABLE_TOOLTIP));
         }
 
         button.addChild(indexText, statsText, displayElement);

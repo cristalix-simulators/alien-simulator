@@ -5,6 +5,7 @@ import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.alien.AlienChannel;
 import dev.matswuuu.simulator.alien.alien.Alien;
 import dev.matswuuu.simulator.alien.egg.AlienEgg;
+import dev.matswuuu.simulator.alien.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.alien.incubator.autogrower.AutoGrowerClaimAlienPayload;
 import dev.matswuuu.simulator.alien.incubator.autogrower.AutoGrowerClaimAllPayload;
 import dev.matswuuu.simulator.alien.incubator.autogrower.AutoGrowerFillEggsPayload;
@@ -85,13 +86,13 @@ public class AutoGrowerMenu extends AbstractMenu {
         VerticalLayout alienLayout = alienLayout();
 
         TutorialHintElement inventoryHint = new TutorialHintElement(inventoryLayout)
-                .setText("%color%Здесь показываются яйца из вашего инвентаря - нажав §r\uE3FE%color% ЛКМ на яйцо, вы поместите его в авто-выращиватель")
+                .setText(SimulatorI18n.of(SimulatorI18n.AUTO_GROWER_INVENTORY_HINT))
                 .setTextOriginAndAlign(Relative.LEFT, Relative.RIGHT);
         TutorialHintElement inputEggsHint = new TutorialHintElement(eggLayout)
-                .setText("%color%Здесь находятся загруженные яйца - нажав §r\uE3FE%color% ЛКМ на яйцо, вы вернёте его в инвентарь")
+                .setText(SimulatorI18n.of(SimulatorI18n.AUTO_GROWER_LOADED_HINT))
                 .setTextOriginAndAlign(Relative.RIGHT, Relative.LEFT);
         TutorialHintElement outputAliensHint = new TutorialHintElement(alienLayout)
-                .setText("%color%Здесь появляются выращенные пришельцы, готовые к выдаче")
+                .setText(SimulatorI18n.of(SimulatorI18n.AUTO_GROWER_READY_HINT))
                 .setTextOriginAndAlign(Relative.LEFT, Relative.RIGHT);
 
         Text arrowText = new Text("\uE430")
@@ -112,15 +113,15 @@ public class AutoGrowerMenu extends AbstractMenu {
         this.aliensText = statisticsValueText();
 
         double statisticsX = (layout.getSizeX() - 8 - 8) / 3;
-        CarvedRectangle slotStatistics = statisticsCarved(statisticsX, "Слотов в инкубаторе", incubatorSlotsText);
-        CarvedRectangle eggStatistics = statisticsCarved(statisticsX, "Растет яиц", growingEggsText)
+        CarvedRectangle slotStatistics = statisticsCarved(statisticsX, SimulatorI18n.of(SimulatorI18n.AUTO_GROWER_SLOTS_STAT), incubatorSlotsText);
+        CarvedRectangle eggStatistics = statisticsCarved(statisticsX, SimulatorI18n.of(SimulatorI18n.AUTO_GROWER_GROWING_STAT), growingEggsText)
                 .setTooltip(
                         TooltipData.builder()
-                                .linesArray("Учитываются только те яйца, которые были посажены через авто-выращиватель")
+                                .linesArray(SimulatorI18n.of(SimulatorI18n.AUTO_GROWER_GROWING_TOOLTIP))
                                 .autoSkip(300)
                                 .build()
                 );
-        CarvedRectangle alienStatistics = statisticsCarved(statisticsX, "Готово пришельцев", aliensText);
+        CarvedRectangle alienStatistics = statisticsCarved(statisticsX, SimulatorI18n.of(SimulatorI18n.AUTO_GROWER_READY_STAT), aliensText);
         HorizontalLayout statisticsBlock = new HorizontalLayout()
                 .setSpacing(8)
                 .addChild(slotStatistics, eggStatistics, alienStatistics);
@@ -129,15 +130,15 @@ public class AutoGrowerMenu extends AbstractMenu {
                 .setSize(new V3(layout.getSizeX(), 14 + 38 + 10 + 38 + 14));
 
         TutorialHintElement statisticsHint = new TutorialHintElement(statisticsBlock)
-                .setText("%color%Здесь показано сколько яиц загружено, сколько из них растёт и сколько пришельцев готово")
+                .setText(SimulatorI18n.of(SimulatorI18n.AUTO_GROWER_STATS_HINT))
                 .setTextOriginAndAlign(Relative.RIGHT, Relative.LEFT);
         TutorialHintElement controlsHint = new TutorialHintElement(infoCarved)
-                .setText("%color%Нажав §r\uE3FE%color% ЛКМ на переключатель вы можете включить авто-выращиватель. Используйте кнопки, чтобы быстро заполнить свободные слоты яйцами или забрать готовых пришельцев")
+                .setText(SimulatorI18n.of(SimulatorI18n.AUTO_GROWER_CONTROLS_HINT))
                 .setTextOriginAndAlign(Relative.RIGHT, Relative.LEFT);
 
         getRootElement()
                 .addChild(statisticsHint, layout, controlsHint, inventoryHint);
-        setHeader("Авто-выращиватель");
+        setHeader(SimulatorI18n.of(SimulatorI18n.AUTO_GROWER_HEADER));
 
         getTutorialSequence().addHint(
                 statisticsHint,
@@ -206,21 +207,21 @@ public class AutoGrowerMenu extends AbstractMenu {
                 .setGrid(EGG_COLUMNS, EGG_ROWS)
                 .setSpacing(8);
         configureScroll(OpenAutoGrowerMenuPayload.INPUT_EGGS_CATEGORY, eggScroll);
-        return block(eggScroll.getSizeX(), "Яйца", eggScroll);
+        return block(eggScroll.getSizeX(), SimulatorI18n.of(SimulatorI18n.EGGS_LABEL), eggScroll);
     }
 
     private VerticalLayout alienLayout() {
         LazyVerticalScroll alienScroll = new LazyVerticalScroll()
-                .setEmptyText("Здесь будут готовые пришельцы")
+                .setEmptyText(SimulatorI18n.of(SimulatorI18n.AUTO_GROWER_READY_EMPTY))
                 .setElementSize(SLOT_SIZE)
                 .setGrid(ALIEN_COLUMNS, ALIEN_ROWS)
                 .setSpacing(8);
         configureScroll(OpenAutoGrowerMenuPayload.OUTPUT_ALIENS_CATEGORY, alienScroll);
-        return block(alienScroll.getSizeX(), "Пришельцы", alienScroll);
+        return block(alienScroll.getSizeX(), SimulatorI18n.of(SimulatorI18n.AUTO_GROWER_ALIENS_BLOCK), alienScroll);
     }
 
     private CarvedRectangle infoCarved() {
-        Text enableText = new Text("Авто-выращивание");
+        Text enableText = new Text(SimulatorI18n.of(SimulatorI18n.AUTO_GROWER_ENABLE));
         this.enableToggle = new Toggle();
         enableToggle.registerEvent(ToggleUpdateEvent.class, event -> {
             if (!openModalIfNotAvailable()) {
@@ -242,7 +243,7 @@ public class AutoGrowerMenu extends AbstractMenu {
                 .setSpacing(10)
                 .addChild(enableText, enableToggle);
 
-        Text autoMergeText = new Text("Авто-скрещивание");
+        Text autoMergeText = new Text(SimulatorI18n.of(SimulatorI18n.AUTO_GROWER_AUTO_MERGE));
         this.autoMergeToggle = new Toggle();
         autoMergeToggle.registerEvent(ToggleUpdateEvent.class, event -> {
             if (!openAutoMergeModalIfNotAvailable()) {
@@ -269,7 +270,7 @@ public class AutoGrowerMenu extends AbstractMenu {
                 .setOriginAndAlign(Relative.LEFT)
                 .addChild(enableLayout, mergeLayout);
 
-        this.fillEggButton = new Button("Нет яиц")
+        this.fillEggButton = new Button(SimulatorI18n.of(SimulatorI18n.AUTO_GROWER_NO_EGGS))
                 .setButtonColorInstant(ButtonColor.RED)
                 .setActiveInstant(false);
         fillEggButton.registerEvent(ButtonLeftActionEvent.class, event -> {
@@ -280,7 +281,7 @@ public class AutoGrowerMenu extends AbstractMenu {
                 );
             }
         });
-        this.claimAllButton = new Button("Нет пришельцев")
+        this.claimAllButton = new Button(SimulatorI18n.of(SimulatorI18n.AUTO_GROWER_NO_ALIENS))
                 .setButtonColorInstant(ButtonColor.RED)
                 .setActiveInstant(false);
         claimAllButton.registerEvent(ButtonLeftActionEvent.class, event -> {
@@ -305,12 +306,12 @@ public class AutoGrowerMenu extends AbstractMenu {
 
     private VerticalLayout inventoryLayout() {
         LazyVerticalScroll inventoryScroll = new LazyVerticalScroll()
-                .setEmptyText("Здесь будут Ваши яйца")
+                .setEmptyText(SimulatorI18n.of(SimulatorI18n.AUTO_GROWER_INVENTORY_EMPTY))
                 .setElementSize(SLOT_SIZE)
                 .setGrid(INVENTORY_COLUMNS, INVENTORY_ROWS)
                 .setSpacing(8);
         configureScroll(OpenAutoGrowerMenuPayload.PLAYER_EGGS_CATEGORY, inventoryScroll);
-        return block(inventoryScroll.getSizeX(), "Инвентарь", inventoryScroll);
+        return block(inventoryScroll.getSizeX(), SimulatorI18n.of(SimulatorI18n.AUTO_GROWER_INVENTORY_BLOCK), inventoryScroll);
     }
 
     private boolean openModalIfNotAvailable() {
@@ -474,13 +475,13 @@ public class AutoGrowerMenu extends AbstractMenu {
         boolean hasEggs = getTotalItemCount(OpenAutoGrowerMenuPayload.PLAYER_EGGS_CATEGORY) > 0;
         fillEggButton
                 .setButtonColorInstant(hasEggs ? ButtonColor.BLUE : ButtonColor.RED)
-                .setTextAndResize(hasEggs ? "Заполнить яйцами" : "Нет яиц")
+                .setTextAndResize(hasEggs ? SimulatorI18n.of(SimulatorI18n.AUTO_GROWER_FILL_EGGS) : SimulatorI18n.of(SimulatorI18n.AUTO_GROWER_NO_EGGS))
                 .setActiveInstant(hasEggs);
 
         boolean hasAliens = getTotalItemCount(OpenAutoGrowerMenuPayload.OUTPUT_ALIENS_CATEGORY) > 0;
         claimAllButton
                 .setButtonColorInstant(hasAliens ? ButtonColor.BLUE : ButtonColor.RED)
-                .setTextAndResize(hasAliens ? "Забрать готовых" : "Нет пришельцев")
+                .setTextAndResize(hasAliens ? SimulatorI18n.of(SimulatorI18n.AUTO_GROWER_CLAIM_READY) : SimulatorI18n.of(SimulatorI18n.AUTO_GROWER_NO_ALIENS))
                 .setActiveInstant(hasAliens);
     }
 
@@ -536,7 +537,7 @@ public class AutoGrowerMenu extends AbstractMenu {
 
         int inputEggs = getTotalItemCount(OpenAutoGrowerMenuPayload.INPUT_EGGS_CATEGORY);
         if (inputEggs >= maximumInputEggs) {
-            raiseError(String.format("Максимум яиц (%s) уже находится в авто-выращивателе", maximumInputEggs));
+            raiseError(SimulatorI18n.of(SimulatorI18n.AUTO_GROWER_MAX_EGGS, maximumInputEggs));
             return;
         }
 

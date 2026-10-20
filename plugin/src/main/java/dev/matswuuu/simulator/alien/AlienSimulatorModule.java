@@ -11,13 +11,11 @@ import dev.matswuuu.simulator.alien.alien.stats.AlienProductionStatsService;
 import dev.matswuuu.simulator.alien.alien.stats.ProductionStatsRepository;
 import dev.matswuuu.simulator.alien.booster.AlienBoosterThxHandler;
 import dev.matswuuu.simulator.alien.config.AlienConfigModule;
-import dev.matswuuu.simulator.alien.moneybag.MoneyBagDonateProcessor;
-import dev.matswuuu.simulator.alien.moneybag.MoneyDonateCustomizer;
+import dev.matswuuu.simulator.alien.egg.AlienEgg;
 import dev.matswuuu.simulator.alien.egg.EggHatchingService;
+import dev.matswuuu.simulator.alien.egg.GameEggFactory;
 import dev.matswuuu.simulator.alien.egg.OfflineEggGrowDonateProcessor;
 import dev.matswuuu.simulator.alien.egg.SkipEggGrowDonateProcessor;
-import dev.matswuuu.simulator.alien.egg.AlienEgg;
-import dev.matswuuu.simulator.alien.egg.GameEggFactory;
 import dev.matswuuu.simulator.alien.egg.persistent.GameEggDocument;
 import dev.matswuuu.simulator.alien.event.eggrescue.EggRescueMetadata;
 import dev.matswuuu.simulator.alien.event.eggrescue.EggRescuePlayerMetadataProvider;
@@ -29,6 +27,7 @@ import dev.matswuuu.simulator.alien.event.starexpedition.StarExpeditionMetadata;
 import dev.matswuuu.simulator.alien.event.starexpedition.StarExpeditionPlayerMetadataProvider;
 import dev.matswuuu.simulator.alien.glossary.AlienGlossaryItemsPayloadListener;
 import dev.matswuuu.simulator.alien.glossary.EggShopDetailsProvider;
+import dev.matswuuu.simulator.alien.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.alien.incubator.*;
 import dev.matswuuu.simulator.alien.incubator.autogrower.AutoGrowerDonateProcessor;
 import dev.matswuuu.simulator.alien.incubator.autogrower.AutoGrowerMenu;
@@ -45,8 +44,8 @@ import dev.matswuuu.simulator.alien.incubator.listener.SkipEggGrowingPayloadList
 import dev.matswuuu.simulator.alien.incubator.listener.autogrower.PlayerStructureClickAutoGrowerEventListener;
 import dev.matswuuu.simulator.alien.incubator.listener.controlpanel.PlayerFlexibleNpcInteractControlPanelEventListener;
 import dev.matswuuu.simulator.alien.mine.*;
-import dev.matswuuu.simulator.alien.mine.config.OreFactory;
 import dev.matswuuu.simulator.alien.mine.config.MineRefresherFactory;
+import dev.matswuuu.simulator.alien.mine.config.OreFactory;
 import dev.matswuuu.simulator.alien.mine.config.evolite.EvoliteFactory;
 import dev.matswuuu.simulator.alien.mine.config.pickaxe.OrePickaxeFactory;
 import dev.matswuuu.simulator.alien.mine.config.rawitem.RawOreItemFactory;
@@ -60,6 +59,8 @@ import dev.matswuuu.simulator.alien.mine.recycler.OreRecyclingService;
 import dev.matswuuu.simulator.alien.mine.ufo.ServerUfo;
 import dev.matswuuu.simulator.alien.mine.ufo.UfoService;
 import dev.matswuuu.simulator.alien.mine.ufo.listener.UfoWorldListener;
+import dev.matswuuu.simulator.alien.moneybag.MoneyBagDonateProcessor;
+import dev.matswuuu.simulator.alien.moneybag.MoneyDonateCustomizer;
 import dev.matswuuu.simulator.alien.ore.Evolite;
 import dev.matswuuu.simulator.alien.ore.OrePickaxe;
 import dev.matswuuu.simulator.alien.ore.RawOreItem;
@@ -322,7 +323,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         glossaryService.registerDetailsProvider(new EggShopDetailsProvider(gameObjectService, configModule.getShopConfig(), worldService));
         glossaryService.addCategory(GlossaryCategory.PET);
         glossaryService.addCategory(GlossaryCategory.AURA);
-        glossaryService.addCategory(new GlossaryCategory("alien", "Пришельцы", AlienDefinition.class));
+        glossaryService.addCategory(new GlossaryCategory("alien", SimulatorI18n.of(SimulatorI18n.GLOSSARY_CATEGORY_ALIEN), AlienDefinition.class));
         worldService.getWorlds().stream()
                 .map(simulatorWorld -> simulatorWorld.getMap().getZone(AlienMergeZoneIntersectionListener.ZONE))
                 .filter(Optional::isPresent)

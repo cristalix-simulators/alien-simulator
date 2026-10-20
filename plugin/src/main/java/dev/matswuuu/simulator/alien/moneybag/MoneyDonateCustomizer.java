@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.alien.moneybag;
 
+import dev.matswuuu.simulator.alien.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.wada.menu.donate.DonateObjectCustomizer;
@@ -22,7 +23,11 @@ public class MoneyDonateCustomizer implements DonateObjectCustomizer {
 
         String description = itemData.getDescription();
         BigNumber value = MoneyBagDonateProcessor.calculate(simulatorPlayer, donateObject.getKey());
-        description = description.replace("%money%", value.getFormatted());
+        if (description.startsWith("i18n.")) {
+            description = SimulatorI18n.of(description, value.getFormatted());
+        } else {
+            description = description.replace("%money%", value.getFormatted());
+        }
         itemData.setDescription(description);
 
         return true;

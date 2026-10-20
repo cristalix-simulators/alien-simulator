@@ -4,6 +4,7 @@ import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.simulator.alien.alien.AlienService;
 import dev.matswuuu.simulator.alien.alien.stats.AlienProductionStatsService;
 import dev.matswuuu.simulator.alien.egg.EggHatchingService;
+import dev.matswuuu.simulator.alien.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.alien.incubator.IncubatorService;
 import dev.matswuuu.simulator.alien.incubator.autogrower.AutoGrowerService;
 import dev.matswuuu.simulator.alien.mine.OreService;
@@ -36,7 +37,7 @@ import dev.matswuuu.simulator.world.SimulatorWorldService;
 
 public class AlienSimulatorPlayerInitializer extends SimulatorPlayerInitializer<AlienSimulatorPlayer> {
 
-    public static final String BIND_CATEGORY = "Симулятор пришельцев";
+    public static final String BIND_CATEGORY = SimulatorI18n.of(SimulatorI18n.BIND_CATEGORY);
 
     private final IncubatorService incubatorService;
     private final AutoGrowerService autoGrowerService;

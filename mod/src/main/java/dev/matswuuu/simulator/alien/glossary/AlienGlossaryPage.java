@@ -1,9 +1,10 @@
 package dev.matswuuu.simulator.alien.glossary;
 
+import dev.matswuuu.simulator.alien.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.element.CompoundDisplay;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
-import dev.matswuuu.simulator.glossary.GlossaryMenuPayload;
 import dev.matswuuu.simulator.glossary.GlossaryMenuPayload.ObjectData;
+import dev.matswuuu.simulator.glossary.GlossaryMenuPayload;
 import dev.matswuuu.simulator.glossary.GlossaryPage;
 import dev.matswuuu.simulator.util.NumberUtils;
 import gg.cristalix.enginex.element.AbstractElement;
@@ -47,9 +48,9 @@ public class AlienGlossaryPage extends GlossaryPage {
     private AbstractElement<?> getCharacteristicsElement() {
         VerticalLayout layout = new VerticalLayout()
                 .addChild(
-                        createCharacteristicsElement(0, "\uE1CF Производство", productionText),
-                        createCharacteristicsElement(1, "\uE34C Максимальный тир", maxTierText),
-                        createCharacteristicsElement(2, "\uE1A6 Максимально эволюций", maxEvolutionsText)
+                        createCharacteristicsElement(0, SimulatorI18n.of(SimulatorI18n.GLOSSARY_PRODUCTION), productionText),
+                        createCharacteristicsElement(1, SimulatorI18n.of(SimulatorI18n.GLOSSARY_MAX_TIER), maxTierText),
+                        createCharacteristicsElement(2, SimulatorI18n.of(SimulatorI18n.GLOSSARY_MAX_EVOLUTIONS), maxEvolutionsText)
                 );
 
         Mask mask = new Mask()
@@ -58,7 +59,7 @@ public class AlienGlossaryPage extends GlossaryPage {
                 .addChild(layout);
         layout.registerEvent(LayoutRescaleEvent.class, event -> mask.setSize(layout.getSize()));
 
-        return AbstractMenu.getBlock("характеристики", 766, mask)
+        return AbstractMenu.getBlock(SimulatorI18n.of(SimulatorI18n.GLOSSARY_CHARACTERISTICS), 766, mask)
                 .setInset(14)
                 .setColor(AbstractMenu.BACKGROUND_COLOR);
     }

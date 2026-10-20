@@ -7,14 +7,15 @@ import dev.matswuuu.simulator.alien.alien.EvolutionCleanser;
 import dev.matswuuu.simulator.alien.alien.EvolutionSelector;
 import dev.matswuuu.simulator.alien.egg.AlienEgg;
 import dev.matswuuu.simulator.alien.glossary.AlienGlossaryPage;
+import dev.matswuuu.simulator.alien.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.alien.mine.MineRefresher;
 import dev.matswuuu.simulator.alien.ore.Evolite;
 import dev.matswuuu.simulator.alien.ore.OrePickaxe;
 import dev.matswuuu.simulator.alien.ore.RawOreItem;
 import dev.matswuuu.simulator.alien.ore.Ufo;
+import dev.matswuuu.simulator.alien.player.inventory.AlienOtherItemsPage;
 import dev.matswuuu.simulator.alien.player.inventory.AlienPage;
 import dev.matswuuu.simulator.alien.player.inventory.AlienSettingsPage;
-import dev.matswuuu.simulator.alien.player.inventory.AlienOtherItemsPage;
 import dev.matswuuu.simulator.alien.player.inventory.EggPage;
 import dev.matswuuu.simulator.alien.shop.EggInfoElement;
 import dev.matswuuu.simulator.alien.visual.incubator.IncubatorSlotManager;
@@ -25,7 +26,6 @@ import dev.matswuuu.simulator.aura.AuraDefinition;
 import dev.matswuuu.simulator.aura.AuraPage;
 import dev.matswuuu.simulator.element.HudService;
 import dev.matswuuu.simulator.game.GameObject;
-
 import dev.matswuuu.simulator.game.GameObjectDefinition;
 import dev.matswuuu.simulator.glossary.GlossaryMenuManager;
 import dev.matswuuu.simulator.number.BigNumber;
@@ -56,7 +56,8 @@ public class AlienSimulatorMod extends SimulatorMod {
 
     @Override
     public String getBindCategory() {
-        return "Симулятор пришельцев";
+        return Enginex.getClientApi().languageManager().getCurrentLocale()
+                .formatMessage(SimulatorI18n.of(SimulatorI18n.BIND_CATEGORY));
     }
 
     @Override
@@ -119,16 +120,16 @@ public class AlienSimulatorMod extends SimulatorMod {
         MainHud mainHud = hudService.getMainHud()
                 .addBindElement(OPEN_WORLD_TELEPORT, AlienTexture.WORLD_BIND)
                 .addBindElement(OPEN_INVENTORY, AlienTexture.INVENTORY_BIND)
-                .addValueElement(0, new ValueElement<>("ethereum", "\uE1CF", "Эфириум"))
-                .addValueElement(0, new ValueElement<>("rebirth", "\uE0CE", "Перерождения"))
-                .addValueElement(1, new ValueElement<>("money", "\uE108", "Деньги"));
+                .addValueElement(0, new ValueElement<>("ethereum", "\uE1CF", SimulatorI18n.of(SimulatorI18n.HUD_ETHEREUM)))
+                .addValueElement(0, new ValueElement<>("rebirth", "\uE0CE", SimulatorI18n.of(SimulatorI18n.HUD_REBIRTHS)))
+                .addValueElement(1, new ValueElement<>("money", "\uE108", SimulatorI18n.of(SimulatorI18n.HUD_MONEY)));
         TopHud topHud = hudService.getTopHud()
                 .addValueElements(
-                        new ValueElement<>("playtime", "\uE0C3", "Время, проведенное в игре", true),
-                        new ValueElement<>("top", "\uE120", "Ваше место в топе", true)
+                        new ValueElement<>("playtime", "\uE0C3", SimulatorI18n.of(SimulatorI18n.HUD_PLAYTIME), true),
+                        new ValueElement<>("top", "\uE120", SimulatorI18n.of(SimulatorI18n.HUD_TOP), true)
                 )
                 .addValueElements(
-                        new ValueElement<>("location", "\uE1F0", "Текущая локация", true)
+                        new ValueElement<>("location", "\uE1F0", SimulatorI18n.of(SimulatorI18n.HUD_LOCATION), true)
                 );
 
         hudService.registerHudUpdater("ethereum", BigNumber.class,

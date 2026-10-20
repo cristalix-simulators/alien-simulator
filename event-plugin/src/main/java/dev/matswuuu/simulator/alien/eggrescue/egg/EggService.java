@@ -4,6 +4,7 @@ import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.simulator.alien.eggrescue.egg.config.EggConfig;
 import dev.matswuuu.simulator.alien.eggrescue.egg.config.EggDefinition;
 import dev.matswuuu.simulator.alien.eggrescue.player.EggRescuePlayer;
+import dev.matswuuu.simulator.alien.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.alien.player.AlienStatisticsKey;
 import dev.matswuuu.simulator.event.world.EventWorld;
 import dev.matswuuu.simulator.event.world.EventWorldService;
@@ -13,11 +14,11 @@ import dev.matswuuu.simulator.util.ModelDisplayUtils;
 import dev.matswuuu.simulator.util.WeightedRandomPicker;
 import gg.cristalix.wada.Wada;
 import gg.cristalix.wada.color.palette.Palette;
+import gg.cristalix.wada.common.world.collision.data.CollisionState;
 import gg.cristalix.wada.component.alert.data.ToastMessage;
 import gg.cristalix.wada.component.patharrow.data.PathArrow;
 import gg.cristalix.wada.component.worldmarker.data.WorldMarker;
 import gg.cristalix.wada.component.zone.data.Zone;
-import gg.cristalix.wada.common.world.collision.data.CollisionState;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -136,9 +137,12 @@ public class EggService {
                 eventPlayer.addStatistic(AlienStatisticsKey.EGG_RESCUED, 1);
 
                 NotificationService.send(eventPlayer,
-                        "§7Вы спасли яйцо и получили §a%s§7 %s!",
+                        SimulatorI18n.EGG_RESCUED,
                         eggDefinition.getPoints(),
-                        Humanizer.plural(eggDefinition.getPoints(), "очко", "очка", "очков")
+                        SimulatorI18n.of(Humanizer.plural(eggDefinition.getPoints(),
+                                SimulatorI18n.EGG_POINT_ONE,
+                                SimulatorI18n.EGG_POINT_FEW,
+                                SimulatorI18n.EGG_POINT_MANY))
                 );
             });
         }
@@ -158,7 +162,7 @@ public class EggService {
                     .key(EGG_INPUT_METADATA)
                     .location(location)
                     .emoji("\uE33E")
-                    .ownerName("Зона сдачи")
+                    .ownerName(SimulatorI18n.of(SimulatorI18n.EGG_DELIVERY_ZONE))
                     .color(Palette.GREEN)
                     .build();
             Wada.get().getWorldMarkerManager().show(marker, player);
@@ -183,7 +187,7 @@ public class EggService {
 
     public void giveEgg(EggRescuePlayer eventPlayer, Egg egg) {
         if (eventPlayer.hasEgg()) {
-            NotificationService.send(eventPlayer, "§cВы не можете взять больше 1 яйца за раз!");
+            NotificationService.send(eventPlayer, SimulatorI18n.of(SimulatorI18n.EGG_LIMIT));
             return;
         }
         if (egg.getNextRespawn() > 0) {

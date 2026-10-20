@@ -3,6 +3,7 @@ package dev.matswuuu.simulator.alien.galacticboss.hydra.attack;
 import dev.matswuuu.simulator.alien.galacticboss.hydra.HydraFx;
 import dev.matswuuu.simulator.alien.galacticboss.hydra.HydraService;
 import dev.matswuuu.simulator.alien.galacticboss.hydra.config.HydraConfig;
+import dev.matswuuu.simulator.alien.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.util.ModelDisplayUtils;
 import gg.cristalix.wada.color.palette.Palette;
 import gg.cristalix.wada.component.particle.data.preset.WadaParticle;
@@ -40,7 +41,7 @@ public class SummonParasitesAttack implements HydraAttack {
             Location spawn = base.clone().add(Math.cos(angle) * radius, 0, Math.sin(angle) * radius);
             spawnParasite(settings, spawn);
         }
-        service.broadcastToast("§dГидра призвала космических паразитов! §7Её щит поглощает 30% урона.");
+        service.broadcastToast(SimulatorI18n.of(SimulatorI18n.HYDRA_PARASITES_TOAST));
     }
 
     private void spawnParasite(HydraConfig.SummonSettings settings, Location location) {

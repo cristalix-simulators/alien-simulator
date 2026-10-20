@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.alien.requirement.handler;
 
+import dev.matswuuu.simulator.alien.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.alien.requirement.config.ApplyEvoliteRequirement;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.requirement.RequirementContext;
@@ -18,7 +19,7 @@ public class ApplyEvoliteRequirementHandler
     public RequirementDescription getDescription(RequirementContext context,
                                                  ApplyEvoliteRequirement requirement) {
         return RequirementDescription.builder()
-                .displayName("Примените эволит")
+                .displayName(SimulatorI18n.of(SimulatorI18n.REQUIREMENT_APPLY_EVOLITE))
                 .build();
     }
 

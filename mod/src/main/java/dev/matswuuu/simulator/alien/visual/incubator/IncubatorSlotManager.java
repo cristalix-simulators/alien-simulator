@@ -5,6 +5,7 @@ import dev.matswuuu.simulator.SimulatorMod;
 import dev.matswuuu.simulator.alien.AlienChannel;
 import dev.matswuuu.simulator.alien.alien.Alien;
 import dev.matswuuu.simulator.alien.egg.AlienEgg;
+import dev.matswuuu.simulator.alien.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.alien.incubator.*;
 import dev.matswuuu.simulator.alien.incubator.autogrower.OpenAutoGrowerMenuPayload;
 import dev.matswuuu.simulator.alien.incubator.autogrower.UpdateAutoGrowerPayload;
@@ -34,14 +35,10 @@ import java.util.*;
 
 public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, IncubatorSlot> {
 
-    private static final String SELECT_SLOT_TEXT =
-            "§aНажмите §r\uE3FE ЛКМ §aпо пришельцу в слоте, чтобы объединить его с подходящим пришельцем";
-    private static final String MERGE_WITH_SELECTED_TEXT =
-            "§eНажмите §r\uE3FE ЛКМ§e по другому пришельцу такого же вида и тира, чтобы объединить его с выбранным";
-    private static final String MERGE_THIS_TEXT =
-            "§aНажмите §r\uE3FE ЛКМ§a, чтобы объединить выбранного пришельца с этим";
-    private static final String CANNOT_MERGE_TEXT =
-            "§cВы не можете объединить пришельцев разного вида и тира!";
+    private static final String SELECT_SLOT_TEXT = SimulatorI18n.of(SimulatorI18n.INCUBATOR_SELECT_SLOT);
+    private static final String MERGE_WITH_SELECTED_TEXT = SimulatorI18n.of(SimulatorI18n.INCUBATOR_MERGE_WITH_SELECTED);
+    private static final String MERGE_THIS_TEXT = SimulatorI18n.of(SimulatorI18n.INCUBATOR_MERGE_THIS);
+    private static final String CANNOT_MERGE_TEXT = SimulatorI18n.of(SimulatorI18n.INCUBATOR_CANNOT_MERGE);
 
     // Sentinel: keep the previously applied info text unchanged for this tick
     private static final String NO_UPDATE = "";
@@ -95,7 +92,7 @@ public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, In
                 Text slotText = new Text(hoveredData.getDisplayName())
                         .setFont(Font.MINECRAFT_FIVE)
                         .setOriginAndAlign(Relative.CENTER);
-                Text footerText = new Text("\uE3FF §7Открыть")
+                Text footerText = new Text(SimulatorI18n.of(SimulatorI18n.INCUBATOR_OPEN))
                         .setOriginAndAlign(Relative.CENTER);
 
                 if (occupant == null) {

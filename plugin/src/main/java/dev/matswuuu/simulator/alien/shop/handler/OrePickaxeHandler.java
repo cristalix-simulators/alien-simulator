@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.alien.shop.handler;
 
+import dev.matswuuu.simulator.alien.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.alien.mine.OreService;
 import dev.matswuuu.simulator.alien.ore.OrePickaxe;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
@@ -31,7 +32,7 @@ public class OrePickaxeHandler implements ShopHandler<AlienSimulatorPlayer> {
                                       ShopProduct product,
                                       BigNumber amount) {
         if (simulatorPlayer.getPickaxe() != null) {
-            return PurchaseStatus.denied("§cУ вас уже есть кирка");
+            return PurchaseStatus.denied(SimulatorI18n.of(SimulatorI18n.SHOP_ALREADY_HAVE_PICKAXE));
         }
 
         return PurchaseStatus.allowed();

@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.alien.player.inventory;
 
+import dev.matswuuu.simulator.alien.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.alien.mine.MineRefresher;
 import dev.matswuuu.simulator.element.confirmation.ConfirmationElement;
 import dev.matswuuu.simulator.game.GameObject;
@@ -21,7 +22,7 @@ public class AlienOtherItemsPage extends OtherItemsPage {
         if (gameObject instanceof MineRefresher) {
             element.registerEvent(ButtonLeftActionEvent.class, event -> {
                 ConfirmationElement confirmationElement = confirmationModal.getElement();
-                confirmationElement.setMessage(String.format("Вы уверены, что хотите использовать §a«%s?»§r", gameObject.getDisplayName()));
+                confirmationElement.setMessage(SimulatorI18n.of(SimulatorI18n.INVENTORY_CONFIRM_USE, gameObject.getDisplayName()));
                 confirmationElement.setOnClick(confirmed -> {
                     if (confirmed) {
                         menu.useItem(

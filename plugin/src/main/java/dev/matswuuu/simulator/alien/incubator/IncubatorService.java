@@ -11,14 +11,15 @@ import dev.matswuuu.simulator.alien.alien.EvolutionSelector;
 import dev.matswuuu.simulator.alien.alien.config.AlienEvolutionDefinition;
 import dev.matswuuu.simulator.alien.alien.stats.AlienProductionStatsService;
 import dev.matswuuu.simulator.alien.egg.AlienEgg;
-import dev.matswuuu.simulator.alien.requirement.config.ApplyEvoliteRequirement;
-import dev.matswuuu.simulator.alien.requirement.config.MergeAlienRequirement;
-import dev.matswuuu.simulator.alien.requirement.config.PlaceEggRequirement;
+import dev.matswuuu.simulator.alien.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.alien.incubator.config.IncubatorConfig;
 import dev.matswuuu.simulator.alien.incubator.config.SlotDefinition;
 import dev.matswuuu.simulator.alien.ore.Evolite;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayerService;
+import dev.matswuuu.simulator.alien.requirement.config.ApplyEvoliteRequirement;
+import dev.matswuuu.simulator.alien.requirement.config.MergeAlienRequirement;
+import dev.matswuuu.simulator.alien.requirement.config.PlaceEggRequirement;
 import dev.matswuuu.simulator.game.GameObjectService;
 import dev.matswuuu.simulator.guide.GuideRequirementContext;
 import dev.matswuuu.simulator.menu.MenuService;
@@ -179,7 +180,11 @@ public class IncubatorService {
 
     private String getDisplayName(SlotDefinition slotDefinition, String worldId, int index) {
         SimulatorWorld simulatorWorld = worldService.requireWorld(worldId);
-        return slotDefinition.getDisplayName()
+        String displayName = slotDefinition.getDisplayName();
+        if (displayName.startsWith("i18n.")) {
+            return SimulatorI18n.of(displayName, simulatorWorld.getDisplayName(), index + 1);
+        }
+        return displayName
                 .replace("%location%", simulatorWorld.getDisplayName())
                 .replace("%index%", String.valueOf(index + 1));
     }
@@ -391,7 +396,8 @@ public class IncubatorService {
         );
 
         Notification notification = new Notification()
-                .setMessage("Скрещивание успешно! Вы получили пришельца %s«%s»§r (тир §a%s§r)§r".formatted(
+                .setMessage(SimulatorI18n.of(
+                        SimulatorI18n.MERGE_SUCCESS,
                         merged.getDisplayNameColor(),
                         merged.getDisplayName(),
                         NumberUtils.toRoman(merged.getTier())
@@ -466,7 +472,7 @@ public class IncubatorService {
         int maxEvolutions = alienService.getEvolutionsRange(alien.getRarity()).getMax();
         if (alien.getEvolutions().size() >= maxEvolutions) {
             menuService.showError(simulatorPlayer,
-                    "§cУ пришельца максимальное количество эволюций: %s".formatted(maxEvolutions));
+                    SimulatorI18n.of(SimulatorI18n.ALIEN_MAX_EVOLUTIONS, maxEvolutions));
             return false;
         }
 
@@ -474,7 +480,7 @@ public class IncubatorService {
                 .anyMatch(evolution -> evolution.getName().equals(evolutionDefinition.getName()));
         if (alreadyHasEvolution) {
             menuService.showError(simulatorPlayer,
-                    "§cУ пришельца уже есть эволюция «%s»".formatted(evolutionDefinition.getDisplayName()));
+                    SimulatorI18n.of(SimulatorI18n.ALIEN_ALREADY_HAS_EVOLUTION, evolutionDefinition.getDisplayName()));
             return false;
         }
 
@@ -483,7 +489,7 @@ public class IncubatorService {
                     .<EvolutionSelector>getItem(EvolutionSelector.TYPE)
                     .orElse(null);
             if (selector == null) {
-                menuService.showError(simulatorPlayer, "У вас нет «Выборщика эволюции»");
+                menuService.showError(simulatorPlayer, SimulatorI18n.of(SimulatorI18n.NO_EVOLUTION_SELECTOR));
                 return false;
             }
 
@@ -498,7 +504,7 @@ public class IncubatorService {
         simulatorPlayer.invalidateStatCache();
         invalidateProductionStats(simulatorPlayer);
 
-        NotificationService.success(simulatorPlayer, "%s«%s»§r получил эволюцию %s«%s»§r!",
+        NotificationService.success(simulatorPlayer, SimulatorI18n.EVOLUTION_ADDED,
                 alien.getDisplayNameColor(),
                 alien.getDisplayName(),
                 evolutionDefinition.getRarity().getTextColor(),
@@ -524,7 +530,7 @@ public class IncubatorService {
                                   AlienEvolution evolution) {
         if (!alien.getEvolutions().contains(evolution)) {
             menuService.showError(simulatorPlayer,
-                    "У пришельца нет эволюции «%s»".formatted(evolution.getDisplayName()));
+                    SimulatorI18n.of(SimulatorI18n.ALIEN_HAS_NO_EVOLUTION, evolution.getDisplayName()));
             return false;
         }
 
@@ -532,7 +538,7 @@ public class IncubatorService {
                 .<EvolutionCleanser>getItem(EvolutionCleanser.TYPE)
                 .orElse(null);
         if (cleanser == null) {
-            menuService.showError(simulatorPlayer, "У вас нет «Очистителя эволюции»");
+            menuService.showError(simulatorPlayer, SimulatorI18n.of(SimulatorI18n.NO_EVOLUTION_CLEANSER));
             return false;
         }
 
@@ -543,7 +549,7 @@ public class IncubatorService {
         simulatorPlayer.invalidateStatCache();
         invalidateProductionStats(simulatorPlayer);
 
-        NotificationService.success(simulatorPlayer, "Эволюция «%s» удалена", evolution.getDisplayName());
+        NotificationService.success(simulatorPlayer, SimulatorI18n.EVOLUTION_REMOVED, evolution.getDisplayName());
         log.info("Cleared evolution. playerId={}, slotId={}, alienId={}, evolution={}",
                 simulatorPlayer.getId(), slot.getSlotId(), alien.getId(), evolution.getName());
         return true;

@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.alien.mine.listener;
 
 import dev.matswuuu.config.ConfigSupplier;
+import dev.matswuuu.simulator.alien.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.alien.mine.OreService;
 import dev.matswuuu.simulator.alien.mine.config.OreConfig;
 import dev.matswuuu.simulator.alien.mine.recycler.OreRecyclingService;
@@ -42,8 +43,7 @@ public class PlayerZoneCollisionAfkEventListener implements Listener {
                     simulatorPlayer,
                     "recycler",
                     null,
-                    "§aВы стоите в §6§lАФК-зоне§r§a. §aПока Вы находитесь в ней, переработчик руды работает на §e§l%s%%§r§a быстрее",
-                    NumberUtils.formatPercent(multiplier - 1)
+                    SimulatorI18n.of(SimulatorI18n.AFK_ZONE_BOOST, NumberUtils.formatPercent(multiplier - 1))
             );
         } else if (event.getState() == CollisionState.LEAVE) {
             oreRecyclingService.removeAfkZonePlayer(simulatorPlayer.getId());

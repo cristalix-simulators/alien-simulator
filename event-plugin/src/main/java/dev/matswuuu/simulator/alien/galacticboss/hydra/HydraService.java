@@ -14,6 +14,7 @@ import dev.matswuuu.simulator.alien.galacticboss.hydra.attack.TargetStrategy;
 import dev.matswuuu.simulator.alien.galacticboss.hydra.attack.VacuumAttack;
 import dev.matswuuu.simulator.alien.galacticboss.hydra.config.HydraConfig;
 import dev.matswuuu.simulator.alien.galacticboss.player.GalacticBossPlayer;
+import dev.matswuuu.simulator.alien.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.alien.player.AlienStatisticsKey;
 import dev.matswuuu.simulator.event.arena.GameState;
 import dev.matswuuu.simulator.event.lifecycle.EventLifecycleService;
@@ -188,7 +189,7 @@ public class HydraService {
 
         showCountdown((int) (spawnTicks / 20));
         playSound(location, Sound.BLOCK_PORTAL_AMBIENT, 3f, 0.6f);
-        broadcastToast("§dРазрыв пространства! §7Галактическая гидра скоро появится...");
+        broadcastToast(SimulatorI18n.of(SimulatorI18n.HYDRA_SPAWN_TOAST));
     }
 
     private void showCountdown(int totalSeconds) {
@@ -208,7 +209,7 @@ public class HydraService {
     private void updateSpawnSequence() {
         if (currentTick >= invulnerableEndTick && hydra.getEntity().isInvulnerable()) {
             hydra.allowDamage();
-            broadcastToast("§aГидра потеряла неуязвимость — можно стрелять!");
+            broadcastToast(SimulatorI18n.of(SimulatorI18n.HYDRA_VULNERABLE_TOAST));
         }
         if (currentTick >= spawnEndTick) {
             completeSpawn();
@@ -226,7 +227,7 @@ public class HydraService {
         nextCrossTick = currentTick + config.getSummon().getCooldownTicks();
 
         createHealthLabel(config);
-        broadcastToast("§c«" + config.getDisplayName() + "» пробудилась!");
+        broadcastToast(SimulatorI18n.of(SimulatorI18n.HYDRA_AWAKENED_TOAST, config.getDisplayName()));
         playSound(hydra.getLocation(), Sound.ENTITY_WITHER_SPAWN, 2f, 0.8f);
     }
 
@@ -248,7 +249,7 @@ public class HydraService {
     private String labelText() {
         int percent = (int) Math.round(hydra.getHealthFraction() * 100);
         String color = PHASE_COLORS[Math.min(phase.ordinal(), PHASE_COLORS.length - 1)];
-        return color + config().getDisplayName() + " §7— §f" + percent + "% §8| §7Фаза: §f" + phase.getTitle();
+        return SimulatorI18n.of(SimulatorI18n.HYDRA_LABEL, color, config().getDisplayName(), percent, phase.getTitle());
     }
 
     private void updateHealthLabel() {
@@ -308,7 +309,7 @@ public class HydraService {
     }
 
     private void startCombo() {
-        broadcastToast("§5Звёздная охота: §dворонка стягивает, следом ракеты!");
+        broadcastToast(SimulatorI18n.of(SimulatorI18n.HYDRA_STELLAR_HUNT_START));
         dispatch(new VacuumAttack(this));
         arena.getContext().after(config().getComboDelayTicks(), task -> {
             if (!fightOver && hydra != null && hydra.isAlive()) {
@@ -362,7 +363,7 @@ public class HydraService {
 
         phase = HydraPhase.STELLAR_HUNT;
         nextAttackGateTick = Math.min(nextAttackGateTick, currentTick + 30);
-        broadcastToast("§5Фаза 2: Звёздная охота! §7Гидра комбинирует силы голов.");
+        broadcastToast(SimulatorI18n.of(SimulatorI18n.HYDRA_PHASE_TWO_TOAST));
         playSound(hydra.getLocation(), Sound.ENTITY_WITHER_AMBIENT, 2f, 0.7f);
     }
 
@@ -385,7 +386,7 @@ public class HydraService {
                 }
             }
             if (parasites.isEmpty() && phase == HydraPhase.STELLAR_HUNT) {
-                broadcastToast("§aЩит гидры спал! §7Она получает полный урон.");
+                broadcastToast(SimulatorI18n.of(SimulatorI18n.HYDRA_SHIELD_DOWN));
             }
         }
     }

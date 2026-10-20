@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.alien.egg;
 
 import dev.matswuuu.simulator.alien.egg.config.AlienEggDefinition;
+import dev.matswuuu.simulator.alien.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.alien.incubator.IncubatorSlot;
 import dev.matswuuu.simulator.alien.incubator.SkipEggGrowingPayload;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
@@ -34,7 +35,7 @@ public class SkipEggGrowDonateProcessor implements DonateProcessor<AlienSimulato
         product.setId(DONATE_ID);
         product.setPrice(Map.of(1, maxPrice));
         product.setCategory(TransactionCategory.GAME_ITEM);
-        product.setHumanDescription("Ускорение роста яйца");
+        product.setHumanDescription(SimulatorI18n.of(SimulatorI18n.EGG_GROW_SPEEDUP_DESCRIPTION));
         product.setLimit(-1);
         return product;
     }
@@ -57,7 +58,7 @@ public class SkipEggGrowDonateProcessor implements DonateProcessor<AlienSimulato
         return findGrowingSlot(simulatorPlayer, purchaseData.data())
                 .filter(incubatorSlot -> incubatorSlot.getEgg().getCurrentSkipGrowPrice() > 0)
                 .map(_ -> PurchaseStatus.allowed())
-                .orElseGet(() -> PurchaseStatus.denied("Яйцо уже выросло"));
+                .orElseGet(() -> PurchaseStatus.denied(SimulatorI18n.of(SimulatorI18n.EGG_ALREADY_GROWN)));
     }
 
     @Override

@@ -6,13 +6,14 @@ import dev.matswuuu.simulator.alien.alien.AlienEvolution;
 import dev.matswuuu.simulator.alien.alien.config.AlienEvolutionDefinition;
 import dev.matswuuu.simulator.alien.egg.config.AlienEggConfig;
 import dev.matswuuu.simulator.alien.egg.config.AlienEggDefinition;
-import dev.matswuuu.simulator.alien.requirement.config.GrowAlienRequirement;
+import dev.matswuuu.simulator.alien.i18n.SimulatorI18n;
+import dev.matswuuu.simulator.alien.incubator.AutoMergeDonateProcessor;
 import dev.matswuuu.simulator.alien.incubator.IncubatorService;
 import dev.matswuuu.simulator.alien.incubator.IncubatorSlot;
 import dev.matswuuu.simulator.alien.incubator.Slot;
-import dev.matswuuu.simulator.alien.incubator.AutoMergeDonateProcessor;
 import dev.matswuuu.simulator.alien.player.AlienPlayerSettings;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
+import dev.matswuuu.simulator.alien.requirement.config.GrowAlienRequirement;
 import dev.matswuuu.simulator.game.GameObjectService;
 import dev.matswuuu.simulator.guide.GuideRequirementContext;
 import dev.matswuuu.simulator.notification.Notification;
@@ -151,7 +152,8 @@ public class EggHatchingService {
                         () -> {
                             SimulatorWorld simulatorWorld = worldService.requireWorld(incubatorSlot.getWorldId());
                             Notification notification = new Notification()
-                                    .setMessage("%s%s§r вылупился из %s«%s»§r на локации §a«%s»".formatted(
+                                    .setMessage(SimulatorI18n.of(
+                                            SimulatorI18n.EGG_HATCHED,
                                             alien.getRarity().getTextColor(),
                                             alien.getDisplayName(),
                                             egg.getRarity().getTextColor(),

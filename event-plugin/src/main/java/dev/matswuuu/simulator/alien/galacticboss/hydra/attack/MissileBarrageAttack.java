@@ -3,6 +3,7 @@ package dev.matswuuu.simulator.alien.galacticboss.hydra.attack;
 import dev.matswuuu.simulator.alien.galacticboss.hydra.HydraFx;
 import dev.matswuuu.simulator.alien.galacticboss.hydra.HydraService;
 import dev.matswuuu.simulator.alien.galacticboss.hydra.config.HydraConfig;
+import dev.matswuuu.simulator.alien.i18n.SimulatorI18n;
 import gg.cristalix.wada.color.palette.Palette;
 import gg.cristalix.wada.component.particle.ParticleHandle;
 import gg.cristalix.wada.component.particle.data.preset.WadaParticle;
@@ -44,7 +45,7 @@ public class MissileBarrageAttack implements HydraAttack {
             Player target = players.get(i % players.size());
             missiles.add(new Missile(target));
         }
-        service.broadcastToast("§cГидра запускает ракеты! §7Разбегайтесь!");
+        service.broadcastToast(SimulatorI18n.of(SimulatorI18n.HYDRA_MISSILES_TOAST));
         service.playSound(service.hydra().getLocation(), Sound.ENTITY_TNT_PRIMED, 2f, 1.2f);
     }
 

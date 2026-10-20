@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.alien.requirement.handler;
 
+import dev.matswuuu.simulator.alien.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.alien.requirement.config.RecycleOreRequirement;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.requirement.RequirementContext;
@@ -18,7 +19,7 @@ public class RecycleOreRequirementHandler
     public RequirementDescription getDescription(RequirementContext context,
                                       RecycleOreRequirement requirement) {
         return RequirementDescription.builder()
-                .displayName("Переработайте руду")
+                .displayName(SimulatorI18n.of(SimulatorI18n.REQUIREMENT_RECYCLE_ORE))
                 .build();
     }
 
