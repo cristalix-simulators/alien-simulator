@@ -1,11 +1,12 @@
 package dev.matswuuu.simulator.alien.shop.handler;
 
 import dev.matswuuu.simulator.alien.egg.AlienEgg;
-import dev.matswuuu.simulator.alien.i18n.SimulatorI18n;
+import dev.matswuuu.simulator.alien.i18n.AlienI18n;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayerService;
 import dev.matswuuu.simulator.donate.PurchaseStatus;
 import dev.matswuuu.simulator.game.GameObjectService;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayerInventory;
 import dev.matswuuu.simulator.shop.ShopProduct;
@@ -40,7 +41,7 @@ public class EggShopHandler implements ShopHandler<AlienSimulatorPlayer> {
 
         long freeSpace = inventory.getLimit(egg) - inventory.countItem(egg);
         if (totalQuantity(product, amount) > freeSpace) {
-            return PurchaseStatus.denied(SimulatorI18n.of(SimulatorI18n.SHOP_NO_SPACE));
+            return PurchaseStatus.denied(SimulatorI18n.of(AlienI18n.SHOP_NO_SPACE));
         }
 
         return PurchaseStatus.allowed();

@@ -1,7 +1,8 @@
 package dev.matswuuu.simulator.alien.alien;
 
-import dev.matswuuu.simulator.alien.i18n.SimulatorI18n;
+import dev.matswuuu.simulator.alien.i18n.AlienI18n;
 import dev.matswuuu.simulator.game.IdentifiableGameObject;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.rare.HasRarity;
 import dev.matswuuu.simulator.rare.Rarity;
@@ -59,7 +60,7 @@ public class Alien implements IdentifiableGameObject, HasRarity, HasStats {
     public List<String> getExtraDescription() {
         List<String> extraDescription = new ArrayList<>();
         extraDescription.addAll(HasRarity.super.getExtraDescription());
-        extraDescription.add(SimulatorI18n.of(SimulatorI18n.ALIEN_TIER, NumberUtils.toRoman(getTier())));
+        extraDescription.add(SimulatorI18n.of(AlienI18n.ALIEN_TIER, NumberUtils.toRoman(getTier())));
         extraDescription.addAll(getDisplayStats());
         return extraDescription;
     }

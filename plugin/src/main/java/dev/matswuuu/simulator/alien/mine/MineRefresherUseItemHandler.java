@@ -1,9 +1,10 @@
 package dev.matswuuu.simulator.alien.mine;
 
 import dev.matswuuu.message.MessageService;
-import dev.matswuuu.simulator.alien.i18n.SimulatorI18n;
+import dev.matswuuu.simulator.alien.i18n.AlienI18n;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
 import dev.matswuuu.simulator.game.UseItemHandler;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayerService;
@@ -24,7 +25,7 @@ public class MineRefresherUseItemHandler extends UseItemHandler<AlienSimulatorPl
                                   MineRefresher mineRefresher,
                                   BigNumber quantity) {
         oreService.refreshMine(simulatorPlayer);
-        NotificationService.success(simulatorPlayer, SimulatorI18n.of(SimulatorI18n.MINE_REFRESHED));
+        NotificationService.success(simulatorPlayer, SimulatorI18n.of(AlienI18n.MINE_REFRESHED));
         return new BigNumber(1);
     }
 

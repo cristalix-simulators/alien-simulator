@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.alien.incubator.autogrower;
 
+import dev.matswuuu.simulator.alien.incubator.AutoIncubatorMenuCategory;
 import dev.matswuuu.simulator.game.GameObject;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -14,9 +15,9 @@ import java.util.Map;
 @Data
 public class OpenAutoGrowerMenuPayload {
 
-    public static final String INPUT_EGGS_CATEGORY = "input_eggs";
-    public static final String OUTPUT_ALIENS_CATEGORY = "output_aliens";
-    public static final String PLAYER_EGGS_CATEGORY = "player_eggs";
+    public static final String INPUT_EGGS_CATEGORY = AutoIncubatorMenuCategory.INPUT_EGGS;
+    public static final String OUTPUT_ALIENS_CATEGORY = AutoIncubatorMenuCategory.OUTPUT_ALIENS;
+    public static final String PLAYER_EGGS_CATEGORY = AutoIncubatorMenuCategory.PLAYER_EGGS;
 
     private String worldId;
     private int incubatorSlots;

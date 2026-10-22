@@ -5,13 +5,14 @@ import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.alien.AlienChannel;
 import dev.matswuuu.simulator.alien.alien.EvolutionSelector;
 import dev.matswuuu.simulator.alien.alien.config.AlienEvolutionDefinition;
-import dev.matswuuu.simulator.alien.i18n.SimulatorI18n;
+import dev.matswuuu.simulator.alien.i18n.AlienI18n;
 import dev.matswuuu.simulator.alien.incubator.slot.AlienInfoPayload;
 import dev.matswuuu.simulator.alien.ore.Evolite;
 import dev.matswuuu.simulator.element.HasRarityElement;
 import dev.matswuuu.simulator.element.donate.DonateModal;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.element.menu.AbstractModal;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.rare.Rarity;
 import gg.cristalix.enginex.color.palette.ButtonColor;
 import gg.cristalix.enginex.element.Text;
@@ -78,16 +79,16 @@ public class ApplyEvoliteModal extends AbstractModal {
             }
         };
 
-        Text descriptionText = new Text(SimulatorI18n.of(SimulatorI18n.APPLY_EVOLITE_DESCRIPTION))
+        Text descriptionText = new Text(SimulatorI18n.of(AlienI18n.APPLY_EVOLITE_DESCRIPTION))
                 .setClientAutoSkip(X / 2);
 
         V3 buttonSize = new V3((X - 10) / 2, 38);
-        this.applyButton = new Button(SimulatorI18n.of(SimulatorI18n.APPLY_EVOLITE_BUTTON))
+        this.applyButton = new Button(SimulatorI18n.of(AlienI18n.APPLY_EVOLITE_BUTTON))
                 .setButtonColorInstant(ButtonColor.GREEN)
                 .setSize(buttonSize);
         applyButton.registerEvent(ButtonLeftActionEvent.class, event -> {
             if (selectedEvolite == null) return;
-            getMenu().confirm(SimulatorI18n.of(SimulatorI18n.APPLY_EVOLITE_CONFIRM,
+            getMenu().confirm(SimulatorI18n.of(AlienI18n.APPLY_EVOLITE_CONFIRM,
                     selectedEvolite.getRarity().getTextColor(), selectedEvolite.getDisplayName()), confirmed -> {
                 if (confirmed) {
                     MessageService.get().sendJson(AlienChannel.APPLY_EVOLITE,
@@ -97,7 +98,7 @@ public class ApplyEvoliteModal extends AbstractModal {
             });
         });
 
-        this.applySelectedButton = new Button(SimulatorI18n.of(SimulatorI18n.USE_SELECTOR_BUTTON))
+        this.applySelectedButton = new Button(SimulatorI18n.of(AlienI18n.USE_SELECTOR_BUTTON))
                 .setButtonColorInstant(ButtonColor.PURPLE)
                 .setSize(buttonSize);
         applySelectedButton.registerEvent(ButtonLeftActionEvent.class, event -> {
@@ -112,7 +113,7 @@ public class ApplyEvoliteModal extends AbstractModal {
                 });
                 donateModal.open();
             } else {
-                getMenu().confirm(SimulatorI18n.of(SimulatorI18n.USE_SELECTOR_CONFIRM), confirmed -> {
+                getMenu().confirm(SimulatorI18n.of(AlienI18n.USE_SELECTOR_CONFIRM), confirmed -> {
                     if (confirmed) {
                         MessageService.get().sendJson(AlienChannel.APPLY_EVOLITE,
                                 new ApplyEvolitePayload(slotId, selectedEvolite.getName(), selectedEvolution.getName()));
@@ -131,7 +132,7 @@ public class ApplyEvoliteModal extends AbstractModal {
                 .setSpacing(14)
                 .setColor(AbstractMenu.BACKGROUND_COLOR)
                 .addChild(
-                        AbstractMenu.getBlock(SimulatorI18n.of(SimulatorI18n.EVOLITE_BLOCK), X, evoliteLayout),
+                        AbstractMenu.getBlock(SimulatorI18n.of(AlienI18n.EVOLITE_BLOCK), X, evoliteLayout),
                         evolutionLayout
                 );
         VerticalLayout layout2 = new VerticalLayout()
@@ -144,7 +145,7 @@ public class ApplyEvoliteModal extends AbstractModal {
                 );
         root.addChild(layout, layout2);
 
-        setHeader(SimulatorI18n.of(SimulatorI18n.APPLY_EVOLITE_BUTTON));
+        setHeader(SimulatorI18n.of(AlienI18n.APPLY_EVOLITE_BUTTON));
     }
 
     private void setSelectedEvolite(Evolite displayEvolite, HasRarityElement element) {
@@ -165,12 +166,12 @@ public class ApplyEvoliteModal extends AbstractModal {
     private void updateButtons() {
         Evolite playerEvolite = playerEvolites.get(selectedEvolite.getName());
         boolean hasEvolite = playerEvolite != null;
-        String tooltip = hasEvolite ? null : SimulatorI18n.of(SimulatorI18n.NO_SELECTED_EVOLITE);
+        String tooltip = hasEvolite ? null : SimulatorI18n.of(AlienI18n.NO_SELECTED_EVOLITE);
 
         applyButton.setActiveInstant(hasEvolite)
                 .setTooltip(tooltip);
         applySelectedButton.setActiveInstant(hasEvolite && selectedEvolution != null)
-                .setTooltip(hasEvolite && selectedEvolution == null ? SimulatorI18n.of(SimulatorI18n.NO_SELECTED_EVOLUTION) : tooltip);
+                .setTooltip(hasEvolite && selectedEvolution == null ? SimulatorI18n.of(AlienI18n.NO_SELECTED_EVOLUTION) : tooltip);
     }
 
     @Override
@@ -215,7 +216,7 @@ public class ApplyEvoliteModal extends AbstractModal {
                 evoliteLayout.addChild(element);
             }
         }).exceptionally(e -> {
-            getMenu().raiseError(SimulatorI18n.of(SimulatorI18n.UNEXPECTED_ERROR));
+            getMenu().raiseError(SimulatorI18n.of(AlienI18n.UNEXPECTED_ERROR));
             LoggerUtils.error("Unexpected error while loading info", e);
             return null;
         });

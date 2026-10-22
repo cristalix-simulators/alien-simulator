@@ -1,11 +1,12 @@
 package dev.matswuuu.simulator.alien.mine.listener;
 
 import dev.matswuuu.config.ConfigSupplier;
-import dev.matswuuu.simulator.alien.i18n.SimulatorI18n;
+import dev.matswuuu.simulator.alien.i18n.AlienI18n;
 import dev.matswuuu.simulator.alien.mine.OreService;
 import dev.matswuuu.simulator.alien.mine.config.OreConfig;
 import dev.matswuuu.simulator.alien.mine.recycler.OreRecyclingService;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.player.hud.HudService;
 import dev.matswuuu.simulator.util.NumberUtils;
 import gg.cristalix.wada.common.world.collision.data.CollisionState;
@@ -43,7 +44,7 @@ public class PlayerZoneCollisionAfkEventListener implements Listener {
                     simulatorPlayer,
                     "recycler",
                     null,
-                    SimulatorI18n.of(SimulatorI18n.AFK_ZONE_BOOST, NumberUtils.formatPercent(multiplier - 1))
+                    SimulatorI18n.of(AlienI18n.AFK_ZONE_BOOST, NumberUtils.formatPercent(multiplier - 1))
             );
         } else if (event.getState() == CollisionState.LEAVE) {
             oreRecyclingService.removeAfkZonePlayer(simulatorPlayer.getId());

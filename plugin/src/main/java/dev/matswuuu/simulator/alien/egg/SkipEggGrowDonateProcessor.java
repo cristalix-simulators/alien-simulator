@@ -1,7 +1,7 @@
 package dev.matswuuu.simulator.alien.egg;
 
 import dev.matswuuu.simulator.alien.egg.config.AlienEggDefinition;
-import dev.matswuuu.simulator.alien.i18n.SimulatorI18n;
+import dev.matswuuu.simulator.alien.i18n.AlienI18n;
 import dev.matswuuu.simulator.alien.incubator.IncubatorSlot;
 import dev.matswuuu.simulator.alien.incubator.SkipEggGrowingPayload;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
@@ -10,6 +10,7 @@ import dev.matswuuu.simulator.donate.PurchaseData;
 import dev.matswuuu.simulator.donate.PurchaseStatus;
 import dev.matswuuu.simulator.donate.config.DonateProductProperties;
 import dev.matswuuu.simulator.game.GameObjectService;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import ru.cristalix.core.invoice.TransactionCategory;
 
 import java.util.Map;
@@ -35,7 +36,7 @@ public class SkipEggGrowDonateProcessor implements DonateProcessor<AlienSimulato
         product.setId(DONATE_ID);
         product.setPrice(Map.of(1, maxPrice));
         product.setCategory(TransactionCategory.GAME_ITEM);
-        product.setHumanDescription(SimulatorI18n.of(SimulatorI18n.EGG_GROW_SPEEDUP_DESCRIPTION));
+        product.setHumanDescription(SimulatorI18n.of(AlienI18n.EGG_GROW_SPEEDUP_DESCRIPTION));
         product.setLimit(-1);
         return product;
     }
@@ -58,7 +59,7 @@ public class SkipEggGrowDonateProcessor implements DonateProcessor<AlienSimulato
         return findGrowingSlot(simulatorPlayer, purchaseData.data())
                 .filter(incubatorSlot -> incubatorSlot.getEgg().getCurrentSkipGrowPrice() > 0)
                 .map(_ -> PurchaseStatus.allowed())
-                .orElseGet(() -> PurchaseStatus.denied(SimulatorI18n.of(SimulatorI18n.EGG_ALREADY_GROWN)));
+                .orElseGet(() -> PurchaseStatus.denied(SimulatorI18n.of(AlienI18n.EGG_ALREADY_GROWN)));
     }
 
     @Override

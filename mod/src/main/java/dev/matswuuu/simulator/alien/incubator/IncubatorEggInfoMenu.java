@@ -3,7 +3,7 @@ package dev.matswuuu.simulator.alien.incubator;
 import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.alien.AlienChannel;
 import dev.matswuuu.simulator.alien.egg.AlienEgg;
-import dev.matswuuu.simulator.alien.i18n.SimulatorI18n;
+import dev.matswuuu.simulator.alien.i18n.AlienI18n;
 import dev.matswuuu.simulator.element.CompoundDisplay;
 import dev.matswuuu.simulator.element.StatsLayout;
 import dev.matswuuu.simulator.element.confirmation.ConfirmEvent;
@@ -11,6 +11,7 @@ import dev.matswuuu.simulator.element.confirmation.ConfirmationElement;
 import dev.matswuuu.simulator.element.confirmation.ConfirmationModal;
 import dev.matswuuu.simulator.element.donate.DonateModal;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.util.NumberUtils;
 import dev.xdark.clientapi.render.font.Font;
 import gg.cristalix.enginex.Enginex;
@@ -81,7 +82,7 @@ public class IncubatorEggInfoMenu extends AbstractMenu {
     }
 
     private Container growProgressBlock(double x) {
-        Text progressTitleText = new Text(SimulatorI18n.of(SimulatorI18n.EGG_GROWTH_TITLE))
+        Text progressTitleText = new Text(SimulatorI18n.of(AlienI18n.EGG_GROWTH_TITLE))
                 .setOriginAndAlign(Relative.TOP_LEFT);
         this.growProgressText = new Text()
                 .setOriginAndAlign(Relative.TOP_RIGHT);
@@ -104,7 +105,7 @@ public class IncubatorEggInfoMenu extends AbstractMenu {
             growBar.setText(secondsLeft <= 0 ? "" : Enginex.formatSeconds((int) secondsLeft));
 
             int skipPrice = egg.getCurrentSkipGrowPrice(startTime);
-            skipGrowButton.setText(SimulatorI18n.of(SimulatorI18n.EGG_SPEED_UP_FOR, NumberUtils.formatPrice(skipPrice, discount)));
+            skipGrowButton.setText(SimulatorI18n.of(AlienI18n.EGG_SPEED_UP_FOR, NumberUtils.formatPrice(skipPrice, discount)));
             donateModal.setData(donateModal.getDisplayName(), skipPrice, donateModal.getDiscount(), donateModal.getPlayerBalance(), null);
         });
         return new Container()
@@ -116,7 +117,7 @@ public class IncubatorEggInfoMenu extends AbstractMenu {
         V3 buttonSize = new V3((x - 10) / 2, 38);
 
         ConfirmationElement removeElement = new ConfirmationElement()
-                .setMessage(SimulatorI18n.of(SimulatorI18n.EGG_TAKE_CONFIRM));
+                .setMessage(SimulatorI18n.of(AlienI18n.EGG_TAKE_CONFIRM));
         removeElement.registerEvent(ConfirmEvent.class, event -> {
             if (event.isConfirmed()) {
                 MessageService.get().sendJson(AlienChannel.REMOVE_SLOT_OCCUPANT, new RemoveSlotOccupantPayload(slotId));
@@ -126,7 +127,7 @@ public class IncubatorEggInfoMenu extends AbstractMenu {
         ConfirmationModal removeModal = new ConfirmationModal(removeElement);
         addModal(removeModal);
         Button removeButton = new Button()
-                .setText(SimulatorI18n.of(SimulatorI18n.EGG_REMOVE))
+                .setText(SimulatorI18n.of(AlienI18n.EGG_REMOVE))
                 .setButtonColor(ButtonColor.RED)
                 .setSize(buttonSize);
         removeButton.registerEvent(ButtonLeftActionEvent.class, event -> removeModal.open());

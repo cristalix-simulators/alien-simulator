@@ -1,46 +1,16 @@
 package dev.matswuuu.simulator.alien.i18n;
 
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
+
 /**
- * Localization key factory and the single source of all alien simulator localization keys.
+ * The single source of all alien simulator localization keys.
  *
- * <p>The server never resolves translations. It builds a localization payload from a key and
- * formatting arguments; the client resolves that payload against the language selected by the
- * player.</p>
+ * <p>Localization payloads are built with {@link SimulatorI18n#of(String, Object...)}.</p>
  */
-public final class SimulatorI18n {
+public final class AlienI18n {
 
-    private static final String PREFIX = "i18n.";
-    private static final String DELIMITER = "|!|";
-
-    private SimulatorI18n() {
+    private AlienI18n() {
     }
-
-    /**
-     * Builds a localization payload.
-     *
-     * @param key  localization key, with or without the {@code i18n.} prefix
-     * @param args arguments substituted into the translation; arguments that are themselves
-     *             localization payloads are marked for nested resolution
-     * @return the localization payload understood by the client
-     */
-    public static String of(String key, Object... args) {
-        StringBuilder builder = new StringBuilder(32);
-        if (key.startsWith(PREFIX)) {
-            builder.append(key);
-        } else {
-            builder.append(PREFIX).append(key);
-        }
-        for (Object arg : args) {
-            String value = String.valueOf(arg);
-            if (value.startsWith(PREFIX)) {
-                builder.append(DELIMITER).append('(').append(value).append(')');
-            } else {
-                builder.append(DELIMITER).append(value);
-            }
-        }
-        return builder.toString();
-    }
-
 
     // Bind category
 
@@ -171,6 +141,12 @@ public final class SimulatorI18n {
     public static final String AUTO_GROWER_FILL_EGGS = "i18n.simulator.alien.auto_grower.fill_eggs";
     public static final String AUTO_GROWER_CLAIM_READY = "i18n.simulator.alien.auto_grower.claim_ready";
     public static final String AUTO_GROWER_MAX_EGGS = "i18n.simulator.alien.auto_grower.max_eggs";
+    public static final String AUTO_INCUBATOR_HEADER = "i18n.simulator.alien.auto_incubator.header";
+    public static final String AUTO_INCUBATOR_GROWING_STAT = "i18n.simulator.alien.auto_incubator.growing_stat";
+    public static final String AUTO_INCUBATOR_NOTHING_GROWING = "i18n.simulator.alien.auto_incubator.nothing_growing";
+    public static final String AUTO_INCUBATOR_EGGS_STAT = "i18n.simulator.alien.auto_incubator.eggs_stat";
+    public static final String AUTO_INCUBATOR_ALIENS_STAT = "i18n.simulator.alien.auto_incubator.aliens_stat";
+    public static final String AUTO_INCUBATOR_LOCKED = "i18n.simulator.alien.auto_incubator.locked";
 
     // Incubator
 

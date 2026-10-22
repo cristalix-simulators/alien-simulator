@@ -3,12 +3,13 @@ package dev.matswuuu.simulator.alien.incubator;
 import dev.matswuuu.message.LoggerUtils;
 import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.alien.AlienChannel;
-import dev.matswuuu.simulator.alien.i18n.SimulatorI18n;
+import dev.matswuuu.simulator.alien.i18n.AlienI18n;
 import dev.matswuuu.simulator.element.HasRarityElement;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.element.scroll.LazyVerticalScroll;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.IdentifiableGameObject;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.rare.HasRarity;
 import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
@@ -42,7 +43,7 @@ public class IncubatorSlotPlaceMenu extends AbstractMenu {
 
     public IncubatorSlotPlaceMenu() {
         this.scroll = new LazyVerticalScroll()
-                .setEmptyText(SimulatorI18n.of(SimulatorI18n.SLOT_PLACE_EMPTY))
+                .setEmptyText(SimulatorI18n.of(AlienI18n.SLOT_PLACE_EMPTY))
                 .setElementSize(ITEM_SIZE)
                 .setGrid(COLUMNS, ROWS)
                 .setSpacing(8);
@@ -52,8 +53,8 @@ public class IncubatorSlotPlaceMenu extends AbstractMenu {
         scroll.setLoadMore(this::load);
 
         Map<String, Comparator<GameObject>> filters = new LinkedHashMap<>();
-        filters.put(SimulatorI18n.of(SimulatorI18n.FILTER_RARITY_ASC), HasRarityElement.RARITY_ASC_COMPARATOR);
-        filters.put(SimulatorI18n.of(SimulatorI18n.FILTER_RARITY_DESC), HasRarityElement.RARITY_DESC_COMPARATOR);
+        filters.put(SimulatorI18n.of(AlienI18n.FILTER_RARITY_ASC), HasRarityElement.RARITY_ASC_COMPARATOR);
+        filters.put(SimulatorI18n.of(AlienI18n.FILTER_RARITY_DESC), HasRarityElement.RARITY_DESC_COMPARATOR);
         DropDownList filterList = new DropDownList(filters.keySet())
                 .setSize(new V3(scroll.getSizeX(), 38))
                 .setIgnoreSelectedElement(true);
@@ -209,10 +210,10 @@ public class IncubatorSlotPlaceMenu extends AbstractMenu {
 
     private String categoryLabel(String category) {
         if ("egg".equals(category)) {
-            return SimulatorI18n.of(SimulatorI18n.EGGS_LABEL);
+            return SimulatorI18n.of(AlienI18n.EGGS_LABEL);
         }
         if ("alien".equals(category)) {
-            return SimulatorI18n.of(SimulatorI18n.ALIENS_LABEL);
+            return SimulatorI18n.of(AlienI18n.ALIENS_LABEL);
         }
         return category;
     }

@@ -4,9 +4,10 @@ import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.simulator.alien.alien.AlienService;
 import dev.matswuuu.simulator.alien.alien.stats.AlienProductionStatsService;
 import dev.matswuuu.simulator.alien.egg.EggHatchingService;
-import dev.matswuuu.simulator.alien.i18n.SimulatorI18n;
+import dev.matswuuu.simulator.alien.i18n.AlienI18n;
 import dev.matswuuu.simulator.alien.incubator.IncubatorService;
 import dev.matswuuu.simulator.alien.incubator.autogrower.AutoGrowerService;
+import dev.matswuuu.simulator.alien.incubator.autoincubator.AutoIncubatorService;
 import dev.matswuuu.simulator.alien.mine.OreService;
 import dev.matswuuu.simulator.alien.mine.recycler.OreRecyclingService;
 import dev.matswuuu.simulator.alien.mine.ufo.UfoService;
@@ -20,6 +21,7 @@ import dev.matswuuu.simulator.game.perk.PerkService;
 import dev.matswuuu.simulator.game.pet.PetService;
 import dev.matswuuu.simulator.game.resource.config.GameResourceConfig;
 import dev.matswuuu.simulator.guide.GuideService;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.leaderboard.LeaderboardService;
 import dev.matswuuu.simulator.notification.GameNotificationService;
 import dev.matswuuu.simulator.notification.NotificationService;
@@ -37,10 +39,11 @@ import dev.matswuuu.simulator.world.SimulatorWorldService;
 
 public class AlienSimulatorPlayerInitializer extends SimulatorPlayerInitializer<AlienSimulatorPlayer> {
 
-    public static final String BIND_CATEGORY = SimulatorI18n.of(SimulatorI18n.BIND_CATEGORY);
+    public static final String BIND_CATEGORY = AlienI18n.BIND_CATEGORY;
 
     private final IncubatorService incubatorService;
     private final AutoGrowerService autoGrowerService;
+    private final AutoIncubatorService autoIncubatorService;
     private final OreService oreService;
     private final OreRecyclingService oreRecyclingService;
     private final AlienService alienService;
@@ -72,6 +75,7 @@ public class AlienSimulatorPlayerInitializer extends SimulatorPlayerInitializer<
                                            LeaderboardService leaderboardService,
                                            IncubatorService incubatorService,
                                            AutoGrowerService autoGrowerService,
+                                           AutoIncubatorService autoIncubatorService,
                                            OreService oreService,
                                            OreRecyclingService oreRecyclingService,
                                            AlienService alienService,
@@ -105,6 +109,7 @@ public class AlienSimulatorPlayerInitializer extends SimulatorPlayerInitializer<
         );
         this.incubatorService = incubatorService;
         this.autoGrowerService = autoGrowerService;
+        this.autoIncubatorService = autoIncubatorService;
         this.oreService = oreService;
         this.oreRecyclingService = oreRecyclingService;
         this.alienService = alienService;
@@ -131,6 +136,7 @@ public class AlienSimulatorPlayerInitializer extends SimulatorPlayerInitializer<
         alienService.giveOfflineIncome(simulatorPlayer);
         oreRecyclingService.giveOfflineRecyclerOres(simulatorPlayer);
         eggHatchingService.giveOfflineEggGrow(simulatorPlayer);
+        autoIncubatorService.giveOfflineEggGrow(simulatorPlayer);
         productionStatsService.warmUp(simulatorPlayer);
     }
 

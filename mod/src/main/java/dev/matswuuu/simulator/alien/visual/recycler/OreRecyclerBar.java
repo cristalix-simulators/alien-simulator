@@ -1,8 +1,9 @@
 package dev.matswuuu.simulator.alien.visual.recycler;
 
 import dev.matswuuu.simulator.alien.AlienTexture;
-import dev.matswuuu.simulator.alien.i18n.SimulatorI18n;
+import dev.matswuuu.simulator.alien.i18n.AlienI18n;
 import dev.matswuuu.simulator.alien.world.OreRecyclerBarData;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.util.MessageUtils;
 import dev.matswuuu.simulator.visual.VisualObject;
 import gg.cristalix.enginex.element.Image;
@@ -53,7 +54,7 @@ public class OreRecyclerBar extends VerticalLayout implements VisualObject {
             if (working) {
                 text.setValue(data.getInputCount().getFormatted());
             } else {
-                text.setValue(SimulatorI18n.of(SimulatorI18n.RECYCLER_NOT_WORKING));
+                text.setValue(SimulatorI18n.of(AlienI18n.RECYCLER_NOT_WORKING));
             }
             inputImage.setEnabled(working);
             progressBar.setEnabled(working);

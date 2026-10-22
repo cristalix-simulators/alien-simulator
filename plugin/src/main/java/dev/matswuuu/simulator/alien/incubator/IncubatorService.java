@@ -11,7 +11,7 @@ import dev.matswuuu.simulator.alien.alien.EvolutionSelector;
 import dev.matswuuu.simulator.alien.alien.config.AlienEvolutionDefinition;
 import dev.matswuuu.simulator.alien.alien.stats.AlienProductionStatsService;
 import dev.matswuuu.simulator.alien.egg.AlienEgg;
-import dev.matswuuu.simulator.alien.i18n.SimulatorI18n;
+import dev.matswuuu.simulator.alien.i18n.AlienI18n;
 import dev.matswuuu.simulator.alien.incubator.config.IncubatorConfig;
 import dev.matswuuu.simulator.alien.incubator.config.SlotDefinition;
 import dev.matswuuu.simulator.alien.ore.Evolite;
@@ -22,6 +22,7 @@ import dev.matswuuu.simulator.alien.requirement.config.MergeAlienRequirement;
 import dev.matswuuu.simulator.alien.requirement.config.PlaceEggRequirement;
 import dev.matswuuu.simulator.game.GameObjectService;
 import dev.matswuuu.simulator.guide.GuideRequirementContext;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.menu.MenuService;
 import dev.matswuuu.simulator.notification.Notification;
 import dev.matswuuu.simulator.notification.NotificationService;
@@ -114,6 +115,7 @@ public class IncubatorService {
                 viewer.getIncubatorSlot(slotId)
                         .map(slot -> slot.getEgg() == null ? slot.getAlien() : slot.getEgg())
                         .or(() -> viewer.getFactorySlot(slotId).map(FactorySlot::getAlien))
+                        .or(() -> viewer.getAutoIncubatorSlot(slotId).map(AutoIncubatorSlot::getEgg))
                         .orElse(null)
         );
         visualObjectService.addVisualObjects(model);
@@ -176,6 +178,28 @@ public class IncubatorService {
                 }
             });
         });
+        incubatorConfig.get().getAutoIncubatorSlots().forEach((worldId, slotDefinitions) -> {
+            slotDefinitions.forEach((id, definitions) -> {
+                List<SlotData> availableSlots = slots.get(worldId, id);
+                if (availableSlots == null) {
+                    throw new IllegalStateException("No auto incubator slots found for %s:%s".formatted(worldId, id));
+                }
+                if (definitions.size() > availableSlots.size()) {
+                    throw new IllegalStateException(
+                            "Invalid auto incubator slot count for %s:%s: %s, available: %s"
+                                    .formatted(worldId, id, definitions.size(), availableSlots.size())
+                    );
+                }
+
+                for (int index = 0; index < definitions.size(); index++) {
+                    int slotId = Slot.getSlotId(worldId, id, index);
+                    if (simulatorPlayer.getAutoIncubatorSlot(slotId).isEmpty()) {
+                        AutoIncubatorSlot autoIncubatorSlot = new AutoIncubatorSlot(id, worldId, index);
+                        simulatorPlayer.getAutoIncubatorSlots().put(slotId, autoIncubatorSlot);
+                    }
+                }
+            });
+        });
     }
 
     private String getDisplayName(SlotDefinition slotDefinition, String worldId, int index) {
@@ -221,6 +245,24 @@ public class IncubatorService {
             if (factorySlot.getAlien() != null) {
                 gameObjectService.normalize(factorySlot.getAlien());
             }
+        }
+
+        for (AutoIncubatorSlot autoIncubatorSlot : simulatorPlayer.getAutoIncubatorSlots().values()) {
+            SlotDefinition slotDefinition = requireSlotDefinition(autoIncubatorSlot.getId());
+
+            autoIncubatorSlot.setDisplayName(getDisplayName(
+                    slotDefinition, autoIncubatorSlot.getWorldId(), autoIncubatorSlot.getIndex()));
+            // Availability depends on the rebirth level and is refreshed by AutoIncubatorService on every tick.
+            autoIncubatorSlot.setAvailable(incubatorConfig.get()
+                    .getAutoIncubatorSlot(autoIncubatorSlot.getWorldId(), autoIncubatorSlot.getId(), autoIncubatorSlot.getIndex())
+                    .map(definition -> simulatorPlayer.getRebirth() >= definition.getRequiredRebirth())
+                    .orElse(false));
+
+            if (autoIncubatorSlot.getEgg() != null) {
+                gameObjectService.normalize(autoIncubatorSlot.getEgg());
+            }
+            gameObjectService.normalize(autoIncubatorSlot.getInputEggs());
+            gameObjectService.normalize(autoIncubatorSlot.getOutputAliens());
         }
     }
 
@@ -397,7 +439,7 @@ public class IncubatorService {
 
         Notification notification = new Notification()
                 .setMessage(SimulatorI18n.of(
-                        SimulatorI18n.MERGE_SUCCESS,
+                        AlienI18n.MERGE_SUCCESS,
                         merged.getDisplayNameColor(),
                         merged.getDisplayName(),
                         NumberUtils.toRoman(merged.getTier())
@@ -472,7 +514,7 @@ public class IncubatorService {
         int maxEvolutions = alienService.getEvolutionsRange(alien.getRarity()).getMax();
         if (alien.getEvolutions().size() >= maxEvolutions) {
             menuService.showError(simulatorPlayer,
-                    SimulatorI18n.of(SimulatorI18n.ALIEN_MAX_EVOLUTIONS, maxEvolutions));
+                    SimulatorI18n.of(AlienI18n.ALIEN_MAX_EVOLUTIONS, maxEvolutions));
             return false;
         }
 
@@ -480,7 +522,7 @@ public class IncubatorService {
                 .anyMatch(evolution -> evolution.getName().equals(evolutionDefinition.getName()));
         if (alreadyHasEvolution) {
             menuService.showError(simulatorPlayer,
-                    SimulatorI18n.of(SimulatorI18n.ALIEN_ALREADY_HAS_EVOLUTION, evolutionDefinition.getDisplayName()));
+                    SimulatorI18n.of(AlienI18n.ALIEN_ALREADY_HAS_EVOLUTION, evolutionDefinition.getDisplayName()));
             return false;
         }
 
@@ -489,7 +531,7 @@ public class IncubatorService {
                     .<EvolutionSelector>getItem(EvolutionSelector.TYPE)
                     .orElse(null);
             if (selector == null) {
-                menuService.showError(simulatorPlayer, SimulatorI18n.of(SimulatorI18n.NO_EVOLUTION_SELECTOR));
+                menuService.showError(simulatorPlayer, SimulatorI18n.of(AlienI18n.NO_EVOLUTION_SELECTOR));
                 return false;
             }
 
@@ -504,7 +546,7 @@ public class IncubatorService {
         simulatorPlayer.invalidateStatCache();
         invalidateProductionStats(simulatorPlayer);
 
-        NotificationService.success(simulatorPlayer, SimulatorI18n.EVOLUTION_ADDED,
+        NotificationService.success(simulatorPlayer, AlienI18n.EVOLUTION_ADDED,
                 alien.getDisplayNameColor(),
                 alien.getDisplayName(),
                 evolutionDefinition.getRarity().getTextColor(),
@@ -530,7 +572,7 @@ public class IncubatorService {
                                   AlienEvolution evolution) {
         if (!alien.getEvolutions().contains(evolution)) {
             menuService.showError(simulatorPlayer,
-                    SimulatorI18n.of(SimulatorI18n.ALIEN_HAS_NO_EVOLUTION, evolution.getDisplayName()));
+                    SimulatorI18n.of(AlienI18n.ALIEN_HAS_NO_EVOLUTION, evolution.getDisplayName()));
             return false;
         }
 
@@ -538,7 +580,7 @@ public class IncubatorService {
                 .<EvolutionCleanser>getItem(EvolutionCleanser.TYPE)
                 .orElse(null);
         if (cleanser == null) {
-            menuService.showError(simulatorPlayer, SimulatorI18n.of(SimulatorI18n.NO_EVOLUTION_CLEANSER));
+            menuService.showError(simulatorPlayer, SimulatorI18n.of(AlienI18n.NO_EVOLUTION_CLEANSER));
             return false;
         }
 
@@ -549,7 +591,7 @@ public class IncubatorService {
         simulatorPlayer.invalidateStatCache();
         invalidateProductionStats(simulatorPlayer);
 
-        NotificationService.success(simulatorPlayer, SimulatorI18n.EVOLUTION_REMOVED, evolution.getDisplayName());
+        NotificationService.success(simulatorPlayer, AlienI18n.EVOLUTION_REMOVED, evolution.getDisplayName());
         log.info("Cleared evolution. playerId={}, slotId={}, alienId={}, evolution={}",
                 simulatorPlayer.getId(), slot.getSlotId(), alien.getId(), evolution.getName());
         return true;

@@ -4,8 +4,9 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import dev.matswuuu.message.JsonUtils;
 import dev.matswuuu.simulator.Bean;
-import dev.matswuuu.simulator.alien.i18n.SimulatorI18n;
+import dev.matswuuu.simulator.alien.i18n.AlienI18n;
 import dev.matswuuu.simulator.element.CompoundDisplay;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.visual.display.model.ModelDisplay;
 import dev.xdark.clientapi.entity.FakeEntityArmorStand;
 import dev.xdark.clientapi.event.chat.ChatSend;
@@ -205,16 +206,16 @@ public class ModelPreviewer implements Bean {
     }
 
     private void printHelp() {
-        Enginex.sendChatMessage(PREFIX + localized(SimulatorI18n.ADMIN_HELP_SPAWN));
-        Enginex.sendChatMessage(PREFIX + localized(SimulatorI18n.ADMIN_HELP_MENU));
-        Enginex.sendChatMessage(PREFIX + localized(SimulatorI18n.ADMIN_HELP_TEXTURE));
-        Enginex.sendChatMessage(PREFIX + localized(SimulatorI18n.ADMIN_HELP_ANIMATION));
-        Enginex.sendChatMessage(PREFIX + localized(SimulatorI18n.ADMIN_HELP_ROTATION));
-        Enginex.sendChatMessage(PREFIX + localized(SimulatorI18n.ADMIN_HELP_BASE_SIZE));
-        Enginex.sendChatMessage(PREFIX + localized(SimulatorI18n.ADMIN_HELP_POS));
-        Enginex.sendChatMessage(PREFIX + localized(SimulatorI18n.ADMIN_HELP_SCALE));
-        Enginex.sendChatMessage(PREFIX + localized(SimulatorI18n.ADMIN_HELP_INFO));
-        Enginex.sendChatMessage(PREFIX + localized(SimulatorI18n.ADMIN_HELP_HELP));
+        Enginex.sendChatMessage(PREFIX + localized(AlienI18n.ADMIN_HELP_SPAWN));
+        Enginex.sendChatMessage(PREFIX + localized(AlienI18n.ADMIN_HELP_MENU));
+        Enginex.sendChatMessage(PREFIX + localized(AlienI18n.ADMIN_HELP_TEXTURE));
+        Enginex.sendChatMessage(PREFIX + localized(AlienI18n.ADMIN_HELP_ANIMATION));
+        Enginex.sendChatMessage(PREFIX + localized(AlienI18n.ADMIN_HELP_ROTATION));
+        Enginex.sendChatMessage(PREFIX + localized(AlienI18n.ADMIN_HELP_BASE_SIZE));
+        Enginex.sendChatMessage(PREFIX + localized(AlienI18n.ADMIN_HELP_POS));
+        Enginex.sendChatMessage(PREFIX + localized(AlienI18n.ADMIN_HELP_SCALE));
+        Enginex.sendChatMessage(PREFIX + localized(AlienI18n.ADMIN_HELP_INFO));
+        Enginex.sendChatMessage(PREFIX + localized(AlienI18n.ADMIN_HELP_HELP));
     }
 
     private static String localized(String key) {

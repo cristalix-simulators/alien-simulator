@@ -69,6 +69,11 @@ public class AlienRebornHandler extends RebornHandler<AlienSimulatorPlayer> {
             slot.setEgg(null);
         });
         simulatorPlayer.getFactorySlots().values().forEach(slot -> slot.setAlien(null));
+        simulatorPlayer.getAutoIncubatorSlots().values().forEach(slot -> {
+            slot.setInputEggs(new ArrayList<>());
+            slot.setEgg(null);
+            slot.setOutputAliens(new ArrayList<>());
+        });
 
         simulatorPlayer.getAutoGrowers().values().forEach(autoGrower -> {
             autoGrower.setInputEggs(new ArrayList<>());
@@ -78,6 +83,7 @@ public class AlienRebornHandler extends RebornHandler<AlienSimulatorPlayer> {
 
         Collection<Slot> slots = new HashSet<>(simulatorPlayer.getIncubatorSlots().values());
         slots.addAll(simulatorPlayer.getFactorySlots().values());
+        slots.addAll(simulatorPlayer.getAutoIncubatorSlots().values());
         incubatorService.updateSlots(simulatorPlayer, slots);
 
         if (productionStatsService != null) {

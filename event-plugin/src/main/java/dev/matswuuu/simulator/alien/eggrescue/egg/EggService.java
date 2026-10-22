@@ -4,10 +4,11 @@ import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.simulator.alien.eggrescue.egg.config.EggConfig;
 import dev.matswuuu.simulator.alien.eggrescue.egg.config.EggDefinition;
 import dev.matswuuu.simulator.alien.eggrescue.player.EggRescuePlayer;
-import dev.matswuuu.simulator.alien.i18n.SimulatorI18n;
+import dev.matswuuu.simulator.alien.i18n.AlienI18n;
 import dev.matswuuu.simulator.alien.player.AlienStatisticsKey;
 import dev.matswuuu.simulator.event.world.EventWorld;
 import dev.matswuuu.simulator.event.world.EventWorldService;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.util.Humanizer;
 import dev.matswuuu.simulator.util.ModelDisplayUtils;
@@ -137,12 +138,12 @@ public class EggService {
                 eventPlayer.addStatistic(AlienStatisticsKey.EGG_RESCUED, 1);
 
                 NotificationService.send(eventPlayer,
-                        SimulatorI18n.EGG_RESCUED,
+                        AlienI18n.EGG_RESCUED,
                         eggDefinition.getPoints(),
                         SimulatorI18n.of(Humanizer.plural(eggDefinition.getPoints(),
-                                SimulatorI18n.EGG_POINT_ONE,
-                                SimulatorI18n.EGG_POINT_FEW,
-                                SimulatorI18n.EGG_POINT_MANY))
+                                AlienI18n.EGG_POINT_ONE,
+                                AlienI18n.EGG_POINT_FEW,
+                                AlienI18n.EGG_POINT_MANY))
                 );
             });
         }
@@ -162,7 +163,7 @@ public class EggService {
                     .key(EGG_INPUT_METADATA)
                     .location(location)
                     .emoji("\uE33E")
-                    .ownerName(SimulatorI18n.of(SimulatorI18n.EGG_DELIVERY_ZONE))
+                    .ownerName(SimulatorI18n.of(AlienI18n.EGG_DELIVERY_ZONE))
                     .color(Palette.GREEN)
                     .build();
             Wada.get().getWorldMarkerManager().show(marker, player);
@@ -187,7 +188,7 @@ public class EggService {
 
     public void giveEgg(EggRescuePlayer eventPlayer, Egg egg) {
         if (eventPlayer.hasEgg()) {
-            NotificationService.send(eventPlayer, SimulatorI18n.of(SimulatorI18n.EGG_LIMIT));
+            NotificationService.send(eventPlayer, SimulatorI18n.of(AlienI18n.EGG_LIMIT));
             return;
         }
         if (egg.getNextRespawn() > 0) {

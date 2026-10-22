@@ -5,15 +5,18 @@ import dev.matswuuu.simulator.SimulatorMod;
 import dev.matswuuu.simulator.alien.AlienChannel;
 import dev.matswuuu.simulator.alien.alien.Alien;
 import dev.matswuuu.simulator.alien.egg.AlienEgg;
-import dev.matswuuu.simulator.alien.i18n.SimulatorI18n;
+import dev.matswuuu.simulator.alien.i18n.AlienI18n;
 import dev.matswuuu.simulator.alien.incubator.*;
 import dev.matswuuu.simulator.alien.incubator.autogrower.OpenAutoGrowerMenuPayload;
 import dev.matswuuu.simulator.alien.incubator.autogrower.UpdateAutoGrowerPayload;
+import dev.matswuuu.simulator.alien.incubator.autoincubator.OpenAutoIncubatorMenuPayload;
+import dev.matswuuu.simulator.alien.incubator.autoincubator.UpdateAutoIncubatorPayload;
 import dev.matswuuu.simulator.alien.incubator.controlpanel.ControlPanelMenu;
 import dev.matswuuu.simulator.alien.incubator.controlpanel.ControlPanelMenuPayload;
 import dev.matswuuu.simulator.alien.world.IncubatorSlotData;
 import dev.matswuuu.simulator.element.HudService;
 import dev.matswuuu.simulator.game.GameObject;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.player.hud.MainHud;
 import dev.matswuuu.simulator.player.hud.TopHud;
 import dev.matswuuu.simulator.rare.HasRarity;
@@ -35,10 +38,10 @@ import java.util.*;
 
 public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, IncubatorSlot> {
 
-    private static final String SELECT_SLOT_TEXT = SimulatorI18n.of(SimulatorI18n.INCUBATOR_SELECT_SLOT);
-    private static final String MERGE_WITH_SELECTED_TEXT = SimulatorI18n.of(SimulatorI18n.INCUBATOR_MERGE_WITH_SELECTED);
-    private static final String MERGE_THIS_TEXT = SimulatorI18n.of(SimulatorI18n.INCUBATOR_MERGE_THIS);
-    private static final String CANNOT_MERGE_TEXT = SimulatorI18n.of(SimulatorI18n.INCUBATOR_CANNOT_MERGE);
+    private static final String SELECT_SLOT_TEXT = SimulatorI18n.of(AlienI18n.INCUBATOR_SELECT_SLOT);
+    private static final String MERGE_WITH_SELECTED_TEXT = SimulatorI18n.of(AlienI18n.INCUBATOR_MERGE_WITH_SELECTED);
+    private static final String MERGE_THIS_TEXT = SimulatorI18n.of(AlienI18n.INCUBATOR_MERGE_THIS);
+    private static final String CANNOT_MERGE_TEXT = SimulatorI18n.of(AlienI18n.INCUBATOR_CANNOT_MERGE);
 
     // Sentinel: keep the previously applied info text unchanged for this tick
     private static final String NO_UPDATE = "";
@@ -92,7 +95,7 @@ public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, In
                 Text slotText = new Text(hoveredData.getDisplayName())
                         .setFont(Font.MINECRAFT_FIVE)
                         .setOriginAndAlign(Relative.CENTER);
-                Text footerText = new Text(SimulatorI18n.of(SimulatorI18n.INCUBATOR_OPEN))
+                Text footerText = new Text(SimulatorI18n.of(AlienI18n.INCUBATOR_OPEN))
                         .setOriginAndAlign(Relative.CENTER);
 
                 if (occupant == null) {
@@ -156,6 +159,7 @@ public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, In
         IncubatorEggInfoMenu eggInfoMenu = new IncubatorEggInfoMenu();
         IncubatorAlienInfoMenu alienInfoMenu = new IncubatorAlienInfoMenu();
         AutoGrowerMenu autoGrowerMenu = new AutoGrowerMenu();
+        AutoIncubatorSlotMenu autoIncubatorSlotMenu = new AutoIncubatorSlotMenu();
         ControlPanelMenu controlPanelMenu = new ControlPanelMenu();
 
         MessageService.registerListener(
@@ -198,6 +202,20 @@ public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, In
                     autoGrowerMenu.setWorldId(worldId);
                     autoGrowerMenu.setMaximumInputEggs(maximumInputEggs);
                     autoGrowerMenu.open();
+                }
+        );
+        MessageService.registerListener(
+                OpenAutoIncubatorMenuPayload.class, AlienChannel.OPEN_AUTO_INCUBATOR_MENU,
+                autoIncubatorSlotMenu::open
+        );
+        MessageService.registerListener(
+                UpdateAutoIncubatorPayload.class, AlienChannel.UPDATE_AUTO_INCUBATOR,
+                payload -> {
+                    if (autoIncubatorSlotMenu.getSlotId() != payload.getSlotId()) {
+                        return;
+                    }
+
+                    autoIncubatorSlotMenu.update(payload);
                 }
         );
         MessageService.registerListener(

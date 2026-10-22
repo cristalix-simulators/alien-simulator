@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.alien.player;
 
+import dev.matswuuu.simulator.alien.incubator.AutoIncubatorSlot;
 import dev.matswuuu.simulator.alien.incubator.FactorySlot;
 import dev.matswuuu.simulator.alien.incubator.Slot;
 import dev.matswuuu.simulator.alien.incubator.autogrower.AutoGrower;
@@ -27,6 +28,7 @@ public class AlienSimulatorPlayer extends SimulatorPlayer {
 
     private Map<Integer, IncubatorSlot> incubatorSlots = new HashMap<>();
     private Map<Integer, FactorySlot> factorySlots = new HashMap<>();
+    private Map<Integer, AutoIncubatorSlot> autoIncubatorSlots = new HashMap<>();
     private Map<String, AutoGrower> autoGrowers = new HashMap<>();
     private Map<String, Map<Long, Ore>> ores = new Object2ObjectOpenHashMap<>();
     private OreRecycler oreRecycler = new OreRecycler();
@@ -67,6 +69,10 @@ public class AlienSimulatorPlayer extends SimulatorPlayer {
 
     public Optional<FactorySlot> getFactorySlot(int slotId) {
         return Optional.ofNullable(factorySlots.get(slotId));
+    }
+
+    public Optional<AutoIncubatorSlot> getAutoIncubatorSlot(int slotId) {
+        return Optional.ofNullable(autoIncubatorSlots.get(slotId));
     }
 
     public Set<IncubatorSlot> getAvailableIncubatorSlots(String worldId) {

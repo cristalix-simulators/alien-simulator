@@ -2,6 +2,7 @@ apply plugin: "org.hidetake.ssh"
 
 
 import groovy.io.FileType
+import org.gradle.internal.logging.progress.ProgressLoggerFactory
 
 import java.text.DecimalFormat
 
@@ -92,11 +93,58 @@ sshHosts.each { name, cfg ->
             def into = "${cfg.dest}/${project.ext.outputPath}"
             logger.lifecycle("Uploading from '${from}' to '${into}'. Size: ${getFileSize(from)}")
 
+            def progressLogger = services.get(ProgressLoggerFactory).newOperation("uploadTo${name.capitalize()}")
+            progressLogger.start("Uploading ${from.name}", "Uploading ${from.name}")
+
             ssh.run {
                 session(ssh.remotes[name]) {
-                    put from: from, into: into
+                    sftp {
+                        def channel = delegate.@channel
+                        def monitorType = channel.class.classLoader.loadClass("com.jcraft.jsch.SftpProgressMonitor")
+
+                        long total = 0
+                        long sent = 0
+                        long startTime = 0
+                        long lastReport = 0
+                        int lastLoggedPercent = -1
+
+                        def monitor = [
+                                init : { int op, String src, String dest, long max ->
+                                    total = max > 0 ? max : from.length()
+                                    startTime = System.currentTimeMillis()
+                                },
+                                count: { long count ->
+                                    sent += count
+                                    long now = System.currentTimeMillis()
+                                    int percent = total > 0 ? (int) (sent * 100 / total) : 0
+
+                                    if (now - lastReport >= 200 || sent >= total) {
+                                        lastReport = now
+                                        double seconds = Math.max(now - startTime, 1) / 1000d
+                                        double speed = sent / 1024d / 1024d / seconds
+                                        progressLogger.progress(String.format("%s: %d%% (%.2f / %.2f MB, %.2f MB/s)",
+                                                from.name, percent, sent / 1024d / 1024d, total / 1024d / 1024d, speed))
+                                    }
+
+                                    // Also emit plain log lines so progress is visible in plain consoles / CI
+                                    if (percent.intdiv(10) > lastLoggedPercent.intdiv(10)) {
+                                        lastLoggedPercent = percent
+                                        logger.lifecycle("Upload progress: ${percent}%")
+                                    }
+                                    true
+                                },
+                                end  : {
+                                    double seconds = (System.currentTimeMillis() - startTime) / 1000d
+                                    logger.lifecycle(String.format("Upload finished in %.1fs", seconds))
+                                }
+                        ].asType(monitorType)
+
+                        channel.put(from.absolutePath, into, monitor, channel.OVERWRITE)
+                    }
                 }
             }
+
+            progressLogger.completed()
         }
     }
 

@@ -4,7 +4,7 @@ import dev.matswuuu.message.LoggerUtils;
 import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.SimulatorTexture;
 import dev.matswuuu.simulator.alien.AlienChannel;
-import dev.matswuuu.simulator.alien.i18n.SimulatorI18n;
+import dev.matswuuu.simulator.alien.i18n.AlienI18n;
 import dev.matswuuu.simulator.alien.incubator.InteractIncubatorSlotPayload;
 import dev.matswuuu.simulator.element.CompoundDisplay;
 import dev.matswuuu.simulator.element.Wrapper;
@@ -12,6 +12,7 @@ import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.element.scroll.LazyVerticalScroll;
 import dev.matswuuu.simulator.element.tooltip.Tooltip;
 import dev.matswuuu.simulator.game.GameObject;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.visual.display.text.TextDisplay;
 import dev.matswuuu.simulator.visual.display.texture.TextureDisplay;
 import dev.xdark.clientapi.render.font.Font;
@@ -88,7 +89,7 @@ public class ControlPanelMenu extends AbstractMenu {
         getRootElement()
                 .addChild(layout);
 
-        setHeader(SimulatorI18n.of(SimulatorI18n.CONTROL_PANEL_HEADER));
+        setHeader(SimulatorI18n.of(AlienI18n.CONTROL_PANEL_HEADER));
     }
 
     private AbstractElement<?> topBlock() {
@@ -109,7 +110,7 @@ public class ControlPanelMenu extends AbstractMenu {
         worldScroll.getBar()
                 .setColor(Palette.GREY_DARK_62);
 
-        return AbstractMenu.getBlock(SimulatorI18n.of(SimulatorI18n.LOCATIONS_BLOCK), LEFT_X - inset * 2, new Wrapper(worldScroll))
+        return AbstractMenu.getBlock(SimulatorI18n.of(AlienI18n.LOCATIONS_BLOCK), LEFT_X - inset * 2, new Wrapper(worldScroll))
                 .setInset(inset)
                 .setColor(AbstractMenu.BACKGROUND_COLOR);
     }
@@ -117,7 +118,7 @@ public class ControlPanelMenu extends AbstractMenu {
     private AbstractElement<?> rightBlock() {
         double blockX = X - LEFT_X - 14;
 
-        Tabs slotTabs = new Tabs(SimulatorI18n.of(SimulatorI18n.INCUBATOR_TAB), SimulatorI18n.of(SimulatorI18n.LABORATORY_TAB))
+        Tabs slotTabs = new Tabs(SimulatorI18n.of(AlienI18n.INCUBATOR_TAB), SimulatorI18n.of(AlienI18n.LABORATORY_TAB))
                 .setPos(new V3(14, 18));
         slotTabs.registerEvent(TabsUpdateEvent.class, event -> {
             this.selectedTabIndex = event.getIndex();
@@ -140,7 +141,7 @@ public class ControlPanelMenu extends AbstractMenu {
         });
 
         this.worldStatsText = new Text()
-                .setTooltip(SimulatorI18n.of(SimulatorI18n.SLOTS_USED_TOOLTIP));
+                .setTooltip(SimulatorI18n.of(AlienI18n.SLOTS_USED_TOOLTIP));
         this.headerStatsText = new Text();
         HorizontalLayout textLayout = new HorizontalLayout()
                 .setSpacing(10)
@@ -157,7 +158,7 @@ public class ControlPanelMenu extends AbstractMenu {
                 .addChild(slotTabs, textLayout);
 
         this.slotScroll = new LazyVerticalScroll();
-        slotScroll.setEmptyText(SimulatorI18n.of(SimulatorI18n.SLOTS_EMPTY))
+        slotScroll.setEmptyText(SimulatorI18n.of(AlienI18n.SLOTS_EMPTY))
                 .setElementSize(SLOT_SIZE)
                 .setGrid(COLUMNS, ROWS)
                 .setSpacing(SLOT_SPACING)
@@ -220,7 +221,7 @@ public class ControlPanelMenu extends AbstractMenu {
     }
 
     private static String formatProduction(String productionPerSecond, int trend) {
-        return productionPerSecond != null ? SimulatorI18n.of(SimulatorI18n.PRODUCTION_PER_MINUTE, trendPrefix(trend) + productionPerSecond) : "";
+        return productionPerSecond != null ? SimulatorI18n.of(AlienI18n.PRODUCTION_PER_MINUTE, trendPrefix(trend) + productionPerSecond) : "";
     }
 
     private void load(int offset) {
@@ -289,14 +290,14 @@ public class ControlPanelMenu extends AbstractMenu {
             Tooltip.add(button, () -> Tooltip.update(occupant));
         } else if (slot.isAvailable()) {
             TextDisplay textDisplay = new TextDisplay();
-            textDisplay.setText(SimulatorI18n.of(SimulatorI18n.SLOT_EMPTY_TEXT));
+            textDisplay.setText(SimulatorI18n.of(AlienI18n.SLOT_EMPTY_TEXT));
             displayElement.apply(textDisplay);
-            button.setTooltip(SimulatorI18n.of(SimulatorI18n.SLOT_FREE_TOOLTIP));
+            button.setTooltip(SimulatorI18n.of(AlienI18n.SLOT_FREE_TOOLTIP));
         } else {
             TextureDisplay textureDisplay = new TextureDisplay();
             textureDisplay.setPath(SimulatorTexture.LOCK.toString());
             displayElement.apply(textureDisplay);
-            button.setTooltip(SimulatorI18n.of(SimulatorI18n.SLOT_UNAVAILABLE_TOOLTIP));
+            button.setTooltip(SimulatorI18n.of(AlienI18n.SLOT_UNAVAILABLE_TOOLTIP));
         }
 
         button.addChild(indexText, statsText, displayElement);

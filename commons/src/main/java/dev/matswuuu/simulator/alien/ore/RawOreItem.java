@@ -1,8 +1,9 @@
 package dev.matswuuu.simulator.alien.ore;
 
-import dev.matswuuu.simulator.alien.i18n.SimulatorI18n;
+import dev.matswuuu.simulator.alien.i18n.AlienI18n;
 import dev.matswuuu.simulator.game.CountableItem;
 import dev.matswuuu.simulator.game.GameObject;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.util.NumberUtils;
 import dev.matswuuu.simulator.visual.display.Display;
@@ -42,7 +43,7 @@ public class RawOreItem implements GameObject, CountableItem {
     @Override
     public List<String> getExtraDescription() {
         return Collections.singletonList(
-                SimulatorI18n.of(SimulatorI18n.ORE_RECYCLE_CHANCE, NumberUtils.formatPercent(recycleProbability))
+                SimulatorI18n.of(AlienI18n.ORE_RECYCLE_CHANCE, NumberUtils.formatPercent(recycleProbability))
         );
     }
 
