@@ -12,6 +12,7 @@ import dev.matswuuu.simulator.alien.alien.config.AlienEvolutionDefinition;
 import dev.matswuuu.simulator.alien.alien.stats.AlienProductionStatsService;
 import dev.matswuuu.simulator.alien.egg.AlienEgg;
 import dev.matswuuu.simulator.alien.i18n.AlienI18n;
+import dev.matswuuu.simulator.alien.incubator.config.AutoIncubatorSlotDefinition;
 import dev.matswuuu.simulator.alien.incubator.config.IncubatorConfig;
 import dev.matswuuu.simulator.alien.incubator.config.SlotDefinition;
 import dev.matswuuu.simulator.alien.ore.Evolite;
@@ -27,6 +28,7 @@ import dev.matswuuu.simulator.menu.MenuService;
 import dev.matswuuu.simulator.notification.Notification;
 import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.number.BigNumber;
+import dev.matswuuu.simulator.requirement.PlayerRequirementContext;
 import dev.matswuuu.simulator.requirement.RequirementService;
 import dev.matswuuu.simulator.requirement.listener.RequirementListener;
 import dev.matswuuu.simulator.util.NumberUtils;
@@ -252,10 +254,10 @@ public class IncubatorService {
 
             autoIncubatorSlot.setDisplayName(getDisplayName(
                     slotDefinition, autoIncubatorSlot.getWorldId(), autoIncubatorSlot.getIndex()));
-            // Availability depends on the rebirth level and is refreshed by AutoIncubatorService on every tick.
+            // Availability depends on the slot requirements and is refreshed by AutoIncubatorService on every tick.
             autoIncubatorSlot.setAvailable(incubatorConfig.get()
                     .getAutoIncubatorSlot(autoIncubatorSlot.getWorldId(), autoIncubatorSlot.getId(), autoIncubatorSlot.getIndex())
-                    .map(definition -> simulatorPlayer.getRebirth() >= definition.getRequiredRebirth())
+                    .map(definition -> areRequirementsCompleted(simulatorPlayer, definition))
                     .orElse(false));
 
             if (autoIncubatorSlot.getEgg() != null) {
@@ -608,6 +610,12 @@ public class IncubatorService {
                             Location location,
                             IncubatorSlotModel model) {
 
+    }
+
+    public boolean areRequirementsCompleted(AlienSimulatorPlayer simulatorPlayer, AutoIncubatorSlotDefinition definition) {
+        PlayerRequirementContext context = new PlayerRequirementContext(simulatorPlayer);
+        return definition.getRequirements().stream()
+                .allMatch(requirement -> requirementService.isRequirementCompleted(context, requirement));
     }
 
 }

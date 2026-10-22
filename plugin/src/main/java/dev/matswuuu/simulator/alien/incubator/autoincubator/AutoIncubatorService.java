@@ -15,6 +15,8 @@ import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayerService;
 import dev.matswuuu.simulator.alien.requirement.config.GrowAlienRequirement;
 import dev.matswuuu.simulator.number.BigNumber;
+import dev.matswuuu.simulator.requirement.PlayerRequirementContext;
+import dev.matswuuu.simulator.requirement.RequirementData;
 import dev.matswuuu.simulator.requirement.RequirementService;
 import dev.matswuuu.simulator.requirement.listener.RequirementListener;
 import lombok.Setter;
@@ -273,8 +275,14 @@ public class AutoIncubatorService {
      */
     public boolean isAvailable(AlienSimulatorPlayer simulatorPlayer, AutoIncubatorSlot slot) {
         return getDefinition(slot)
-                .map(definition -> simulatorPlayer.getRebirth() >= definition.getRequiredRebirth())
+                .map(definition -> incubatorService.areRequirementsCompleted(simulatorPlayer, definition))
                 .orElse(false);
+    }
+
+    public List<RequirementData> getRequirementsData(AlienSimulatorPlayer simulatorPlayer,
+                                                     AutoIncubatorSlotDefinition definition) {
+        return requirementService.getRequirementsData(
+                new PlayerRequirementContext(simulatorPlayer), definition.getRequirements());
     }
 
     public boolean isAutoMergeEnabled(AlienSimulatorPlayer simulatorPlayer) {

@@ -21,6 +21,7 @@ import gg.cristalix.enginex.math.MutableV3;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
 import gg.cristalix.enginex.render.context.type.WorldContext;
+import gg.cristalix.enginex.util.TextUtil;
 
 import java.util.Arrays;
 import java.util.List;
@@ -206,21 +207,16 @@ public class ModelPreviewer implements Bean {
     }
 
     private void printHelp() {
-        Enginex.sendChatMessage(PREFIX + localized(AlienI18n.ADMIN_HELP_SPAWN));
-        Enginex.sendChatMessage(PREFIX + localized(AlienI18n.ADMIN_HELP_MENU));
-        Enginex.sendChatMessage(PREFIX + localized(AlienI18n.ADMIN_HELP_TEXTURE));
-        Enginex.sendChatMessage(PREFIX + localized(AlienI18n.ADMIN_HELP_ANIMATION));
-        Enginex.sendChatMessage(PREFIX + localized(AlienI18n.ADMIN_HELP_ROTATION));
-        Enginex.sendChatMessage(PREFIX + localized(AlienI18n.ADMIN_HELP_BASE_SIZE));
-        Enginex.sendChatMessage(PREFIX + localized(AlienI18n.ADMIN_HELP_POS));
-        Enginex.sendChatMessage(PREFIX + localized(AlienI18n.ADMIN_HELP_SCALE));
-        Enginex.sendChatMessage(PREFIX + localized(AlienI18n.ADMIN_HELP_INFO));
-        Enginex.sendChatMessage(PREFIX + localized(AlienI18n.ADMIN_HELP_HELP));
-    }
-
-    private static String localized(String key) {
-        return Enginex.getClientApi().languageManager().getCurrentLocale()
-                .formatMessage(SimulatorI18n.of(key));
+        Enginex.sendChatMessage(PREFIX + TextUtil.getLocalizedText(AlienI18n.ADMIN_HELP_SPAWN));
+        Enginex.sendChatMessage(PREFIX + TextUtil.getLocalizedText(AlienI18n.ADMIN_HELP_MENU));
+        Enginex.sendChatMessage(PREFIX + TextUtil.getLocalizedText(AlienI18n.ADMIN_HELP_TEXTURE));
+        Enginex.sendChatMessage(PREFIX + TextUtil.getLocalizedText(AlienI18n.ADMIN_HELP_ANIMATION));
+        Enginex.sendChatMessage(PREFIX + TextUtil.getLocalizedText(AlienI18n.ADMIN_HELP_ROTATION));
+        Enginex.sendChatMessage(PREFIX + TextUtil.getLocalizedText(AlienI18n.ADMIN_HELP_BASE_SIZE));
+        Enginex.sendChatMessage(PREFIX + TextUtil.getLocalizedText(AlienI18n.ADMIN_HELP_POS));
+        Enginex.sendChatMessage(PREFIX + TextUtil.getLocalizedText(AlienI18n.ADMIN_HELP_SCALE));
+        Enginex.sendChatMessage(PREFIX + TextUtil.getLocalizedText(AlienI18n.ADMIN_HELP_INFO));
+        Enginex.sendChatMessage(PREFIX + TextUtil.getLocalizedText(AlienI18n.ADMIN_HELP_HELP));
     }
 
     private JsonArray toArray(double[] array) {

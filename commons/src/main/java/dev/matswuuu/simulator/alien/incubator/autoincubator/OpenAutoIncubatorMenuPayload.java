@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.alien.incubator.autoincubator;
 
 import dev.matswuuu.simulator.game.GameObject;
+import dev.matswuuu.simulator.requirement.RequirementData;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -21,7 +22,8 @@ public class OpenAutoIncubatorMenuPayload {
     private int slotId;
     private String slotDisplayName;
     private boolean available;
-    private int requiredRebirth;
+    /** Requirements that unlock the slot, with the player's progress on each. */
+    private List<RequirementData> requirements;
     /** Maximum eggs the slot stores, including the one currently growing. */
     private int eggsLimit;
     private int aliensLimit;
@@ -33,13 +35,13 @@ public class OpenAutoIncubatorMenuPayload {
     public OpenAutoIncubatorMenuPayload(int slotId,
                                         String slotDisplayName,
                                         boolean available,
-                                        int requiredRebirth,
+                                        List<RequirementData> requirements,
                                         int eggsLimit,
                                         int aliensLimit) {
         this.slotId = slotId;
         this.slotDisplayName = slotDisplayName;
         this.available = available;
-        this.requiredRebirth = requiredRebirth;
+        this.requirements = requirements;
         this.eggsLimit = eggsLimit;
         this.aliensLimit = aliensLimit;
     }

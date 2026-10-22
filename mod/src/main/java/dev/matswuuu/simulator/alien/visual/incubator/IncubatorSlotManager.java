@@ -21,6 +21,7 @@ import dev.matswuuu.simulator.player.hud.MainHud;
 import dev.matswuuu.simulator.player.hud.TopHud;
 import dev.matswuuu.simulator.rare.HasRarity;
 import dev.matswuuu.simulator.visual.VisualManager;
+import dev.matswuuu.simulator.visual.hint.WorldHintElement;
 import dev.matswuuu.simulator.world.ZoneIntersectionService;
 import dev.xdark.clientapi.event.input.MousePress;
 import dev.xdark.clientapi.event.lifecycle.GameTickPre;
@@ -32,16 +33,12 @@ import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.boundingbox.util.BoundingBoxUtil;
 import gg.cristalix.enginex.render.context.type.Overlay;
 import gg.cristalix.enginex.render.context.type.WorldContext;
+import gg.cristalix.enginex.render.context.type.WorldPostContext;
 
 import java.time.Duration;
 import java.util.*;
 
 public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, IncubatorSlot> {
-
-    private static final String SELECT_SLOT_TEXT = SimulatorI18n.of(AlienI18n.INCUBATOR_SELECT_SLOT);
-    private static final String MERGE_WITH_SELECTED_TEXT = SimulatorI18n.of(AlienI18n.INCUBATOR_MERGE_WITH_SELECTED);
-    private static final String MERGE_THIS_TEXT = SimulatorI18n.of(AlienI18n.INCUBATOR_MERGE_THIS);
-    private static final String CANNOT_MERGE_TEXT = SimulatorI18n.of(AlienI18n.INCUBATOR_CANNOT_MERGE);
 
     // Sentinel: keep the previously applied info text unchanged for this tick
     private static final String NO_UPDATE = "";
@@ -85,9 +82,9 @@ public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, In
                 if (!inMergeZone) {
                     mergeInfoText = null;
                 } else if (selectedSlot != null) {
-                    mergeInfoText = MERGE_WITH_SELECTED_TEXT;
+                    mergeInfoText = AlienI18n.INCUBATOR_MERGE_WITH_SELECTED;
                 } else {
-                    mergeInfoText = SELECT_SLOT_TEXT;
+                    mergeInfoText = AlienI18n.INCUBATOR_SELECT_SLOT;
                 }
             } else {
                 IncubatorSlotData hoveredData = hoveredSlot.getData();
@@ -117,11 +114,11 @@ public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, In
                     if (!inMergeZone) {
                         mergeInfoText = null;
                     } else if (selectedSlot == hoveredSlot || hoveredAlien == null) {
-                        mergeInfoText = MERGE_WITH_SELECTED_TEXT;
+                        mergeInfoText = AlienI18n.INCUBATOR_MERGE_WITH_SELECTED;
                     } else if (canMerge(selectedAlien, hoveredAlien, hoveredData.getMaxTier())) {
-                        mergeInfoText = MERGE_THIS_TEXT;
+                        mergeInfoText = AlienI18n.INCUBATOR_MERGE_THIS;
                     } else {
-                        mergeInfoText = CANNOT_MERGE_TEXT;
+                        mergeInfoText = AlienI18n.INCUBATOR_CANNOT_MERGE;
                     }
                 }
 
@@ -253,6 +250,8 @@ public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, In
         return slots.get(id);
     }
 
+    private boolean a;
+
     @Override
     public void add(IncubatorSlotData visualData) {
         IncubatorSlot incubatorSlot = new IncubatorSlot(visualData);
@@ -262,12 +261,15 @@ public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, In
         update(incubatorSlot, visualData);
         WorldContext.add(incubatorSlot);
 
-//        WorldHintElement hintElement = new WorldHintElement();
-//        hintElement.setTarget(incubatorSlot);
-//        hintElement.getText()
-//                .setValue("asdfadfasdf asdfdfa adf afsd df  a  afa sdfaf af daf df  dfaf af adf f a f afaf")
-//                .setClientAutoSkip(100);
-//        WorldPostContext.add(hintElement);
+        if (!a) {
+            a = true;
+            WorldHintElement hintElement = new WorldHintElement();
+            hintElement.setTarget(incubatorSlot);
+            hintElement.getText()
+                    .setValue("asdfadfasdf asdfdfa adf afsd df  a  afa sdfaf af daf df  dfaf af adf f a f afaf")
+                    .setClientAutoSkip(100);
+            WorldPostContext.add(hintElement);
+        }
     }
 
     @Override

@@ -59,7 +59,7 @@ public class AutoIncubatorSlotMenu {
                 slot.getSlotId(),
                 slot.getDisplayName(),
                 autoIncubatorService.isAvailable(simulatorPlayer, slot),
-                definition.getRequiredRebirth(),
+                autoIncubatorService.getRequirementsData(simulatorPlayer, definition),
                 definition.getEggsLimit(),
                 definition.getAliensLimit()
         );

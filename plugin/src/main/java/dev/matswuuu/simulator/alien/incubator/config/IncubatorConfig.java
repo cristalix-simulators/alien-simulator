@@ -30,7 +30,9 @@ public class IncubatorConfig {
                 .anyMatch(id -> id.equals(slotId));
     }
 
-    public Optional<AutoIncubatorSlotDefinition> getAutoIncubatorSlot(String worldId, String slotId, int index) {
+    public Optional<AutoIncubatorSlotDefinition> getAutoIncubatorSlot(String worldId,
+                                                                      String slotId,
+                                                                      int index) {
         return Optional.ofNullable(autoIncubatorSlots.get(worldId))
                 .map(slots -> slots.get(slotId))
                 .filter(definitions -> index >= 0 && index < definitions.size())

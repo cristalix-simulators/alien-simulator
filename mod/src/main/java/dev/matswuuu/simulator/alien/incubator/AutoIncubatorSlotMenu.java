@@ -11,6 +11,7 @@ import dev.matswuuu.simulator.alien.incubator.autoincubator.OpenAutoIncubatorMen
 import dev.matswuuu.simulator.alien.incubator.autoincubator.UpdateAutoIncubatorPayload;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.i18n.SimulatorI18n;
+import dev.matswuuu.simulator.requirement.RequirementData;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.carved.CarvedRectangle;
 import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
@@ -20,9 +21,11 @@ import gg.cristalix.enginex.math.V3;
 import lombok.Getter;
 
 import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.stream.Collectors;
 
 /**
  * Menu of a single auto incubator slot: loads eggs into the slot queue and claims the aliens it grew.
@@ -36,7 +39,7 @@ public class AutoIncubatorSlotMenu extends AbstractAutoIncubatorMenu {
     @Getter
     private int slotId;
     private boolean available;
-    private int requiredRebirth;
+    private List<RequirementData> requirements = Collections.emptyList();
     private int eggsLimit;
     private int aliensLimit;
     private AlienEgg growingEgg;
@@ -81,7 +84,9 @@ public class AutoIncubatorSlotMenu extends AbstractAutoIncubatorMenu {
     public void open(OpenAutoIncubatorMenuPayload payload) {
         this.slotId = payload.getSlotId();
         this.available = payload.isAvailable();
-        this.requiredRebirth = payload.getRequiredRebirth();
+        this.requirements = payload.getRequirements() == null
+                ? Collections.emptyList()
+                : payload.getRequirements();
         this.eggsLimit = payload.getEggsLimit();
         this.aliensLimit = payload.getAliensLimit();
         this.growingEgg = null;
@@ -135,7 +140,11 @@ public class AutoIncubatorSlotMenu extends AbstractAutoIncubatorMenu {
     protected boolean checkAvailable() {
         if (available) return true;
 
-        raiseError(SimulatorI18n.of(AlienI18n.AUTO_INCUBATOR_LOCKED, requiredRebirth));
+        String incompleteRequirements = requirements.stream()
+                .filter(requirement -> requirement.getProgress() < 1)
+                .map(requirement -> requirement.getDescription().getDisplayName() + " " + requirement.getProgressText())
+                .collect(Collectors.joining(", "));
+        raiseError(SimulatorI18n.of(AlienI18n.AUTO_INCUBATOR_LOCKED, incompleteRequirements));
         return false;
     }
 

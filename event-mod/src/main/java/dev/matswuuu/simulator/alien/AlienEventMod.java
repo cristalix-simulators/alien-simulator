@@ -10,8 +10,7 @@ public class AlienEventMod extends Mod {
 
     @Override
     public String getBindCategory() {
-        return Enginex.getClientApi().languageManager().getCurrentLocale()
-                .formatMessage(SimulatorI18n.of(AlienI18n.BIND_CATEGORY));
+        return AlienI18n.BIND_CATEGORY;
     }
 
     @Override
