@@ -8,6 +8,7 @@ import dev.matswuuu.simulator.alien.alien.EvolutionSelector;
 import dev.matswuuu.simulator.alien.egg.AlienEgg;
 import dev.matswuuu.simulator.alien.glossary.AlienGlossaryPage;
 import dev.matswuuu.simulator.alien.i18n.AlienI18n;
+import dev.matswuuu.simulator.alien.incubator.IncubatorSlotHintData;
 import dev.matswuuu.simulator.alien.mine.MineRefresher;
 import dev.matswuuu.simulator.alien.ore.Evolite;
 import dev.matswuuu.simulator.alien.ore.OrePickaxe;
@@ -19,6 +20,7 @@ import dev.matswuuu.simulator.alien.player.inventory.AlienSettingsPage;
 import dev.matswuuu.simulator.alien.player.inventory.EggPage;
 import dev.matswuuu.simulator.alien.shop.EggInfoElement;
 import dev.matswuuu.simulator.alien.visual.incubator.IncubatorSlotManager;
+import dev.matswuuu.simulator.alien.visual.incubator.IncubatorSlotTutorialHintHandler;
 import dev.matswuuu.simulator.alien.visual.recycler.OreRecyclerBarManager;
 import dev.matswuuu.simulator.alien.world.*;
 import dev.matswuuu.simulator.aura.Aura;
@@ -43,6 +45,8 @@ import dev.matswuuu.simulator.player.hud.ValueElement;
 import dev.matswuuu.simulator.player.notification.NotificationHistoryPage;
 import dev.matswuuu.simulator.shop.ShopMenu;
 import dev.matswuuu.simulator.shop.ShopMenuManager;
+import dev.matswuuu.simulator.tutorial.TutorialService;
+import dev.matswuuu.simulator.tutorial.hint.HintData;
 import dev.matswuuu.simulator.visual.VisualObjectService;
 import dev.xdark.clientapi.event.chat.ChatSend;
 import dev.xdark.clientapi.resource.ResourceLocation;
@@ -83,6 +87,8 @@ public class AlienSimulatorMod extends SimulatorMod {
         GameObjectDefinition.REGISTRY.registerSubtype(Aura.TYPE, AuraDefinition.class);
         GameObjectDefinition.REGISTRY.registerSubtype(Pet.TYPE, PetDefinition.class);
 
+        HintData.REGISTRY.registerSubtype(IncubatorSlotHintData.TYPE, IncubatorSlotHintData.class);
+
         ShopMenuManager shopMenuManager = getBean(ShopMenuManager.class);
         ShopMenu shopMenu = shopMenuManager.getMenu();
         shopMenu.registerInfoElement(AlienEgg.TYPE, new EggInfoElement());
@@ -92,6 +98,10 @@ public class AlienSimulatorMod extends SimulatorMod {
         visualObjectService.registerVisualType(OreRecyclerBarData.TYPE, OreRecyclerBarData.class);
         visualObjectService.registerManager(incubatorSlotManager);
         visualObjectService.registerManager(oreRecyclerBarManager);
+
+        TutorialService tutorialService = getBean(TutorialService.class);
+        tutorialService.registerHintHandler(IncubatorSlotTutorialHintHandler.ID,
+                new IncubatorSlotTutorialHintHandler(incubatorSlotManager));
     }
 
     @Override
