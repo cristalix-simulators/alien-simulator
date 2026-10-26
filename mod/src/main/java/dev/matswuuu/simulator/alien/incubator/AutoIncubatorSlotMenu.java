@@ -12,7 +12,6 @@ import dev.matswuuu.simulator.alien.incubator.autoincubator.UpdateAutoIncubatorP
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.requirement.RequirementData;
-import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.carved.CarvedRectangle;
 import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
@@ -32,16 +31,11 @@ import java.util.stream.Collectors;
  */
 public class AutoIncubatorSlotMenu extends AbstractAutoIncubatorMenu {
 
-    private final Text growingEggText;
-    private final Text eggsText;
-    private final Text aliensText;
-
     @Getter
     private int slotId;
     private boolean available;
     private List<RequirementData> requirements = Collections.emptyList();
     private int eggsLimit;
-    private int aliensLimit;
     private AlienEgg growingEgg;
 
     public AutoIncubatorSlotMenu() {
@@ -50,19 +44,6 @@ public class AutoIncubatorSlotMenu extends AbstractAutoIncubatorMenu {
         VerticalLayout alienLayout = alienLayout();
 
         HorizontalLayout layout = itemsLayout(eggLayout, alienLayout, inventoryLayout.getSizeX());
-
-        this.growingEggText = statisticsValueText();
-        this.eggsText = statisticsValueText();
-        this.aliensText = statisticsValueText();
-
-        double statisticsX = (layout.getSizeX() - 8 - 8) / 3;
-        HorizontalLayout statisticsBlock = new HorizontalLayout()
-                .setSpacing(8)
-                .addChild(
-                        statisticsCarved(statisticsX, SimulatorI18n.of(AlienI18n.AUTO_INCUBATOR_GROWING_STAT), growingEggText),
-                        statisticsCarved(statisticsX, SimulatorI18n.of(AlienI18n.AUTO_INCUBATOR_EGGS_STAT), eggsText),
-                        statisticsCarved(statisticsX, SimulatorI18n.of(AlienI18n.AUTO_INCUBATOR_ALIENS_STAT), aliensText)
-                );
 
         HorizontalLayout buttonLayout = new HorizontalLayout()
                 .setSpacing(10)
@@ -75,7 +56,7 @@ public class AutoIncubatorSlotMenu extends AbstractAutoIncubatorMenu {
                 .addChild(buttonLayout);
 
         getRootElement()
-                .addChild(statisticsBlock, layout, controlsCarved, inventoryLayout);
+                .addChild(layout, controlsCarved, inventoryLayout);
         setHeader(SimulatorI18n.of(AlienI18n.AUTO_INCUBATOR_HEADER));
 
         init();
@@ -88,11 +69,9 @@ public class AutoIncubatorSlotMenu extends AbstractAutoIncubatorMenu {
                 ? Collections.emptyList()
                 : payload.getRequirements();
         this.eggsLimit = payload.getEggsLimit();
-        this.aliensLimit = payload.getAliensLimit();
         this.growingEgg = null;
         setHeader(payload.getSlotDisplayName());
         updateMaximumInputEggs();
-        updateStatistics();
         open();
     }
 
@@ -108,32 +87,6 @@ public class AutoIncubatorSlotMenu extends AbstractAutoIncubatorMenu {
      */
     private void updateMaximumInputEggs() {
         setMaximumInputEggs(Math.max(0, eggsLimit - (growingEgg == null ? 0 : 1)));
-    }
-
-    @Override
-    protected void onItemsRendered(String category) {
-        updateStatistics();
-    }
-
-    private void updateStatistics() {
-        if (growingEgg == null) {
-            growingEggText.setValue(SimulatorI18n.of(AlienI18n.AUTO_INCUBATOR_NOTHING_GROWING));
-        } else {
-            growingEggText.setValue(growingEgg.getDisplayNameColor() + growingEgg.getDisplayName()
-                    + " §7" + getGrowPercent(growingEgg) + "%");
-        }
-
-        int storedEggs = getTotalItemCount(AutoIncubatorMenuCategory.INPUT_EGGS) + (growingEgg == null ? 0 : 1);
-        eggsText.setValue(storedEggs + "/" + eggsLimit);
-        aliensText.setValue(getTotalItemCount(AutoIncubatorMenuCategory.OUTPUT_ALIENS) + "/" + aliensLimit);
-    }
-
-    private static int getGrowPercent(AlienEgg egg) {
-        if (egg.getGrowDuration() == null || egg.getGrowDuration().isZero()) {
-            return 100;
-        }
-        long percent = egg.getGrowMillis() * 100 / egg.getGrowDuration().toMillis();
-        return (int) Math.max(0, Math.min(100, percent));
     }
 
     @Override

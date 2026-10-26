@@ -21,7 +21,6 @@ import dev.matswuuu.simulator.player.hud.MainHud;
 import dev.matswuuu.simulator.player.hud.TopHud;
 import dev.matswuuu.simulator.rare.HasRarity;
 import dev.matswuuu.simulator.visual.VisualManager;
-import dev.matswuuu.simulator.visual.hint.WorldHintElement;
 import dev.matswuuu.simulator.world.ZoneIntersectionService;
 import dev.xdark.clientapi.event.input.MousePress;
 import dev.xdark.clientapi.event.lifecycle.GameTickPre;
@@ -34,6 +33,8 @@ import gg.cristalix.enginex.math.boundingbox.util.BoundingBoxUtil;
 import gg.cristalix.enginex.render.context.type.Overlay;
 import gg.cristalix.enginex.render.context.type.WorldContext;
 import gg.cristalix.enginex.render.context.type.WorldPostContext;
+import gg.cristalix.enginex.util.TextUtil;
+import lombok.Getter;
 
 import java.time.Duration;
 import java.util.*;
@@ -43,6 +44,7 @@ public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, In
     // Sentinel: keep the previously applied info text unchanged for this tick
     private static final String NO_UPDATE = "";
 
+    @Getter
     private final Map<UUID, IncubatorSlot> slots = new HashMap<>();
     private final HoverInfo hoverInfo = new HoverInfo();
 
@@ -101,7 +103,7 @@ public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, In
                     HasRarity hasRarity = (HasRarity) occupant;
                     String textColor = hasRarity.getRarity().getTextColor();
 
-                    Text occupantText = new Text(textColor + occupant.getDisplayName())
+                    Text occupantText = new Text(textColor + TextUtil.getLocalizedText(occupant.getDisplayName()))
                             .setFont(Font.MINECRAFT_FIVE)
                             .setScale(1.24)
                             .setOriginAndAlign(Relative.CENTER);
@@ -250,8 +252,6 @@ public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, In
         return slots.get(id);
     }
 
-    private boolean a;
-
     @Override
     public void add(IncubatorSlotData visualData) {
         IncubatorSlot incubatorSlot = new IncubatorSlot(visualData);
@@ -260,16 +260,6 @@ public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, In
         slots.put(objectId, incubatorSlot);
         update(incubatorSlot, visualData);
         WorldContext.add(incubatorSlot);
-
-        if (!a) {
-            a = true;
-            WorldHintElement hintElement = new WorldHintElement();
-            hintElement.setTarget(incubatorSlot);
-            hintElement.getText()
-                    .setValue("asdfadfasdf asdfdfa adf afsd df  a  afa sdfaf af daf df  dfaf af adf f a f afaf")
-                    .setClientAutoSkip(100);
-            WorldPostContext.add(hintElement);
-        }
     }
 
     @Override
@@ -324,7 +314,6 @@ public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, In
             selectedSlot = null;
             refreshHighlights();
         }
-
     }
 
     private static Alien alienOf(IncubatorSlotData data) {
@@ -359,6 +348,22 @@ public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, In
                 slot.setTierHighlightColor(Palette.RED);
             }
         }
+    }
+
+    public Optional<IncubatorSlot> getSlot(boolean empty,
+                                           boolean factory,
+                                           boolean anyIfNotFound) {
+        Optional<IncubatorSlot> result = slots.values().stream()
+                .filter(slot -> !empty || slot.getData().getOccupant() != null)
+                .filter(slot -> !factory || slot.getData().isFactorySlot())
+                .findFirst();
+        if (result.isPresent() || !anyIfNotFound) {
+            return result;
+        }
+
+        return slots.values().stream()
+                .filter(slot -> !factory || slot.getData().isFactorySlot())
+                .findFirst();
     }
 
 }

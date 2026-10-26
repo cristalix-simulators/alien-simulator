@@ -65,7 +65,7 @@ public class IncubatorSlot extends AbstractElement<IncubatorSlot> implements Vis
                 .setWorldRenderDistance(6)
                 .setCarveSize(0.5)
                 .setSize(new V3(28, 4))
-                .setOrigin(new V3(0.5, 0.5, 0.5));
+                .setOrigin(new V3(0.5, 0, 0.5));
         VisualUtils.registerRotation(timerBar);
 
         timerBar.getBar()
@@ -73,25 +73,67 @@ public class IncubatorSlot extends AbstractElement<IncubatorSlot> implements Vis
         timerBar.getTextElement()
                 .setScale(0.16)
                 .setPosZ(-0.04);
-        timerBar.registerEvent(PreTickEvent.class, event -> {
-            if (trackedEggId == null) {
-                timerBar.setEnabled(false);
-                return;
+        timerBar.registerEvent(PreTickEvent.class, event -> updateTimerBar());
+        return timerBar;
+    }
+
+    private void updateTimerBar() {
+        boolean wasEnabled = timerBar.isEnabled();
+
+        if (trackedEggId == null) {
+            timerBar.setEnabled(false);
+            if (wasEnabled) {
+                updateSize();
+            }
+            return;
+        }
+
+        AlienEgg egg = (AlienEgg) data.getOccupant();
+        double progress = egg.getGrowProgress(growStartTime);
+
+        timerBar.setProgressInstant(progress);
+        long millisLeft = (egg.getGrowEndTime(growStartTime) - System.currentTimeMillis());
+        timerBar.setText(millisLeft <= 0 ? "" : TimeUtils.formatDuration(TimeUnit.MILLISECONDS, millisLeft));
+
+        MutableV3 playerPos = Enginex.getGameSettings().getInterpolatedPlayerPos();
+        double renderDistance = timerBar.getWorldRenderDistance();
+        boolean far = getPos().squaredDistance(playerPos) >= renderDistance * renderDistance;
+        timerBar.setEnabled((progress > 0 && progress < 1) && !far);
+
+        if (wasEnabled != timerBar.isEnabled()) {
+            updateSize();
+        }
+    }
+
+    private void updateSize() {
+        GameObject occupant = data.getOccupant();
+        if (occupant != null) {
+            Display display = occupant.getDisplay();
+            if (occupantDisplay != null) {
+                removeChild(occupantDisplay);
             }
 
-            AlienEgg egg = (AlienEgg) data.getOccupant();
-            double progress = egg.getGrowProgress(growStartTime);
+            this.occupantDisplay = new WorldCompoundDisplay()
+                    .apply(occupant)
+                    .setPos(new V3(0, -2, 0));
+            addChild(occupantDisplay);
 
-            timerBar.setProgressInstant(progress);
-            long millisLeft = (egg.getGrowEndTime(growStartTime) - System.currentTimeMillis());
-            timerBar.setText(millisLeft <= 0 ? "" : TimeUtils.formatDuration(TimeUnit.MILLISECONDS, millisLeft));
+            double progressY = timerBar.isEnabled() ? 0.5 : 0;
 
-            MutableV3 playerPos = Enginex.getGameSettings().getInterpolatedPlayerPos();
-            double renderDistance = timerBar.getWorldRenderDistance();
-            boolean far = getPos().squaredDistance(playerPos) >= renderDistance * renderDistance;
-            timerBar.setEnabled((progress > 0 && progress < 1) && !far);
-        });
-        return timerBar;
+            if (display instanceof ModelDisplay) {
+                ModelDisplay modelDisplay = (ModelDisplay) display;
+                double[] modelSize = modelDisplay.getSize();
+                double modelY = modelSize.length > 1 ? modelSize[1] : 1;
+                setSize(new V3(1.55, progressY + modelY, 1.55));
+            } else {
+                setSize(new V3(1.55, 1 + progressY, 1.55));
+            }
+        } else {
+            setSize(new V3(1.55, 1, 1.55));
+            if (occupantDisplay != null) {
+                removeChild(occupantDisplay);
+            }
+        }
     }
 
     @Override
@@ -120,31 +162,10 @@ public class IncubatorSlot extends AbstractElement<IncubatorSlot> implements Vis
         this.slotModel = WorldCompoundDisplay.createModel(data.getSlotModelDisplay());
         addChild(slotModel);
 
-        if (occupantDisplay != null) {
-            removeChild(occupantDisplay);
-        }
-
-        GameObject occupant = data.getOccupant();
-        if (occupant != null) {
-            Display display = occupant.getDisplay();
-            this.occupantDisplay = new WorldCompoundDisplay()
-                    .apply(occupant)
-                    .setPos(new V3(0, -2, 0));
-            addChild(occupantDisplay);
-
-            if (display instanceof ModelDisplay) {
-                ModelDisplay modelDisplay = (ModelDisplay) display;
-                double[] modelSize = modelDisplay.getSize();
-                setSize(new V3(1.55, modelSize.length > 1 ? modelSize[1] : 1, 1.55));
-            } else {
-                setSize(new V3(1.55, 1, 1.55));
-            }
-        } else {
-            setSize(new V3(1.55, 1, 1.55));
-        }
-
         setTierHighlightColor(Palette.WHITE);
         updateTierText();
+        updateTimerBar();
+        updateSize();
     }
 
     private void updateTierText() {
@@ -169,7 +190,7 @@ public class IncubatorSlot extends AbstractElement<IncubatorSlot> implements Vis
     @Override
     public IncubatorSlot setSize(V3 size) {
         tierText.setPos(new V3(0, -(size.getY() * 16 + 8), 0));
-        timerBar.setPos(new V3(0, -(size.getY() * 16 + 8), 0));
+        timerBar.setPos(new V3(0, -(size.getY() * 16) + 1, 0));
         setRenderSize(new V3(size.getX(), size.getY(), size.getZ()).multiply(16));
         return super.setSize(size);
     }

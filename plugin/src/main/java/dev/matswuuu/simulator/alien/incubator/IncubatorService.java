@@ -43,6 +43,8 @@ import org.apache.commons.lang.ArrayUtils;
 import org.bukkit.Location;
 
 import java.util.*;
+import java.util.function.Predicate;
+import java.util.function.ToIntFunction;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -90,6 +92,30 @@ public class IncubatorService {
                     )
                     .forEach(this::addSlot);
         }
+
+        validateSlotCounts("incubator", incubatorConfig.getInitialSlots(), Integer::intValue);
+        validateSlotCounts("factory", incubatorConfig.getFactorySlots(), Integer::intValue);
+        validateSlotCounts("auto incubator", incubatorConfig.getAutoIncubatorSlots(), List::size);
+    }
+
+    private <T> void validateSlotCounts(String type,
+                                        Map<String, Map<String, T>> configuredSlots,
+                                        ToIntFunction<T> countExtractor) {
+        configuredSlots.forEach((worldId, slotsById) ->
+                slotsById.forEach((id, value) -> {
+                    List<SlotData> availableSlots = slots.get(worldId, id);
+                    if (availableSlots == null) {
+                        throw new IllegalStateException("No %s slots found for %s:%s".formatted(type, worldId, id));
+                    }
+                    int count = countExtractor.applyAsInt(value);
+                    if (count < 0 || count > availableSlots.size()) {
+                        throw new IllegalStateException(
+                                "Invalid %s slot count for %s:%s: %s, available: %s"
+                                        .formatted(type, worldId, id, count, availableSlots.size())
+                        );
+                    }
+                })
+        );
     }
 
     private void addSlot(WorldPoint point) {
@@ -136,19 +162,9 @@ public class IncubatorService {
     }
 
     public void initializeInitialSlots(AlienSimulatorPlayer simulatorPlayer) {
+        removeStaleSlots(simulatorPlayer);
         incubatorConfig.get().getInitialSlots().forEach((worldId, slotCounts) -> {
             slotCounts.forEach((id, count) -> {
-                List<SlotData> availableSlots = slots.get(worldId, id);
-                if (availableSlots == null) {
-                    throw new IllegalStateException("No incubator slots found for %s:%s".formatted(worldId, id));
-                }
-                if (count < 0 || count > availableSlots.size()) {
-                    throw new IllegalStateException(
-                            "Invalid initial incubator slot count for %s:%s: %s, available: %s"
-                                    .formatted(worldId, id, count, availableSlots.size())
-                    );
-                }
-
                 for (int index = 0; index < count; index++) {
                     int slotId = Slot.getSlotId(worldId, id, index);
                     if (simulatorPlayer.getIncubatorSlot(slotId).isEmpty()) {
@@ -160,17 +176,6 @@ public class IncubatorService {
         });
         incubatorConfig.get().getFactorySlots().forEach((worldId, slotCounts) -> {
             slotCounts.forEach((id, count) -> {
-                List<SlotData> availableSlots = slots.get(worldId, id);
-                if (availableSlots == null) {
-                    throw new IllegalStateException("No factory slots found for %s:%s".formatted(worldId, id));
-                }
-                if (count < 0 || count > availableSlots.size()) {
-                    throw new IllegalStateException(
-                            "Invalid initial factory slot count for %s:%s: %s, available: %s"
-                                    .formatted(worldId, id, count, availableSlots.size())
-                    );
-                }
-
                 for (int index = 0; index < count; index++) {
                     int slotId = Slot.getSlotId(worldId, id, index);
                     if (simulatorPlayer.getFactorySlot(slotId).isEmpty()) {
@@ -182,17 +187,6 @@ public class IncubatorService {
         });
         incubatorConfig.get().getAutoIncubatorSlots().forEach((worldId, slotDefinitions) -> {
             slotDefinitions.forEach((id, definitions) -> {
-                List<SlotData> availableSlots = slots.get(worldId, id);
-                if (availableSlots == null) {
-                    throw new IllegalStateException("No auto incubator slots found for %s:%s".formatted(worldId, id));
-                }
-                if (definitions.size() > availableSlots.size()) {
-                    throw new IllegalStateException(
-                            "Invalid auto incubator slot count for %s:%s: %s, available: %s"
-                                    .formatted(worldId, id, definitions.size(), availableSlots.size())
-                    );
-                }
-
                 for (int index = 0; index < definitions.size(); index++) {
                     int slotId = Slot.getSlotId(worldId, id, index);
                     if (simulatorPlayer.getAutoIncubatorSlot(slotId).isEmpty()) {
@@ -204,15 +198,49 @@ public class IncubatorService {
         });
     }
 
+    /**
+     * Drops saved slots that the current config no longer defines, together with their eggs and aliens.
+     * Slot ids only encode world, id and index, so a stale slot would otherwise shadow a slot of another
+     * type configured at the same position.
+     */
+    private void removeStaleSlots(AlienSimulatorPlayer simulatorPlayer) {
+        IncubatorConfig config = incubatorConfig.get();
+        removeStaleSlots(simulatorPlayer, simulatorPlayer.getIncubatorSlots(),
+                slot -> isWithinCount(config.getInitialSlots(), slot));
+        removeStaleSlots(simulatorPlayer, simulatorPlayer.getFactorySlots(),
+                slot -> isWithinCount(config.getFactorySlots(), slot));
+        removeStaleSlots(simulatorPlayer, simulatorPlayer.getAutoIncubatorSlots(),
+                slot -> config.getAutoIncubatorSlot(slot.getWorldId(), slot.getId(), slot.getIndex()).isPresent());
+    }
+
+    private <S extends Slot> void removeStaleSlots(AlienSimulatorPlayer simulatorPlayer,
+                                                   Map<Integer, S> playerSlots,
+                                                   Predicate<S> configured) {
+        playerSlots.values().removeIf(slot -> {
+            if (configured.test(slot)) return false;
+
+            log.info("Removed stale slot. playerId={}, slotType={}, slotId={}, worldId={}, id={}, index={}",
+                    simulatorPlayer.getId(), slot.getClass().getSimpleName(), slot.getSlotId(),
+                    slot.getWorldId(), slot.getId(), slot.getIndex());
+            return true;
+        });
+    }
+
+    private static boolean isWithinCount(Map<String, Map<String, Integer>> slotCounts, Slot slot) {
+        int count = slotCounts.getOrDefault(slot.getWorldId(), Map.of()).getOrDefault(slot.getId(), 0);
+        return slot.getIndex() >= 0 && slot.getIndex() < count;
+    }
+
     private String getDisplayName(SlotDefinition slotDefinition, String worldId, int index) {
         SimulatorWorld simulatorWorld = worldService.requireWorld(worldId);
         String displayName = slotDefinition.getDisplayName();
         if (displayName.startsWith("i18n.")) {
             return SimulatorI18n.of(displayName, simulatorWorld.getDisplayName(), index + 1);
+        } else {
+            return displayName
+                    .replace("%location%", simulatorWorld.getDisplayName())
+                    .replace("%index%", String.valueOf(index + 1));
         }
-        return displayName
-                .replace("%location%", simulatorWorld.getDisplayName())
-                .replace("%index%", String.valueOf(index + 1));
     }
 
     private boolean isAvailable(AlienSimulatorPlayer simulatorPlayer,
