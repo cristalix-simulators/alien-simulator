@@ -35,6 +35,7 @@ import dev.matswuuu.simulator.alien.incubator.autogrower.AutoGrowerService;
 import dev.matswuuu.simulator.alien.incubator.autoincubator.AutoIncubatorService;
 import dev.matswuuu.simulator.alien.incubator.autoincubator.AutoIncubatorSlotMenu;
 import dev.matswuuu.simulator.alien.incubator.controlpanel.ControlPanelMenu;
+import dev.matswuuu.simulator.alien.incubator.hint.IncubatorSlotHintTargetResolver;
 import dev.matswuuu.simulator.alien.incubator.listener.ApplyEvolitePayloadListener;
 import dev.matswuuu.simulator.alien.incubator.listener.ClearEvolutionPayloadListener;
 import dev.matswuuu.simulator.alien.incubator.listener.InteractIncubatorSlotPayloadListener;
@@ -98,6 +99,7 @@ import dev.matswuuu.simulator.player.SimulatorPlayerService;
 import dev.matswuuu.simulator.player.statistics.StatisticsKey;
 import dev.matswuuu.simulator.quest.QuestRequirementContext;
 import dev.matswuuu.simulator.settings.listener.PlayerSettingsUpdatePayloadListener;
+import dev.matswuuu.simulator.tutorial.hint.HintData;
 import dev.matswuuu.simulator.util.TimeUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.Plugin;
@@ -186,6 +188,9 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
     @Override
     protected void registerBeans() {
         super.registerBeans();
+
+        tutorialHintService.registerTargetResolver(new IncubatorSlotHintTargetResolver());
+        HintData.REGISTRY.registerSubtype(IncubatorSlotHintData.TYPE, IncubatorSlotHintData.class);
 
         GameObject.REGISTRY.registerSubtype(AlienEgg.TYPE, AlienEgg.class);
         GameObject.REGISTRY.registerSubtype(Alien.TYPE, Alien.class);

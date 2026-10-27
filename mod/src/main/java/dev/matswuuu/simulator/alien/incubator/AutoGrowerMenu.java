@@ -11,7 +11,8 @@ import dev.matswuuu.simulator.alien.incubator.autogrower.UpdateAutoGrowerPayload
 import dev.matswuuu.simulator.element.donate.DonateModal;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.i18n.SimulatorI18n;
-import dev.matswuuu.simulator.tutorial.TutorialHintElement;
+import dev.matswuuu.simulator.tutorial.TutorialSequence;
+import dev.matswuuu.simulator.tutorial.hint.UIHintElement;
 import gg.cristalix.enginex.animation.Animation;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.carved.CarvedRectangle;
@@ -29,8 +30,6 @@ import java.util.*;
 import java.util.concurrent.CompletableFuture;
 
 public class AutoGrowerMenu extends AbstractAutoIncubatorMenu {
-
-    private static final String TUTORIAL_ID = "alien.auto_grower";
 
     private final DonateModal donateModal = new DonateModal();
     private final Text incubatorSlotsText;
@@ -52,13 +51,13 @@ public class AutoGrowerMenu extends AbstractAutoIncubatorMenu {
         VerticalLayout eggLayout = eggLayout();
         VerticalLayout alienLayout = alienLayout();
 
-        TutorialHintElement inventoryHint = new TutorialHintElement(inventoryLayout)
+        UIHintElement inventoryHint = new UIHintElement("player-inventory", inventoryLayout)
                 .setText(SimulatorI18n.of(AlienI18n.AUTO_GROWER_INVENTORY_HINT))
                 .setTextOriginAndAlign(Relative.LEFT, Relative.RIGHT);
-        TutorialHintElement inputEggsHint = new TutorialHintElement(eggLayout)
+        UIHintElement inputEggsHint = new UIHintElement("egg", eggLayout)
                 .setText(SimulatorI18n.of(AlienI18n.AUTO_GROWER_LOADED_HINT))
                 .setTextOriginAndAlign(Relative.RIGHT, Relative.LEFT);
-        TutorialHintElement outputAliensHint = new TutorialHintElement(alienLayout)
+        UIHintElement outputAliensHint = new UIHintElement("alien", alienLayout)
                 .setText(SimulatorI18n.of(AlienI18n.AUTO_GROWER_READY_HINT))
                 .setTextOriginAndAlign(Relative.LEFT, Relative.RIGHT);
 
@@ -85,10 +84,10 @@ public class AutoGrowerMenu extends AbstractAutoIncubatorMenu {
         CarvedRectangle infoCarved = infoCarved()
                 .setSize(new V3(layout.getSizeX(), 14 + 38 + 10 + 38 + 14));
 
-        TutorialHintElement statisticsHint = new TutorialHintElement(statisticsBlock)
+        UIHintElement statisticsHint = new UIHintElement("statistics", statisticsBlock)
                 .setText(SimulatorI18n.of(AlienI18n.AUTO_GROWER_STATS_HINT))
                 .setTextOriginAndAlign(Relative.RIGHT, Relative.LEFT);
-        TutorialHintElement controlsHint = new TutorialHintElement(infoCarved)
+        UIHintElement controlsHint = new UIHintElement("controls", infoCarved)
                 .setText(SimulatorI18n.of(AlienI18n.AUTO_GROWER_CONTROLS_HINT))
                 .setTextOriginAndAlign(Relative.RIGHT, Relative.LEFT);
 
@@ -96,7 +95,8 @@ public class AutoGrowerMenu extends AbstractAutoIncubatorMenu {
                 .addChild(statisticsHint, layout, controlsHint, inventoryHint);
         setHeader(SimulatorI18n.of(AlienI18n.AUTO_GROWER_HEADER));
 
-        getTutorialSequence().addHint(
+        TutorialSequence tutorialSequence = new TutorialSequence("alien.auto-grower-menu");
+        tutorialSequence.addHint(
                 statisticsHint,
                 inventoryHint,
                 inputEggsHint,
@@ -106,7 +106,6 @@ public class AutoGrowerMenu extends AbstractAutoIncubatorMenu {
 
         setGrowerEnabled(true);
         addModals(donateModal);
-        init();
     }
 
     private CarvedRectangle infoCarved() {
@@ -232,11 +231,6 @@ public class AutoGrowerMenu extends AbstractAutoIncubatorMenu {
                 AlienChannel.CLAIM_ALL_GROWER_ALIENS,
                 new AutoGrowerClaimAllPayload(worldId)
         );
-    }
-
-    @Override
-    public String getTutorialId() {
-        return TUTORIAL_ID;
     }
 
     public void setGrowerEnabled(boolean growerEnabled) {

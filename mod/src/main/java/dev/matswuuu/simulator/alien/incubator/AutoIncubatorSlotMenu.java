@@ -12,6 +12,7 @@ import dev.matswuuu.simulator.alien.incubator.autoincubator.UpdateAutoIncubatorP
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.requirement.RequirementData;
+import dev.matswuuu.simulator.tutorial.TutorialSequence;
 import gg.cristalix.enginex.element.carved.CarvedRectangle;
 import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
@@ -55,11 +56,13 @@ public class AutoIncubatorSlotMenu extends AbstractAutoIncubatorMenu {
                 .setSize(new V3(layout.getSizeX(), 14 + 38 + 14))
                 .addChild(buttonLayout);
 
+        TutorialSequence tutorialSequence = new TutorialSequence("auto-incubator-slot-menu");
+        setInfoSequence(tutorialSequence);
+        addTutorialSequence(tutorialSequence);
+
         getRootElement()
                 .addChild(layout, controlsCarved, inventoryLayout);
         setHeader(SimulatorI18n.of(AlienI18n.AUTO_INCUBATOR_HEADER));
-
-        init();
     }
 
     public void open(OpenAutoIncubatorMenuPayload payload) {

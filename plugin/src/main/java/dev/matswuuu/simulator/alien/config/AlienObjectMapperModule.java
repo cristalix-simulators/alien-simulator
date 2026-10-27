@@ -20,6 +20,7 @@ import dev.matswuuu.simulator.alien.event.meteorshower.MeteorShowerProperties;
 import dev.matswuuu.simulator.alien.event.starexpedition.StarExpeditionMetadata;
 import dev.matswuuu.simulator.alien.event.starexpedition.StarExpeditionPlayerMetadata;
 import dev.matswuuu.simulator.alien.event.starexpedition.StarExpeditionProperties;
+import dev.matswuuu.simulator.alien.incubator.hint.IncubatorSlotHint;
 import dev.matswuuu.simulator.alien.mine.MineRefresher;
 import dev.matswuuu.simulator.alien.mine.Ore;
 import dev.matswuuu.simulator.alien.mine.persistent.*;
@@ -82,7 +83,9 @@ public class AlienObjectMapperModule extends ObjectMapperModule {
                     new NamedType(MergeAlienRequirement.class, "merge-alien"),
                     new NamedType(MineOreRequirement.class, "mine-ore"),
                     new NamedType(RecycleOreRequirement.class, "recycle-ore"),
-                    new NamedType(ApplyEvoliteRequirement.class, "apply-evolite")
+                    new NamedType(ApplyEvoliteRequirement.class, "apply-evolite"),
+
+                    new NamedType(IncubatorSlotHint.class, IncubatorSlotHint.TYPE)
             );
         });
     }

@@ -20,6 +20,7 @@ public class IncubatorSlotData implements VisualObjectData {
     private String displayName;
 
     private GameObject occupant;
+    private boolean available;
     private boolean factorySlot;
     private int maxTier;
 

@@ -146,6 +146,13 @@ public class IncubatorService {
                         .or(() -> viewer.getAutoIncubatorSlot(slotId).map(AutoIncubatorSlot::getEgg))
                         .orElse(null)
         );
+        model.setAvailableProvider(viewer ->
+                viewer.getIncubatorSlot(slotId).map(Slot.class::cast)
+                        .or(() -> viewer.getFactorySlot(slotId))
+                        .or(() -> viewer.getAutoIncubatorSlot(slotId))
+                        .map(Slot::isAvailable)
+                        .orElse(false)
+        );
         visualObjectService.addVisualObjects(model);
         TableUtils.listAdd(slots, worldId, id, new SlotData(id, worldId, location, model));
     }

@@ -13,7 +13,8 @@ import dev.matswuuu.simulator.element.confirmation.ConfirmationModal;
 import dev.matswuuu.simulator.element.donate.DonateModal;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.i18n.SimulatorI18n;
-import dev.matswuuu.simulator.tutorial.TutorialHintElement;
+import dev.matswuuu.simulator.tutorial.TutorialSequence;
+import dev.matswuuu.simulator.tutorial.hint.UIHintElement;
 import dev.matswuuu.simulator.util.NumberUtils;
 import dev.xdark.clientapi.render.font.Font;
 import gg.cristalix.enginex.color.palette.ButtonColor;
@@ -43,11 +44,11 @@ public class IncubatorAlienInfoMenu extends AbstractMenu {
     private Button clearEvolutionButton;
     private Collection<AlienEvolution> alienEvolutions;
 
-    private TutorialHintElement statsHint;
-    private TutorialHintElement evolutionHint;
-    private TutorialHintElement applyEvoliteHint;
-    private TutorialHintElement clearEvolutionHint;
-    private TutorialHintElement removeHint;
+    private UIHintElement statsHint;
+    private UIHintElement evolutionHint;
+    private UIHintElement applyEvoliteHint;
+    private UIHintElement clearEvolutionHint;
+    private UIHintElement removeHint;
 
     private int slotId;
 
@@ -60,10 +61,10 @@ public class IncubatorAlienInfoMenu extends AbstractMenu {
         this.statsLayout = new StatsLayout();
         statsLayout.setMaxWidth(X);
         this.evolutionLayout = new AlienEvolutionLayout(X);
-        this.statsHint = new TutorialHintElement(statsLayout)
+        this.statsHint = new UIHintElement("statistics", statsLayout)
                 .setText(SimulatorI18n.of(AlienI18n.ALIEN_INFO_STATS_HINT))
                 .setTextOriginAndAlign(Relative.LEFT, Relative.RIGHT);
-        this.evolutionHint = new TutorialHintElement(evolutionLayout)
+        this.evolutionHint = new UIHintElement("evolutions", evolutionLayout)
                 .setText(SimulatorI18n.of(AlienI18n.ALIEN_INFO_EVOLUTIONS_HINT))
                 .setTextOriginAndAlign(Relative.LEFT, Relative.RIGHT);
         HorizontalLayout evolutionButtons = evolutionButtonsBlock(X);
@@ -80,14 +81,17 @@ public class IncubatorAlienInfoMenu extends AbstractMenu {
         addTopLevelModals(donateModal);
         addModals(applyEvoliteModal, clearEvolutionModal);
 
-        getTutorialSequence().addHint(
+        TutorialSequence tutorialSequence = new TutorialSequence("alien.auto-incubator-slot-menu");
+        tutorialSequence.addHint(
                 statsHint,
                 evolutionHint,
                 applyEvoliteHint,
                 clearEvolutionHint,
                 removeHint
         );
-        init();
+
+        setInfoSequence(tutorialSequence);
+        addTutorialSequence(tutorialSequence);
     }
 
     private HorizontalLayout topLayout() {
@@ -122,10 +126,10 @@ public class IncubatorAlienInfoMenu extends AbstractMenu {
             clearEvolutionModal.open();
         });
 
-        this.applyEvoliteHint = new TutorialHintElement(applyEvoliteButton)
+        this.applyEvoliteHint = new UIHintElement("evolite", applyEvoliteButton)
                 .setText(SimulatorI18n.of(AlienI18n.ALIEN_INFO_APPLY_HINT))
                 .setTextOriginAndAlign(Relative.RIGHT, Relative.LEFT);
-        this.clearEvolutionHint = new TutorialHintElement(clearEvolutionButton)
+        this.clearEvolutionHint = new UIHintElement("clear-evolution", clearEvolutionButton)
                 .setText(SimulatorI18n.of(AlienI18n.ALIEN_INFO_CLEAR_HINT))
                 .setTextOriginAndAlign(Relative.LEFT, Relative.RIGHT);
 
@@ -153,17 +157,12 @@ public class IncubatorAlienInfoMenu extends AbstractMenu {
                 .setSize(buttonSize);
         removeButton.registerEvent(ButtonLeftActionEvent.class, event -> removeModal.open());
 
-        this.removeHint = new TutorialHintElement(removeButton)
+        this.removeHint = new UIHintElement("remove", removeButton)
                 .setText(SimulatorI18n.of(AlienI18n.ALIEN_INFO_TAKE_HINT))
                 .setTextOriginAndAlign(Relative.TOP, Relative.BOTTOM);
 
         return new HorizontalLayout()
                 .addChild(removeHint);
-    }
-
-    @Override
-    public String getTutorialId() {
-        return TUTORIAL_ID;
     }
 
     public void setAlien(String slotDisplayName, int slotId, Alien alien, int maxEvolutions) {

@@ -350,20 +350,4 @@ public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, In
         }
     }
 
-    public Optional<IncubatorSlot> getSlot(boolean empty,
-                                           boolean factory,
-                                           boolean anyIfNotFound) {
-        Optional<IncubatorSlot> result = slots.values().stream()
-                .filter(slot -> !empty || slot.getData().getOccupant() == null)
-                .filter(slot -> !factory || slot.getData().isFactorySlot())
-                .findFirst();
-        if (result.isPresent() || !anyIfNotFound) {
-            return result;
-        }
-
-        return slots.values().stream()
-                .filter(slot -> !factory || slot.getData().isFactorySlot())
-                .findFirst();
-    }
-
 }
