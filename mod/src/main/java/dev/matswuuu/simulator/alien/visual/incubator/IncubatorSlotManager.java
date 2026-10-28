@@ -50,10 +50,15 @@ public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, In
     @Getter
     private IncubatorSlotPlaceMenu placeMenu;
 
+    @Getter
     private IncubatorSlot selectedSlot;
     private String lastMergeInfoText;
+    /**
+     * Notified after slots or the factory selection change.
+     */
+    private final List<Runnable> changeListeners = new ArrayList<>();
 
-    private static boolean canMerge(Alien first, Alien second, int maxTier) {
+    static boolean canMerge(Alien first, Alien second, int maxTier) {
         return first != null
                 && second != null
                 && first.getTier() + 1 <= maxTier
@@ -269,9 +274,13 @@ public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, In
         IncubatorSlot incubatorSlot = slots.remove(visualObject.getObjectId());
         if (visualObject == selectedSlot) {
             selectedSlot = null;
-            refreshHighlights();
         }
+        refreshHighlights();
         WorldContext.remove(incubatorSlot);
+    }
+
+    public void addChangeListener(Runnable listener) {
+        changeListeners.add(listener);
     }
 
     @Override
@@ -318,7 +327,7 @@ public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, In
         }
     }
 
-    private static Alien alienOf(IncubatorSlotData data) {
+    static Alien alienOf(IncubatorSlotData data) {
         GameObject occupant = data.getOccupant();
         return occupant instanceof Alien ? (Alien) occupant : null;
     }
@@ -350,6 +359,8 @@ public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, In
                 slot.setTierHighlightColor(Palette.RED);
             }
         }
+
+        changeListeners.forEach(Runnable::run);
     }
 
 }

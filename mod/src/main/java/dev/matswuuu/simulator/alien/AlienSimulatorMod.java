@@ -9,6 +9,7 @@ import dev.matswuuu.simulator.alien.egg.AlienEgg;
 import dev.matswuuu.simulator.alien.glossary.AlienGlossaryPage;
 import dev.matswuuu.simulator.alien.i18n.AlienI18n;
 import dev.matswuuu.simulator.alien.incubator.IncubatorSlotHintData;
+import dev.matswuuu.simulator.alien.incubator.MergeAlienHintData;
 import dev.matswuuu.simulator.alien.mine.MineRefresher;
 import dev.matswuuu.simulator.alien.ore.Evolite;
 import dev.matswuuu.simulator.alien.ore.OrePickaxe;
@@ -21,6 +22,7 @@ import dev.matswuuu.simulator.alien.player.inventory.EggPage;
 import dev.matswuuu.simulator.alien.shop.EggInfoElement;
 import dev.matswuuu.simulator.alien.visual.incubator.IncubatorSlotManager;
 import dev.matswuuu.simulator.alien.visual.incubator.IncubatorSlotTutorialHintHandler;
+import dev.matswuuu.simulator.alien.visual.incubator.MergeAlienTutorialHintHandler;
 import dev.matswuuu.simulator.alien.visual.recycler.OreRecyclerBarManager;
 import dev.matswuuu.simulator.alien.world.*;
 import dev.matswuuu.simulator.aura.Aura;
@@ -93,6 +95,7 @@ public class AlienSimulatorMod extends SimulatorMod {
         GameObjectDefinition.REGISTRY.registerSubtype(Pet.TYPE, PetDefinition.class);
 
         HintData.REGISTRY.registerSubtype(IncubatorSlotHintData.TYPE, IncubatorSlotHintData.class);
+        HintData.REGISTRY.registerSubtype(MergeAlienHintData.TYPE, MergeAlienHintData.class);
 
         ShopMenuManager shopMenuManager = getBean(ShopMenuManager.class);
         ShopMenu shopMenu = shopMenuManager.getMenu();
@@ -107,6 +110,8 @@ public class AlienSimulatorMod extends SimulatorMod {
         TutorialService tutorialService = getBean(TutorialService.class);
         tutorialService.registerHintHandler(IncubatorSlotTutorialHintHandler.ID,
                 new IncubatorSlotTutorialHintHandler(incubatorSlotManager));
+        tutorialService.registerHintHandler(MergeAlienTutorialHintHandler.ID,
+                new MergeAlienTutorialHintHandler(incubatorSlotManager));
         tutorialService.registerHintHandler("incubator-slot-place-menu",
                 new UITutorialHintHandler(incubatorSlotManager::getPlaceMenu));
     }

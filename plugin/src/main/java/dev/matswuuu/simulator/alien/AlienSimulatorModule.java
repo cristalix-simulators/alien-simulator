@@ -36,6 +36,7 @@ import dev.matswuuu.simulator.alien.incubator.autoincubator.AutoIncubatorService
 import dev.matswuuu.simulator.alien.incubator.autoincubator.AutoIncubatorSlotMenu;
 import dev.matswuuu.simulator.alien.incubator.controlpanel.ControlPanelMenu;
 import dev.matswuuu.simulator.alien.incubator.hint.IncubatorSlotHintTargetResolver;
+import dev.matswuuu.simulator.alien.incubator.hint.MergeAlienHintTargetResolver;
 import dev.matswuuu.simulator.alien.incubator.listener.ApplyEvolitePayloadListener;
 import dev.matswuuu.simulator.alien.incubator.listener.ClearEvolutionPayloadListener;
 import dev.matswuuu.simulator.alien.incubator.listener.InteractIncubatorSlotPayloadListener;
@@ -191,6 +192,8 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
 
         tutorialHintService.registerTargetResolver(new IncubatorSlotHintTargetResolver());
         HintData.REGISTRY.registerSubtype(IncubatorSlotHintData.TYPE, IncubatorSlotHintData.class);
+        tutorialHintService.registerTargetResolver(new MergeAlienHintTargetResolver());
+        HintData.REGISTRY.registerSubtype(MergeAlienHintData.TYPE, MergeAlienHintData.class);
 
         GameObject.REGISTRY.registerSubtype(AlienEgg.TYPE, AlienEgg.class);
         GameObject.REGISTRY.registerSubtype(Alien.TYPE, Alien.class);
