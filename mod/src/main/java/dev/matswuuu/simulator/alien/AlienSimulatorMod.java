@@ -45,8 +45,11 @@ import dev.matswuuu.simulator.player.hud.ValueElement;
 import dev.matswuuu.simulator.player.notification.NotificationHistoryPage;
 import dev.matswuuu.simulator.shop.ShopMenu;
 import dev.matswuuu.simulator.shop.ShopMenuManager;
+import dev.matswuuu.simulator.tutorial.TutorialSequence;
 import dev.matswuuu.simulator.tutorial.TutorialService;
+import dev.matswuuu.simulator.tutorial.handler.UITutorialHintHandler;
 import dev.matswuuu.simulator.tutorial.hint.HintData;
+import dev.matswuuu.simulator.tutorial.hint.UIHintElement;
 import dev.matswuuu.simulator.visual.VisualObjectService;
 import dev.xdark.clientapi.event.chat.ChatSend;
 import dev.xdark.clientapi.resource.ResourceLocation;
@@ -54,7 +57,9 @@ import dev.xdark.clientapi.sound.SoundCategory;
 import dev.xdark.clientapi.sound.SoundRequest;
 import gg.cristalix.enginex.Enginex;
 import gg.cristalix.enginex.math.MutableV3;
+import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
+import gg.cristalix.enginex.render.context.type.Overlay;
 import gg.cristalix.enginex.sound.SoundPlayer;
 
 public class AlienSimulatorMod extends SimulatorMod {
@@ -102,6 +107,8 @@ public class AlienSimulatorMod extends SimulatorMod {
         TutorialService tutorialService = getBean(TutorialService.class);
         tutorialService.registerHintHandler(IncubatorSlotTutorialHintHandler.ID,
                 new IncubatorSlotTutorialHintHandler(incubatorSlotManager));
+        tutorialService.registerHintHandler("incubator-slot-place-menu",
+                new UITutorialHintHandler(incubatorSlotManager::getPlaceMenu));
     }
 
     @Override
@@ -127,26 +134,68 @@ public class AlienSimulatorMod extends SimulatorMod {
         inventoryMenu.addPage(ExternalPage.BATTLE_PASS.apply(inventoryMenu));
 
         HudService hudService = getBean(HudService.class);
+        TutorialService tutorialService = getBean(TutorialService.class);
+        initMainHud(hudService, tutorialService);
+        initTopHud(hudService);
+    }
+
+    private void initMainHud(HudService hudService, TutorialService tutorialService) {
+        ValueElement<Object> ethereumElement = new ValueElement<>("ethereum", "\uE1CF", AlienI18n.HUD_ETHEREUM);
+        ValueElement<Object> moneyElement = new ValueElement<>("money", "\uE108", AlienI18n.HUD_MONEY);
+        ValueElement<Object> rebirthElement = new ValueElement<>("rebirth", "\uE0CE", AlienI18n.HUD_REBIRTHS);
+
         MainHud mainHud = hudService.getMainHud()
                 .addBindElement(OPEN_WORLD_TELEPORT, AlienTexture.WORLD_BIND)
                 .addBindElement(OPEN_INVENTORY, AlienTexture.INVENTORY_BIND)
-                .addValueElement(0, new ValueElement<>("ethereum", "\uE1CF", SimulatorI18n.of(AlienI18n.HUD_ETHEREUM)))
-                .addValueElement(0, new ValueElement<>("rebirth", "\uE0CE", SimulatorI18n.of(AlienI18n.HUD_REBIRTHS)))
-                .addValueElement(1, new ValueElement<>("money", "\uE108", SimulatorI18n.of(AlienI18n.HUD_MONEY)));
-        TopHud topHud = hudService.getTopHud()
-                .addValueElements(
-                        new ValueElement<>("playtime", "\uE0C3", SimulatorI18n.of(AlienI18n.HUD_PLAYTIME), true),
-                        new ValueElement<>("top", "\uE120", SimulatorI18n.of(AlienI18n.HUD_TOP), true)
-                )
-                .addValueElements(
-                        new ValueElement<>("location", "\uE1F0", SimulatorI18n.of(AlienI18n.HUD_LOCATION), true)
-                );
+                .addValueElement(0, ethereumElement)
+                .addValueElement(0, rebirthElement)
+                .addValueElement(1, moneyElement);
+
+        UIHintElement ethereumHint = new UIHintElement("ethereum")
+                .setText(AlienI18n.HUD_HINT_ETHEREUM)
+                .setTextOriginAndAlign(Relative.BOTTOM, Relative.TOP)
+                .follow(ethereumElement);
+        UIHintElement moneyHint = new UIHintElement("money")
+                .setText(AlienI18n.HUD_HINT_MONEY)
+                .setTextOriginAndAlign(Relative.BOTTOM, Relative.TOP)
+                .follow(moneyElement);
+        UIHintElement rebirthHint = new UIHintElement("rebirth")
+                .setText(AlienI18n.HUD_HINT_REBIRTH)
+                .setTextOriginAndAlign(Relative.BOTTOM, Relative.TOP)
+                .follow(rebirthElement);
+        UIHintElement inventoryBindHint = new UIHintElement("inventory-bind")
+                .setText(AlienI18n.HUD_HINT_INVENTORY_BIND)
+                .setTextOriginAndAlign(Relative.LEFT, Relative.RIGHT)
+                .follow(mainHud.getBind2());
+        UIHintElement worldBindHint = new UIHintElement("world-bind")
+                .setText(AlienI18n.HUD_HINT_WORLD_BIND)
+                .setTextOriginAndAlign(Relative.RIGHT, Relative.LEFT)
+                .follow(mainHud.getBind1());
+        Overlay.add(ethereumHint, moneyHint, rebirthHint, inventoryBindHint, worldBindHint);
+
+        TutorialSequence sequence = new TutorialSequence("alien.main-hud-currency");
+        sequence.addHint(ethereumHint, moneyHint, rebirthHint, inventoryBindHint, worldBindHint);
+        mainHud.addTutorialSequence(sequence);
+
+        tutorialService.registerHintHandler("main-hud", new UITutorialHintHandler(hudService::getMainHud));
 
         hudService.registerHudUpdater("ethereum", BigNumber.class,
                 data -> mainHud.updateText("ethereum", ValueElement.NUMBER.apply(data)));
         hudService.registerHudUpdater("money", BigNumber.class,
                 data -> mainHud.updateText("money", data, ValueElement.NUMBER, ValueElement.NUMBER_DIFF));
         hudService.registerHudUpdater("rebirth", int.class, data -> mainHud.updateText("rebirth", String.valueOf(data)));
+    }
+
+    private void initTopHud(HudService hudService) {
+        TopHud topHud = hudService.getTopHud()
+                .addValueElements(
+                        new ValueElement<>("playtime", "\uE0C3", AlienI18n.HUD_PLAYTIME, true),
+                        new ValueElement<>("top", "\uE120", AlienI18n.HUD_TOP, true)
+                )
+                .addValueElements(
+                        new ValueElement<>("location", "\uE1F0", AlienI18n.HUD_LOCATION, true)
+                );
+
         hudService.registerHudUpdater("playtime", String.class, data -> topHud.updateText("playtime", data));
         hudService.registerHudUpdater("top", String.class, data -> topHud.updateText("top", data));
         hudService.registerHudUpdater("location", String.class, data -> topHud.updateText("location", data));

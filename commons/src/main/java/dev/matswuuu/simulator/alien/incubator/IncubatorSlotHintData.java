@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.alien.incubator;
 
+import dev.matswuuu.simulator.alien.world.IncubatorSlotData;
 import dev.matswuuu.simulator.tutorial.hint.ElementHintData;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -18,11 +19,11 @@ public class IncubatorSlotHintData extends ElementHintData {
      */
     private boolean empty;
     /**
-     * Select a factory slot.
+     * Select a slot of this type.
      */
-    private boolean factory;
+    private IncubatorSlotData.SlotType slotType;
     /**
-     * Fall back to any slot (still respecting {@link #factory}) if no slot matches.
+     * Fall back to any slot (still respecting {@link #slotType}) if no slot matches.
      */
     private boolean anyIfNotFound;
 

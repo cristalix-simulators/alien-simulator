@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.alien.visual.incubator;
 
 import dev.matswuuu.simulator.alien.incubator.IncubatorSlotHintData;
+import dev.matswuuu.simulator.alien.world.IncubatorSlotData;
 import dev.matswuuu.simulator.tutorial.handler.TutorialHintHandler;
 import dev.matswuuu.simulator.tutorial.hint.WorldHintElement;
 
@@ -20,14 +21,14 @@ public class IncubatorSlotTutorialHintHandler implements TutorialHintHandler<Inc
     }
 
     public Optional<IncubatorSlot> getSlot(boolean empty,
-                                           boolean factory,
+                                           IncubatorSlotData.SlotType slotType,
                                            boolean anyIfNotFound) {
         Optional<IncubatorSlot> result = incubatorSlotManager.getSlots().values().stream()
                 .filter(slot -> slot.getData().isAvailable())
                 .filter(slot -> hints.values().stream()
                         .noneMatch(hint -> hint.getTargetElement() == slot))
                 .filter(slot -> (slot.getData().getOccupant() == null) == empty)
-                .filter(slot -> slot.getData().isFactorySlot() == factory)
+                .filter(slot -> slot.getData().getSlotType() == slotType)
                 .findFirst();
         if (result.isPresent() || !anyIfNotFound) {
             return result;
@@ -35,19 +36,18 @@ public class IncubatorSlotTutorialHintHandler implements TutorialHintHandler<Inc
 
         return incubatorSlotManager.getSlots().values().stream()
                 .filter(slot -> slot.getData().isAvailable())
-                .filter(slot -> !factory || slot.getData().isFactorySlot())
+                .filter(slot -> slot.getData().getSlotType() == slotType)
                 .findFirst();
     }
 
     @Override
     public void showHint(IncubatorSlotHintData hintData) {
         removeHint(hintData);
-        getSlot(hintData.isEmpty(), hintData.isFactory(), hintData.isAnyIfNotFound())
+        getSlot(hintData.isEmpty(), hintData.getSlotType(), hintData.isAnyIfNotFound())
                 .ifPresent(slot -> {
                     WorldHintElement element = new WorldHintElement("incubator");
                     element.setTargetElement(slot);
-                    element.getText()
-                            .setValue(hintData.getText());
+                    element.setText(hintData.getText());
                     element.start();
                     hints.put(hintData, element);
                 });

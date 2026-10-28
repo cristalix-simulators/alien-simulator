@@ -137,7 +137,7 @@ public class IncubatorService {
         model.setModelDisplay(slotDefinition.getModelDisplay());
         model.setSlotId(slotId);
         model.setDisplayName(getDisplayName(slotDefinition, worldId, index));
-        model.setFactorySlot(incubatorConfig.get().isFactorySlot(id));
+        model.setSlotType(incubatorConfig.get().getSlotType(id));
         model.setMaxTier(alienService.getMaxTier());
         model.setOccupantProvider(viewer ->
                 viewer.getIncubatorSlot(slotId)

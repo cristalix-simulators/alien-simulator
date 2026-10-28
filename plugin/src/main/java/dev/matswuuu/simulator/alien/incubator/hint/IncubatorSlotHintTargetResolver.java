@@ -14,7 +14,7 @@ public class IncubatorSlotHintTargetResolver implements HintTargetResolver<Incub
     public Collection<? extends HintData> resolveTargets(World world, IncubatorSlotHint hint) {
         IncubatorSlotHintData data = new IncubatorSlotHintData();
         data.setEmpty(hint.isEmpty());
-        data.setFactory(hint.isFactory());
+        data.setSlotType(hint.getSlotType());
         data.setAnyIfNotFound(hint.isAnyIfNotFound());
         return Set.of(data);
     }

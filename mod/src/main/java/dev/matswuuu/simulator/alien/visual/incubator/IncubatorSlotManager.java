@@ -47,6 +47,8 @@ public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, In
     @Getter
     private final Map<UUID, IncubatorSlot> slots = new HashMap<>();
     private final HoverInfo hoverInfo = new HoverInfo();
+    @Getter
+    private IncubatorSlotPlaceMenu placeMenu;
 
     private IncubatorSlot selectedSlot;
     private String lastMergeInfoText;
@@ -154,7 +156,7 @@ public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, In
             }
         });
 
-        IncubatorSlotPlaceMenu placeMenu = new IncubatorSlotPlaceMenu();
+        this.placeMenu = new IncubatorSlotPlaceMenu();
         IncubatorEggInfoMenu eggInfoMenu = new IncubatorEggInfoMenu();
         IncubatorAlienInfoMenu alienInfoMenu = new IncubatorAlienInfoMenu();
         AutoGrowerMenu autoGrowerMenu = new AutoGrowerMenu();
@@ -288,7 +290,7 @@ public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, In
 
     private void handleFactorySelection(IncubatorSlot slot) {
         IncubatorSlotData data = slot.getData();
-        if (!data.isFactorySlot() || data.getOccupant() == null) {
+        if (data.getSlotType() != IncubatorSlotData.SlotType.FACTORY || data.getOccupant() == null) {
             return;
         }
 
@@ -334,7 +336,7 @@ public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, In
                 continue;
             }
 
-            if (selectedData == null || !data.isFactorySlot()) {
+            if (selectedData == null || data.getSlotType() != IncubatorSlotData.SlotType.FACTORY) {
                 slot.setTierHighlightColor(Palette.WHITE);
                 continue;
             }

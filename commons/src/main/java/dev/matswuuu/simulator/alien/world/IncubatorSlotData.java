@@ -21,7 +21,7 @@ public class IncubatorSlotData implements VisualObjectData {
 
     private GameObject occupant;
     private boolean available;
-    private boolean factorySlot;
+    private SlotType slotType;
     private int maxTier;
 
     @Override
@@ -47,9 +47,15 @@ public class IncubatorSlotData implements VisualObjectData {
         data.setPos(getPos());
         data.setRotation(getRotation());
         data.setDisplayName(getDisplayName());
-        data.setFactorySlot(isFactorySlot());
+        data.setSlotType(getSlotType());
         data.setMaxTier(getMaxTier());
         return data;
+    }
+
+    public enum SlotType {
+        INCUBATOR,
+        INCUBATOR_AUTO,
+        FACTORY
     }
 
 }

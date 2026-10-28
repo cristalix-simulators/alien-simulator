@@ -76,8 +76,8 @@ public class IncubatorSlotModel extends WorldVisualObject {
         data.setDisplayName(displayName);
     }
 
-    public void setFactorySlot(boolean factorySlot) {
-        data.setFactorySlot(factorySlot);
+    public void setSlotType(IncubatorSlotData.SlotType slotType) {
+        data.setSlotType(slotType);
     }
 
     public void setMaxTier(int maxTier) {

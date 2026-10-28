@@ -78,6 +78,11 @@ public final class AlienI18n {
     public static final String HUD_PLAYTIME = "i18n.simulator.alien.hud.playtime";
     public static final String HUD_TOP = "i18n.simulator.alien.hud.top";
     public static final String HUD_LOCATION = "i18n.simulator.alien.hud.location";
+    public static final String HUD_HINT_ETHEREUM = "i18n.simulator.alien.hud.hint.ethereum";
+    public static final String HUD_HINT_MONEY = "i18n.simulator.alien.hud.hint.money";
+    public static final String HUD_HINT_REBIRTH = "i18n.simulator.alien.hud.hint.rebirth";
+    public static final String HUD_HINT_INVENTORY_BIND = "i18n.simulator.alien.hud.hint.inventory_bind";
+    public static final String HUD_HINT_WORLD_BIND = "i18n.simulator.alien.hud.hint.world_bind";
 
     // Admin
 
@@ -154,6 +159,9 @@ public final class AlienI18n {
     public static final String FILTER_RARITY_ASC = "i18n.simulator.alien.incubator.filter.rarity_asc";
     public static final String FILTER_RARITY_DESC = "i18n.simulator.alien.incubator.filter.rarity_desc";
     public static final String ALIENS_LABEL = "i18n.simulator.alien.incubator.aliens_label";
+    public static final String SLOT_PLACE_ITEMS_HINT = "i18n.simulator.alien.incubator.slot_place.items_hint";
+    public static final String SLOT_PLACE_FILTER_HINT = "i18n.simulator.alien.incubator.slot_place.filter_hint";
+    public static final String SLOT_PLACE_EGG_HINT = "i18n.simulator.alien.incubator.slot_place.egg_hint";
 
     // Control panel
 

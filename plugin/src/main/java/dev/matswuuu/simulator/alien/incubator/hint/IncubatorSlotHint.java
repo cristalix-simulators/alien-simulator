@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.alien.incubator.hint;
 
 import dev.matswuuu.simulator.alien.incubator.IncubatorSlotHintData;
+import dev.matswuuu.simulator.alien.world.IncubatorSlotData;
 import dev.matswuuu.simulator.tutorial.hint.Hint;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -15,7 +16,7 @@ public class IncubatorSlotHint extends Hint {
     public static final String TYPE = IncubatorSlotHintData.TYPE;
 
     private boolean empty;
-    private boolean factory;
+    private IncubatorSlotData.SlotType slotType;
     private boolean anyIfNotFound;
 
 }

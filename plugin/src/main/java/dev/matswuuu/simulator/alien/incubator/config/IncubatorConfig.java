@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.alien.incubator.config;
 
+import dev.matswuuu.simulator.alien.world.IncubatorSlotData;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
@@ -28,6 +29,22 @@ public class IncubatorConfig {
         return factorySlots.values().stream()
                 .flatMap(m -> m.keySet().stream())
                 .anyMatch(id -> id.equals(slotId));
+    }
+
+    public boolean isAutoIncubatorSlot(String slotId) {
+        return autoIncubatorSlots.values().stream()
+                .flatMap(m -> m.keySet().stream())
+                .anyMatch(id -> id.equals(slotId));
+    }
+
+    public IncubatorSlotData.SlotType getSlotType(String slotId) {
+        if (isFactorySlot(slotId)) {
+            return IncubatorSlotData.SlotType.FACTORY;
+        }
+        if (isAutoIncubatorSlot(slotId)) {
+            return IncubatorSlotData.SlotType.INCUBATOR_AUTO;
+        }
+        return IncubatorSlotData.SlotType.INCUBATOR;
     }
 
     public Optional<AutoIncubatorSlotDefinition> getAutoIncubatorSlot(String worldId,
