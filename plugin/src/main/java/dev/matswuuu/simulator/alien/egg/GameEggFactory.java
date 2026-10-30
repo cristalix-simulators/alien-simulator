@@ -6,6 +6,7 @@ import dev.matswuuu.simulator.alien.alien.config.AlienEvolutionDefinition;
 import dev.matswuuu.simulator.alien.egg.config.AlienEggDefinition;
 import dev.matswuuu.simulator.game.GameObjectFactory;
 import dev.matswuuu.simulator.game.GameObjectService;
+import dev.matswuuu.simulator.random.IntRange;
 
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -49,7 +50,10 @@ public class GameEggFactory implements GameObjectFactory<AlienEggDefinition, Ali
             alienEgg.setEvolutions(definition.getEvolutions().stream()
                     .map(gameObjectService::<AlienEvolution, AlienEvolutionDefinition>requireDefinition)
                     .collect(Collectors.toSet()));
-            alienEgg.setEvolutionRange(alienService.getEvolutionsRange(definition.getRarity()));
+            IntRange evolutionsRange = alienService.getEvolutionsRange(definition.getRarity());
+            int min = Math.min(evolutionsRange.getMin(), alienEgg.getEvolutions().size());
+            int max = Math.max(evolutionsRange.getMax(), alienEgg.getEvolutions().size());
+            alienEgg.setEvolutionRange(new IntRange(min, max));
         }
     }
 

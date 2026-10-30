@@ -71,6 +71,8 @@ public class AlienEvolutionLayout extends BlockElement<Flex> {
         for (AlienEvolutionDefinition evolution : evolutions) {
             layout.addChild(getEntry(evolution));
         }
+
+        setEnabled(!evolutions.isEmpty());
     }
 
     public void setEvolutions(Collection<AlienEvolution> evolutions) {
@@ -92,6 +94,7 @@ public class AlienEvolutionLayout extends BlockElement<Flex> {
                     .addChild(text);
             layout.addChild(carvedRectangle);
         }
+        setEnabled(!evolutions.isEmpty());
     }
 
 }
