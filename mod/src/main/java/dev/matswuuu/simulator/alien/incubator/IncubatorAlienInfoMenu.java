@@ -31,7 +31,6 @@ import java.util.Collection;
 public class IncubatorAlienInfoMenu extends AbstractMenu {
 
     private static final double X = 500;
-    private static final String TUTORIAL_ID = "alien.incubator.info";
 
     private final ApplyEvoliteModal applyEvoliteModal;
     private final ClearEvolutionModal clearEvolutionModal;

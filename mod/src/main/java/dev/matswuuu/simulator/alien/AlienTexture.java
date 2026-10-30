@@ -9,8 +9,6 @@ import static dev.matswuuu.simulator.SimulatorTexture.register;
 @UtilityClass
 public class AlienTexture {
 
-    public final ResourceLocation WORLD_BIND = register(BASE + "hotbar/hotbar_swap.png");
-    public final ResourceLocation INVENTORY_BIND = register(BASE + "hotbar/hotbar_bag.png");
     public final ResourceLocation INVENTORY_PROFILE = register(BASE + "menu/menu_profile.png");
     public final ResourceLocation INVENTORY_ALIEN = register(BASE + "menu/menu_alien.png");
     public final ResourceLocation INVENTORY_EGG = register(BASE + "menu/menu_egg.png");

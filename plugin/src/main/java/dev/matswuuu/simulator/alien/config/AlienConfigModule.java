@@ -22,11 +22,11 @@ import java.util.function.Predicate;
 public class AlienConfigModule extends ConfigModule {
 
     private static final PathMatcher ROOT_MATCHER =
-            FileSystems.getDefault().getPathMatcher("glob:**/*");
+            FileSystems.getDefault().getPathMatcher("glob:git/*/*");
     private static final PathMatcher PATH_MATCHER =
-            FileSystems.getDefault().getPathMatcher("glob:**/alien/**");
+            FileSystems.getDefault().getPathMatcher("glob:git/*/alien/**");
     private static final PathMatcher EVENT_MATCHER =
-            FileSystems.getDefault().getPathMatcher("glob:**/alien/event/**");
+            FileSystems.getDefault().getPathMatcher("glob:git/*/alien/event/**");
 
     private ConfigSupplier<AlienEggConfig> eggConfig;
     private ConfigSupplier<AlienConfig> alienConfig;

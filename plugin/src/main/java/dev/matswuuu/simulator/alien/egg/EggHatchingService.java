@@ -28,11 +28,7 @@ import dev.matswuuu.simulator.world.SimulatorWorldService;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
-import java.util.Collection;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.Set;
+import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -184,12 +180,17 @@ public class EggHatchingService {
     public Alien createAlien(AlienEgg egg) {
         Alien alien = gameObjectService.create(egg.getAlien());
 
-        int evolutionsCount = egg.getEvolutionRange().random();
-        var picker = new WeightedRandomPicker<>(egg.getEvolutions(), AlienEvolutionDefinition::getProbability);
-        Set<AlienEvolution> evolutions = picker.pick(evolutionsCount).stream()
-                .map(gameObjectService::<AlienEvolutionDefinition, AlienEvolution>create)
-                .collect(Collectors.toSet());
-        alien.setEvolutions(evolutions);
+        if (!egg.getEvolutions().isEmpty()) {
+            int evolutionsCount = egg.getEvolutionRange().random();
+            var picker = new WeightedRandomPicker<>(egg.getEvolutions(), AlienEvolutionDefinition::getProbability);
+            Set<AlienEvolution> evolutions = picker.pick(evolutionsCount).stream()
+                    .map(gameObjectService::<AlienEvolutionDefinition, AlienEvolution>create)
+                    .collect(Collectors.toSet());
+            alien.setEvolutions(evolutions);
+        } else {
+            alien.setEvolutions(new HashSet<>());
+        }
+
         return alien;
     }
 
@@ -198,7 +199,7 @@ public class EggHatchingService {
                 .collect(Collectors.toUnmodifiableMap(
                         AlienEggDefinition::getAlienId,
                         Function.identity(),
-                        (first, second) -> first
+                        (first, _) -> first
                 ));
     }
 

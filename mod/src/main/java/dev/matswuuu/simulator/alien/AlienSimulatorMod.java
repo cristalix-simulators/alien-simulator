@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.alien;
 
 import dev.matswuuu.simulator.SimulatorMod;
+import dev.matswuuu.simulator.SimulatorTexture;
 import dev.matswuuu.simulator.alien.admin.ModelPreviewer;
 import dev.matswuuu.simulator.alien.alien.Alien;
 import dev.matswuuu.simulator.alien.alien.EvolutionCleanser;
@@ -42,6 +43,7 @@ import dev.matswuuu.simulator.player.ExternalPage;
 import dev.matswuuu.simulator.player.InventoryMenu;
 import dev.matswuuu.simulator.player.InventoryMenuManager;
 import dev.matswuuu.simulator.player.hud.MainHud;
+import dev.matswuuu.simulator.player.hud.StaticValueElement;
 import dev.matswuuu.simulator.player.hud.TopHud;
 import dev.matswuuu.simulator.player.hud.ValueElement;
 import dev.matswuuu.simulator.player.notification.NotificationHistoryPage;
@@ -117,11 +119,6 @@ public class AlienSimulatorMod extends SimulatorMod {
     }
 
     @Override
-    protected void registerBinds() {
-        super.registerBinds();
-    }
-
-    @Override
     public void init() {
         super.init();
 
@@ -145,13 +142,13 @@ public class AlienSimulatorMod extends SimulatorMod {
     }
 
     private void initMainHud(HudService hudService, TutorialService tutorialService) {
-        ValueElement<Object> ethereumElement = new ValueElement<>("ethereum", "\uE1CF", AlienI18n.HUD_ETHEREUM);
-        ValueElement<Object> moneyElement = new ValueElement<>("money", "\uE108", AlienI18n.HUD_MONEY);
-        ValueElement<Object> rebirthElement = new ValueElement<>("rebirth", "\uE0CE", AlienI18n.HUD_REBIRTHS);
+        ValueElement<Object> ethereumElement = new StaticValueElement<>("ethereum", "\uE1CF", AlienI18n.HUD_ETHEREUM);
+        ValueElement<Object> moneyElement = new StaticValueElement<>("money", "\uE108", AlienI18n.HUD_MONEY);
+        ValueElement<Object> rebirthElement = new StaticValueElement<>("rebirth", "\uE0CE", AlienI18n.HUD_REBIRTHS);
 
         MainHud mainHud = hudService.getMainHud()
-                .addBindElement(OPEN_WORLD_TELEPORT, AlienTexture.WORLD_BIND)
-                .addBindElement(OPEN_INVENTORY, AlienTexture.INVENTORY_BIND)
+                .addBindElement(OPEN_WORLD_TELEPORT, SimulatorTexture.WORLD_BIND)
+                .addBindElement(OPEN_INVENTORY, SimulatorTexture.INVENTORY_BIND)
                 .addValueElement(0, ethereumElement)
                 .addValueElement(0, rebirthElement)
                 .addValueElement(1, moneyElement);
@@ -159,15 +156,15 @@ public class AlienSimulatorMod extends SimulatorMod {
         UIHintElement ethereumHint = new UIHintElement("ethereum")
                 .setText(AlienI18n.HUD_HINT_ETHEREUM)
                 .setTextOriginAndAlign(Relative.BOTTOM, Relative.TOP)
-                .follow(ethereumElement);
+                .follow(ethereumElement.asElement());
         UIHintElement moneyHint = new UIHintElement("money")
                 .setText(AlienI18n.HUD_HINT_MONEY)
                 .setTextOriginAndAlign(Relative.BOTTOM, Relative.TOP)
-                .follow(moneyElement);
+                .follow(moneyElement.asElement());
         UIHintElement rebirthHint = new UIHintElement("rebirth")
                 .setText(AlienI18n.HUD_HINT_REBIRTH)
                 .setTextOriginAndAlign(Relative.BOTTOM, Relative.TOP)
-                .follow(rebirthElement);
+                .follow(rebirthElement.asElement());
         UIHintElement inventoryBindHint = new UIHintElement("inventory-bind")
                 .setText(AlienI18n.HUD_HINT_INVENTORY_BIND)
                 .setTextOriginAndAlign(Relative.LEFT, Relative.RIGHT)
@@ -194,11 +191,11 @@ public class AlienSimulatorMod extends SimulatorMod {
     private void initTopHud(HudService hudService) {
         TopHud topHud = hudService.getTopHud()
                 .addValueElements(
-                        new ValueElement<>("playtime", "\uE0C3", AlienI18n.HUD_PLAYTIME, true),
-                        new ValueElement<>("top", "\uE120", AlienI18n.HUD_TOP, true)
+                        new StaticValueElement<>("playtime", "\uE0C3", AlienI18n.HUD_PLAYTIME, true),
+                        new StaticValueElement<>("top", "\uE120", AlienI18n.HUD_TOP, true)
                 )
                 .addValueElements(
-                        new ValueElement<>("location", "\uE1F0", AlienI18n.HUD_LOCATION, true)
+                        new StaticValueElement<>("location", "\uE1F0", AlienI18n.HUD_LOCATION, true)
                 );
 
         hudService.registerHudUpdater("playtime", String.class, data -> topHud.updateText("playtime", data));
