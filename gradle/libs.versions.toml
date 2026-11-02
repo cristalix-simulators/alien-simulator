@@ -4,7 +4,7 @@ annotations = "26.1.0"
 
 advanced-bundler = "1.0.0-SNAPSHOT"
 diamondpaper = "1.5.4"
-bukkit-api = "1.17.0"
+bukkit-api = "1.21.1"
 wada = "4.8.8"
 wada-addons = "0.0.51"
 
