@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.alien.egg;
 
+import com.google.gson.annotations.SerializedName;
 import dev.matswuuu.simulator.alien.alien.config.AlienDefinition;
 import dev.matswuuu.simulator.alien.alien.config.AlienEvolutionDefinition;
 import dev.matswuuu.simulator.game.IdentifiableGameObject;
@@ -18,20 +19,33 @@ public class AlienEgg implements IdentifiableGameObject, HasRarity {
 
     public static final String TYPE = "egg";
 
+    @SerializedName("id")
     private UUID id;
+    @SerializedName("name")
     private String name;
+    @SerializedName("displayName")
     private String displayName;
+    @SerializedName("description")
     private String description;
+    @SerializedName("modelDisplay")
     private ModelDisplay modelDisplay;
+    @SerializedName("rarity")
     private Rarity rarity;
+    @SerializedName("growDuration")
     private Duration growDuration;
+    @SerializedName("alien")
     private AlienDefinition alien;
+    @SerializedName("evolutions")
     private Set<AlienEvolutionDefinition> evolutions = new HashSet<>();
+    @SerializedName("evolutionRange")
     private IntRange evolutionRange;
+    @SerializedName("skipGrowPrice")
     private IntRange skipGrowPrice;
     /** World ids the egg may be placed in. An empty set allows every world. */
+    @SerializedName("placementAllowedWorlds")
     private Set<String> placementAllowedWorlds = new HashSet<>();
 
+    @SerializedName("growMillis")
     private long growMillis;
 
     public static double getGrowProgress(long startTime, long endTime) {

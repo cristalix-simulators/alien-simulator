@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.alien.incubator.autoincubator;
 
+import com.google.gson.annotations.SerializedName;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.requirement.RequirementData;
 import lombok.AllArgsConstructor;
@@ -19,17 +20,26 @@ import java.util.Map;
 @Data
 public class OpenAutoIncubatorMenuPayload {
 
+    @SerializedName("slotId")
     private int slotId;
+    @SerializedName("slotDisplayName")
     private String slotDisplayName;
+    @SerializedName("available")
     private boolean available;
     /** Requirements that unlock the slot, with the player's progress on each. */
+    @SerializedName("requirements")
     private List<RequirementData> requirements;
     /** Maximum eggs the slot stores, including the one currently growing. */
+    @SerializedName("eggsLimit")
     private int eggsLimit;
+    @SerializedName("aliensLimit")
     private int aliensLimit;
 
+    @SerializedName("offset")
     private Map<String, Integer> offset;
+    @SerializedName("totalCount")
     private Map<String, Integer> totalCount;
+    @SerializedName("items")
     private Map<String, List<? extends GameObject>> items;
 
     public OpenAutoIncubatorMenuPayload(int slotId,

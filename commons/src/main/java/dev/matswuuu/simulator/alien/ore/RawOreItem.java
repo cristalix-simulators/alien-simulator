@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.alien.ore;
 
+import com.google.gson.annotations.SerializedName;
 import dev.matswuuu.simulator.alien.i18n.AlienI18n;
 import dev.matswuuu.simulator.game.CountableItem;
 import dev.matswuuu.simulator.game.GameObject;
@@ -18,11 +19,17 @@ public class RawOreItem implements GameObject, CountableItem {
 
     public static final String TYPE = "raw-ore-item";
 
+    @SerializedName("name")
     private String name;
+    @SerializedName("displayName")
     private String displayName;
+    @SerializedName("description")
     private String description;
+    @SerializedName("modelDisplay")
     private ModelDisplay modelDisplay;
+    @SerializedName("recycleProbability")
     private double recycleProbability;
+    @SerializedName("quantity")
     private BigNumber quantity;
 
     @Override

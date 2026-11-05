@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.alien.incubator.autogrower;
 
+import com.google.gson.annotations.SerializedName;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -13,13 +14,21 @@ import java.util.UUID;
 @Data
 public class UpdateAutoGrowerPayload {
 
+    @SerializedName("worldId")
     private String worldId;
+    @SerializedName("addInputsEggs")
     private List<UUID> addInputsEggs = Collections.emptyList();
+    @SerializedName("removeInputEggs")
     private List<UUID> removeInputEggs = Collections.emptyList();
+    @SerializedName("enabled")
     private boolean enabled;
+    @SerializedName("autoMerge")
     private boolean autoMerge;
+    @SerializedName("incubatorSlots")
     private int incubatorSlots;
+    @SerializedName("growingEggs")
     private int growingEggs;
+    @SerializedName("aliensDone")
     private int aliensDone;
 
     public UpdateAutoGrowerPayload(String worldId,

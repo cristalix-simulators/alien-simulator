@@ -8,4 +8,5 @@ java {
 
 dependencies {
     compileOnly(rootProject.libs.jakarta.validation)
+    compileOnly(rootProject.libs.gson)
 }

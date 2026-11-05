@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.alien.incubator;
 
+import com.google.gson.annotations.SerializedName;
 import dev.matswuuu.simulator.tutorial.hint.HintData;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -19,10 +20,12 @@ public class MergeAlienHintData extends HintData {
     /**
      * Shown on the alien to merge the selected one with. Falls back to the text.
      */
+    @SerializedName("mergeText")
     private String mergeText;
     /**
      * Shown on the selected alien when no other alien can be merged with it. Falls back to the text.
      */
+    @SerializedName("deselectText")
     private String deselectText;
 
 }

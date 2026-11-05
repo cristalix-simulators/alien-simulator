@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.alien.incubator.autogrower;
 
+import com.google.gson.annotations.SerializedName;
 import dev.matswuuu.simulator.alien.incubator.AutoIncubatorMenuCategory;
 import dev.matswuuu.simulator.game.GameObject;
 import lombok.AllArgsConstructor;
@@ -19,17 +20,27 @@ public class OpenAutoGrowerMenuPayload {
     public static final String OUTPUT_ALIENS_CATEGORY = AutoIncubatorMenuCategory.OUTPUT_ALIENS;
     public static final String PLAYER_EGGS_CATEGORY = AutoIncubatorMenuCategory.PLAYER_EGGS;
 
+    @SerializedName("worldId")
     private String worldId;
+    @SerializedName("incubatorSlots")
     private int incubatorSlots;
+    @SerializedName("maximumInputEggs")
     private int maximumInputEggs;
 
+    @SerializedName("enabled")
     private boolean enabled;
+    @SerializedName("available")
     private boolean available;
+    @SerializedName("autoMergeAvailable")
     private boolean autoMergeAvailable;
+    @SerializedName("growingEggs")
     private int growingEggs;
 
+    @SerializedName("offset")
     private Map<String, Integer> offset;
+    @SerializedName("totalCount")
     private Map<String, Integer> totalCount;
+    @SerializedName("items")
     private Map<String, List<? extends GameObject>> items;
 
     public OpenAutoGrowerMenuPayload(String worldId, int maximumInputEggs, boolean available, boolean autoMergeAvailable) {

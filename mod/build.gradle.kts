@@ -2,12 +2,13 @@ import dev.matswuuu.bundler.BundleTask
 
 plugins {
     alias(libs.plugins.advanced.bundler)
+    id("dev.matswuuu.deployment")
 }
 
 
-ext {
-    set("sourcePath", "${name}-bundle-${version}.jar")
-    set("outputPath", "game-server/mods/Simulator-mod.jar")
+deployment {
+    artifact = tasks.named<BundleTask>("bundle").flatMap { it.outputJar }
+    remotePath = "game-server/mods/Simulator-mod.jar"
 }
 
 java {
@@ -25,9 +26,9 @@ bundle {
     asyncModLoad = true
     modVersion = version.toString()
 
-    annotateSerializedNames = true
+    annotateSerializedNames = false
 
-    obfuscate = true
+    obfuscate = false
     shrink = true
     optimizationPasses = 10
 

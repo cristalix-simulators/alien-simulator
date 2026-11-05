@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.alien.alien;
 
+import com.google.gson.annotations.SerializedName;
 import dev.matswuuu.simulator.game.IdentifiableGameObject;
 import dev.matswuuu.simulator.rare.HasRarity;
 import dev.matswuuu.simulator.rare.Rarity;
@@ -16,11 +17,17 @@ public class AlienEvolution implements
         HasStats,
         Comparable<AlienEvolution> {
 
+    @SerializedName("id")
     private UUID id;
+    @SerializedName("name")
     private String name;
+    @SerializedName("displayName")
     private String displayName;
+    @SerializedName("rawStats")
     private Set<Stat> rawStats = new LinkedHashSet<>();
+    @SerializedName("rarity")
     private Rarity rarity;
+    @SerializedName("tier")
     private int tier = 1;
 
     @Override

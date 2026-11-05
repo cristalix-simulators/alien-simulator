@@ -84,19 +84,6 @@ public final class AlienI18n {
     public static final String HUD_HINT_INVENTORY_BIND = "i18n.simulator.alien.hud.hint.inventory_bind";
     public static final String HUD_HINT_WORLD_BIND = "i18n.simulator.alien.hud.hint.world_bind";
 
-    // Admin
-
-    public static final String ADMIN_HELP_SPAWN = "i18n.simulator.alien.admin.help.spawn";
-    public static final String ADMIN_HELP_MENU = "i18n.simulator.alien.admin.help.menu";
-    public static final String ADMIN_HELP_TEXTURE = "i18n.simulator.alien.admin.help.texture";
-    public static final String ADMIN_HELP_ANIMATION = "i18n.simulator.alien.admin.help.animation";
-    public static final String ADMIN_HELP_ROTATION = "i18n.simulator.alien.admin.help.rotation";
-    public static final String ADMIN_HELP_BASE_SIZE = "i18n.simulator.alien.admin.help.base_size";
-    public static final String ADMIN_HELP_POS = "i18n.simulator.alien.admin.help.pos";
-    public static final String ADMIN_HELP_SCALE = "i18n.simulator.alien.admin.help.scale";
-    public static final String ADMIN_HELP_INFO = "i18n.simulator.alien.admin.help.info";
-    public static final String ADMIN_HELP_HELP = "i18n.simulator.alien.admin.help.help";
-
     // Evolution
 
     public static final String EVOLUTION_POSSIBLE_TITLE = "i18n.simulator.alien.evolution.possible_title";

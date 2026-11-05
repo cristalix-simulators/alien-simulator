@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.alien.incubator;
 
+import com.google.gson.annotations.SerializedName;
 import dev.matswuuu.simulator.alien.world.IncubatorSlotData;
 import dev.matswuuu.simulator.tutorial.hint.ElementHintData;
 import lombok.Data;
@@ -17,14 +18,17 @@ public class IncubatorSlotHintData extends ElementHintData {
     /**
      * Select a slot without an occupant.
      */
+    @SerializedName("empty")
     private boolean empty;
     /**
      * Select a slot of this type.
      */
+    @SerializedName("slotType")
     private IncubatorSlotData.SlotType slotType;
     /**
      * Fall back to any slot (still respecting {@link #slotType}) if no slot matches.
      */
+    @SerializedName("anyIfNotFound")
     private boolean anyIfNotFound;
 
 }

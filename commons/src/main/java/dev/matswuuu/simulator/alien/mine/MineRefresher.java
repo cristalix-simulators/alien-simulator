@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.alien.mine;
 
+import com.google.gson.annotations.SerializedName;
 import dev.matswuuu.simulator.game.CountableItem;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.number.BigNumber;
@@ -12,10 +13,15 @@ public class MineRefresher implements GameObject, CountableItem {
 
     public static final String TYPE = "mine-refresher";
 
+    @SerializedName("name")
     private String name;
+    @SerializedName("displayName")
     private String displayName;
+    @SerializedName("description")
     private String description;
+    @SerializedName("display")
     private TextureDisplay display;
+    @SerializedName("quantity")
     private BigNumber quantity;
 
     @Override

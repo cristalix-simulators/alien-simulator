@@ -62,3 +62,16 @@ Docker compose profiles use env vars `SERVER_PORT`, `REALM_TYPE`, `REALM_ID`, `C
 - **Lombok** is the primary Java annotation library. **Jackson** handles serialization.
 - **Plugin** depends on `CoreAPI` (bukkit-api, excludes `custom-blocks`). Mod uses `asyncModLoad = true`.
 - **Network messages** defined in `commons` → sent between mod (client) and plugin (server).
+
+## Wire DTOs: `@SerializedName`
+
+The plugin writes messages with Jackson, and the mod reads them with Gson. Every class that crosses the plugin ↔ mod boundary must annotate **each instance field** with Gson's `@SerializedName("<fieldName>")`, where the value is exactly the Java field name. This keeps the JSON names stable when the mod is shrunk or obfuscated. The bundler's `annotateSerializedNames` option is turned off in `mod/build.gradle.kts`, so the source annotations are the only protection.
+
+- **Which classes:** every `*Payload`, plus every class reachable from one: nested and inner classes, element types of collections and maps, and field types such as `Alien`, `AlienEgg`, `AlienDefinition`.
+- **Inheritance counts:** a field typed with a supertype (`GameObject`, `IdentifiableGameObject`, `VisualObjectData`, `HintData`, `Display`, `List<? extends GameObject>`, etc.) can carry any implementation. So annotate every subclass or implementation that can appear there, e.g. anything registered in a `TypeRegistry` such as `GameObject.REGISTRY`. Annotate a field in the class that declares it. Inherited fields from `simulator-core` are annotated in that repository.
+- **Which fields:** `private` and `protected` instance fields. Skip `static` fields, `transient` fields, and fields of `@UtilityClass` classes (Lombok makes them static).
+- **Enums:** annotate each constant of a sent enum with its own name, e.g. `@SerializedName("FACTORY") FACTORY`. Fields stored on enum constants are not serialized and are not annotated.
+- **Mod-only classes** that are read from server JSON need it as well.
+- **Placement:** put the annotation directly above the field, after other annotations (`@NotNull`, …) and below any Javadoc.
+- **Never use a value different from the field name.** Jackson ignores `@SerializedName`, so a different name would break the plugin ↔ mod contract.
+- `commons` and `event-commons` declare Gson as `compileOnly(rootProject.libs.gson)`. Keep it `compileOnly`, because the client supplies Gson at runtime.

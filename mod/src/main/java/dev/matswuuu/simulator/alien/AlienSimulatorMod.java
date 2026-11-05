@@ -2,7 +2,6 @@ package dev.matswuuu.simulator.alien;
 
 import dev.matswuuu.simulator.SimulatorMod;
 import dev.matswuuu.simulator.SimulatorTexture;
-import dev.matswuuu.simulator.alien.admin.ModelPreviewer;
 import dev.matswuuu.simulator.alien.alien.Alien;
 import dev.matswuuu.simulator.alien.alien.EvolutionCleanser;
 import dev.matswuuu.simulator.alien.alien.EvolutionSelector;
@@ -77,7 +76,6 @@ public class AlienSimulatorMod extends SimulatorMod {
     protected void registerBeans() {
         super.registerBeans();
         registerBean(new PetService());
-        registerBean(new ModelPreviewer());
         IncubatorSlotManager incubatorSlotManager = registerBean(new IncubatorSlotManager());
         OreRecyclerBarManager oreRecyclerBarManager = registerBean(new OreRecyclerBarManager());
 
