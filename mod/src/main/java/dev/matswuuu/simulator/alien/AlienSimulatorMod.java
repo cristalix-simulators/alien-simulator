@@ -165,11 +165,11 @@ public class AlienSimulatorMod extends SimulatorMod {
                 .follow(rebirthElement.asElement());
         UIHintElement inventoryBindHint = new UIHintElement("inventory-bind")
                 .setText(AlienI18n.HUD_HINT_INVENTORY_BIND)
-                .setTextOriginAndAlign(Relative.LEFT, Relative.RIGHT)
+                .setTextOriginAndAlign(Relative.BOTTOM, Relative.TOP)
                 .follow(mainHud.getBind2());
         UIHintElement worldBindHint = new UIHintElement("world-bind")
                 .setText(AlienI18n.HUD_HINT_WORLD_BIND)
-                .setTextOriginAndAlign(Relative.RIGHT, Relative.LEFT)
+                .setTextOriginAndAlign(Relative.BOTTOM, Relative.TOP)
                 .follow(mainHud.getBind1());
         Overlay.add(ethereumHint, moneyHint, rebirthHint, inventoryBindHint, worldBindHint);
 

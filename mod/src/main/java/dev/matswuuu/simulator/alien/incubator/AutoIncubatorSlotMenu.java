@@ -18,6 +18,7 @@ import gg.cristalix.enginex.element.layout.type.HorizontalLayout;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
+import gg.cristalix.enginex.util.TextUtil;
 import lombok.Getter;
 
 import java.util.Collections;
@@ -98,7 +99,10 @@ public class AutoIncubatorSlotMenu extends AbstractAutoIncubatorMenu {
 
         String incompleteRequirements = requirements.stream()
                 .filter(requirement -> requirement.getProgress() < 1)
-                .map(requirement -> requirement.getDescription().getDisplayName() + " " + requirement.getProgressText())
+                .map(requirement -> TextUtil.getLocalizedText(SimulatorI18n.of(
+                        SimulatorI18n.QUEST_REQUIREMENT_LINE,
+                        requirement.getDescription().getDisplayName(),
+                        requirement.getProgressText())))
                 .collect(Collectors.joining(", "));
         raiseError(SimulatorI18n.of(AlienI18n.AUTO_INCUBATOR_LOCKED, incompleteRequirements));
         return false;
