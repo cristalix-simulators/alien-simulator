@@ -30,8 +30,8 @@ import java.util.stream.Collectors;
 public class IncubatorSlotPlaceMenu extends AbstractMenu {
 
     private static final V3 ITEM_SIZE = new V3(68, 68);
-    private static final int COLUMNS = 5;
-    private static final int ROWS = 4;
+    private static final int COLUMNS = 7;
+    private static final int ROWS = 5;
     private static final String EGG_CATEGORY = "egg";
 
     private final LazyVerticalScroll scroll;

@@ -43,8 +43,6 @@ public class IncubatorAlienInfoMenu extends AbstractMenu {
     private Button clearEvolutionButton;
     private Collection<AlienEvolution> alienEvolutions;
 
-    private UIHintElement statsHint;
-    private UIHintElement evolutionHint;
     private UIHintElement applyEvoliteHint;
     private UIHintElement clearEvolutionHint;
     private UIHintElement removeHint;
@@ -60,12 +58,7 @@ public class IncubatorAlienInfoMenu extends AbstractMenu {
         this.statsLayout = new StatsLayout();
         statsLayout.setMaxWidth(X);
         this.evolutionLayout = new AlienEvolutionLayout(X);
-        this.statsHint = new UIHintElement("statistics", statsLayout)
-                .setText(SimulatorI18n.of(AlienI18n.ALIEN_INFO_STATS_HINT))
-                .setTextOriginAndAlign(Relative.LEFT, Relative.RIGHT);
-        this.evolutionHint = new UIHintElement("evolutions", evolutionLayout)
-                .setText(SimulatorI18n.of(AlienI18n.ALIEN_INFO_EVOLUTIONS_HINT))
-                .setTextOriginAndAlign(Relative.LEFT, Relative.RIGHT);
+
         HorizontalLayout evolutionButtons = evolutionButtonsBlock(X);
         HorizontalLayout buttonsBlock = buttonsBlock(X);
 
@@ -73,7 +66,7 @@ public class IncubatorAlienInfoMenu extends AbstractMenu {
                 .setInset(14)
                 .setSpacing(14)
                 .setColor(AbstractMenu.BACKGROUND_COLOR)
-                .addChild(topLayout, statsHint, evolutionHint, evolutionButtons, buttonsBlock);
+                .addChild(topLayout, statsLayout, evolutionLayout, evolutionButtons, buttonsBlock);
 
         getRootElement()
                 .addChild(layout);
@@ -82,8 +75,6 @@ public class IncubatorAlienInfoMenu extends AbstractMenu {
 
         TutorialSequence tutorialSequence = new TutorialSequence("alien.auto-incubator-slot-menu");
         tutorialSequence.addHint(
-                statsHint,
-                evolutionHint,
                 applyEvoliteHint,
                 clearEvolutionHint,
                 removeHint
@@ -169,10 +160,12 @@ public class IncubatorAlienInfoMenu extends AbstractMenu {
         this.alienEvolutions = alien.getEvolutions();
 
         display.apply(alien);
-        nameText.setValue(SimulatorI18n.of("i18n.simulator.alien.common.name_with_tier",
+        nameText.setValue(SimulatorI18n.of(AlienI18n.NAME_WITH_TIER,
                 alien.getDisplayName(), NumberUtils.toRoman(alien.getTier())));
         statsLayout.setStats(alien.getStats());
+        statsLayout.setEnabled(!alien.getStats().isEmpty());
         evolutionLayout.setEvolutions(alien.getEvolutions());
+        evolutionLayout.setEnabled(!alien.getEvolutions().isEmpty());
 
         boolean canAddEvolution = alien.getEvolutions().size() < maxEvolutions;
         applyEvoliteButton

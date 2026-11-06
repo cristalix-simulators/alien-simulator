@@ -19,6 +19,7 @@ public final class AlienI18n {
     // Common
 
     public static final String UNEXPECTED_ERROR = "i18n.simulator.alien.common.unexpected_error";
+    public static final String NAME_WITH_TIER = "i18n.simulator.alien.common.name_with_tier";
 
     // Alien
 

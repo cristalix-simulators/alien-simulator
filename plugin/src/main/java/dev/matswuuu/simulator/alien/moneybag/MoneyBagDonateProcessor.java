@@ -4,6 +4,8 @@ import dev.matswuuu.simulator.alien.alien.AlienCalculator;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
 import dev.matswuuu.simulator.donate.DonateProcessor;
 import dev.matswuuu.simulator.donate.PurchaseData;
+import dev.matswuuu.simulator.donate.PurchaseStatus;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.number.BigNumber;
 
 import java.util.Map;
@@ -21,7 +23,17 @@ public class MoneyBagDonateProcessor implements DonateProcessor<AlienSimulatorPl
         int minutes = IDS.get(id);
         return AlienCalculator.expectedMoneyPerSecond(simulatorPlayer)
                 .multiply(60)
-                .multiply(minutes);
+                .multiply(minutes)
+                .add(100);
+    }
+
+    @Override
+    public PurchaseStatus canPurchase(AlienSimulatorPlayer simulatorPlayer,
+                                      PurchaseData<Void> purchaseData) {
+        BigNumber money = calculate(simulatorPlayer, purchaseData.id()).multiply(purchaseData.count());
+        return money.lessThan(1)
+                ? PurchaseStatus.denied(SimulatorI18n.COMMON_UNEXPECTED_ERROR)
+                : PurchaseStatus.allowed();
     }
 
     @Override
