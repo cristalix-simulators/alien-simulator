@@ -52,6 +52,7 @@ import dev.matswuuu.simulator.alien.mine.config.MineRefresherFactory;
 import dev.matswuuu.simulator.alien.mine.config.OreFactory;
 import dev.matswuuu.simulator.alien.mine.config.evolite.EvoliteFactory;
 import dev.matswuuu.simulator.alien.mine.config.pickaxe.OrePickaxeFactory;
+import dev.matswuuu.simulator.alien.mine.guide.OwnedPickaxeGuideStageHandler;
 import dev.matswuuu.simulator.alien.mine.config.rawitem.RawOreItemFactory;
 import dev.matswuuu.simulator.alien.mine.config.ufo.UfoFactory;
 import dev.matswuuu.simulator.alien.mine.donate.*;
@@ -337,6 +338,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
 
         shopService.registerShopHandler(new EggShopHandler((AlienSimulatorPlayerService) playerService, gameObjectService));
         shopService.registerShopHandler(new OrePickaxeHandler(oreService, gameObjectService));
+        guideService.registerStageHandler(new OwnedPickaxeGuideStageHandler(guideService, requirementService, shopService));
         glossaryService.registerDetailsProvider(new EggShopDetailsProvider(gameObjectService, configModule.getShopConfig(), worldService));
         glossaryService.addCategory(GlossaryCategory.PET);
         glossaryService.addCategory(GlossaryCategory.AURA);
