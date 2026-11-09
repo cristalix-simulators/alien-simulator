@@ -3,8 +3,9 @@ lombok = "1.18.44"
 annotations = "26.1.0"
 
 advanced-bundler = "1.0.0-SNAPSHOT"
+deployment = "1.0.0-SNAPSHOT"
 diamondpaper = "1.5.4"
-bukkit-api = "1.17.0"
+bukkit-api = "1.21.1"
 wada = "4.8.8"
 wada-addons = "0.0.51"
 
@@ -27,10 +28,11 @@ config = "1.0.0-SNAPSHOT"
 junit-jupiter = "5.11.4"
 junit-platform-launcher = "1.11.4"
 mockito-core = "5.14.2"
-simulator = "1.0.1-SNAPSHOT"
+simulator = "1.0.2-SNAPSHOT"
 
 [plugins]
 advanced-bundler = { id = "dev.matswuuu.bundler", version.ref = "advanced-bundler" }
+deployment = { id = "dev.matswuuu.deployment", version.ref = "deployment" }
 
 [libraries]
 lombok = { group = "org.projectlombok", name = "lombok", version.ref = "lombok" }

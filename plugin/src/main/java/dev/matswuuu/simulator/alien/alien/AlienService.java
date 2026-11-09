@@ -3,10 +3,12 @@ package dev.matswuuu.simulator.alien.alien;
 import dev.matswuuu.config.ConfigSupplier;
 import dev.matswuuu.simulator.alien.alien.config.AlienConfig;
 import dev.matswuuu.simulator.alien.alien.config.AlienEvolutionDefinition;
+import dev.matswuuu.simulator.alien.i18n.AlienI18n;
 import dev.matswuuu.simulator.alien.incubator.FactorySlot;
 import dev.matswuuu.simulator.alien.player.AlienPlayerSettings;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
 import dev.matswuuu.simulator.game.resource.GameResource;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.notification.Notification;
 import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.number.BigNumber;
@@ -78,7 +80,7 @@ public class AlienService {
         if (totalPerSecond.toDouble() <= 0) return;
 
         double offlinePercent = alienConfig.get().getOfflineProductionPercent();
-        BigNumber income = totalPerSecond.copy()
+        BigNumber income = totalPerSecond
                 .multiply(offlineSeconds)
                 .multiply(offlinePercent)
                 .floor();
@@ -86,13 +88,12 @@ public class AlienService {
 
         GameResource ethereum = simulatorPlayer.addResource("ethereum", income);
         Notification notification = new Notification()
-                .setMessage(
-                        "§dОфлайн-доход§r: Вы получили %s §a%s§r эфира за §a%s§r".formatted(
-                                ethereum.getTextDisplay().getText(),
-                                income.getFormatted(),
-                                TimeUtils.formatDuration(TimeUnit.MILLISECONDS, offlineMillis)
-                        )
-                )
+                .setMessage(SimulatorI18n.of(
+                        AlienI18n.OFFLINE_INCOME,
+                        ethereum.getTextDisplay().getText(),
+                        income.getFormatted(),
+                        TimeUtils.formatDuration(TimeUnit.MILLISECONDS, offlineMillis)
+                ))
                 .setStoreInHistory(true);
         NotificationService.send(simulatorPlayer, notification);
 
@@ -119,12 +120,12 @@ public class AlienService {
 
         GameResource money = simulatorPlayer.requireResource("money");
         NotificationService.send(simulatorPlayer,
-                "Вы продали весь эфир за §r%s§a%s§r",
+                AlienI18n.SELL_ALL_ETHER,
                 money.getTextDisplay().getText(),
                 moneyValue.getFormatted()
         );
 
-        value.set(BigNumber.ZERO);
+        resource.setValue(BigNumber.ZERO);
     }
 
     public Alien mergeAliens(Alien first, Alien second) {

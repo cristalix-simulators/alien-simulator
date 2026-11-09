@@ -32,6 +32,14 @@ public class AlienChannel {
     public final String CLAIM_GROWER_ALIEN = register("claim-gr-al");
     public final String UPDATE_AUTO_GROWER = register("upd-auto-grow");
 
+    public final String OPEN_AUTO_INCUBATOR_MENU = register("o-auto-inc");
+    public final String REQUEST_AUTO_INCUBATOR_MENU = register("req-auto-inc");
+    public final String RESPONSE_AUTO_INCUBATOR_MENU = register("res-auto-inc");
+    public final String FILL_AUTO_INCUBATOR_EGGS = register("fill-auto-inc");
+    public final String CLAIM_ALL_AUTO_INCUBATOR_ALIENS = register("claim-ai-all");
+    public final String CLAIM_AUTO_INCUBATOR_ALIEN = register("claim-ai-al");
+    public final String UPDATE_AUTO_INCUBATOR = register("upd-auto-inc");
+
     private String register(String name) {
         String channel = PREFIX + name;
         if (REGISTERED_CHANNELS.contains(channel)) {

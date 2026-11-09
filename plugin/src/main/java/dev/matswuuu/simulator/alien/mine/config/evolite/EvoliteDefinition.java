@@ -27,8 +27,6 @@ public class EvoliteDefinition implements GameObjectDefinition<Evolite>, HasRari
     private TextureDisplay textureDisplay;
     @NotNull
     private Rarity rarity;
-    @Min(0)
-    private double increaseProbability;
 
     @Override
     public String getName() {

@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.alien.alien.listener;
 
 import dev.matswuuu.message.PayloadListener;
+import dev.matswuuu.simulator.alien.egg.AlienEgg;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayerService;
 import dev.matswuuu.simulator.player.inventory.DeleteItemsUpdatePayload;
@@ -24,7 +25,7 @@ public class DeleteItemsUpdatePayloadEggListener
 
     @Override
     public void onMessage(@NotNull Player player, @NonNull DeleteItemsUpdatePayload payload) {
-        if (!"other".equals(payload.getPageId())) return;
+        if (!AlienEgg.TYPE.equals(payload.getPageId())) return;
         AlienSimulatorPlayer simulatorPlayer = player.getBungeePlayer();
         playerService.takeItemsByIds(simulatorPlayer, payload.getItemIds());
     }

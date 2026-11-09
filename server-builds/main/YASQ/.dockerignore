@@ -1,0 +1,8 @@
+.git
+.gitignore
+.gitattributes
+.gitlab-ci.yml
+.dockerignore
+.cristalix
+Dockerfile
+README.md

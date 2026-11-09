@@ -1,6 +1,9 @@
 package dev.matswuuu.simulator.alien.alien;
 
+import com.google.gson.annotations.SerializedName;
+import dev.matswuuu.simulator.alien.i18n.AlienI18n;
 import dev.matswuuu.simulator.game.IdentifiableGameObject;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.rare.HasRarity;
 import dev.matswuuu.simulator.rare.Rarity;
@@ -18,15 +21,25 @@ public class Alien implements IdentifiableGameObject, HasRarity, HasStats {
 
     public static final String TYPE = "alien";
 
+    @SerializedName("id")
     private UUID id;
+    @SerializedName("name")
     private String name;
+    @SerializedName("displayName")
     private String displayName;
+    @SerializedName("description")
     private String description;
+    @SerializedName("modelDisplay")
     private ModelDisplay modelDisplay;
+    @SerializedName("rarity")
     private Rarity rarity;
+    @SerializedName("productionAmount")
     private BigNumber productionAmount;
+    @SerializedName("evolutions")
     private Set<AlienEvolution> evolutions = new LinkedHashSet<>();
+    @SerializedName("rawStats")
     private Set<Stat> rawStats = new LinkedHashSet<>();
+    @SerializedName("tier")
     private int tier;
 
     @Override
@@ -58,7 +71,7 @@ public class Alien implements IdentifiableGameObject, HasRarity, HasStats {
     public List<String> getExtraDescription() {
         List<String> extraDescription = new ArrayList<>();
         extraDescription.addAll(HasRarity.super.getExtraDescription());
-        extraDescription.add("Тир §9" + NumberUtils.toRoman(getTier()));
+        extraDescription.add(SimulatorI18n.of(AlienI18n.ALIEN_TIER, NumberUtils.toRoman(getTier())));
         extraDescription.addAll(getDisplayStats());
         return extraDescription;
     }

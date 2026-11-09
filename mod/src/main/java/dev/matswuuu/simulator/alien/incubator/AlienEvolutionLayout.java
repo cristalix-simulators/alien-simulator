@@ -2,10 +2,12 @@ package dev.matswuuu.simulator.alien.incubator;
 
 import dev.matswuuu.simulator.alien.alien.AlienEvolution;
 import dev.matswuuu.simulator.alien.alien.config.AlienEvolutionDefinition;
+import dev.matswuuu.simulator.alien.i18n.AlienI18n;
 import dev.matswuuu.simulator.element.HasRarityElement;
 import dev.matswuuu.simulator.element.block.BlockElement;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.element.tooltip.Tooltip;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.random.IntRange;
 import dev.matswuuu.simulator.rare.Rarity;
 import gg.cristalix.enginex.element.Text;
@@ -59,21 +61,23 @@ public class AlienEvolutionLayout extends BlockElement<Flex> {
                                         IntRange evolutionRange) {
         if (evolutionRange == null) {
             getTitleElement()
-                    .setTitle("Возможные эволюции");
+                    .setTitle(SimulatorI18n.of(AlienI18n.EVOLUTION_POSSIBLE_TITLE));
         } else {
             getTitleElement()
-                    .setTitle(String.format("Возможные эволюции (от %s до %s)", evolutionRange.getMin(), evolutionRange.getMax()));
+                    .setTitle(SimulatorI18n.of(AlienI18n.EVOLUTION_POSSIBLE_RANGE_TITLE, evolutionRange.getMin(), evolutionRange.getMax()));
         }
 
         Flex layout = getContent().clearChildren();
         for (AlienEvolutionDefinition evolution : evolutions) {
             layout.addChild(getEntry(evolution));
         }
+
+        setEnabled(!evolutions.isEmpty());
     }
 
     public void setEvolutions(Collection<AlienEvolution> evolutions) {
         getTitleElement()
-                .setTitle("Эволюции");
+                .setTitle(SimulatorI18n.of(AlienI18n.EVOLUTION_TITLE));
 
         Flex layout = getContent().clearChildren();
         for (AlienEvolution evolution : evolutions) {
@@ -81,7 +85,7 @@ public class AlienEvolutionLayout extends BlockElement<Flex> {
         }
 
         if (evolutions.isEmpty()) {
-            Text text = new Text("Нет эволюций")
+            Text text = new Text(SimulatorI18n.of(AlienI18n.EVOLUTION_NONE))
                     .setOriginAndAlign(Relative.CENTER);
             CarvedRectangle carvedRectangle = new CarvedRectangle()
                     .setColor(AbstractMenu.BACKGROUND_COLOR)
@@ -90,6 +94,7 @@ public class AlienEvolutionLayout extends BlockElement<Flex> {
                     .addChild(text);
             layout.addChild(carvedRectangle);
         }
+        setEnabled(!evolutions.isEmpty());
     }
 
 }

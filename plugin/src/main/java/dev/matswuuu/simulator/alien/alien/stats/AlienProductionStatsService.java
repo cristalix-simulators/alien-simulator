@@ -47,24 +47,23 @@ public class AlienProductionStatsService {
                 .findFirst()
                 .map(slot -> new SlotProductionStats(slot.getSlotId(), slot.getWorldId(),
                         slot.getAlienId(), slot.getAlienName(), slot.getTier(),
-                        slot.getPerSecond().copy()))
+                        slot.getPerSecond()))
                 .orElseGet(() -> new SlotProductionStats(slotId, "", null, "", 0, new BigNumber(0)));
     }
 
     public WorldProductionStats getWorldStats(AlienSimulatorPlayer player, String worldId) {
         BigNumber total = snapshot(player).getSlots().stream()
                 .filter(slot -> worldId.equals(slot.getWorldId()))
-                .map(slot -> slot.getPerSecond().copy())
+                .map(slot -> slot.getPerSecond())
                 .reduce(new BigNumber(0), BigNumber::add);
         return new WorldProductionStats(worldId, total);
     }
 
     public TotalProductionStats getTotalStats(AlienSimulatorPlayer player) {
         PlayerStatsSnapshot snapshot = snapshot(player);
-        BigNumber total = new BigNumber(0);
-        for (SlotProductionStats slot : snapshot.getSlots()) {
-            total.add(slot.getPerSecond().copy());
-        }
+        BigNumber total = snapshot.getSlots().stream()
+                .map(SlotProductionStats::getPerSecond)
+                .reduce(BigNumber.ZERO, BigNumber::add);
         return new TotalProductionStats(total);
     }
 
@@ -177,14 +176,14 @@ public class AlienProductionStatsService {
         return snapshot.getSlots().stream()
                 .filter(slot -> slot.getSlotId() == slotId)
                 .findFirst()
-                .map(slot -> slot.getPerSecond().copy())
+                .map(slot -> slot.getPerSecond())
                 .orElseGet(() -> new BigNumber(0));
     }
 
     private static BigNumber worldPerSecond(PlayerStatsSnapshot snapshot, String worldId) {
         return snapshot.getSlots().stream()
                 .filter(slot -> worldId.equals(slot.getWorldId()))
-                .map(slot -> slot.getPerSecond().copy())
+                .map(slot -> slot.getPerSecond())
                 .reduce(new BigNumber(0), BigNumber::add);
     }
 }

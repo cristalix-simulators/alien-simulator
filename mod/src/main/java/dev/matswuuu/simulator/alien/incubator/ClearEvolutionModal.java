@@ -5,10 +5,12 @@ import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.alien.AlienChannel;
 import dev.matswuuu.simulator.alien.alien.AlienEvolution;
 import dev.matswuuu.simulator.alien.alien.EvolutionCleanser;
+import dev.matswuuu.simulator.alien.i18n.AlienI18n;
 import dev.matswuuu.simulator.alien.incubator.slot.AlienInfoPayload;
 import dev.matswuuu.simulator.element.donate.DonateModal;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.element.menu.AbstractModal;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import gg.cristalix.enginex.color.palette.ButtonColor;
 import gg.cristalix.enginex.element.Text;
 import gg.cristalix.enginex.element.button.AbstractButton;
@@ -62,10 +64,10 @@ public class ClearEvolutionModal extends AbstractModal {
             }
         };
 
-        Text descriptionText = new Text("\uE385 §7Выберите §eэволюцию§7, которую хотите удалить. Удаление конкретной эволюции доступно при наличии §a«Очистителя эволюции»§7")
+        Text descriptionText = new Text(SimulatorI18n.of(AlienI18n.CLEAR_EVOLUTION_DESCRIPTION))
                 .setClientAutoSkip(X / 2);
 
-        this.clearButton = new Button("Очистить эволюцию")
+        this.clearButton = new Button(SimulatorI18n.of(AlienI18n.CLEAR_EVOLUTION_BUTTON))
                 .setButtonColorInstant(ButtonColor.PURPLE)
                 .setSize(new V3(X, 38));
         clearButton.registerEvent(ButtonLeftActionEvent.class, event -> {
@@ -80,7 +82,7 @@ public class ClearEvolutionModal extends AbstractModal {
                 });
                 donateModal.open();
             } else {
-                getMenu().confirm("Вы уверены, что хотите использовать §a«Очиститель эволюции»§r? Эволюция будет удалена", confirmed -> {
+                getMenu().confirm(SimulatorI18n.of(AlienI18n.CLEAR_EVOLUTION_CONFIRM), confirmed -> {
                     if (confirmed) {
                         MessageService.get().sendJson(AlienChannel.CLEAR_EVOLUTION,
                                 new ClearEvolutionPayload(slotId, selectedEvolution.getName()));
@@ -102,7 +104,7 @@ public class ClearEvolutionModal extends AbstractModal {
                 .addChild(descriptionText, clearButton);
         root.addChild(layout, layout2);
 
-        setHeader("Очистить эволюцию");
+        setHeader(SimulatorI18n.of(AlienI18n.CLEAR_EVOLUTION_HEADER));
     }
 
     public void setEvolutions(Collection<AlienEvolution> evolutions) {
@@ -111,7 +113,7 @@ public class ClearEvolutionModal extends AbstractModal {
 
     private void updateButtons() {
         clearButton.setActiveInstant(selectedEvolution != null)
-                .setTooltip(selectedEvolution == null ? "\uE311 §cНе выбрана эволюция" : null);
+                .setTooltip(selectedEvolution == null ? SimulatorI18n.of(AlienI18n.NO_SELECTED_EVOLUTION) : null);
     }
 
     @Override
@@ -131,7 +133,7 @@ public class ClearEvolutionModal extends AbstractModal {
             evolutionLayout.setEvolutions(alienEvolutions);
             updateButtons();
         }).exceptionally(e -> {
-            getMenu().raiseError("§cПроизошла непредвиденная ошибка");
+            getMenu().raiseError(SimulatorI18n.of(AlienI18n.UNEXPECTED_ERROR));
             LoggerUtils.error("Unexpected error while loading info", e);
             return null;
         });

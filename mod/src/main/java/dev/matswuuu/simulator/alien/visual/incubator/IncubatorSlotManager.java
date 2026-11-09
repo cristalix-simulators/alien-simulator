@@ -5,19 +5,22 @@ import dev.matswuuu.simulator.SimulatorMod;
 import dev.matswuuu.simulator.alien.AlienChannel;
 import dev.matswuuu.simulator.alien.alien.Alien;
 import dev.matswuuu.simulator.alien.egg.AlienEgg;
+import dev.matswuuu.simulator.alien.i18n.AlienI18n;
 import dev.matswuuu.simulator.alien.incubator.*;
 import dev.matswuuu.simulator.alien.incubator.autogrower.OpenAutoGrowerMenuPayload;
 import dev.matswuuu.simulator.alien.incubator.autogrower.UpdateAutoGrowerPayload;
+import dev.matswuuu.simulator.alien.incubator.autoincubator.OpenAutoIncubatorMenuPayload;
+import dev.matswuuu.simulator.alien.incubator.autoincubator.UpdateAutoIncubatorPayload;
 import dev.matswuuu.simulator.alien.incubator.controlpanel.ControlPanelMenu;
 import dev.matswuuu.simulator.alien.incubator.controlpanel.ControlPanelMenuPayload;
 import dev.matswuuu.simulator.alien.world.IncubatorSlotData;
 import dev.matswuuu.simulator.element.HudService;
 import dev.matswuuu.simulator.game.GameObject;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.player.hud.MainHud;
 import dev.matswuuu.simulator.player.hud.TopHud;
 import dev.matswuuu.simulator.rare.HasRarity;
 import dev.matswuuu.simulator.visual.VisualManager;
-import dev.matswuuu.simulator.visual.hint.WorldHintElement;
 import dev.matswuuu.simulator.world.ZoneIntersectionService;
 import dev.xdark.clientapi.event.input.MousePress;
 import dev.xdark.clientapi.event.lifecycle.GameTickPre;
@@ -30,18 +33,32 @@ import gg.cristalix.enginex.math.boundingbox.util.BoundingBoxUtil;
 import gg.cristalix.enginex.render.context.type.Overlay;
 import gg.cristalix.enginex.render.context.type.WorldContext;
 import gg.cristalix.enginex.render.context.type.WorldPostContext;
+import gg.cristalix.enginex.util.TextUtil;
+import lombok.Getter;
 
 import java.time.Duration;
 import java.util.*;
 
 public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, IncubatorSlot> {
 
+    // Sentinel: keep the previously applied info text unchanged for this tick
+    private static final String NO_UPDATE = "";
+
+    @Getter
     private final Map<UUID, IncubatorSlot> slots = new HashMap<>();
     private final HoverInfo hoverInfo = new HoverInfo();
+    @Getter
+    private IncubatorSlotPlaceMenu placeMenu;
 
+    @Getter
     private IncubatorSlot selectedSlot;
+    private String lastMergeInfoText;
+    /**
+     * Notified after slots or the factory selection change.
+     */
+    private final List<Runnable> changeListeners = new ArrayList<>();
 
-    private static boolean canMerge(Alien first, Alien second, int maxTier) {
+    static boolean canMerge(Alien first, Alien second, int maxTier) {
         return first != null
                 && second != null
                 && first.getTier() + 1 <= maxTier
@@ -57,19 +74,34 @@ public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, In
         Enginex.registerEvent(GameTickPre.class, event -> {
             HudService hudService = SimulatorMod.get().getBean(HudService.class);
             ZoneIntersectionService zoneService = SimulatorMod.get().getBean(ZoneIntersectionService.class);
+            MainHud mainHud = hudService.getMainHud();
             TopHud topHud = hudService.getTopHud();
 
+            boolean inMergeZone = zoneService.getInsideZones().stream()
+                    .anyMatch(zone -> zone.startsWith("merge-zone"));
+
             IncubatorSlot hoveredSlot = getHoverSlot();
+
+            // Desired info bar text for this tick: null = hide, NO_UPDATE = keep previous
+            String mergeInfoText = NO_UPDATE;
             if (hoveredSlot == null) {
                 hoverInfo.setEnabled(false);
                 topHud.setEnabled(true);
+
+                if (!inMergeZone) {
+                    mergeInfoText = null;
+                } else if (selectedSlot != null) {
+                    mergeInfoText = AlienI18n.INCUBATOR_MERGE_WITH_SELECTED;
+                } else {
+                    mergeInfoText = AlienI18n.INCUBATOR_SELECT_SLOT;
+                }
             } else {
                 IncubatorSlotData hoveredData = hoveredSlot.getData();
                 GameObject occupant = hoveredData.getOccupant();
                 Text slotText = new Text(hoveredData.getDisplayName())
                         .setFont(Font.MINECRAFT_FIVE)
                         .setOriginAndAlign(Relative.CENTER);
-                Text footerText = new Text("\uE3FF §7Открыть")
+                Text footerText = new Text(SimulatorI18n.of(AlienI18n.INCUBATOR_OPEN))
                         .setOriginAndAlign(Relative.CENTER);
 
                 if (occupant == null) {
@@ -78,37 +110,38 @@ public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, In
                     HasRarity hasRarity = (HasRarity) occupant;
                     String textColor = hasRarity.getRarity().getTextColor();
 
-                    Text occupantText = new Text(textColor + occupant.getDisplayName())
+                    Text occupantText = new Text(textColor + TextUtil.getLocalizedText(occupant.getDisplayName()))
                             .setFont(Font.MINECRAFT_FIVE)
                             .setScale(1.24)
                             .setOriginAndAlign(Relative.CENTER);
                     hoverInfo.setElements(slotText, occupantText, footerText);
                 }
 
-                MainHud mainHud = hudService.getMainHud();
                 if (selectedSlot != null) {
                     Alien selectedAlien = alienOf(selectedSlot.getData());
                     Alien hoveredAlien = alienOf(hoveredData);
-
-                    if (selectedSlot == hoveredSlot) {
-                        mainHud.setInfo(null, "§eНажмите §r\uE3FE ЛКМ§e по другому пришельцу такого же вида и тира, чтобы объединить его с выбранным", Duration.ZERO);
+                    if (!inMergeZone) {
+                        mergeInfoText = null;
+                    } else if (selectedSlot == hoveredSlot || hoveredAlien == null) {
+                        mergeInfoText = AlienI18n.INCUBATOR_MERGE_WITH_SELECTED;
                     } else if (canMerge(selectedAlien, hoveredAlien, hoveredData.getMaxTier())) {
-                        mainHud.setInfo(null, "§aНажмите §r\uE3FE ЛКМ§a, чтобы объединить выбранного пришельца с этим", Duration.ZERO);
+                        mergeInfoText = AlienI18n.INCUBATOR_MERGE_THIS;
                     } else {
-                        mainHud.setInfo(null, "§cВы не можете объединить пришельцев разного вида и тира!", Duration.ZERO);
-                    }
-                } else {
-                    boolean inMergeZone = zoneService.getInsideZones().stream()
-                            .anyMatch(zone -> zone.startsWith("merge-zone"));
-                    if (inMergeZone) {
-                        mainHud.setInfo(null, "§aНажмите §r\uE3FE ЛКМ §aпо пришельцу в слоте, чтобы объединить его с подходящим пришельцем", Duration.ZERO);
-                    } else {
-                        mainHud.setInfo(null, null, Duration.ofSeconds(-1));
+                        mergeInfoText = AlienI18n.INCUBATOR_CANNOT_MERGE;
                     }
                 }
 
                 hoverInfo.setEnabled(true);
                 topHud.setEnabled(false);
+            }
+
+            if (!Objects.equals(mergeInfoText, NO_UPDATE) && !Objects.equals(mergeInfoText, lastMergeInfoText)) {
+                lastMergeInfoText = mergeInfoText;
+                if (mergeInfoText == null) {
+                    mainHud.removeInfo("merge");
+                } else {
+                    mainHud.setInfo("merge", null, mergeInfoText, Duration.ZERO);
+                }
             }
         });
         Enginex.registerEvent(MousePress.class, event -> {
@@ -128,10 +161,11 @@ public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, In
             }
         });
 
-        IncubatorSlotPlaceMenu placeMenu = new IncubatorSlotPlaceMenu();
+        this.placeMenu = new IncubatorSlotPlaceMenu();
         IncubatorEggInfoMenu eggInfoMenu = new IncubatorEggInfoMenu();
         IncubatorAlienInfoMenu alienInfoMenu = new IncubatorAlienInfoMenu();
         AutoGrowerMenu autoGrowerMenu = new AutoGrowerMenu();
+        AutoIncubatorSlotMenu autoIncubatorSlotMenu = new AutoIncubatorSlotMenu();
         ControlPanelMenu controlPanelMenu = new ControlPanelMenu();
 
         MessageService.registerListener(
@@ -159,7 +193,7 @@ public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, In
 
                     Alien alien = payload.getAlien();
                     if (alien != null) {
-                        alienInfoMenu.setAlien(slotDisplayName, slotId, alien);
+                        alienInfoMenu.setAlien(slotDisplayName, slotId, alien, payload.getMaxEvolutions());
                         alienInfoMenu.open();
                     }
                 }
@@ -174,6 +208,20 @@ public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, In
                     autoGrowerMenu.setWorldId(worldId);
                     autoGrowerMenu.setMaximumInputEggs(maximumInputEggs);
                     autoGrowerMenu.open();
+                }
+        );
+        MessageService.registerListener(
+                OpenAutoIncubatorMenuPayload.class, AlienChannel.OPEN_AUTO_INCUBATOR_MENU,
+                autoIncubatorSlotMenu::open
+        );
+        MessageService.registerListener(
+                UpdateAutoIncubatorPayload.class, AlienChannel.UPDATE_AUTO_INCUBATOR,
+                payload -> {
+                    if (autoIncubatorSlotMenu.getSlotId() != payload.getSlotId()) {
+                        return;
+                    }
+
+                    autoIncubatorSlotMenu.update(payload);
                 }
         );
         MessageService.registerListener(
@@ -219,13 +267,6 @@ public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, In
         slots.put(objectId, incubatorSlot);
         update(incubatorSlot, visualData);
         WorldContext.add(incubatorSlot);
-
-//        WorldHintElement hintElement = new WorldHintElement();
-//        hintElement.setTarget(incubatorSlot);
-//        hintElement.getText()
-//                .setValue("asdfadfasdf asdfdfa adf afsd df  a  afa sdfaf af daf df  dfaf af adf f a f afaf")
-//                .setClientAutoSkip(100);
-//        WorldPostContext.add(hintElement);
     }
 
     @Override
@@ -233,9 +274,13 @@ public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, In
         IncubatorSlot incubatorSlot = slots.remove(visualObject.getObjectId());
         if (visualObject == selectedSlot) {
             selectedSlot = null;
-            refreshHighlights();
         }
+        refreshHighlights();
         WorldContext.remove(incubatorSlot);
+    }
+
+    public void addChangeListener(Runnable listener) {
+        changeListeners.add(listener);
     }
 
     @Override
@@ -252,22 +297,22 @@ public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, In
         refreshHighlights();
     }
 
-    private boolean handleFactorySelection(IncubatorSlot slot) {
+    private void handleFactorySelection(IncubatorSlot slot) {
         IncubatorSlotData data = slot.getData();
-        if (!data.isFactorySlot() || data.getOccupant() == null) {
-            return false;
+        if (data.getSlotType() != IncubatorSlotData.SlotType.FACTORY || data.getOccupant() == null) {
+            return;
         }
 
         if (selectedSlot == null) {
             selectedSlot = slot;
             refreshHighlights();
-            return true;
+            return;
         }
 
         if (Objects.equals(selectedSlot, slot)) {
             selectedSlot = null;
             refreshHighlights();
-            return true;
+            return;
         }
 
         IncubatorSlotData selectedData = selectedSlot.getData();
@@ -279,13 +324,10 @@ public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, In
             MessageService.get().sendJson(AlienChannel.MERGE_FACTORY_ALIENS, payload);
             selectedSlot = null;
             refreshHighlights();
-            return true;
         }
-
-        return true;
     }
 
-    private static Alien alienOf(IncubatorSlotData data) {
+    static Alien alienOf(IncubatorSlotData data) {
         GameObject occupant = data.getOccupant();
         return occupant instanceof Alien ? (Alien) occupant : null;
     }
@@ -303,7 +345,7 @@ public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, In
                 continue;
             }
 
-            if (selectedData == null || !data.isFactorySlot()) {
+            if (selectedData == null || data.getSlotType() != IncubatorSlotData.SlotType.FACTORY) {
                 slot.setTierHighlightColor(Palette.WHITE);
                 continue;
             }
@@ -317,6 +359,8 @@ public class IncubatorSlotManager implements VisualManager<IncubatorSlotData, In
                 slot.setTierHighlightColor(Palette.RED);
             }
         }
+
+        changeListeners.forEach(Runnable::run);
     }
 
 }

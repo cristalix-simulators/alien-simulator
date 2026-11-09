@@ -4,6 +4,7 @@ import dev.matswuuu.message.PayloadListener;
 import dev.matswuuu.simulator.alien.AlienChannel;
 import dev.matswuuu.simulator.alien.alien.Alien;
 import dev.matswuuu.simulator.alien.alien.AlienEvolution;
+import dev.matswuuu.simulator.alien.i18n.AlienI18n;
 import dev.matswuuu.simulator.alien.incubator.ClearEvolutionPayload;
 import dev.matswuuu.simulator.alien.incubator.FactorySlot;
 import dev.matswuuu.simulator.alien.incubator.IncubatorService;
@@ -11,6 +12,7 @@ import dev.matswuuu.simulator.alien.incubator.IncubatorSlot;
 import dev.matswuuu.simulator.alien.incubator.IncubatorSlotMenu;
 import dev.matswuuu.simulator.alien.incubator.Slot;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.menu.MenuService;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
@@ -50,14 +52,14 @@ public class ClearEvolutionPayloadListener implements PayloadListener<ClearEvolu
         } else {
             Optional<IncubatorSlot> incubatorSlot = simulatorPlayer.getIncubatorSlot(payload.getSlotId());
             if (incubatorSlot.isEmpty()) {
-                menuService.showError(simulatorPlayer, "Слот не найден");
+                menuService.showError(simulatorPlayer, SimulatorI18n.of(AlienI18n.SLOT_NOT_FOUND));
                 return;
             }
             slot = incubatorSlot.get();
             alien = incubatorSlot.get().getAlien();
         }
         if (alien == null) {
-            menuService.showError(simulatorPlayer, "В слоте нет пришельца");
+            menuService.showError(simulatorPlayer, SimulatorI18n.of(AlienI18n.NO_ALIEN_IN_SLOT));
             return;
         }
 
@@ -67,7 +69,7 @@ public class ClearEvolutionPayloadListener implements PayloadListener<ClearEvolu
                 .orElse(null);
         if (evolution == null) {
             menuService.showError(simulatorPlayer,
-                    "У пришельца нет эволюции «%s»".formatted(payload.getEvolutionName()));
+                    SimulatorI18n.of(AlienI18n.ALIEN_HAS_NO_EVOLUTION, payload.getEvolutionName()));
             return;
         }
 

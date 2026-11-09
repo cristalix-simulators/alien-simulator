@@ -4,6 +4,8 @@ import dev.matswuuu.simulator.alien.galacticboss.hydra.HydraEntity;
 import dev.matswuuu.simulator.alien.galacticboss.hydra.HydraFx;
 import dev.matswuuu.simulator.alien.galacticboss.hydra.HydraService;
 import dev.matswuuu.simulator.alien.galacticboss.hydra.config.HydraConfig;
+import dev.matswuuu.simulator.alien.i18n.AlienI18n;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import gg.cristalix.wada.color.palette.Palette;
 import gg.cristalix.wada.component.particle.data.preset.WadaParticle;
 import org.bukkit.Location;
@@ -38,7 +40,7 @@ public class VacuumAttack implements HydraAttack {
         service.registerHandle(HydraFx.ring(center, settings.getCoreRadius(),
                 WadaParticle.ELECTRIC.with().color(Palette.CYAN).size(0.6), 8, settings.getDurationTicks(), service.viewers()));
         service.playSound(center, Sound.BLOCK_PORTAL_AMBIENT, 2.5f, 0.7f);
-        service.broadcastToast("§5Воронка стягивает! §7Через мгновение — ракеты!");
+        service.broadcastToast(SimulatorI18n.of(AlienI18n.HYDRA_VACUUM_TOAST));
     }
 
     @Override

@@ -48,12 +48,6 @@ public class ControlPanelMenu {
     }
 
     public void open(AlienSimulatorPlayer simulatorPlayer) {
-        if (!simulatorPlayer.getPurchasedDonate().containsKey(ControlPanelMenuDonateProcessor.DONATE_ID)) {
-            IDonateMenuModule donateMenu = WadaAddons.get().getMenuManager().getDonateMenu();
-            donateMenu.openItem(ControlPanelMenuDonateProcessor.DONATE_ID, simulatorPlayer.getPlayer());
-            return;
-        }
-
         List<WorldData> worlds = worldService.getWorlds().stream()
                 .sorted(Comparator.comparingInt(SimulatorWorld::getIndex))
                 .map(simulatorWorld -> {

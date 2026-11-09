@@ -8,9 +8,17 @@ import tools.jackson.databind.ObjectMapper;
 public class AlienSchemaGenerator {
 
     static void main() {
+        System.setProperty("PROFILE", "null");
+
         ObjectMapperModule objectMapperModule = new AlienObjectMapperModule();
         ObjectMapper objectMapper = objectMapperModule.buildMapper();
-        AlienConfigModule configModule = new AlienConfigModule(objectMapper);
+        AlienConfigModule configModule = new AlienConfigModule(
+                objectMapper,
+                "null",
+                "null",
+                "null",
+                "null"
+        );
         ConfigSchemaGenerator.generate("alien-simulator", configModule);
     }
 

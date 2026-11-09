@@ -1,0 +1,49 @@
+{
+  "realm": "YASQ",
+  "testServer": false,
+  "role": "lobby",
+
+  "runtime": {
+    "startupSeconds": 180,
+    "healthPeriodSeconds": 10,
+    "healthFailureThreshold": 6,
+    "stopGraceSeconds": 60,
+    "stopCommand": "stop",
+    "dnsPolicy": "Default",
+    "diskLimitMb": 2048,
+    "env": {
+      "CONFIG_GIT_URL": "https://config@gitlab.com/matswuuu_cristalix/simulators/configs.git",
+      "CONFIG_GIT_BRANCH": "main",
+      "MONGO_PLAYER_COLLECTION": "alien-players-prod",
+      "MONGO_PRODUCTION_STATS_COLLECTION": "alien-stats-prod",
+      "PROFILE": "prod",
+      "SIMULATOR_NAMESPACE": "mtsw-simulator-prod",
+      "LOKI_APP": "alien-simulator-prod",
+      "DISABLE_AUTO_HELPER": "true"
+    }
+  },
+
+  "scale": {
+    "playersPerRealm": 80,
+    "min": 1,
+    "max": 3,
+    "buffer": 0,
+    "memoryMb": 2048,
+    "cpuMillis": 1000
+  },
+
+  "deploy": {
+    "autoDeploy": true,
+    "requireSuccessfulBuild": true,
+    "image": { "repository": "matswuuu-simulators/alien-simulator/server-builds/YASQ", "tag": "latest" },
+    "schedule": { "days": ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"], "windows": ["23:00-06:00"] },
+    "health": { "readySeconds": 180, "stableSeconds": 300 },
+    "rollback": { "enabled": true },
+    "artifacts": [
+      { "coords": "gg.cristalix:diamondpaper:1.7.2", "repository": "maven-public", "to": "diamondpaper.jar" },
+      { "coords": "ru.cristalix.core:bukkit-api:1.21.1", "repository": "maven-public", "to": "plugins/bukkit-api.jar" }
+    ]
+  },
+
+  "maintenance": { "windows": ["23:00-06:00"], "pauseAutoscale": false }
+}

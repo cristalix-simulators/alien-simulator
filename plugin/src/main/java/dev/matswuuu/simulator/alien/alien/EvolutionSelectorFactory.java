@@ -15,7 +15,7 @@ public class EvolutionSelectorFactory implements GameObjectFactory<EvolutionSele
     public EvolutionSelector create(EvolutionSelectorDefinition definition) {
         EvolutionSelector evolutionSelector = new EvolutionSelector();
         evolutionSelector.setName(definition.getName());
-        evolutionSelector.setQuantity(new BigNumber());
+        evolutionSelector.setQuantity(BigNumber.ZERO);
         normalize(definition, evolutionSelector);
         return evolutionSelector;
     }

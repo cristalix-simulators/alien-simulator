@@ -3,12 +3,17 @@ package dev.matswuuu.simulator.alien.incubator;
 import dev.matswuuu.message.LoggerUtils;
 import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.alien.AlienChannel;
+import dev.matswuuu.simulator.alien.i18n.AlienI18n;
 import dev.matswuuu.simulator.element.HasRarityElement;
+import dev.matswuuu.simulator.element.Wrapper;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.element.scroll.LazyVerticalScroll;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.IdentifiableGameObject;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.rare.HasRarity;
+import dev.matswuuu.simulator.tutorial.TutorialSequence;
+import dev.matswuuu.simulator.tutorial.hint.UIHintElement;
 import gg.cristalix.enginex.element.AbstractElement;
 import gg.cristalix.enginex.element.layout.type.VerticalLayout;
 import gg.cristalix.enginex.element.selector.DropDownList;
@@ -16,6 +21,7 @@ import gg.cristalix.enginex.element.selector.Switcher;
 import gg.cristalix.enginex.event.element.ButtonLeftActionEvent;
 import gg.cristalix.enginex.event.element.DropDownListSelectEvent;
 import gg.cristalix.enginex.event.element.SwitcherUpdateEvent;
+import gg.cristalix.enginex.math.Relative;
 import gg.cristalix.enginex.math.V3;
 
 import java.util.*;
@@ -24,11 +30,15 @@ import java.util.stream.Collectors;
 public class IncubatorSlotPlaceMenu extends AbstractMenu {
 
     private static final V3 ITEM_SIZE = new V3(68, 68);
-    private static final int COLUMNS = 5;
-    private static final int ROWS = 4;
+    private static final int COLUMNS = 7;
+    private static final int ROWS = 5;
+    private static final String EGG_CATEGORY = "egg";
 
     private final LazyVerticalScroll scroll;
     private final Switcher categorySwitcher;
+    private final UIHintElement eggHint = new UIHintElement("egg")
+            .setText(SimulatorI18n.of(AlienI18n.SLOT_PLACE_EGG_HINT))
+            .setTextOriginAndAlign(Relative.RIGHT, Relative.LEFT);
 
     private final Map<String, List<GameObject>> items = new HashMap<>();
     private final Map<String, Integer> totalCount = new HashMap<>();
@@ -41,7 +51,7 @@ public class IncubatorSlotPlaceMenu extends AbstractMenu {
 
     public IncubatorSlotPlaceMenu() {
         this.scroll = new LazyVerticalScroll()
-                .setEmptyText("Здесь будут Ваши предметы")
+                .setEmptyText(SimulatorI18n.of(AlienI18n.SLOT_PLACE_EMPTY))
                 .setElementSize(ITEM_SIZE)
                 .setGrid(COLUMNS, ROWS)
                 .setSpacing(8);
@@ -51,8 +61,8 @@ public class IncubatorSlotPlaceMenu extends AbstractMenu {
         scroll.setLoadMore(this::load);
 
         Map<String, Comparator<GameObject>> filters = new LinkedHashMap<>();
-        filters.put("\uE0BB Редкость", HasRarityElement.RARITY_ASC_COMPARATOR);
-        filters.put("\uE0BA Редкость", HasRarityElement.RARITY_DESC_COMPARATOR);
+        filters.put(SimulatorI18n.of(AlienI18n.FILTER_RARITY_ASC), HasRarityElement.RARITY_ASC_COMPARATOR);
+        filters.put(SimulatorI18n.of(AlienI18n.FILTER_RARITY_DESC), HasRarityElement.RARITY_DESC_COMPARATOR);
         DropDownList filterList = new DropDownList(filters.keySet())
                 .setSize(new V3(scroll.getSizeX(), 38))
                 .setIgnoreSelectedElement(true);
@@ -80,8 +90,33 @@ public class IncubatorSlotPlaceMenu extends AbstractMenu {
                 .setColor(AbstractMenu.BACKGROUND_COLOR)
                 .addChild(topLayout, scroll);
 
+        UIHintElement itemsHint = new UIHintElement("items")
+                .setText(SimulatorI18n.of(AlienI18n.SLOT_PLACE_ITEMS_HINT))
+                .setTextOriginAndAlign(Relative.LEFT, Relative.RIGHT)
+                .follow(scroll);
+        UIHintElement filterHint = new UIHintElement("filter")
+                .setText(SimulatorI18n.of(AlienI18n.SLOT_PLACE_FILTER_HINT))
+                .setTextOriginAndAlign(Relative.LEFT, Relative.RIGHT)
+                .follow(filterList);
+
+        Wrapper content = new Wrapper(layout);
+        content.addChild(itemsHint, filterHint, eggHint);
         getRootElement()
-                .addChild(layout);
+                .addChild(content);
+
+        TutorialSequence tutorialSequence = new TutorialSequence("alien.incubator-slot-place-menu");
+        tutorialSequence.addHint(itemsHint, filterHint, eggHint);
+        setInfoSequence(tutorialSequence);
+        addTutorialSequence(tutorialSequence);
+    }
+
+    /**
+     * Points the egg hint at the first egg of the loaded page, or clears it while the egg
+     * category is not shown or has nothing to place.
+     */
+    private void bindEggHint(List<AbstractElement<?>> elements) {
+        boolean showsEggs = EGG_CATEGORY.equals(selectedCategory) && !elements.isEmpty();
+        eggHint.follow(showsEggs ? elements.get(0) : null);
     }
 
     private boolean hasMoreData() {
@@ -166,6 +201,7 @@ public class IncubatorSlotPlaceMenu extends AbstractMenu {
                 .map(this::createElement)
                 .collect(Collectors.toList());
         scroll.renderLoadedChildren(elements);
+        bindEggHint(elements);
         updateState();
     }
 
@@ -207,11 +243,11 @@ public class IncubatorSlotPlaceMenu extends AbstractMenu {
     }
 
     private String categoryLabel(String category) {
-        if ("egg".equals(category)) {
-            return "Яйца";
+        if (EGG_CATEGORY.equals(category)) {
+            return SimulatorI18n.of(AlienI18n.EGGS_LABEL);
         }
         if ("alien".equals(category)) {
-            return "Пришельцы";
+            return SimulatorI18n.of(AlienI18n.ALIENS_LABEL);
         }
         return category;
     }

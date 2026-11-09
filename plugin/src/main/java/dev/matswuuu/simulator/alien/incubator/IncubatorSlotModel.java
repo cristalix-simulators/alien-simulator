@@ -12,12 +12,14 @@ import lombok.Setter;
 import org.bukkit.Location;
 
 import java.util.function.Function;
+import java.util.function.Predicate;
 
 @Setter
 public class IncubatorSlotModel extends WorldVisualObject {
 
     private final IncubatorSlotData data;
     private Function<AlienSimulatorPlayer, GameObject> occupantProvider;
+    private Predicate<AlienSimulatorPlayer> availableProvider;
 
     public IncubatorSlotModel(Location location) {
         this.data = new IncubatorSlotData();
@@ -30,6 +32,7 @@ public class IncubatorSlotModel extends WorldVisualObject {
         AlienSimulatorPlayer player = (AlienSimulatorPlayer) visualViewer;
         IncubatorSlotData data = this.data.copy();
         data.setOccupant(occupantProvider.apply(player));
+        data.setAvailable(availableProvider.test(player));
         return data;
     }
 
@@ -73,8 +76,8 @@ public class IncubatorSlotModel extends WorldVisualObject {
         data.setDisplayName(displayName);
     }
 
-    public void setFactorySlot(boolean factorySlot) {
-        data.setFactorySlot(factorySlot);
+    public void setSlotType(IncubatorSlotData.SlotType slotType) {
+        data.setSlotType(slotType);
     }
 
     public void setMaxTier(int maxTier) {

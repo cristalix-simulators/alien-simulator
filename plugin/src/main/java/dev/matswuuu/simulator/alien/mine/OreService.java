@@ -75,7 +75,7 @@ public class OreService {
 
     private void updateOres(AlienSimulatorPlayer simulatorPlayer) {
         double oreRespawnSpeed = simulatorPlayer
-                .getStatValue(AlienStat.ORE_RESPAWN_SPEED).copy().add(1).toDouble();
+                .getStatValue(AlienStat.ORE_RESPAWN_SPEED).add(1).toDouble();
         long current = System.currentTimeMillis();
 
         Set<Ore> toUpdate = new HashSet<>();
@@ -305,7 +305,7 @@ public class OreService {
                     }
                 }
 
-                rawOreItem.getQuantity().add(calculateOreCount(simulatorPlayer, amount));
+                rawOreItem.setQuantity(rawOreItem.getQuantity().add(calculateOreCount(simulatorPlayer, amount)));
             });
         }
 

@@ -11,20 +11,24 @@ import dev.matswuuu.simulator.alien.alien.EvolutionSelector;
 import dev.matswuuu.simulator.alien.alien.config.AlienEvolutionDefinition;
 import dev.matswuuu.simulator.alien.alien.stats.AlienProductionStatsService;
 import dev.matswuuu.simulator.alien.egg.AlienEgg;
-import dev.matswuuu.simulator.alien.requirement.config.ApplyEvoliteRequirement;
-import dev.matswuuu.simulator.alien.requirement.config.MergeAlienRequirement;
-import dev.matswuuu.simulator.alien.requirement.config.PlaceEggRequirement;
+import dev.matswuuu.simulator.alien.i18n.AlienI18n;
+import dev.matswuuu.simulator.alien.incubator.config.AutoIncubatorSlotDefinition;
 import dev.matswuuu.simulator.alien.incubator.config.IncubatorConfig;
 import dev.matswuuu.simulator.alien.incubator.config.SlotDefinition;
 import dev.matswuuu.simulator.alien.ore.Evolite;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayerService;
+import dev.matswuuu.simulator.alien.requirement.config.ApplyEvoliteRequirement;
+import dev.matswuuu.simulator.alien.requirement.config.MergeAlienRequirement;
+import dev.matswuuu.simulator.alien.requirement.config.PlaceEggRequirement;
 import dev.matswuuu.simulator.game.GameObjectService;
 import dev.matswuuu.simulator.guide.GuideRequirementContext;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.menu.MenuService;
 import dev.matswuuu.simulator.notification.Notification;
 import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.number.BigNumber;
+import dev.matswuuu.simulator.requirement.PlayerRequirementContext;
 import dev.matswuuu.simulator.requirement.RequirementService;
 import dev.matswuuu.simulator.requirement.listener.RequirementListener;
 import dev.matswuuu.simulator.util.NumberUtils;
@@ -39,6 +43,8 @@ import org.apache.commons.lang.ArrayUtils;
 import org.bukkit.Location;
 
 import java.util.*;
+import java.util.function.Predicate;
+import java.util.function.ToIntFunction;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -86,6 +92,30 @@ public class IncubatorService {
                     )
                     .forEach(this::addSlot);
         }
+
+        validateSlotCounts("incubator", incubatorConfig.getInitialSlots(), Integer::intValue);
+        validateSlotCounts("factory", incubatorConfig.getFactorySlots(), Integer::intValue);
+        validateSlotCounts("auto incubator", incubatorConfig.getAutoIncubatorSlots(), List::size);
+    }
+
+    private <T> void validateSlotCounts(String type,
+                                        Map<String, Map<String, T>> configuredSlots,
+                                        ToIntFunction<T> countExtractor) {
+        configuredSlots.forEach((worldId, slotsById) ->
+                slotsById.forEach((id, value) -> {
+                    List<SlotData> availableSlots = slots.get(worldId, id);
+                    if (availableSlots == null) {
+                        throw new IllegalStateException("No %s slots found for %s:%s".formatted(type, worldId, id));
+                    }
+                    int count = countExtractor.applyAsInt(value);
+                    if (count < 0 || count > availableSlots.size()) {
+                        throw new IllegalStateException(
+                                "Invalid %s slot count for %s:%s: %s, available: %s"
+                                        .formatted(type, worldId, id, count, availableSlots.size())
+                        );
+                    }
+                })
+        );
     }
 
     private void addSlot(WorldPoint point) {
@@ -107,13 +137,21 @@ public class IncubatorService {
         model.setModelDisplay(slotDefinition.getModelDisplay());
         model.setSlotId(slotId);
         model.setDisplayName(getDisplayName(slotDefinition, worldId, index));
-        model.setFactorySlot(incubatorConfig.get().isFactorySlot(id));
+        model.setSlotType(incubatorConfig.get().getSlotType(id));
         model.setMaxTier(alienService.getMaxTier());
         model.setOccupantProvider(viewer ->
                 viewer.getIncubatorSlot(slotId)
                         .map(slot -> slot.getEgg() == null ? slot.getAlien() : slot.getEgg())
                         .or(() -> viewer.getFactorySlot(slotId).map(FactorySlot::getAlien))
+                        .or(() -> viewer.getAutoIncubatorSlot(slotId).map(AutoIncubatorSlot::getEgg))
                         .orElse(null)
+        );
+        model.setAvailableProvider(viewer ->
+                viewer.getIncubatorSlot(slotId).map(Slot.class::cast)
+                        .or(() -> viewer.getFactorySlot(slotId))
+                        .or(() -> viewer.getAutoIncubatorSlot(slotId))
+                        .map(Slot::isAvailable)
+                        .orElse(false)
         );
         visualObjectService.addVisualObjects(model);
         TableUtils.listAdd(slots, worldId, id, new SlotData(id, worldId, location, model));
@@ -131,19 +169,9 @@ public class IncubatorService {
     }
 
     public void initializeInitialSlots(AlienSimulatorPlayer simulatorPlayer) {
+        removeStaleSlots(simulatorPlayer);
         incubatorConfig.get().getInitialSlots().forEach((worldId, slotCounts) -> {
             slotCounts.forEach((id, count) -> {
-                List<SlotData> availableSlots = slots.get(worldId, id);
-                if (availableSlots == null) {
-                    throw new IllegalStateException("No incubator slots found for %s:%s".formatted(worldId, id));
-                }
-                if (count < 0 || count > availableSlots.size()) {
-                    throw new IllegalStateException(
-                            "Invalid initial incubator slot count for %s:%s: %s, available: %s"
-                                    .formatted(worldId, id, count, availableSlots.size())
-                    );
-                }
-
                 for (int index = 0; index < count; index++) {
                     int slotId = Slot.getSlotId(worldId, id, index);
                     if (simulatorPlayer.getIncubatorSlot(slotId).isEmpty()) {
@@ -155,17 +183,6 @@ public class IncubatorService {
         });
         incubatorConfig.get().getFactorySlots().forEach((worldId, slotCounts) -> {
             slotCounts.forEach((id, count) -> {
-                List<SlotData> availableSlots = slots.get(worldId, id);
-                if (availableSlots == null) {
-                    throw new IllegalStateException("No factory slots found for %s:%s".formatted(worldId, id));
-                }
-                if (count < 0 || count > availableSlots.size()) {
-                    throw new IllegalStateException(
-                            "Invalid initial factory slot count for %s:%s: %s, available: %s"
-                                    .formatted(worldId, id, count, availableSlots.size())
-                    );
-                }
-
                 for (int index = 0; index < count; index++) {
                     int slotId = Slot.getSlotId(worldId, id, index);
                     if (simulatorPlayer.getFactorySlot(slotId).isEmpty()) {
@@ -175,13 +192,62 @@ public class IncubatorService {
                 }
             });
         });
+        incubatorConfig.get().getAutoIncubatorSlots().forEach((worldId, slotDefinitions) -> {
+            slotDefinitions.forEach((id, definitions) -> {
+                for (int index = 0; index < definitions.size(); index++) {
+                    int slotId = Slot.getSlotId(worldId, id, index);
+                    if (simulatorPlayer.getAutoIncubatorSlot(slotId).isEmpty()) {
+                        AutoIncubatorSlot autoIncubatorSlot = new AutoIncubatorSlot(id, worldId, index);
+                        simulatorPlayer.getAutoIncubatorSlots().put(slotId, autoIncubatorSlot);
+                    }
+                }
+            });
+        });
+    }
+
+    /**
+     * Drops saved slots that the current config no longer defines, together with their eggs and aliens.
+     * Slot ids only encode world, id and index, so a stale slot would otherwise shadow a slot of another
+     * type configured at the same position.
+     */
+    private void removeStaleSlots(AlienSimulatorPlayer simulatorPlayer) {
+        IncubatorConfig config = incubatorConfig.get();
+        removeStaleSlots(simulatorPlayer, simulatorPlayer.getIncubatorSlots(),
+                slot -> isWithinCount(config.getInitialSlots(), slot));
+        removeStaleSlots(simulatorPlayer, simulatorPlayer.getFactorySlots(),
+                slot -> isWithinCount(config.getFactorySlots(), slot));
+        removeStaleSlots(simulatorPlayer, simulatorPlayer.getAutoIncubatorSlots(),
+                slot -> config.getAutoIncubatorSlot(slot.getWorldId(), slot.getId(), slot.getIndex()).isPresent());
+    }
+
+    private <S extends Slot> void removeStaleSlots(AlienSimulatorPlayer simulatorPlayer,
+                                                   Map<Integer, S> playerSlots,
+                                                   Predicate<S> configured) {
+        playerSlots.values().removeIf(slot -> {
+            if (configured.test(slot)) return false;
+
+            log.info("Removed stale slot. playerId={}, slotType={}, slotId={}, worldId={}, id={}, index={}",
+                    simulatorPlayer.getId(), slot.getClass().getSimpleName(), slot.getSlotId(),
+                    slot.getWorldId(), slot.getId(), slot.getIndex());
+            return true;
+        });
+    }
+
+    private static boolean isWithinCount(Map<String, Map<String, Integer>> slotCounts, Slot slot) {
+        int count = slotCounts.getOrDefault(slot.getWorldId(), Map.of()).getOrDefault(slot.getId(), 0);
+        return slot.getIndex() >= 0 && slot.getIndex() < count;
     }
 
     private String getDisplayName(SlotDefinition slotDefinition, String worldId, int index) {
         SimulatorWorld simulatorWorld = worldService.requireWorld(worldId);
-        return slotDefinition.getDisplayName()
-                .replace("%location%", simulatorWorld.getDisplayName())
-                .replace("%index%", String.valueOf(index + 1));
+        String displayName = slotDefinition.getDisplayName();
+        if (displayName.startsWith("i18n.")) {
+            return SimulatorI18n.of(displayName, simulatorWorld.getDisplayName(), index + 1);
+        } else {
+            return displayName
+                    .replace("%location%", simulatorWorld.getDisplayName())
+                    .replace("%index%", String.valueOf(index + 1));
+        }
     }
 
     private boolean isAvailable(AlienSimulatorPlayer simulatorPlayer,
@@ -216,6 +282,24 @@ public class IncubatorService {
             if (factorySlot.getAlien() != null) {
                 gameObjectService.normalize(factorySlot.getAlien());
             }
+        }
+
+        for (AutoIncubatorSlot autoIncubatorSlot : simulatorPlayer.getAutoIncubatorSlots().values()) {
+            SlotDefinition slotDefinition = requireSlotDefinition(autoIncubatorSlot.getId());
+
+            autoIncubatorSlot.setDisplayName(getDisplayName(
+                    slotDefinition, autoIncubatorSlot.getWorldId(), autoIncubatorSlot.getIndex()));
+            // Availability depends on the slot requirements and is refreshed by AutoIncubatorService on every tick.
+            autoIncubatorSlot.setAvailable(incubatorConfig.get()
+                    .getAutoIncubatorSlot(autoIncubatorSlot.getWorldId(), autoIncubatorSlot.getId(), autoIncubatorSlot.getIndex())
+                    .map(definition -> areRequirementsCompleted(simulatorPlayer, definition))
+                    .orElse(false));
+
+            if (autoIncubatorSlot.getEgg() != null) {
+                gameObjectService.normalize(autoIncubatorSlot.getEgg());
+            }
+            gameObjectService.normalize(autoIncubatorSlot.getInputEggs());
+            gameObjectService.normalize(autoIncubatorSlot.getOutputAliens());
         }
     }
 
@@ -391,7 +475,8 @@ public class IncubatorService {
         );
 
         Notification notification = new Notification()
-                .setMessage("Скрещивание успешно! Вы получили пришельца %s«%s»§r (тир §a%s§r)§r".formatted(
+                .setMessage(SimulatorI18n.of(
+                        AlienI18n.MERGE_SUCCESS,
                         merged.getDisplayNameColor(),
                         merged.getDisplayName(),
                         NumberUtils.toRoman(merged.getTier())
@@ -466,7 +551,7 @@ public class IncubatorService {
         int maxEvolutions = alienService.getEvolutionsRange(alien.getRarity()).getMax();
         if (alien.getEvolutions().size() >= maxEvolutions) {
             menuService.showError(simulatorPlayer,
-                    "§cУ пришельца максимальное количество эволюций: %s".formatted(maxEvolutions));
+                    SimulatorI18n.of(AlienI18n.ALIEN_MAX_EVOLUTIONS, maxEvolutions));
             return false;
         }
 
@@ -474,7 +559,7 @@ public class IncubatorService {
                 .anyMatch(evolution -> evolution.getName().equals(evolutionDefinition.getName()));
         if (alreadyHasEvolution) {
             menuService.showError(simulatorPlayer,
-                    "§cУ пришельца уже есть эволюция «%s»".formatted(evolutionDefinition.getDisplayName()));
+                    SimulatorI18n.of(AlienI18n.ALIEN_ALREADY_HAS_EVOLUTION, evolutionDefinition.getDisplayName()));
             return false;
         }
 
@@ -483,7 +568,7 @@ public class IncubatorService {
                     .<EvolutionSelector>getItem(EvolutionSelector.TYPE)
                     .orElse(null);
             if (selector == null) {
-                menuService.showError(simulatorPlayer, "У вас нет «Выборщика эволюции»");
+                menuService.showError(simulatorPlayer, SimulatorI18n.of(AlienI18n.NO_EVOLUTION_SELECTOR));
                 return false;
             }
 
@@ -498,7 +583,7 @@ public class IncubatorService {
         simulatorPlayer.invalidateStatCache();
         invalidateProductionStats(simulatorPlayer);
 
-        NotificationService.success(simulatorPlayer, "%s«%s»§r получил эволюцию %s«%s»§r!",
+        NotificationService.success(simulatorPlayer, AlienI18n.EVOLUTION_ADDED,
                 alien.getDisplayNameColor(),
                 alien.getDisplayName(),
                 evolutionDefinition.getRarity().getTextColor(),
@@ -524,7 +609,7 @@ public class IncubatorService {
                                   AlienEvolution evolution) {
         if (!alien.getEvolutions().contains(evolution)) {
             menuService.showError(simulatorPlayer,
-                    "У пришельца нет эволюции «%s»".formatted(evolution.getDisplayName()));
+                    SimulatorI18n.of(AlienI18n.ALIEN_HAS_NO_EVOLUTION, evolution.getDisplayName()));
             return false;
         }
 
@@ -532,7 +617,7 @@ public class IncubatorService {
                 .<EvolutionCleanser>getItem(EvolutionCleanser.TYPE)
                 .orElse(null);
         if (cleanser == null) {
-            menuService.showError(simulatorPlayer, "У вас нет «Очистителя эволюции»");
+            menuService.showError(simulatorPlayer, SimulatorI18n.of(AlienI18n.NO_EVOLUTION_CLEANSER));
             return false;
         }
 
@@ -543,7 +628,7 @@ public class IncubatorService {
         simulatorPlayer.invalidateStatCache();
         invalidateProductionStats(simulatorPlayer);
 
-        NotificationService.success(simulatorPlayer, "Эволюция «%s» удалена", evolution.getDisplayName());
+        NotificationService.success(simulatorPlayer, AlienI18n.EVOLUTION_REMOVED, evolution.getDisplayName());
         log.info("Cleared evolution. playerId={}, slotId={}, alienId={}, evolution={}",
                 simulatorPlayer.getId(), slot.getSlotId(), alien.getId(), evolution.getName());
         return true;
@@ -560,6 +645,12 @@ public class IncubatorService {
                             Location location,
                             IncubatorSlotModel model) {
 
+    }
+
+    public boolean areRequirementsCompleted(AlienSimulatorPlayer simulatorPlayer, AutoIncubatorSlotDefinition definition) {
+        PlayerRequirementContext context = new PlayerRequirementContext(simulatorPlayer);
+        return definition.getRequirements().stream()
+                .allMatch(requirement -> requirementService.isRequirementCompleted(context, requirement));
     }
 
 }

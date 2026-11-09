@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.alien.alien.config;
 
+import com.google.gson.annotations.SerializedName;
 import dev.matswuuu.simulator.alien.alien.Alien;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.GameObjectDefinition;
@@ -23,18 +24,25 @@ import java.util.List;
 public class AlienDefinition implements GameObjectDefinition<Alien>, HasRarityDefinition, HasStatsDefinition {
 
     @NotBlank
+    @SerializedName("name")
     private String name;
     @NotBlank
+    @SerializedName("displayName")
     private String displayName;
     @NotBlank
+    @SerializedName("description")
     private String description;
     @NotNull
+    @SerializedName("modelDisplay")
     private ModelDisplay modelDisplay;
     @NotNull
+    @SerializedName("rarity")
     private Rarity rarity;
     @NotNull
+    @SerializedName("productionAmount")
     private BigNumber productionAmount;
     @NotNull
+    @SerializedName("stats")
     private StatRangeSet stats;
 
     @Override

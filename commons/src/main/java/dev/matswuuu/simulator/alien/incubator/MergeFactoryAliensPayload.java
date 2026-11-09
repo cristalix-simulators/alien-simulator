@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.alien.incubator;
 
+import com.google.gson.annotations.SerializedName;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -9,7 +10,9 @@ import lombok.NoArgsConstructor;
 @Data
 public class MergeFactoryAliensPayload {
 
+    @SerializedName("firstSlotId")
     private int firstSlotId;
+    @SerializedName("secondSlotId")
     private int secondSlotId;
 
 }

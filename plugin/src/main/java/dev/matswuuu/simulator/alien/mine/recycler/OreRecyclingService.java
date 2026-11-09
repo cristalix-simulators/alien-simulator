@@ -1,18 +1,20 @@
 package dev.matswuuu.simulator.alien.mine.recycler;
 
 import dev.matswuuu.config.ConfigSupplier;
-import dev.matswuuu.simulator.alien.requirement.config.RecycleOreRequirement;
-import dev.matswuuu.simulator.alien.mine.donate.OfflineRecyclerDonateProcessor;
+import dev.matswuuu.simulator.alien.i18n.AlienI18n;
 import dev.matswuuu.simulator.alien.mine.config.OreConfig;
 import dev.matswuuu.simulator.alien.mine.config.recycler.OreRecyclerBarDefinition;
 import dev.matswuuu.simulator.alien.mine.config.recycler.OreRecyclerProperties;
 import dev.matswuuu.simulator.alien.mine.config.recycler.OreRecyclerRecipe;
+import dev.matswuuu.simulator.alien.mine.donate.OfflineRecyclerDonateProcessor;
 import dev.matswuuu.simulator.alien.ore.Evolite;
 import dev.matswuuu.simulator.alien.ore.RawOreItem;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayerService;
+import dev.matswuuu.simulator.alien.requirement.config.RecycleOreRequirement;
 import dev.matswuuu.simulator.game.GameObjectService;
 import dev.matswuuu.simulator.guide.GuideRequirementContext;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.notification.Notification;
 import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.number.BigNumber;
@@ -128,10 +130,11 @@ public class OreRecyclingService {
 
         if (isRecycleSuccessful(first.getValue())) {
             String outputItemName = oreRecyclerRecipe.getOutputItemName();
-            BigNumber outputCount = oreRecyclerRecipe.getOutputItemCount().copy().floor();
+            BigNumber outputCount = oreRecyclerRecipe.getOutputItemCount().floor();
             Optional<Evolite> existingEvolite = playerInventory.getItem(outputItemName);
             if (existingEvolite.isPresent()) {
-                existingEvolite.get().getQuantity().add(outputCount);
+                Evolite evolite = existingEvolite.get();
+                evolite.setQuantity(evolite.getQuantity().add(outputCount));
             } else {
                 Evolite evolite = gameObjectService.create(outputItemName);
                 evolite.setQuantity(outputCount);
@@ -199,7 +202,7 @@ public class OreRecyclingService {
         OreRecycler recycler = simulatorPlayer.getOreRecycler();
         if (!recycler.hasInputOres()) return;
 
-        BigNumber totalOutput = new BigNumber();
+        BigNumber totalOutput = BigNumber.ZERO;
 
         for (Map.Entry<String, RawOreItem> entry : recycler.getInputItems().entrySet()) {
             String inputItemName = entry.getKey();
@@ -225,7 +228,7 @@ public class OreRecyclingService {
                 continue;
             }
 
-            BigNumber outputCount = oreRecyclerRecipe.getOutputItemCount().copy()
+            BigNumber outputCount = oreRecyclerRecipe.getOutputItemCount()
                     .multiply(successfulRecycles)
                     .floor();
 
@@ -234,13 +237,13 @@ public class OreRecyclingService {
             Evolite evolite;
             if (existingEvolite.isPresent()) {
                 evolite = existingEvolite.get();
-                evolite.getQuantity().add(outputCount);
+                evolite.setQuantity(evolite.getQuantity().add(outputCount));
             } else {
                 evolite = gameObjectService.create(oreRecyclerRecipe.getOutputItemName());
                 evolite.setQuantity(outputCount);
                 playerService.addItem(simulatorPlayer, evolite);
             }
-            totalOutput.add(outputCount);
+            totalOutput = totalOutput.add(outputCount);
             log.info("Offline recycler ores granted. playerId={}, input={}, consumed={}, output={}",
                     simulatorPlayer.getId(), inputItemName, consumedInput, outputCount);
         }
@@ -248,7 +251,7 @@ public class OreRecyclingService {
         if (totalOutput.greaterThan(BigNumber.ZERO)) {
             Notification notification = new Notification()
                     .setMessage(
-                            "§dОфлайн-переработка§r: Вы получили §a%s§r эволита за §a%s§r".formatted(
+                            SimulatorI18n.of(AlienI18n.OFFLINE_RECYCLING,
                                     totalOutput.getFormatted(),
                                     TimeUtils.formatDuration(TimeUnit.MILLISECONDS, offlineMillis)
                             )
@@ -312,19 +315,18 @@ public class OreRecyclingService {
     }
 
     private BigNumber getTotalInputCount(OreRecycler oreRecycler) {
-        BigNumber count = new BigNumber();
-        for (RawOreItem rawOreItem : oreRecycler.getInputItems().values()) {
-            count.add(rawOreItem.getQuantity());
-        }
-        return count;
+        return oreRecycler.getInputItems().values().stream()
+                .map(RawOreItem::getQuantity)
+                .reduce(BigNumber.ZERO, BigNumber::add);
     }
 
     private BigNumber getTotalOutputCount(OreRecycler oreRecycler) {
-        BigNumber count = new BigNumber();
+        BigNumber count = BigNumber.ZERO;
         for (RawOreItem rawOreItem : oreRecycler.getInputItems().values()) {
-            getRecipe(rawOreItem.getName()).ifPresent(recipe ->
-                    count.add(recipe.getOutputItemCount().copy().multiply(rawOreItem.getQuantity()))
-            );
+            Optional<OreRecyclerRecipe> recipe = getRecipe(rawOreItem.getName());
+            if (recipe.isPresent()) {
+                count = count.add(recipe.get().getOutputItemCount().multiply(rawOreItem.getQuantity()));
+            }
         }
         return count;
     }

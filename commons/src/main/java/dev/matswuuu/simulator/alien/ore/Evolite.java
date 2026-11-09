@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.alien.ore;
 
+import com.google.gson.annotations.SerializedName;
 import dev.matswuuu.simulator.game.CountableItem;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.number.BigNumber;
@@ -17,12 +18,17 @@ public class Evolite implements GameObject, HasRarity, CountableItem {
 
     public static final String TYPE = "evolite";
 
+    @SerializedName("name")
     private String name;
+    @SerializedName("displayName")
     private String displayName;
+    @SerializedName("description")
     private String description;
+    @SerializedName("display")
     private TextureDisplay display;
+    @SerializedName("rarity")
     private Rarity rarity;
-    private double increaseProbability;
+    @SerializedName("quantity")
     private BigNumber quantity;
 
     @Override

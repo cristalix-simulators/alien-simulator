@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.alien.world;
 
+import com.google.gson.annotations.SerializedName;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.visual.VisualObjectData;
 import dev.matswuuu.simulator.visual.display.model.ModelDisplay;
@@ -12,15 +13,26 @@ public class IncubatorSlotData implements VisualObjectData {
 
     public static final String TYPE = "incubator";
 
+    @SerializedName("id")
     private UUID id;
+    @SerializedName("slotId")
     private int slotId;
+    @SerializedName("slotModelDisplay")
     private ModelDisplay slotModelDisplay;
+    @SerializedName("pos")
     private double[] pos;
+    @SerializedName("rotation")
     private double[] rotation;
+    @SerializedName("displayName")
     private String displayName;
 
+    @SerializedName("occupant")
     private GameObject occupant;
-    private boolean factorySlot;
+    @SerializedName("available")
+    private boolean available;
+    @SerializedName("slotType")
+    private SlotType slotType;
+    @SerializedName("maxTier")
     private int maxTier;
 
     @Override
@@ -46,9 +58,18 @@ public class IncubatorSlotData implements VisualObjectData {
         data.setPos(getPos());
         data.setRotation(getRotation());
         data.setDisplayName(getDisplayName());
-        data.setFactorySlot(isFactorySlot());
+        data.setSlotType(getSlotType());
         data.setMaxTier(getMaxTier());
         return data;
+    }
+
+    public enum SlotType {
+        @SerializedName("INCUBATOR")
+        INCUBATOR,
+        @SerializedName("INCUBATOR_AUTO")
+        INCUBATOR_AUTO,
+        @SerializedName("FACTORY")
+        FACTORY
     }
 
 }

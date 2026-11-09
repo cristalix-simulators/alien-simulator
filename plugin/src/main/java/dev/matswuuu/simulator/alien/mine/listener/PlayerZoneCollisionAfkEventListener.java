@@ -1,11 +1,14 @@
 package dev.matswuuu.simulator.alien.mine.listener;
 
 import dev.matswuuu.config.ConfigSupplier;
+import dev.matswuuu.simulator.alien.i18n.AlienI18n;
 import dev.matswuuu.simulator.alien.mine.OreService;
 import dev.matswuuu.simulator.alien.mine.config.OreConfig;
 import dev.matswuuu.simulator.alien.mine.recycler.OreRecyclingService;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.player.hud.HudService;
+import dev.matswuuu.simulator.util.NumberUtils;
 import gg.cristalix.wada.common.world.collision.data.CollisionState;
 import gg.cristalix.wada.component.zone.data.Zone;
 import gg.cristalix.wada.component.zone.event.PlayerZoneCollisionEvent;
@@ -37,9 +40,11 @@ public class PlayerZoneCollisionAfkEventListener implements Listener {
         if (event.getState() == CollisionState.JOIN) {
             oreRecyclingService.addAfkZonePlayer(simulatorPlayer.getId());
             double multiplier = oreConfig.get().getRecycler().getAfkSpeedMultiplier();
-            hudService.setHudInfo(simulatorPlayer, null,
-                    "§aВы стоите в §6§lАФК-зоне§r§a. §aПока Вы находитесь в ней, переработчик руды работает на §e§l%s%%§r§a быстрее",
-                    (int) ((multiplier - 1) * 100)
+            hudService.setHudInfo(
+                    simulatorPlayer,
+                    "recycler",
+                    null,
+                    SimulatorI18n.of(AlienI18n.AFK_ZONE_BOOST, NumberUtils.formatPercent(multiplier - 1))
             );
         } else if (event.getState() == CollisionState.LEAVE) {
             oreRecyclingService.removeAfkZonePlayer(simulatorPlayer.getId());

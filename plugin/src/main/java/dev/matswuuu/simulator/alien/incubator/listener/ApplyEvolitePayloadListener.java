@@ -5,6 +5,7 @@ import dev.matswuuu.simulator.alien.AlienChannel;
 import dev.matswuuu.simulator.alien.alien.Alien;
 import dev.matswuuu.simulator.alien.alien.AlienService;
 import dev.matswuuu.simulator.alien.alien.config.AlienEvolutionDefinition;
+import dev.matswuuu.simulator.alien.i18n.AlienI18n;
 import dev.matswuuu.simulator.alien.incubator.ApplyEvolitePayload;
 import dev.matswuuu.simulator.alien.incubator.FactorySlot;
 import dev.matswuuu.simulator.alien.incubator.IncubatorService;
@@ -13,6 +14,7 @@ import dev.matswuuu.simulator.alien.incubator.IncubatorSlotMenu;
 import dev.matswuuu.simulator.alien.incubator.Slot;
 import dev.matswuuu.simulator.alien.ore.Evolite;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.menu.MenuService;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
@@ -55,20 +57,20 @@ public class ApplyEvolitePayloadListener implements PayloadListener<ApplyEvolite
         } else {
             Optional<IncubatorSlot> incubatorSlot = simulatorPlayer.getIncubatorSlot(payload.getSlotId());
             if (incubatorSlot.isEmpty()) {
-                menuService.showError(simulatorPlayer, "Слот не найден");
+                menuService.showError(simulatorPlayer, SimulatorI18n.of(AlienI18n.SLOT_NOT_FOUND));
                 return;
             }
             slot = incubatorSlot.get();
             alien = incubatorSlot.get().getAlien();
         }
         if (alien == null) {
-            menuService.showError(simulatorPlayer, "В слоте нет пришельца");
+            menuService.showError(simulatorPlayer, SimulatorI18n.of(AlienI18n.NO_ALIEN_IN_SLOT));
             return;
         }
 
         Optional<Evolite> evolite = simulatorPlayer.getInventory().getItem(payload.getEvoliteName());
         if (evolite.isEmpty()) {
-            menuService.showError(simulatorPlayer, "У вас нет «%s»".formatted(payload.getEvoliteName()));
+            menuService.showError(simulatorPlayer, SimulatorI18n.of(AlienI18n.NO_EVOLITE_ITEM, payload.getEvoliteName()));
             return;
         }
 
@@ -82,7 +84,7 @@ public class ApplyEvolitePayloadListener implements PayloadListener<ApplyEvolite
                     .orElse(null);
             if (evolution == null) {
                 menuService.showError(simulatorPlayer,
-                        "Эволюция «%s» недоступна".formatted(payload.getEvolutionName()));
+                        SimulatorI18n.of(AlienI18n.EVOLUTION_UNAVAILABLE, payload.getEvolutionName()));
                 return;
             }
         }

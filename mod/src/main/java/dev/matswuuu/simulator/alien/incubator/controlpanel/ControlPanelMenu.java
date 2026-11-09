@@ -4,13 +4,16 @@ import dev.matswuuu.message.LoggerUtils;
 import dev.matswuuu.message.MessageService;
 import dev.matswuuu.simulator.SimulatorTexture;
 import dev.matswuuu.simulator.alien.AlienChannel;
+import dev.matswuuu.simulator.alien.i18n.AlienI18n;
 import dev.matswuuu.simulator.alien.incubator.InteractIncubatorSlotPayload;
 import dev.matswuuu.simulator.element.CompoundDisplay;
 import dev.matswuuu.simulator.element.Wrapper;
+import dev.matswuuu.simulator.element.block.BlockElement;
 import dev.matswuuu.simulator.element.menu.AbstractMenu;
 import dev.matswuuu.simulator.element.scroll.LazyVerticalScroll;
 import dev.matswuuu.simulator.element.tooltip.Tooltip;
 import dev.matswuuu.simulator.game.GameObject;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.visual.display.text.TextDisplay;
 import dev.matswuuu.simulator.visual.display.texture.TextureDisplay;
 import dev.xdark.clientapi.render.font.Font;
@@ -37,11 +40,14 @@ import java.util.stream.Collectors;
 
 public class ControlPanelMenu extends AbstractMenu {
 
-    private static final double X = 1872;
-    private static final double LEFT_X = 412;
-    private static final double BOTTOM_Y = 884;
+    private static final double INSET = 14;
+    private static final double BLOCK_SPACING = 14;
+    private static final double LEFT_BLOCK_WIDTH = 412;
+    private static final double CONTROL_PADDING_Y = 18;
+    private static final double TEXT_SPACING = 10;
 
     private static final V3 SLOT_SIZE = new V3(192, 192);
+    private static final V3 SLOT_DISPLAY_SIZE = new V3(128, 128);
     private static final int COLUMNS = 7;
     private static final int ROWS = 4;
     private static final int SLOT_SPACING = 10;
@@ -53,9 +59,6 @@ public class ControlPanelMenu extends AbstractMenu {
             .withActiveOutlineColor(Palette.BLUE)
             .withHoverOutlineColor(Palette.BLUE_LIGHT)
             .withNonActiveOutlineColor(Palette.BLUE);
-
-    // Top block
-    private HorizontalLayout statsLayout;
 
     // Left block
     private VerticalScrollView<VerticalLayout> worldScroll;
@@ -74,50 +77,55 @@ public class ControlPanelMenu extends AbstractMenu {
     private int selectedTabIndex = 0;
 
     public ControlPanelMenu() {
-        AbstractElement<?> topBlock = topBlock();
-        AbstractElement<?> leftBlock = leftBlock();
         AbstractElement<?> rightBlock = rightBlock();
+        AbstractElement<?> leftBlock = leftBlock(rightBlock.getSizeY());
 
-        HorizontalLayout bottomLayout = new HorizontalLayout()
-                .setSpacing(14)
+        HorizontalLayout layout = new HorizontalLayout()
+                .setSpacing(BLOCK_SPACING)
                 .addChild(leftBlock, rightBlock);
-        VerticalLayout layout = new VerticalLayout()
-                .setSpacing(14)
-                .addChild(topBlock, bottomLayout);
         getRootElement()
                 .addChild(layout);
 
-        setHeader("Панель управления");
+        setHeader(SimulatorI18n.of(AlienI18n.CONTROL_PANEL_HEADER));
     }
 
-    private AbstractElement<?> topBlock() {
-        this.statsLayout = new HorizontalLayout()
-                .setSpacing(10);
+    private AbstractElement<?> leftBlock(double height) {
+        double contentWidth = LEFT_BLOCK_WIDTH - INSET * 2;
 
-        return new VerticalLayout()
-                .addChild(statsLayout);
-    }
-
-    private AbstractElement<?> leftBlock() {
-        double inset = 14;
-
-        this.worldScroll = new VerticalScrollView<>(VerticalLayout.class)
-                .setSize(new V3(LEFT_X - inset * 2 - 14, BOTTOM_Y - inset * 2 - (16 + 8)));
+        this.worldScroll = new VerticalScrollView<>(VerticalLayout.class);
         worldScroll.getHandle()
                 .setColor(Palette.GREY_62);
         worldScroll.getBar()
                 .setColor(Palette.GREY_DARK_62);
 
-        return AbstractMenu.getBlock("Локации", LEFT_X - inset * 2, new Wrapper(worldScroll))
-                .setInset(inset)
+        Wrapper wrapper = new Wrapper(worldScroll);
+        BlockElement<Wrapper> block = AbstractMenu.getBlock(SimulatorI18n.of(AlienI18n.LOCATIONS_BLOCK), contentWidth, wrapper);
+        block.setInset(INSET)
                 .setColor(AbstractMenu.BACKGROUND_COLOR);
+
+        double barWidth = worldScroll.getBar().getPosX() + worldScroll.getBar().getSizeX();
+        double scrollHeight = height - INSET * 2 - block.getTitleElement().getSizeY() - block.getSpacing();
+        worldScroll.setSize(new V3(contentWidth - barWidth, scrollHeight));
+        wrapper.setSize(new V3(contentWidth, scrollHeight));
+
+        return block;
     }
 
     private AbstractElement<?> rightBlock() {
-        double blockX = X - LEFT_X - 14;
+        this.slotScroll = new LazyVerticalScroll();
+        slotScroll.setEmptyText(SimulatorI18n.of(AlienI18n.SLOTS_EMPTY))
+                .setElementSize(SLOT_SIZE)
+                .setGrid(COLUMNS, ROWS)
+                .setSpacing(SLOT_SPACING);
+        slotScroll.setHasMoreData(this::hasMoreData);
+        slotScroll.setTotalCount(() -> totalCount);
+        slotScroll.setLoadedCount(slots::size);
+        slotScroll.setLoadMore(this::load);
 
-        Tabs slotTabs = new Tabs("Инкубатор", "Лаборатория")
-                .setPos(new V3(14, 18));
+        double blockWidth = slotScroll.getSizeX() + INSET * 2;
+
+        Tabs slotTabs = new Tabs(SimulatorI18n.of(AlienI18n.INCUBATOR_TAB), SimulatorI18n.of(AlienI18n.LABORATORY_TAB))
+                .setPos(new V3(INSET, CONTROL_PADDING_Y));
         slotTabs.registerEvent(TabsUpdateEvent.class, event -> {
             this.selectedTabIndex = event.getIndex();
             if (slotScroll.isLoading()) {
@@ -139,11 +147,11 @@ public class ControlPanelMenu extends AbstractMenu {
         });
 
         this.worldStatsText = new Text()
-                .setTooltip("Занято / Всего");
+                .setTooltip(SimulatorI18n.of(AlienI18n.SLOTS_USED_TOOLTIP));
         this.headerStatsText = new Text();
         HorizontalLayout textLayout = new HorizontalLayout()
-                .setSpacing(10)
-                .setPos(new V3(-14, 18))
+                .setSpacing(TEXT_SPACING)
+                .setPos(new V3(-INSET, slotTabs.getPosY()))
                 .setOriginAndAlign(Relative.TOP_RIGHT)
                 .addChild(worldStatsText, headerStatsText);
 
@@ -152,23 +160,14 @@ public class ControlPanelMenu extends AbstractMenu {
                 .setCarveOutlines(false, false, true, false)
                 .setColor(Palette.WHITE_0)
                 .setOutlineColor(Palette.getOutlineColor(AbstractMenu.BACKGROUND_COLOR))
-                .setSize(new V3(blockX, 10 + 38 + 10))
+                .setSize(new V3(blockWidth, slotTabs.getSizeY() + CONTROL_PADDING_Y * 2))
                 .addChild(slotTabs, textLayout);
 
-        this.slotScroll = new LazyVerticalScroll();
-        slotScroll.setEmptyText("Здесь будут слоты")
-                .setElementSize(SLOT_SIZE)
-                .setGrid(COLUMNS, ROWS)
-                .setSpacing(SLOT_SPACING)
-                .setPos(new V3(14, controlCarved.getPosY() + controlCarved.getScaledSizeY() + 14));
-        slotScroll.setHasMoreData(this::hasMoreData);
-        slotScroll.setTotalCount(() -> totalCount);
-        slotScroll.setLoadedCount(slots::size);
-        slotScroll.setLoadMore(this::load);
+        slotScroll.setPos(new V3(INSET, controlCarved.getPosY() + controlCarved.getScaledSizeY() + INSET));
 
         return new CarvedRectangle()
                 .setColor(AbstractMenu.BACKGROUND_COLOR)
-                .setSize(new V3(blockX, BOTTOM_Y))
+                .setSize(new V3(blockWidth, slotScroll.getPosY() + slotScroll.getSizeY() + INSET))
                 .addChild(controlCarved, slotScroll);
     }
 
@@ -183,18 +182,18 @@ public class ControlPanelMenu extends AbstractMenu {
         for (ControlPanelMenuPayload.WorldData world : worlds) {
             Text worldNameText = new Text(world.getDisplayName())
                     .setFont(Font.MINECRAFT_FIVE)
-                    .setPos(new V3(14, 14));
+                    .setPos(new V3(INSET, INSET));
             Text slotText = new Text(world.getOccupiedSlots() + "/" + world.getTotalSlots())
                     .setColor(MinecraftColor.MINECRAFT_7)
-                    .setPos(new V3(14, worldNameText.getPosY() + worldNameText.getSizeY() + 10));
+                    .setPos(new V3(INSET, worldNameText.getPosY() + worldNameText.getSizeY() + TEXT_SPACING));
 
             Text statsText = new Text(formatProduction(world.getProductionPerSecond(), world.getProductionTrend()))
-                    .setPos(new V3(-14, 14))
+                    .setPos(new V3(-INSET, worldNameText.getPosY()))
                     .setOriginAndAlign(Relative.TOP_RIGHT);
 
             Button button = new Button()
                     .setButtonColor(WORLD_BUTTON_COLOR)
-                    .setSize(new V3(worldScroll.getSizeX(), 14 + 16 + 10 + 16 + 14))
+                    .setSize(new V3(worldScroll.getSizeX(), slotText.getPosY() + slotText.getSizeY() + INSET))
                     .addChild(worldNameText, slotText, statsText);
             button.setActiveInstant(world.isAvailable());
             button.registerEvent(ButtonLeftActionEvent.class, event -> selectWorld(button, world));
@@ -219,7 +218,7 @@ public class ControlPanelMenu extends AbstractMenu {
     }
 
     private static String formatProduction(String productionPerSecond, int trend) {
-        return productionPerSecond != null ? trendPrefix(trend) + productionPerSecond + "/мин" : "";
+        return productionPerSecond != null ? SimulatorI18n.of(AlienI18n.PRODUCTION_PER_MINUTE, trendPrefix(trend) + productionPerSecond) : "";
     }
 
     private void load(int offset) {
@@ -266,21 +265,23 @@ public class ControlPanelMenu extends AbstractMenu {
 
     private AbstractElement<?> createElement(ControlPanelMenuPayload.SlotData slot) {
         Text indexText = new Text("#" + (slot.getIndex() + 1))
-                .setAutoSkip(SLOT_SIZE.getX() - 20)
                 .setColor(slot.isFree() ? MinecraftColor.MINECRAFT_7 : MinecraftColor.MINECRAFT_6)
-                .setPos(new V3(10, 8))
+                .setPos(new V3(INSET, INSET))
                 .setOriginAndAlign(Relative.TOP_LEFT);
+        indexText.setAutoSkip(SLOT_SIZE.getX() - indexText.getPosX() * 2);
         Text statsText = new Text(formatProduction(slot.getProductionPerSecond(), slot.getProductionTrend()))
-                .setPos(new V3(-14, 14))
+                .setPos(new V3(-INSET, indexText.getPosY()))
                 .setOriginAndAlign(Relative.TOP_RIGHT);
 
         Button button = new Button()
                 .setButtonColorInstant(ButtonColor.GRAY_62)
                 .setSize(SLOT_SIZE);
 
+        // Centered in the area below the index/stats row
+        double headerBottom = indexText.getPosY() + indexText.getSizeY();
         CompoundDisplay displayElement = new CompoundDisplay()
-                .setSize(new V3(128, 128))
-                .setPos(new V3(0, 28))
+                .setSize(SLOT_DISPLAY_SIZE)
+                .setPos(new V3(0, headerBottom / 2))
                 .setOriginAndAlign(Relative.CENTER);
         GameObject occupant = slot.getOccupant();
         if (occupant != null) {
@@ -288,14 +289,14 @@ public class ControlPanelMenu extends AbstractMenu {
             Tooltip.add(button, () -> Tooltip.update(occupant));
         } else if (slot.isAvailable()) {
             TextDisplay textDisplay = new TextDisplay();
-            textDisplay.setText("Пусто");
+            textDisplay.setText(SimulatorI18n.of(AlienI18n.SLOT_EMPTY_TEXT));
             displayElement.apply(textDisplay);
-            button.setTooltip("Слот никем не занят");
+            button.setTooltip(SimulatorI18n.of(AlienI18n.SLOT_FREE_TOOLTIP));
         } else {
             TextureDisplay textureDisplay = new TextureDisplay();
             textureDisplay.setPath(SimulatorTexture.LOCK.toString());
             displayElement.apply(textureDisplay);
-            button.setTooltip("Слот недоступен");
+            button.setTooltip(SimulatorI18n.of(AlienI18n.SLOT_UNAVAILABLE_TOOLTIP));
         }
 
         button.addChild(indexText, statsText, displayElement);

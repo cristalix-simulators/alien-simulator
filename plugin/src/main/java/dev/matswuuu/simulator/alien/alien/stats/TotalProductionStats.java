@@ -15,7 +15,7 @@ public class TotalProductionStats {
 
     public BigNumber getForPeriod(Duration period) {
         Objects.requireNonNull(period, "period");
-        return perSecond.copy().multiply(period.getSeconds());
+        return perSecond.multiply(period.getSeconds());
     }
 
 }

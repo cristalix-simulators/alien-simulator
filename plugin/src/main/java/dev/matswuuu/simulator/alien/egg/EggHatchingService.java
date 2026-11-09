@@ -6,15 +6,17 @@ import dev.matswuuu.simulator.alien.alien.AlienEvolution;
 import dev.matswuuu.simulator.alien.alien.config.AlienEvolutionDefinition;
 import dev.matswuuu.simulator.alien.egg.config.AlienEggConfig;
 import dev.matswuuu.simulator.alien.egg.config.AlienEggDefinition;
-import dev.matswuuu.simulator.alien.requirement.config.GrowAlienRequirement;
+import dev.matswuuu.simulator.alien.i18n.AlienI18n;
+import dev.matswuuu.simulator.alien.incubator.AutoMergeDonateProcessor;
 import dev.matswuuu.simulator.alien.incubator.IncubatorService;
 import dev.matswuuu.simulator.alien.incubator.IncubatorSlot;
 import dev.matswuuu.simulator.alien.incubator.Slot;
-import dev.matswuuu.simulator.alien.incubator.AutoMergeDonateProcessor;
 import dev.matswuuu.simulator.alien.player.AlienPlayerSettings;
 import dev.matswuuu.simulator.alien.player.AlienSimulatorPlayer;
+import dev.matswuuu.simulator.alien.requirement.config.GrowAlienRequirement;
 import dev.matswuuu.simulator.game.GameObjectService;
 import dev.matswuuu.simulator.guide.GuideRequirementContext;
+import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.notification.Notification;
 import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.number.BigNumber;
@@ -26,11 +28,7 @@ import dev.matswuuu.simulator.world.SimulatorWorldService;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
-import java.util.Collection;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.Set;
+import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -108,16 +106,7 @@ public class EggHatchingService {
     }
 
     public void giveOfflineEggGrow(AlienSimulatorPlayer simulatorPlayer) {
-        if (!simulatorPlayer.hasPerk(OfflineEggGrowDonateProcessor.DONATE_ID)) return;
-
-        long now = System.currentTimeMillis();
-        long offlineMillis = now - simulatorPlayer.getLastJoinTime();
-        if (offlineMillis <= 0) return;
-
-        double offlineGrowPercent = eggConfig.get().getOfflineGrowPercent();
-        if (offlineGrowPercent <= 0) return;
-
-        long offlineGrowMillis = (long) (offlineMillis * offlineGrowPercent);
+        long offlineGrowMillis = getOfflineGrowMillis(simulatorPlayer);
         if (offlineGrowMillis <= 0) return;
 
         for (IncubatorSlot incubatorSlot : simulatorPlayer.getIncubatorSlots().values()) {
@@ -132,17 +121,25 @@ public class EggHatchingService {
         moveHatchedAliensToFactory(simulatorPlayer);
     }
 
+    /**
+     * Grow time the player earned while offline, or zero without the offline egg grow perk.
+     */
+    public long getOfflineGrowMillis(AlienSimulatorPlayer simulatorPlayer) {
+        if (!simulatorPlayer.hasPerk(OfflineEggGrowDonateProcessor.DONATE_ID)) return 0;
+
+        long offlineMillis = System.currentTimeMillis() - simulatorPlayer.getLastJoinTime();
+        if (offlineMillis <= 0) return 0;
+
+        double offlineGrowPercent = eggConfig.get().getOfflineGrowPercent();
+        if (offlineGrowPercent <= 0) return 0;
+
+        return (long) (offlineMillis * offlineGrowPercent);
+    }
+
     public void hatchEgg(AlienSimulatorPlayer simulatorPlayer,
                          IncubatorSlot incubatorSlot) {
         AlienEgg egg = incubatorSlot.getEgg();
-        Alien alien = gameObjectService.create(egg.getAlien());
-
-        int evolutionsCount = egg.getEvolutionRange().random();
-        var picker = new WeightedRandomPicker<>(egg.getEvolutions(), AlienEvolutionDefinition::getProbability);
-        Set<AlienEvolution> evolutions = picker.pick(evolutionsCount).stream()
-                .map(gameObjectService::<AlienEvolutionDefinition, AlienEvolution>create)
-                .collect(Collectors.toSet());
-        alien.setEvolutions(evolutions);
+        Alien alien = createAlien(egg);
 
         simulatorPlayer.getAutoGrower(incubatorSlot.getWorldId())
                 .filter(autoGrower -> autoGrower.isSlotUsed(incubatorSlot.getSlotId(), egg.getId()))
@@ -151,7 +148,8 @@ public class EggHatchingService {
                         () -> {
                             SimulatorWorld simulatorWorld = worldService.requireWorld(incubatorSlot.getWorldId());
                             Notification notification = new Notification()
-                                    .setMessage("%s%s§r вылупился из %s«%s»§r на локации §a«%s»".formatted(
+                                    .setMessage(SimulatorI18n.of(
+                                            AlienI18n.EGG_HATCHED,
                                             alien.getRarity().getTextColor(),
                                             alien.getDisplayName(),
                                             egg.getRarity().getTextColor(),
@@ -176,12 +174,32 @@ public class EggHatchingService {
         );
     }
 
+    /**
+     * Creates the alien the egg hatches into, with randomly rolled evolutions.
+     */
+    public Alien createAlien(AlienEgg egg) {
+        Alien alien = gameObjectService.create(egg.getAlien());
+
+        if (!egg.getEvolutions().isEmpty()) {
+            int evolutionsCount = egg.getEvolutionRange().random();
+            var picker = new WeightedRandomPicker<>(egg.getEvolutions(), AlienEvolutionDefinition::getProbability);
+            Set<AlienEvolution> evolutions = picker.pick(evolutionsCount).stream()
+                    .map(gameObjectService::<AlienEvolutionDefinition, AlienEvolution>create)
+                    .collect(Collectors.toSet());
+            alien.setEvolutions(evolutions);
+        } else {
+            alien.setEvolutions(new HashSet<>());
+        }
+
+        return alien;
+    }
+
     private Map<String, AlienEggDefinition> buildEggDefinitionsByAlienId() {
         return gameObjectService.getAllDefinitions(AlienEggDefinition.class).stream()
                 .collect(Collectors.toUnmodifiableMap(
                         AlienEggDefinition::getAlienId,
                         Function.identity(),
-                        (first, second) -> first
+                        (first, _) -> first
                 ));
     }
 
