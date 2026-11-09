@@ -54,6 +54,10 @@ The Dockerfile (`docker/plugin/Dockerfile`) builds the plugin jar internally via
 
 Docker compose profiles use env vars `SERVER_PORT`, `REALM_TYPE`, `REALM_ID`, `CONFIG_GIT_URL`, `CONFIG_GIT_BRANCH`, etc.
 
+### Kubernetes server builds
+
+`server-builds/<branch>/<REALM>/` (`YAS`, `YASE`, `YASQ`, `YASS`) is mirrored by the `sync-server-builds` CI job into `git.c7x.dev/matswuuu-simulators/alien-simulator/server-builds/<REALM>`: `main` → `main` (prod), `test` → `dev` (test). Edit files here, not in the target repos. `main/*` and `dev/*` differ only in `.cristalix/autoscaler/*.json`. See `server-builds/README.md`.
+
 ## Architecture
 
 - **No DI framework.** Manual wiring in `AlienSimulatorModule.registerBeans()` via `new` + constructor args. No `@Inject`, `@Singleton`, or similar annotations anywhere.

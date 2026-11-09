@@ -1,0 +1,36 @@
+{
+  "realm": "YASS",
+  "testServer": true,
+  "servicesOnly": true,
+
+  "services": [
+    {
+      "name": "core-service",
+      "image": { "repository": "matswuuu-simulators/alien-simulator/server-builds/YASS", "tag": "release-dev" },
+      "memoryMb": 1024,
+      "cpuMillis": 500,
+      "startupSeconds": 60,
+      "stopGraceSeconds": 30,
+      "dnsPolicy": "Default",
+      "towerType": "YASS",
+      "env": {
+        "REALM_TYPE": "YASS",
+        "REALM_ID": "-1000",
+        "CONFIG_GIT_URL": "https://config@gitlab.com/matswuuu_cristalix/simulators/configs.git",
+        "CONFIG_GIT_BRANCH": "test",
+        "MONGO_PLAYER_COLLECTION": "alien-players-test",
+        "MONGO_PRODUCTION_STATS_COLLECTION": "alien-stats-test",
+        "PROFILE": "test",
+        "SIMULATOR_NAMESPACE": "mtsw-simulator-test",
+        "LOKI_APP": "alien-simulator-test"
+      }
+    }
+  ],
+
+  "deploy": {
+    "autoDeploy": true,
+    "requireSuccessfulBuild": true,
+    "health": { "readySeconds": 120, "stableSeconds": 300 },
+    "rollback": { "enabled": true }
+  }
+}

@@ -1,0 +1,12 @@
+diamondpaper.jar
+plugins/bukkit-api*.jar
+world*/
+logs/
+*.log
+cache/
+dumps/
+crash_logs/
+crash-reports/
+usercache.json
+session.lock
+spark/

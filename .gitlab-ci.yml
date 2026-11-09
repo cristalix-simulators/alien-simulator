@@ -175,6 +175,55 @@ push-event-server:
     - docker push $CI_REGISTRY_IMAGE/$CI_COMMIT_SHORT_SHA:latest
     - docker push $CI_REGISTRY_IMAGE/event-server:latest
 
+.server-builds-rules:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      when: never
+    - if: '$CI_COMMIT_BRANCH == "main"'
+      variables: { SERVER_BUILDS_BRANCH: "main" }
+    - if: '$CI_COMMIT_BRANCH == "test"'
+      variables: { SERVER_BUILDS_BRANCH: "dev" }
+
+pull-core-artifacts:
+  stage: build
+  extends: .server-builds-rules
+  image:
+    name: gcr.io/go-containerregistry/crane:debug
+    entrypoint: [""]
+  script:
+    - ': "${CORE_IMAGE_PREFIX:?CORE_IMAGE_PREFIX required (CI/CD variable)}"'
+    - ': "${CORE_REGISTRY_USER:?CORE_REGISTRY_USER required (CI/CD variable)}"'
+    - ': "${CORE_REGISTRY_TOKEN:?CORE_REGISTRY_TOKEN required (CI/CD variable)}"'
+    - crane auth login "${CORE_IMAGE_PREFIX%%/*}" -u "$CORE_REGISTRY_USER" -p "$CORE_REGISTRY_TOKEN"
+    - mkdir -p core-artifacts/queue core-artifacts/simulator-service extract/queue extract/simulator-service
+    - crane export "$CORE_IMAGE_PREFIX/queue:latest" - | tar -xf - -C extract/queue server/plugins/app-plugin.jar
+    - crane export "$CORE_IMAGE_PREFIX/simulator-service:latest" - | tar -xf - -C extract/simulator-service app/app.jar
+    - mv extract/queue/server/plugins/app-plugin.jar core-artifacts/queue/app-plugin.jar
+    - mv extract/simulator-service/app/app.jar core-artifacts/simulator-service/app.jar
+  artifacts:
+    paths:
+      - core-artifacts/
+    expire_in: 1 day
+
+sync-server-builds:
+  stage: sync
+  extends: .server-builds-rules
+  image: alpine:latest
+  interruptible: false
+  needs:
+    - job: build
+      artifacts: true
+    - job: pull-core-artifacts
+      artifacts: true
+  parallel:
+    matrix:
+      - REALM: [YAS, YASE, YASQ, YASS]
+  resource_group: server-builds-$REALM-$SERVER_BUILDS_BRANCH
+  before_script:
+    - apk add --no-cache git rsync
+  script:
+    - sh server-builds/sync.sh "$REALM" "$SERVER_BUILDS_BRANCH"
+
 sync:
   stage: sync
   image: alpine:latest

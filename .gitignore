@@ -44,3 +44,7 @@ bin/
 
 ### Simulator ###
 plugin/logs/
+server-builds/*/*/plugins/app-plugin.jar
+server-builds/*/*/mods/*.jar
+server-builds/*/YASS/app.jar
+core-artifacts/
