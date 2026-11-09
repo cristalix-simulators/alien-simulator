@@ -17,6 +17,10 @@ branch=${2:?branch required}
 : "${CI_COMMIT_TITLE:?CI_COMMIT_TITLE required (predefined CI variable)}"
 
 case $SERVER_BUILDS_URL in
+    */groups/*)
+        echo "SERVER_BUILDS_URL must be the group path (https://<host>/<group>/...), not a /groups/ web URL" >&2
+        exit 1
+        ;;
     https://*) ;;
     *) echo "SERVER_BUILDS_URL must start with https://" >&2; exit 1 ;;
 esac

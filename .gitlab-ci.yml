@@ -194,6 +194,14 @@ pull-core-artifacts:
     - ': "${CORE_IMAGE_PREFIX:?CORE_IMAGE_PREFIX required (CI/CD variable)}"'
     - ': "${CORE_REGISTRY_USER:?CORE_REGISTRY_USER required (CI/CD variable)}"'
     - ': "${CORE_REGISTRY_TOKEN:?CORE_REGISTRY_TOKEN required (CI/CD variable)}"'
+    - |
+      case "$CORE_IMAGE_PREFIX" in
+        *://*|*/groups/*|*/)
+          echo "CORE_IMAGE_PREFIX must be a registry path like registry.gitlab.com/<group>/<project>, got: $CORE_IMAGE_PREFIX" >&2
+          exit 1
+          ;;
+      esac
+    - set -o pipefail
     - crane auth login "${CORE_IMAGE_PREFIX%%/*}" -u "$CORE_REGISTRY_USER" -p "$CORE_REGISTRY_TOKEN"
     - mkdir -p core-artifacts/queue core-artifacts/simulator-service extract/queue extract/simulator-service
     - crane export "$CORE_IMAGE_PREFIX/queue:latest" - | tar -xf - -C extract/queue server/plugins/app-plugin.jar
