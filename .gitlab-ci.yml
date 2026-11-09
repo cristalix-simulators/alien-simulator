@@ -10,6 +10,7 @@ variables:
   TARGET_REPO_GIT_URL: "https://github.com/username/target-repo.git"
   TARGET_REPO_TOKEN: ""
   CI_DEPLOY_KEY: ""
+  SYNC_DESTINATION_URL: https://git.c7x.dev/matswuuu-simulators/alien-simulator/alien-simulator
 
 .gradle-cache:
   cache:
