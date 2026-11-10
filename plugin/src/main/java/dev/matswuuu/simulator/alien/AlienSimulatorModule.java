@@ -1,6 +1,7 @@
 package dev.matswuuu.simulator.alien;
 
 import dev.matswuuu.simulator.SimulatorModule;
+import dev.matswuuu.simulator.achievement.AchievementRequirementContext;
 import dev.matswuuu.simulator.alien.alien.*;
 import dev.matswuuu.simulator.alien.alien.config.AlienDefinition;
 import dev.matswuuu.simulator.alien.alien.listener.*;
@@ -222,61 +223,73 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
             addDelegate(QuestRequirementContext.HANDLER);
             addDelegate(GuideRequirementContext.HANDLER);
             addDelegate(BattlePassRequirementContext.HANDLER);
+            addDelegate(AchievementRequirementContext.HANDLER);
         }});
         requirementService.registerHandler(new PlaceEggRequirementHandler() {{
             addDelegate(QuestRequirementContext.HANDLER);
             addDelegate(GuideRequirementContext.HANDLER);
             addDelegate(BattlePassRequirementContext.HANDLER);
+            addDelegate(AchievementRequirementContext.HANDLER);
         }});
         requirementService.registerHandler(new MergeAlienRequirementHandler() {{
             addDelegate(QuestRequirementContext.HANDLER);
             addDelegate(GuideRequirementContext.HANDLER);
             addDelegate(BattlePassRequirementContext.HANDLER);
+            addDelegate(AchievementRequirementContext.HANDLER);
         }});
         requirementService.registerHandler(new MineOreRequirementHandler() {{
             addDelegate(QuestRequirementContext.HANDLER);
             addDelegate(GuideRequirementContext.HANDLER);
             addDelegate(BattlePassRequirementContext.HANDLER);
+            addDelegate(AchievementRequirementContext.HANDLER);
         }});
         requirementService.registerHandler(new RecycleOreRequirementHandler() {{
             addDelegate(QuestRequirementContext.HANDLER);
             addDelegate(GuideRequirementContext.HANDLER);
             addDelegate(BattlePassRequirementContext.HANDLER);
+            addDelegate(AchievementRequirementContext.HANDLER);
         }});
         requirementService.registerHandler(new ApplyEvoliteRequirementHandler() {{
             addDelegate(QuestRequirementContext.HANDLER);
             addDelegate(GuideRequirementContext.HANDLER);
             addDelegate(BattlePassRequirementContext.HANDLER);
+            addDelegate(AchievementRequirementContext.HANDLER);
         }});
         requirementService.registerListener(new GrowAlienGuideRequirementListener(requirementService) {{
             addDelegate(questRequirementDelegateListener);
             addDelegate(battlePassRequirementDelegateListener);
             addDelegate(guideRequirementDelegateListener);
+            addDelegate(achievementRequirementDelegateListener);
         }});
         requirementService.registerListener(new PlaceEggGuideRequirementListener(requirementService) {{
             addDelegate(questRequirementDelegateListener);
             addDelegate(battlePassRequirementDelegateListener);
             addDelegate(guideRequirementDelegateListener);
+            addDelegate(achievementRequirementDelegateListener);
         }});
         requirementService.registerListener(new MergeAlienGuideRequirementListener(requirementService) {{
             addDelegate(questRequirementDelegateListener);
             addDelegate(battlePassRequirementDelegateListener);
             addDelegate(guideRequirementDelegateListener);
+            addDelegate(achievementRequirementDelegateListener);
         }});
         requirementService.registerListener(new MineOreGuideRequirementListener(requirementService) {{
             addDelegate(questRequirementDelegateListener);
             addDelegate(battlePassRequirementDelegateListener);
             addDelegate(guideRequirementDelegateListener);
+            addDelegate(achievementRequirementDelegateListener);
         }});
         requirementService.registerListener(new RecycleOreGuideRequirementListener(requirementService) {{
             addDelegate(questRequirementDelegateListener);
             addDelegate(battlePassRequirementDelegateListener);
             addDelegate(guideRequirementDelegateListener);
+            addDelegate(achievementRequirementDelegateListener);
         }});
         requirementService.registerListener(new ApplyEvoliteGuideRequirementListener(requirementService) {{
             addDelegate(questRequirementDelegateListener);
             addDelegate(battlePassRequirementDelegateListener);
             addDelegate(guideRequirementDelegateListener);
+            addDelegate(achievementRequirementDelegateListener);
         }});
 
         this.alienService = new AlienService(configModule.getAlienConfig());
