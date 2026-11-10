@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.alien.mine.config;
 
+import dev.matswuuu.config.wada.sound.SoundProperties;
 import dev.matswuuu.simulator.alien.mine.config.evolite.EvoliteDefinition;
 import dev.matswuuu.simulator.alien.mine.config.pickaxe.OrePickaxeDefinition;
 import dev.matswuuu.simulator.alien.mine.config.rawitem.RawOreItemDefinition;
@@ -34,6 +35,9 @@ public class OreConfig implements GameObjectConfig {
     @Max(1)
     @Positive
     private double mineralDoublerChance;
+    private SoundProperties oreMineSound;
+    private SoundProperties addInputOresSound;
+    private SoundProperties successRecycleSound;
 
     @Override
     public Collection<? extends GameObjectDefinition<?>> getDefinitions() {

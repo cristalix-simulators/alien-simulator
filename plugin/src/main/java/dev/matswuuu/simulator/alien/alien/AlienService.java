@@ -15,6 +15,7 @@ import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.random.IntRange;
 import dev.matswuuu.simulator.rare.Rarity;
 import dev.matswuuu.simulator.stat.Stat;
+import dev.matswuuu.simulator.util.SoundUtils;
 import dev.matswuuu.simulator.util.TimeUtils;
 import dev.matswuuu.simulator.util.WeightedRandomPicker;
 import lombok.extern.slf4j.Slf4j;
@@ -126,6 +127,7 @@ public class AlienService {
         );
 
         resource.setValue(BigNumber.ZERO);
+        SoundUtils.play(simulatorPlayer.getPlayer(), alienConfig.get().getSellEthereumSound());
     }
 
     public Alien mergeAliens(Alien first, Alien second) {

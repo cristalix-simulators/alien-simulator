@@ -171,6 +171,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
                 vipService,
                 chatService,
                 leaderboardService,
+                achievementService,
                 incubatorService,
                 autoGrowerService,
                 autoIncubatorService,

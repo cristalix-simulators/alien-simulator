@@ -22,7 +22,6 @@ import dev.matswuuu.simulator.alien.requirement.config.ApplyEvoliteRequirement;
 import dev.matswuuu.simulator.alien.requirement.config.MergeAlienRequirement;
 import dev.matswuuu.simulator.alien.requirement.config.PlaceEggRequirement;
 import dev.matswuuu.simulator.game.GameObjectService;
-import dev.matswuuu.simulator.guide.GuideRequirementContext;
 import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.menu.MenuService;
 import dev.matswuuu.simulator.notification.Notification;
@@ -32,6 +31,7 @@ import dev.matswuuu.simulator.requirement.PlayerRequirementContext;
 import dev.matswuuu.simulator.requirement.RequirementService;
 import dev.matswuuu.simulator.requirement.listener.RequirementListener;
 import dev.matswuuu.simulator.util.NumberUtils;
+import dev.matswuuu.simulator.util.SoundUtils;
 import dev.matswuuu.simulator.util.TableUtils;
 import dev.matswuuu.simulator.visual.VisualObjectService;
 import dev.matswuuu.simulator.world.SimulatorWorld;
@@ -347,6 +347,7 @@ public class IncubatorService {
         );
         log.info("Placed egg in incubator slot. playerId={}, incubatorSlot={}, eggId={}",
                 simulatorPlayer.getId(), incubatorSlot.getSlotId(), egg.getId());
+        SoundUtils.play(simulatorPlayer.getPlayer(), incubatorConfig.get().getPlaceOccupantSound());
     }
 
     public void placeAlien(AlienSimulatorPlayer simulatorPlayer,
@@ -372,6 +373,7 @@ public class IncubatorService {
 
         simulatorPlayer.invalidateStatCache();
         invalidateProductionStats(simulatorPlayer);
+        SoundUtils.play(simulatorPlayer.getPlayer(), incubatorConfig.get().getPlaceOccupantSound());
     }
 
     public boolean moveAlienToFactory(AlienSimulatorPlayer simulatorPlayer,
@@ -488,6 +490,7 @@ public class IncubatorService {
                 simulatorPlayer.getId(), target.getSlotId(), source.getSlotId(), merged.getId());
         simulatorPlayer.invalidateStatCache();
         invalidateProductionStats(simulatorPlayer);
+        SoundUtils.play(simulatorPlayer.getPlayer(), incubatorConfig.get().getAlienMergeSound());
         return true;
     }
 
@@ -502,6 +505,7 @@ public class IncubatorService {
             if (playerService.addItem(simulatorPlayer, egg)) {
                 incubatorSlot.removeGrowingEgg();
                 updateSlots(simulatorPlayer, Set.of(incubatorSlot));
+                SoundUtils.play(simulatorPlayer.getPlayer(), incubatorConfig.get().getRemoveOccupantSound());
             }
             return;
         }
@@ -511,6 +515,7 @@ public class IncubatorService {
             if (playerService.addItem(simulatorPlayer, alien)) {
                 incubatorSlot.setAlien(null);
                 updateSlots(simulatorPlayer, Set.of(incubatorSlot));
+                SoundUtils.play(simulatorPlayer.getPlayer(), incubatorConfig.get().getRemoveOccupantSound());
             }
             return;
         }
@@ -522,6 +527,7 @@ public class IncubatorService {
                 updateSlots(simulatorPlayer, Set.of(factorySlot));
                 simulatorPlayer.invalidateStatCache();
                 invalidateProductionStats(simulatorPlayer);
+                SoundUtils.play(simulatorPlayer.getPlayer(), incubatorConfig.get().getRemoveOccupantSound());
             }
         });
     }
@@ -539,6 +545,7 @@ public class IncubatorService {
 
             simulatorPlayer.invalidateStatCache();
             invalidateProductionStats(simulatorPlayer);
+            SoundUtils.play(simulatorPlayer.getPlayer(), incubatorConfig.get().getRemoveOccupantSound());
         }
     }
 

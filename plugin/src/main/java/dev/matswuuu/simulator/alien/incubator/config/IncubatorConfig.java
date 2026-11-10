@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.alien.incubator.config;
 
+import dev.matswuuu.config.wada.sound.SoundProperties;
 import dev.matswuuu.simulator.alien.world.IncubatorSlotData;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
@@ -24,6 +25,9 @@ public class IncubatorConfig {
     private Map<String, Map<String, List<@Valid AutoIncubatorSlotDefinition>>> autoIncubatorSlots = new HashMap<>();
     @NotEmpty
     private Set<SlotDefinition> slots;
+    private SoundProperties placeOccupantSound;
+    private SoundProperties removeOccupantSound;
+    private SoundProperties alienMergeSound;
 
     public boolean isFactorySlot(String slotId) {
         return factorySlots.values().stream()

@@ -16,6 +16,7 @@ import dev.matswuuu.simulator.player.SimulatorPlayerInventory;
 import dev.matswuuu.simulator.requirement.RequirementService;
 import dev.matswuuu.simulator.requirement.listener.RequirementListener;
 import dev.matswuuu.simulator.util.PlayerUtils;
+import dev.matswuuu.simulator.util.SoundUtils;
 import dev.matswuuu.simulator.visual.display.item.ItemDisplay;
 import dev.matswuuu.simulator.world.CustomBlockData;
 import dev.matswuuu.simulator.world.CustomWorldData;
@@ -311,6 +312,7 @@ public class OreService {
 
         breakOres(simulatorPlayer, standing);
         creditMinedOres(simulatorPlayer, standing.size());
+        SoundUtils.play(simulatorPlayer.getPlayer(), oreConfig.get().getOreMineSound());
     }
 
     /**
