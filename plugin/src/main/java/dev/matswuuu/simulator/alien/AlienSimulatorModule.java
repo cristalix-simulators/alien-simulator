@@ -171,7 +171,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
                 vipService,
                 chatService,
                 leaderboardService,
-                achievementService,
+                rankService,
                 incubatorService,
                 autoGrowerService,
                 autoIncubatorService,
@@ -452,7 +452,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         messageService.registerListener(new ApplyEvolitePayloadListener(incubatorService, incubatorSlotMenu, alienService, menuService));
         messageService.registerListener(new ClearEvolutionPayloadListener(incubatorService, incubatorSlotMenu, menuService));
         messageService.registerListener(new SkipEggGrowingPayloadListener(donateService, messageService));
-        messageService.registerListener(new MineRefresherUseItemHandler((AlienSimulatorPlayerService) playerService, oreService, messageService));
+        messageService.registerListener(new MineRefresherUseItemHandler((AlienSimulatorPlayerService) playerService, oreService, messageService, requirementService));
         messageService.registerListener(new AlienInfoPayloadListener(alienService, gameObjectService, messageService));
         messageService.registerListener(new AlienGlossaryItemsPayloadListener(glossaryMenu, gameObjectService, messageService, alienService));
     }

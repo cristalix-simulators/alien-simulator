@@ -24,6 +24,7 @@ import dev.matswuuu.simulator.guide.GuideService;
 import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.achievement.AchievementService;
 import dev.matswuuu.simulator.leaderboard.LeaderboardService;
+import dev.matswuuu.simulator.rank.RankService;
 import dev.matswuuu.simulator.notification.GameNotificationService;
 import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.player.SimulatorPlayerInitializer;
@@ -74,7 +75,7 @@ public class AlienSimulatorPlayerInitializer extends SimulatorPlayerInitializer<
                                            VipService vipService,
                                            ChatService chatService,
                                            LeaderboardService leaderboardService,
-                                           AchievementService achievementService,
+                                           RankService rankService,
                                            IncubatorService incubatorService,
                                            AutoGrowerService autoGrowerService,
                                            AutoIncubatorService autoIncubatorService,
@@ -108,7 +109,7 @@ public class AlienSimulatorPlayerInitializer extends SimulatorPlayerInitializer<
                 vipService,
                 chatService,
                 leaderboardService,
-                achievementService
+                rankService
         );
         this.incubatorService = incubatorService;
         this.autoGrowerService = autoGrowerService;
