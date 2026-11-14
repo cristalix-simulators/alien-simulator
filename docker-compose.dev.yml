@@ -17,10 +17,11 @@ services:
       REALM_ID: 1
       CONFIG_GIT_URL: https://config@gitlab.com/matswuuu_cristalix/simulators/configs.git
       CONFIG_GIT_BRANCH: dev
+      CONFIG_DIR: alien
       MONGO_PLAYER_COLLECTION: alien-players-dev
       MONGO_PRODUCTION_STATS_COLLECTION: alien-stats-dev
       PROFILE: dev
-      SIMULATOR_NAMESPACE: mtsw-simulator-dev
+      SIMULATOR_NAMESPACE: mtsw-alien-simulator-dev
       LOKI_APP: alien-simulator-dev
       DISABLE_AUTO_HELPER: true
       JVM_OPTS: >
@@ -52,10 +53,11 @@ services:
       REALM_ID: 2
       CONFIG_GIT_URL: https://config@gitlab.com/matswuuu_cristalix/simulators/configs.git
       CONFIG_GIT_BRANCH: dev
+      CONFIG_DIR: alien
       MONGO_PLAYER_COLLECTION: alien-players-dev
       MONGO_PRODUCTION_STATS_COLLECTION: alien-stats-dev
       PROFILE: dev
-      SIMULATOR_NAMESPACE: mtsw-simulator-dev
+      SIMULATOR_NAMESPACE: mtsw-alien-simulator-dev
       LOKI_APP: alien-simulator-dev
       DISABLE_AUTO_HELPER: true
       JVM_OPTS: >
@@ -84,10 +86,11 @@ services:
       REALM_ID: 1
       CONFIG_GIT_URL: https://config@gitlab.com/matswuuu_cristalix/simulators/configs.git
       CONFIG_GIT_BRANCH: dev
+      CONFIG_DIR: alien
       MONGO_PLAYER_COLLECTION: alien-players-dev
       MONGO_PRODUCTION_STATS_COLLECTION: alien-stats-dev
       PROFILE: dev
-      SIMULATOR_NAMESPACE: mtsw-simulator-dev
+      SIMULATOR_NAMESPACE: mtsw-alien-simulator-dev
       LOKI_APP: alien-simulator-dev
       MULTIARENA_SERVER: true
       DISABLE_AUTO_HELPER: true
@@ -112,10 +115,11 @@ services:
       REALM_ID: 1000
       CONFIG_GIT_URL: https://config@gitlab.com/matswuuu_cristalix/simulators/configs.git
       CONFIG_GIT_BRANCH: dev
+      CONFIG_DIR: alien
       MONGO_PLAYER_COLLECTION: alien-players-dev
       MONGO_PRODUCTION_STATS_COLLECTION: alien-stats-dev
       PROFILE: dev
-      SIMULATOR_NAMESPACE: mtsw-simulator-dev
+      SIMULATOR_NAMESPACE: mtsw-alien-simulator-dev
       LOKI_APP: alien-simulator-dev
       JVM_OPTS: >
         -Xms128M
@@ -123,7 +127,7 @@ services:
     deploy:
       resources:
         limits:
-          memory: 768M
+          memory: 256M
 
 networks:
   alien-simulator-dev-network:

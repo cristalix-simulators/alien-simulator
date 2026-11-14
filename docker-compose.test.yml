@@ -14,6 +14,7 @@ services:
       REALM_ID: 1200
       CONFIG_GIT_URL: https://config@gitlab.com/matswuuu_cristalix/simulators/configs.git
       CONFIG_GIT_BRANCH: test
+      CONFIG_DIR: alien
       MONGO_PLAYER_COLLECTION: alien-players-test
       MONGO_PRODUCTION_STATS_COLLECTION: alien-stats-test
       PROFILE: test
@@ -44,6 +45,7 @@ services:
       REALM_ID: 201
       CONFIG_GIT_URL: https://config@gitlab.com/matswuuu_cristalix/simulators/configs.git
       CONFIG_GIT_BRANCH: test
+      CONFIG_DIR: alien
       MONGO_PLAYER_COLLECTION: alien-players-test
       MONGO_PRODUCTION_STATS_COLLECTION: alien-stats-test
       PROFILE: test
@@ -78,6 +80,7 @@ services:
       REALM_ID: 202
       CONFIG_GIT_URL: https://config@gitlab.com/matswuuu_cristalix/simulators/configs.git
       CONFIG_GIT_BRANCH: test
+      CONFIG_DIR: alien
       MONGO_PLAYER_COLLECTION: alien-players-test
       MONGO_PRODUCTION_STATS_COLLECTION: alien-stats-test
       PROFILE: test
@@ -108,6 +111,7 @@ services:
       REALM_ID: 100
       CONFIG_GIT_URL: https://config@gitlab.com/matswuuu_cristalix/simulators/configs.git
       CONFIG_GIT_BRANCH: test
+      CONFIG_DIR: alien
       MONGO_PLAYER_COLLECTION: alien-players-test
       MONGO_PRODUCTION_STATS_COLLECTION: alien-stats-test
       PROFILE: test
@@ -133,6 +137,7 @@ services:
       REALM_ID: 1000
       CONFIG_GIT_URL: https://config@gitlab.com/matswuuu_cristalix/simulators/configs.git
       CONFIG_GIT_BRANCH: dev
+      CONFIG_DIR: alien
       MONGO_PLAYER_COLLECTION: alien-players-dev
       MONGO_PRODUCTION_STATS_COLLECTION: alien-stats-dev
       PROFILE: dev
