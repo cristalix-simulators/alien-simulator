@@ -64,7 +64,7 @@ services:
         -Xms128M
         -Xmx1024M
     volumes:
-      - ./game-server/plugins/app-plugin.jar:/server/plugins/app-plugin.jar
+      - ./game-server/plugins/app-t.jar:/server/plugins/app-plugin.jar
       - ./game-server/mods:/server/mods
       - ./game-server-2/dumps:/server/dumps
       - ./game-server-2/crash_logs:/server/crash_logs
