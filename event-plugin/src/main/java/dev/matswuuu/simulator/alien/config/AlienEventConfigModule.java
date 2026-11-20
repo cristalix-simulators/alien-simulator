@@ -38,9 +38,11 @@ public class AlienEventConfigModule extends EventConfigModule {
     public Predicate<Path> getConfigFilter() {
         String configDir = ConfigDirectory.require();
         PathMatcher eventMatcher = ConfigDirectory.matcher(configDir, "event/**");
-        PathMatcher eventJsonMatcher = ConfigDirectory.matcher(configDir, "event.json");
+        PathMatcher resourcePackMatcher = ConfigDirectory.matcher(configDir, "resourcePack.yml");
+        PathMatcher eventJsonMatcher = ConfigDirectory.matcher(configDir, "event.yml");
         return path -> ConfigDirectory.rootMatcher().matches(path)
                 || eventMatcher.matches(path)
+                || resourcePackMatcher.matches(path)
                 || eventJsonMatcher.matches(path);
     }
 

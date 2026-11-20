@@ -13,8 +13,10 @@
     "dnsPolicy": "Default",
     "diskLimitMb": 2048,
     "env": {
+      "JVM_OPTS": "-Xms1024m",
       "CONFIG_GIT_URL": "https://config@gitlab.com/matswuuu_cristalix/simulators/configs.git",
       "CONFIG_GIT_BRANCH": "test",
+      "CONFIG_DIR": "alien",
       "MONGO_PLAYER_COLLECTION": "alien-players-test",
       "MONGO_PRODUCTION_STATS_COLLECTION": "alien-stats-test",
       "PROFILE": "test",
