@@ -21,6 +21,7 @@ import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayerInventory;
 import dev.matswuuu.simulator.requirement.RequirementService;
 import dev.matswuuu.simulator.requirement.listener.RequirementListener;
+import dev.matswuuu.simulator.util.SoundUtils;
 import dev.matswuuu.simulator.util.TimeUtils;
 import dev.matswuuu.simulator.visual.VisualObjectService;
 import dev.matswuuu.simulator.world.SimulatorWorldService;
@@ -151,6 +152,7 @@ public class OreRecyclingService {
                             RecycleOreRequirement.QUANTITY, outputCount
                     ))
             );
+            SoundUtils.play(simulatorPlayer.getPlayer(), oreConfig.get().getSuccessRecycleSound());
         } else {
             log.info("Ore recycling failed. playerId={}, input={}",
                     simulatorPlayer.getId(), inputItemName);
@@ -311,6 +313,7 @@ public class OreRecyclingService {
 
         if (!ores.isEmpty()) {
             visualObjectService.updateViewers(simulatorPlayer, bars.values());
+            SoundUtils.play(simulatorPlayer.getPlayer(), oreConfig.get().getAddInputOresSound());
         }
     }
 

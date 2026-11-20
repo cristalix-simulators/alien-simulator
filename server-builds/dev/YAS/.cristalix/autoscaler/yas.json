@@ -13,19 +13,22 @@
     "dnsPolicy": "Default",
     "diskLimitMb": 2048,
     "env": {
+      "JVM_OPTS": "-Xms1024m",
       "CONFIG_GIT_URL": "https://config@gitlab.com/matswuuu_cristalix/simulators/configs.git",
       "CONFIG_GIT_BRANCH": "test",
+      "CONFIG_DIR": "alien",
       "MONGO_PLAYER_COLLECTION": "alien-players-test",
       "MONGO_PRODUCTION_STATS_COLLECTION": "alien-stats-test",
       "PROFILE": "test",
       "SIMULATOR_NAMESPACE": "mtsw-simulator-test",
       "LOKI_APP": "alien-simulator-test",
-      "DISABLE_AUTO_HELPER": "true"
+      "DISABLE_AUTO_HELPER": "true",
+      "ACHIEVEMENTS_ENV": "staging"
     }
   },
 
   "scale": {
-    "playersPerRealm": 80,
+    "playersPerRealm": 120,
     "min": 0,
     "max": 1,
     "buffer": 0,

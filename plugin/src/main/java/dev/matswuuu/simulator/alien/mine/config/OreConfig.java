@@ -1,5 +1,6 @@
 package dev.matswuuu.simulator.alien.mine.config;
 
+import dev.matswuuu.config.wada.sound.SoundProperties;
 import dev.matswuuu.simulator.alien.mine.config.evolite.EvoliteDefinition;
 import dev.matswuuu.simulator.alien.mine.config.pickaxe.OrePickaxeDefinition;
 import dev.matswuuu.simulator.alien.mine.config.rawitem.RawOreItemDefinition;
@@ -15,13 +16,13 @@ import java.util.*;
 @Data
 public class OreConfig implements GameObjectConfig {
 
-    @NotEmpty
-    private Set<OreDefinition> ores;
-    @NotEmpty
-    private Set<RawOreItemDefinition> rawOres;
+    @NotNull
+    private Set<OreDefinition> ores = Collections.emptySet();
+    @NotNull
+    private Set<RawOreItemDefinition> rawOres = Collections.emptySet();
     @NotEmpty
     private Set<OrePickaxeDefinition> pickaxes;
-    @NotEmpty
+    @NotNull
     private Set<UfoDefinition> ufos = Collections.emptySet();
     @NotNull
     private Set<EvoliteDefinition> evolites = Collections.emptySet();
@@ -29,11 +30,15 @@ public class OreConfig implements GameObjectConfig {
     private Set<MineRefresherDefinition> mineRefreshers = Collections.emptySet();
     @NotNull
     private OreRecyclerProperties recycler;
-    @Positive
+    @Max(1)
+    @Min(0)
     private double offlineRecyclingPercent;
     @Max(1)
-    @Positive
+    @Min(0)
     private double mineralDoublerChance;
+    private SoundProperties oreMineSound;
+    private SoundProperties addInputOresSound;
+    private SoundProperties successRecycleSound;
 
     @Override
     public Collection<? extends GameObjectDefinition<?>> getDefinitions() {

@@ -8,6 +8,7 @@ import dev.matswuuu.simulator.i18n.SimulatorI18n;
 import dev.matswuuu.simulator.notification.NotificationService;
 import dev.matswuuu.simulator.number.BigNumber;
 import dev.matswuuu.simulator.player.SimulatorPlayerService;
+import dev.matswuuu.simulator.requirement.RequirementService;
 
 public class MineRefresherUseItemHandler extends UseItemHandler<AlienSimulatorPlayer, MineRefresher> {
 
@@ -15,8 +16,9 @@ public class MineRefresherUseItemHandler extends UseItemHandler<AlienSimulatorPl
 
     public MineRefresherUseItemHandler(SimulatorPlayerService<AlienSimulatorPlayer> playerService,
                                        OreService oreService,
-                                       MessageService messageService) {
-        super(playerService, messageService);
+                                       MessageService messageService,
+                                       RequirementService requirementService) {
+        super(playerService, messageService, requirementService);
         this.oreService = oreService;
     }
 

@@ -9,11 +9,11 @@ import dev.matswuuu.simulator.alien.event.starexpedition.StarExpeditionMetadata;
 import dev.matswuuu.simulator.alien.galacticboss.GalacticBossConfigModule;
 import dev.matswuuu.simulator.alien.meteorshower.MeteorShowerConfigModule;
 import dev.matswuuu.simulator.alien.starexpedition.StarExpeditionConfigModule;
+import dev.matswuuu.simulator.config.ConfigDirectory;
 import dev.matswuuu.simulator.event.config.EventConfigModule;
 import lombok.Getter;
 import tools.jackson.databind.ObjectMapper;
 
-import java.nio.file.FileSystems;
 import java.nio.file.Path;
 import java.nio.file.PathMatcher;
 import java.util.Map;
@@ -21,13 +21,6 @@ import java.util.function.Predicate;
 
 @Getter
 public class AlienEventConfigModule extends EventConfigModule {
-
-    private static final PathMatcher ROOT_MATCHER =
-            FileSystems.getDefault().getPathMatcher("glob:**/*");
-    private static final PathMatcher EVENT_MATCHER =
-            FileSystems.getDefault().getPathMatcher("glob:**/alien/event/**");
-    private static final PathMatcher EVENT_JSON_MATCHER =
-            FileSystems.getDefault().getPathMatcher("glob:**/alien/event.json");
 
     public AlienEventConfigModule(ObjectMapper objectMapper) {
         super(
@@ -43,9 +36,14 @@ public class AlienEventConfigModule extends EventConfigModule {
 
     @Override
     public Predicate<Path> getConfigFilter() {
-        return path -> ROOT_MATCHER.matches(path)
-                || EVENT_MATCHER.matches(path)
-                || EVENT_JSON_MATCHER.matches(path);
+        String configDir = ConfigDirectory.require();
+        PathMatcher eventMatcher = ConfigDirectory.matcher(configDir, "event/**");
+        PathMatcher resourcePackMatcher = ConfigDirectory.matcher(configDir, "resourcePack.yml");
+        PathMatcher eventJsonMatcher = ConfigDirectory.matcher(configDir, "event.yml");
+        return path -> ConfigDirectory.rootMatcher().matches(path)
+                || eventMatcher.matches(path)
+                || resourcePackMatcher.matches(path)
+                || eventJsonMatcher.matches(path);
     }
 
     @Override

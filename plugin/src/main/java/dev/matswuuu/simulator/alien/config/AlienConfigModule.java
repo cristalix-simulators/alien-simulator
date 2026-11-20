@@ -8,25 +8,18 @@ import dev.matswuuu.simulator.alien.egg.config.AlienEggConfig;
 import dev.matswuuu.simulator.alien.incubator.config.AutoGrowerConfig;
 import dev.matswuuu.simulator.alien.incubator.config.IncubatorConfig;
 import dev.matswuuu.simulator.alien.mine.config.OreConfig;
+import dev.matswuuu.simulator.config.ConfigDirectory;
 import dev.matswuuu.simulator.config.ConfigModule;
 import dev.matswuuu.simulator.guide.config.GuideConfig;
 import lombok.Getter;
 import tools.jackson.databind.ObjectMapper;
 
-import java.nio.file.FileSystems;
 import java.nio.file.Path;
 import java.nio.file.PathMatcher;
 import java.util.function.Predicate;
 
 @Getter
 public class AlienConfigModule extends ConfigModule {
-
-    private static final PathMatcher ROOT_MATCHER =
-            FileSystems.getDefault().getPathMatcher("glob:git/*/*");
-    private static final PathMatcher PATH_MATCHER =
-            FileSystems.getDefault().getPathMatcher("glob:git/*/alien/**");
-    private static final PathMatcher EVENT_MATCHER =
-            FileSystems.getDefault().getPathMatcher("glob:git/*/alien/event/**");
 
     private ConfigSupplier<AlienEggConfig> eggConfig;
     private ConfigSupplier<AlienConfig> alienConfig;
@@ -49,8 +42,11 @@ public class AlienConfigModule extends ConfigModule {
 
     @Override
     public Predicate<Path> getConfigFilter() {
-        return path -> ROOT_MATCHER.matches(path)
-                || (PATH_MATCHER.matches(path) && !EVENT_MATCHER.matches(path));
+        String configDir = ConfigDirectory.require();
+        PathMatcher configDirMatcher = ConfigDirectory.matcher(configDir);
+        PathMatcher eventMatcher = ConfigDirectory.matcher(configDir, "event/**");
+        return path -> ConfigDirectory.rootMatcher().matches(path)
+                || (configDirMatcher.matches(path) && !eventMatcher.matches(path));
     }
 
     @Override

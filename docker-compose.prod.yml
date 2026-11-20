@@ -11,6 +11,7 @@ services:
       REALM_ID: -1
       CONFIG_GIT_URL: https://gitlab.com/Cristalix/butowka/matswuuu/nnnights/configs.git
       CONFIG_GIT_BRANCH: dev
+      CONFIG_DIR: alien
       DB_COLLECTION: alien-players-prod
       JVM_OPTS: >
         -Xms1G
