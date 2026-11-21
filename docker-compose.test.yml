@@ -5,11 +5,11 @@ services:
     container_name: alien-test-queue
     restart: unless-stopped
     ports:
-      - "51188:51188"
+      - "${PORT_1}:${PORT_1}"
     networks:
       - alien-simulator-test-network
     environment:
-      SERVER_PORT: 51188
+      SERVER_PORT: "${PORT_1}"
       REALM_TYPE: TEST
       REALM_ID: 1200
       CONFIG_GIT_URL: https://config@gitlab.com/matswuuu_cristalix/simulators/configs.git
@@ -35,12 +35,12 @@ services:
     container_name: alien-test-game-1
     restart: unless-stopped
     ports:
-      - "51100:51100"
+      - "${PORT_2}:${PORT_2}"
     networks:
       - alien-simulator-test-network
     environment:
-      SERVER_PORT: 51100
-      REALM_TYPE: YAST
+      SERVER_PORT: "${PORT_2}"
+      REALM_TYPE: WWT
       REALM_ID: 201
       CONFIG_GIT_URL: https://config@gitlab.com/matswuuu_cristalix/simulators/configs.git
       CONFIG_GIT_BRANCH: test
@@ -69,12 +69,12 @@ services:
     container_name: alien-test-game-2
     restart: unless-stopped
     ports:
-      - "51101:51101"
+      - "${PORT_3}:${PORT_3}"
     networks:
       - alien-simulator-test-network
     environment:
-      SERVER_PORT: 51101
-      REALM_TYPE: YAST
+      SERVER_PORT: "${PORT_3}"
+      REALM_TYPE: WWT
       REALM_ID: 202
       CONFIG_GIT_URL: https://config@gitlab.com/matswuuu_cristalix/simulators/configs.git
       CONFIG_GIT_BRANCH: test
@@ -99,12 +99,12 @@ services:
     container_name: alien-test-event
     restart: unless-stopped
     ports:
-      - "51150:51150"
+      - "${PORT_4}:${PORT_4}"
     networks:
       - alien-simulator-test-network
     environment:
-      SERVER_PORT: 51150
-      REALM_TYPE: WAST
+      SERVER_PORT: "${PORT_4}"
+      REALM_TYPE: WWTE
       REALM_ID: 100
       CONFIG_GIT_URL: https://config@gitlab.com/matswuuu_cristalix/simulators/configs.git
       CONFIG_GIT_BRANCH: test
@@ -129,7 +129,7 @@ services:
     networks:
       - alien-simulator-dev-network
     environment:
-      REALM_TYPE: YASS
+      REALM_TYPE: WWTS
       REALM_ID: 1000
       CONFIG_GIT_URL: https://config@gitlab.com/matswuuu_cristalix/simulators/configs.git
       CONFIG_GIT_BRANCH: dev

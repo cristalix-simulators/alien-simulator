@@ -1,0 +1,33 @@
+name: alien-simulator-prod
+
+services:
+  queue-server:
+    container_name: alien-prod-queue
+    restart: unless-stopped
+    ports:
+      - "${PORT_1}:${PORT_1}"
+    networks:
+      - alien-simulator-prod-network
+    environment:
+      SERVER_PORT: "${PORT_1}"
+      REALM_TYPE: YASQ
+      REALM_ID: 1200
+      CONFIG_GIT_URL: https://config@gitlab.com/matswuuu_cristalix/simulators/configs.git
+      CONFIG_GIT_BRANCH: prod
+      CONFIG_DIR: alien
+      MONGO_PLAYER_COLLECTION: alien-players-prod
+      MONGO_PRODUCTION_STATS_COLLECTION: alien-stats-prod
+      PROFILE: prod
+      SIMULATOR_NAMESPACE: mtsw-simulator-alien-prod
+      DISABLE_AUTO_HELPER: true
+      JVM_OPTS: >
+        -Xms128M
+        -Xmx2048M
+    deploy:
+      resources:
+        limits:
+          memory: 3076M
+
+networks:
+  alien-simulator-prod-network:
+    driver: bridge
