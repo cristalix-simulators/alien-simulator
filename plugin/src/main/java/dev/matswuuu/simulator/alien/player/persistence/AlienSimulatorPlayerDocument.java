@@ -66,7 +66,12 @@ public class AlienSimulatorPlayerDocument extends SimulatorPlayerDocument<AlienS
         setAutoGrowers(player.getAutoGrowers().values().stream()
                 .map(AutoGrowerDocument::from)
                 .toList());
-        setOres(player.getOres().stream()
+        // Only ores still waiting to respawn are saved; every other ore is rebuilt from the map's
+        // preset on load (see Ore#isAwaitingRespawn). Saving the whole mine used to cost about
+        // 1000 entries per player, around 80% of a player document.
+        long now = System.currentTimeMillis();
+        setOres(player.streamOres()
+                .filter(ore -> ore.isAwaitingRespawn(now))
                 .map(GameObjectDocument::<Ore, OreDocument>from)
                 .toList());
         setOreRecycler(OreRecyclerDocument.from(player.getOreRecycler()));
