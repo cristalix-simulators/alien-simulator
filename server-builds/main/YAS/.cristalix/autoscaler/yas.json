@@ -2,13 +2,16 @@
   "realm": "YAS",
   "testServer": false,
   "role": "game",
-  "drain": { "to": "YASQ", "strategy": "spread" },
+  "drain": {
+    "to": "YASQ",
+    "strategy": "spread"
+  },
 
   "runtime": {
-    "startupSeconds": 180,
+    "startupSeconds": 90,
     "healthPeriodSeconds": 10,
     "healthFailureThreshold": 6,
-    "stopGraceSeconds": 60,
+    "stopGraceSeconds": 15,
     "stopCommand": "stop",
     "dnsPolicy": "Default",
     "diskLimitMb": 2048,
@@ -20,9 +23,9 @@
       "MONGO_PLAYER_COLLECTION": "alien-players-prod",
       "MONGO_PRODUCTION_STATS_COLLECTION": "alien-stats-prod",
       "PROFILE": "prod",
-      "SIMULATOR_NAMESPACE": "mtsw-simulator-prod",
+      "SIMULATOR_NAMESPACE": "mtsw-simulator-alien-prod",
       "LOKI_APP": "alien-simulator-prod",
-      "DISABLE_AUTO_HELPER": "true"
+      "DISABLE_AUTO_HELPER": "false"
     }
   },
 
@@ -38,15 +41,36 @@
   "deploy": {
     "autoDeploy": true,
     "requireSuccessfulBuild": true,
-    "image": { "repository": "matswuuu-simulators/alien-simulator/server-builds/YAS", "tag": "latest" },
-    "schedule": { "days": ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"], "windows": ["23:00-06:00"] },
-    "health": { "readySeconds": 180, "stableSeconds": 300 },
-    "rollback": { "enabled": true },
+    "image": {
+      "repository": "matswuuu-simulators/alien-simulator/server-builds/YAS",
+      "tag": "latest"
+    },
+    "schedule": {
+      "days": ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"],
+      "windows": ["23:00-06:00"]
+    },
+    "health": {
+      "readySeconds": 180,
+      "stableSeconds": 300
+    },
+    "rollback": {
+      "enabled": true
+    },
     "artifacts": [
-      { "coords": "gg.cristalix:diamondpaper:1.7.2", "repository": "maven-public", "to": "diamondpaper.jar" },
-      { "coords": "ru.cristalix.core:bukkit-api:1.21.1", "repository": "maven-public", "to": "plugins/bukkit-api.jar" }
+      {
+        "coords": "gg.cristalix:diamondpaper:1.7.2",
+        "repository": "maven-public",
+        "to": "diamondpaper.jar"
+      }, {
+        "coords": "ru.cristalix.core:bukkit-api:1.21.1",
+        "repository": "maven-public",
+        "to": "plugins/bukkit-api.jar"
+      }
     ]
   },
 
-  "maintenance": { "windows": ["23:00-06:00"], "pauseAutoscale": false }
+  "maintenance": {
+    "windows": ["23:00-06:00"],
+    "pauseAutoscale": false
+  }
 }

@@ -13,7 +13,7 @@ services:
       - alien-simulator-dev-network
     environment:
       SERVER_PORT: "${PORT_1}"
-      REALM_TYPE: YAS
+      REALM_TYPE: WWW
       REALM_ID: 1
       CONFIG_GIT_URL: https://config@gitlab.com/matswuuu_cristalix/simulators/configs.git
       CONFIG_GIT_BRANCH: dev
@@ -49,7 +49,7 @@ services:
       - alien-simulator-dev-network
     environment:
       SERVER_PORT: "${PORT_2}"
-      REALM_TYPE: YAS
+      REALM_TYPE: WWW
       REALM_ID: 2
       CONFIG_GIT_URL: https://config@gitlab.com/matswuuu_cristalix/simulators/configs.git
       CONFIG_GIT_BRANCH: dev
@@ -82,7 +82,7 @@ services:
       - alien-simulator-dev-network
     environment:
       SERVER_PORT: "${PORT_3}"
-      REALM_TYPE: YASE
+      REALM_TYPE: WWWE
       REALM_ID: 1
       CONFIG_GIT_URL: https://config@gitlab.com/matswuuu_cristalix/simulators/configs.git
       CONFIG_GIT_BRANCH: dev
@@ -111,7 +111,7 @@ services:
     networks:
       - alien-simulator-dev-network
     environment:
-      REALM_TYPE: YASS
+      REALM_TYPE: WWWS
       REALM_ID: 1000
       CONFIG_GIT_URL: https://config@gitlab.com/matswuuu_cristalix/simulators/configs.git
       CONFIG_GIT_BRANCH: dev
