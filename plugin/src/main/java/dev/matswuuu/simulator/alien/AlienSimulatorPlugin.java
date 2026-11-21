@@ -49,8 +49,6 @@ public class AlienSimulatorPlugin extends SimulatorPlugin {
 
     @Override
     public void init() {
-        System.getenv().keySet()
-                .forEach(System.out::println);
         ObjectMapperModule objectMapperModule = registerModule(new AlienObjectMapperModule());
         ObjectMapper objectMapper = objectMapperModule.buildMapper();
 

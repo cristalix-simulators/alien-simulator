@@ -1,8 +1,11 @@
 name: alien-simulator-prod
 
 services:
-  queue-server:
-    container_name: alien-prod-queue
+  game-server-1:
+    extends:
+      file: docker-compose.yml
+      service: game-server
+    container_name: alien-prod-game-1
     restart: unless-stopped
     ports:
       - "${PORT_1}:${PORT_1}"
@@ -10,8 +13,75 @@ services:
       - alien-simulator-prod-network
     environment:
       SERVER_PORT: "${PORT_1}"
+      REALM_TYPE: YAS
+      REALM_ID: 8
+      CONFIG_GIT_URL: https://config@gitlab.com/matswuuu_cristalix/simulators/configs.git
+      CONFIG_GIT_BRANCH: prod
+      CONFIG_DIR: alien
+      MONGO_PLAYER_COLLECTION: alien-players-prod
+      MONGO_PRODUCTION_STATS_COLLECTION: alien-stats-prod
+      PROFILE: prod
+      SIMULATOR_NAMESPACE: mtsw-alien-simulator-prod
+      DISABLE_AUTO_HELPER: true
+      JVM_OPTS: >
+        -Xms1024M
+        -Xmx2048M
+    volumes:
+#      - ./game-server/plugins/app-plugin.jar:/server/plugins/app-plugin.jar
+#      - ./game-server/mods:/server/mods
+      - ./game-server-1/dumps:/server/dumps
+      - ./game-server-1/crash_logs:/server/crash_logs
+    deploy:
+      resources:
+        limits:
+          memory: 3076M
+
+  game-server-2:
+    extends:
+      file: docker-compose.yml
+      service: game-server
+    container_name: alien-prod-game-2
+    restart: unless-stopped
+    ports:
+      - "${PORT_2}:${PORT_2}"
+    networks:
+      - alien-simulator-prod-network
+    environment:
+      SERVER_PORT: "${PORT_2}"
+      REALM_TYPE: YAS
+      REALM_ID: 7
+      CONFIG_GIT_URL: https://config@gitlab.com/matswuuu_cristalix/simulators/configs.git
+      CONFIG_GIT_BRANCH: prod
+      CONFIG_DIR: alien
+      MONGO_PLAYER_COLLECTION: alien-players-prod
+      MONGO_PRODUCTION_STATS_COLLECTION: alien-stats-prod
+      PROFILE: prod
+      SIMULATOR_NAMESPACE: mtsw-alien-simulator-prod
+      DISABLE_AUTO_HELPER: true
+      JVM_OPTS: >
+        -Xms1024M
+        -Xmx2048M
+    volumes:
+#      - ./game-server/plugins/app-t.jar:/server/plugins/app-plugin.jar
+#      - ./game-server/mods:/server/mods
+      - ./game-server-2/dumps:/server/dumps
+      - ./game-server-2/crash_logs:/server/crash_logs
+    deploy:
+      resources:
+        limits:
+          memory: 3076M
+  
+  queue-server:
+    container_name: alien-prod-queue
+    restart: unless-stopped
+    ports:
+      - "${PORT_3}:${PORT_3}"
+    networks:
+      - alien-simulator-prod-network
+    environment:
+      SERVER_PORT: "${PORT_3}"
       REALM_TYPE: YASQ
-      REALM_ID: 1200
+      REALM_ID: 3
       CONFIG_GIT_URL: https://config@gitlab.com/matswuuu_cristalix/simulators/configs.git
       CONFIG_GIT_BRANCH: prod
       CONFIG_DIR: alien
