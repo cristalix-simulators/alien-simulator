@@ -4,10 +4,10 @@
   "role": "lobby",
 
   "runtime": {
-    "startupSeconds": 180,
+    "startupSeconds": 90,
     "healthPeriodSeconds": 10,
     "healthFailureThreshold": 6,
-    "stopGraceSeconds": 60,
+    "stopGraceSeconds": 15,
     "stopCommand": "stop",
     "dnsPolicy": "Default",
     "diskLimitMb": 2048,
@@ -19,7 +19,7 @@
       "MONGO_PLAYER_COLLECTION": "alien-players-test",
       "MONGO_PRODUCTION_STATS_COLLECTION": "alien-stats-test",
       "PROFILE": "test",
-      "SIMULATOR_NAMESPACE": "mtsw-simulator-test",
+      "SIMULATOR_NAMESPACE": "mtsw-simulator-alien-test",
       "LOKI_APP": "alien-simulator-test",
       "DISABLE_AUTO_HELPER": "true"
     }
