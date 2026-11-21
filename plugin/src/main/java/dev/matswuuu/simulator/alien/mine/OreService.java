@@ -233,6 +233,14 @@ public class OreService {
                 currentBlockData.setHardness(blockData.getHardness());
             }
 
+            // The point's preset type is rolled again at every server start, so a loaded ore can carry
+            // a different type than its point now has. normalize only applies a definition whose name
+            // matches, which left such an ore without a respawn interval and broke updateOres for the
+            // player. A loaded ore is always mined, and randomizeOre picks a new type when it
+            // respawns, so adopting the point's current type loses nothing.
+            if (!oreDefinition.supports(ore)) {
+                ore.setName(oreDefinition.getName());
+            }
             gameObjectService.normalize(oreDefinition, ore);
             simulatorPlayer.addOre(ore);
 

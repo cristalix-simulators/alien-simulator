@@ -27,10 +27,6 @@ public class AutoSellDonateProcessor implements DonateProcessor<AlienSimulatorPl
     public void process(AlienSimulatorPlayer simulatorPlayer,
                         PurchaseData<Void> purchaseData) {
         perkService.initializePerks(simulatorPlayer);
-
-        Confirmation confirmation = Confirmation.builder()
-                .backgroundColor(Palette.GRAY_DARK_62)
-                .build();
     }
 
 }

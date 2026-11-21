@@ -25,6 +25,16 @@ target repositories. `diamondpaper.jar` and `plugins/bukkit-api.jar` are added b
 
 `main/*` and `dev/*` differ only in `.cristalix/autoscaler/*.json`. Never copy those files between branches.
 
+## Image env
+
+`sync.sh` appends the env from the realm's autoscaler config to the mirrored `Dockerfile` as `ENV`
+instructions, so the env is baked into the image (`runtime.env` for realms, the env of the single service
+for `servicesOnly` realms). A container started with a stale or partial env from the autoscaler still has
+every variable. Env passed by the autoscaler at runtime overrides the baked value. Keep the autoscaler config
+the only place to edit env: the generated block in the target `Dockerfile` is overwritten on every sync. Values
+must be single-line strings; the sync fails otherwise. Never put secrets in the autoscaler env, because they
+end up in the image config.
+
 ## CI/CD variables
 
 There are no fallback values: every variable below is required, and the job or container fails fast if one is missing.

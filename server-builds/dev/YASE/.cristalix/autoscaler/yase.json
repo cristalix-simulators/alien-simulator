@@ -4,6 +4,13 @@
   "role": "game",
   "drain": { "to": "YASQ", "strategy": "spread" },
 
+  "multiarena": {
+    "enabled": true,
+    "games": ["mtsw-simulator-event-test"],
+    "arenasPerHost": 10,
+    "maxGameMinutes": 20
+  },
+
   "runtime": {
     "startupSeconds": 90,
     "healthPeriodSeconds": 10,
@@ -16,6 +23,7 @@
       "JVM_OPTS": "-Xms1024m",
       "CONFIG_GIT_URL": "https://config@gitlab.com/matswuuu_cristalix/simulators/configs.git",
       "CONFIG_GIT_BRANCH": "test",
+      "CONFIG_DIR": "alien",
       "MONGO_PLAYER_COLLECTION": "alien-players-test",
       "MONGO_PRODUCTION_STATS_COLLECTION": "alien-stats-test",
       "PROFILE": "test",
