@@ -20,7 +20,6 @@
       "MONGO_PRODUCTION_STATS_COLLECTION": "alien-stats-prod",
       "PROFILE": "prod",
       "SIMULATOR_NAMESPACE": "mtsw-simulator-alien-prod",
-      "LOKI_APP": "alien-simulator-prod",
       "DISABLE_AUTO_HELPER": "false"
     }
   },
