@@ -28,7 +28,6 @@ public class OreConfig implements GameObjectConfig {
     private Set<EvoliteDefinition> evolites = Collections.emptySet();
     @NotNull
     private Set<MineRefresherDefinition> mineRefreshers = Collections.emptySet();
-    @NotNull
     private OreRecyclerProperties recycler;
     @Max(1)
     @Min(0)

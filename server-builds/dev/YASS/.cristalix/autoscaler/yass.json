@@ -26,8 +26,7 @@
         "MONGO_PLAYER_COLLECTION": "alien-players-test",
         "MONGO_PRODUCTION_STATS_COLLECTION": "alien-stats-test",
         "PROFILE": "test",
-        "SIMULATOR_NAMESPACE": "mtsw-simulator-alien-test",
-        "LOKI_APP": "alien-simulator-test"
+        "SIMULATOR_NAMESPACE": "mtsw-simulator-alien-test"
       }
     }
   ],

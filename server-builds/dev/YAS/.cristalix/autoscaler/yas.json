@@ -21,7 +21,6 @@
       "MONGO_PRODUCTION_STATS_COLLECTION": "alien-stats-test",
       "PROFILE": "test",
       "SIMULATOR_NAMESPACE": "mtsw-simulator-alien-test",
-      "LOKI_APP": "alien-simulator-test",
       "DISABLE_AUTO_HELPER": "true",
       "ACHIEVEMENTS_ENV": "staging"
     }

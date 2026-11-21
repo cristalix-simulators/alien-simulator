@@ -19,7 +19,6 @@ services:
       MONGO_PRODUCTION_STATS_COLLECTION: alien-stats-test
       PROFILE: test
       SIMULATOR_NAMESPACE: mtsw-simulator-test
-      LOKI_APP: alien-simulator-test
       DISABLE_AUTO_HELPER: true
       JVM_OPTS: >
         -Xms128M
@@ -50,7 +49,6 @@ services:
       MONGO_PRODUCTION_STATS_COLLECTION: alien-stats-test
       PROFILE: test
       SIMULATOR_NAMESPACE: mtsw-simulator-test
-      LOKI_APP: alien-simulator-test
       DISABLE_AUTO_HELPER: true
       JVM_OPTS: >
         -Xms128M
@@ -85,7 +83,6 @@ services:
       MONGO_PRODUCTION_STATS_COLLECTION: alien-stats-test
       PROFILE: test
       SIMULATOR_NAMESPACE: mtsw-simulator-test
-      LOKI_APP: alien-simulator-test
       DISABLE_AUTO_HELPER: true
       JVM_OPTS: >
         -Xms128M
@@ -116,7 +113,6 @@ services:
       MONGO_PRODUCTION_STATS_COLLECTION: alien-stats-test
       PROFILE: test
       SIMULATOR_NAMESPACE: mtsw-simulator-test
-      LOKI_APP: alien-simulator-test
       MULTIARENA_SERVER: true
       DISABLE_AUTO_HELPER: true
       JVM_OPTS: >
@@ -142,7 +138,6 @@ services:
       MONGO_PRODUCTION_STATS_COLLECTION: alien-stats-dev
       PROFILE: dev
       SIMULATOR_NAMESPACE: mtsw-simulator-dev
-      LOKI_APP: alien-simulator-dev
       JVM_OPTS: >
         -Xms128M
         -Xmx512M
