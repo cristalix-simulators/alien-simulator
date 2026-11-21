@@ -49,9 +49,6 @@ public class AlienSimulatorPlugin extends SimulatorPlugin {
 
     @Override
     public void init() {
-        System.setProperty("PROFILE", "null");
-        System.setProperty("SIMULATOR_NAMESPACE", "null");
-
         ObjectMapperModule objectMapperModule = registerModule(new AlienObjectMapperModule());
         ObjectMapper objectMapper = objectMapperModule.buildMapper();
 
