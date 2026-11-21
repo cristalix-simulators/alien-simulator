@@ -228,7 +228,7 @@ sync-server-builds:
       - REALM: [YAS, YASE, YASQ, YASS]
   resource_group: server-builds-$REALM-$SERVER_BUILDS_BRANCH
   before_script:
-    - apk add --no-cache git rsync
+    - apk add --no-cache git rsync jq
   script:
     - sh server-builds/sync.sh "$REALM" "$SERVER_BUILDS_BRANCH"
 
