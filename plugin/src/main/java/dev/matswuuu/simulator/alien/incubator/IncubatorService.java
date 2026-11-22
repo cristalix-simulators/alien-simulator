@@ -494,6 +494,18 @@ public class IncubatorService {
         return true;
     }
 
+    public void setAlienLocked(AlienSimulatorPlayer simulatorPlayer,
+                               Slot slot,
+                               Alien alien,
+                               boolean locked) {
+        if (alien.isLocked() == locked) return;
+
+        alien.setLocked(locked);
+        updateSlots(simulatorPlayer, Set.of(slot));
+        log.info("Changed alien lock. playerId={}, slotId={}, alienId={}, locked={}",
+                simulatorPlayer.getId(), slot.getSlotId(), alien.getId(), locked);
+    }
+
     public void removeOccupant(AlienSimulatorPlayer simulatorPlayer,
                                IncubatorSlot incubatorSlot) {
         if (!incubatorSlot.isAvailable()) {

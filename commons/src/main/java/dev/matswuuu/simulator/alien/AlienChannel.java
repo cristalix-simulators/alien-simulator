@@ -23,6 +23,7 @@ public class AlienChannel {
     public final String APPLY_EVOLITE = register("apply-evolite");
     public final String CLEAR_EVOLUTION = register("clear-evolution");
     public final String SKIP_EGG_GROWING = register("skip-egg-grow");
+    public final String SET_ALIEN_LOCKED = register("set-alien-lock");
 
     public final String OPEN_AUTO_GROWER_MENU = register("o-auto-grow");
     public final String REQUEST_AUTO_GROWER_MENU = register("req-auto-grow");

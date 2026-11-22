@@ -41,7 +41,9 @@ public class IncubatorAlienInfoMenu extends AbstractMenu {
     private AlienEvolutionLayout evolutionLayout;
     private Button applyEvoliteButton;
     private Button clearEvolutionButton;
+    private Button lockButton;
     private Collection<AlienEvolution> alienEvolutions;
+    private boolean locked;
 
     private UIHintElement applyEvoliteHint;
     private UIHintElement clearEvolutionHint;
@@ -129,7 +131,12 @@ public class IncubatorAlienInfoMenu extends AbstractMenu {
     }
 
     private HorizontalLayout buttonsBlock(double x) {
-        V3 buttonSize = new V3(x, 38);
+        V3 buttonSize = new V3((x - 10) / 2, 38);
+
+        this.lockButton = new Button()
+                .setSize(buttonSize);
+        lockButton.registerEvent(ButtonLeftActionEvent.class, event ->
+                MessageService.get().sendJson(AlienChannel.SET_ALIEN_LOCKED, new SetAlienLockedPayload(slotId, !locked)));
 
         ConfirmationElement removeElement = new ConfirmationElement()
                 .setMessage(SimulatorI18n.of(AlienI18n.ALIEN_INFO_TAKE_CONFIRM));
@@ -152,7 +159,8 @@ public class IncubatorAlienInfoMenu extends AbstractMenu {
                 .setTextOriginAndAlign(Relative.TOP, Relative.BOTTOM);
 
         return new HorizontalLayout()
-                .addChild(removeHint);
+                .setSpacing(10)
+                .addChild(lockButton, removeHint);
     }
 
     public void setAlien(String slotDisplayName, int slotId, Alien alien, int maxEvolutions) {
@@ -178,6 +186,11 @@ public class IncubatorAlienInfoMenu extends AbstractMenu {
                 .setButtonColorInstant(hasEvolutions ? ButtonColor.BLUE : ButtonColor.RED)
                 .setText(hasEvolutions ? SimulatorI18n.of(AlienI18n.CLEAR_EVOLUTION_BUTTON) : SimulatorI18n.of(AlienI18n.EVOLUTION_NONE))
                 .setActiveInstant(hasEvolutions);
+
+        this.locked = alien.isLocked();
+        lockButton
+                .setButtonColorInstant(locked ? ButtonColor.PURPLE : ButtonColor.BLUE)
+                .setText(locked ? "Unlock" : "Lock");
 
         setHeader(slotDisplayName);
     }

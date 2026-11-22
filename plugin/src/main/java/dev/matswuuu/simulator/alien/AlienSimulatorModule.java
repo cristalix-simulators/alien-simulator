@@ -40,6 +40,7 @@ import dev.matswuuu.simulator.alien.incubator.hint.IncubatorSlotHintTargetResolv
 import dev.matswuuu.simulator.alien.incubator.hint.MergeAlienHintTargetResolver;
 import dev.matswuuu.simulator.alien.incubator.listener.ApplyEvolitePayloadListener;
 import dev.matswuuu.simulator.alien.incubator.listener.ClearEvolutionPayloadListener;
+import dev.matswuuu.simulator.alien.incubator.listener.SetAlienLockedPayloadListener;
 import dev.matswuuu.simulator.alien.incubator.listener.InteractIncubatorSlotPayloadListener;
 import dev.matswuuu.simulator.alien.incubator.listener.MergeFactoryAliensPayloadListener;
 import dev.matswuuu.simulator.alien.incubator.listener.PlaceSlotOccupantPayloadListener;
@@ -452,6 +453,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         messageService.registerListener(new MergeFactoryAliensPayloadListener(incubatorService));
         messageService.registerListener(new ApplyEvolitePayloadListener(incubatorService, incubatorSlotMenu, alienService, menuService));
         messageService.registerListener(new ClearEvolutionPayloadListener(incubatorService, incubatorSlotMenu, menuService));
+        messageService.registerListener(new SetAlienLockedPayloadListener(incubatorService, incubatorSlotMenu, menuService));
         messageService.registerListener(new SkipEggGrowingPayloadListener(donateService, messageService));
         messageService.registerListener(new MineRefresherUseItemHandler((AlienSimulatorPlayerService) playerService, oreService, messageService, requirementService));
         messageService.registerListener(new AlienInfoPayloadListener(alienService, gameObjectService, messageService));

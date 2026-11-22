@@ -17,6 +17,7 @@ public class AlienDocument extends IdentifiableGameObjectDocument<Alien> {
     private Set<AlienEvolutionDocument> evolutions = Collections.emptySet();
     private Set<StatDocument<?>> stats = Collections.emptySet();
     private int tier;
+    private boolean locked;
 
     @Override
     protected Alien read() {
@@ -33,6 +34,7 @@ public class AlienDocument extends IdentifiableGameObjectDocument<Alien> {
                 .map(StatDocument::from)
                 .collect(Collectors.toSet()));
         setTier(object.getTier());
+        setLocked(object.isLocked());
     }
 
     @Override
@@ -46,6 +48,7 @@ public class AlienDocument extends IdentifiableGameObjectDocument<Alien> {
                 .map(StatDocument::to)
                 .collect(Collectors.toSet()));
         object.setTier(getTier());
+        object.setLocked(isLocked());
     }
 
 }

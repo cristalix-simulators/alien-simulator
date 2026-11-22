@@ -41,6 +41,11 @@ public class Alien implements IdentifiableGameObject, HasRarity, HasStats {
     private Set<Stat> rawStats = new LinkedHashSet<>();
     @SerializedName("tier")
     private int tier;
+    /**
+     * A locked alien is never merged, neither manually nor automatically.
+     */
+    @SerializedName("locked")
+    private boolean locked;
 
     @Override
     public UUID getId() {
@@ -113,6 +118,9 @@ public class Alien implements IdentifiableGameObject, HasRarity, HasStats {
     }
 
     public boolean canMerge(Alien other) {
+        if (isLocked() || other.isLocked()) {
+            return false;
+        }
         if (!Objects.equals(getName(), other.getName())) {
             return false;
         }
