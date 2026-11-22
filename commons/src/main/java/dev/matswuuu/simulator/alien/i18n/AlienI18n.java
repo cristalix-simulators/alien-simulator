@@ -45,6 +45,7 @@ public final class AlienI18n {
     public static final String EGG_GROW_SPEEDUP_DESCRIPTION = "i18n.simulator.alien.egg.grow_speedup_description";
     public static final String EGG_ALREADY_GROWN = "i18n.simulator.alien.egg.already_grown";
     public static final String EGGS_LABEL = "i18n.simulator.alien.egg.label";
+    public static final String EGG_DELETE_LAST = "i18n.simulator.alien.egg.delete_last";
 
     // Hydra
 

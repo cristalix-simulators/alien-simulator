@@ -441,7 +441,7 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         super.registerMessageListeners();
         messageService.registerListener(new PlayerSettingsUpdatePayloadListener<>(settingsService, AlienPlayerSettings.class));
         messageService.registerListener(new DeleteItemsUpdatePayloadAlienListener((AlienSimulatorPlayerService) playerService));
-        messageService.registerListener(new DeleteItemsUpdatePayloadEggListener((AlienSimulatorPlayerService) playerService));
+        messageService.registerListener(new DeleteItemsUpdatePayloadEggListener((AlienSimulatorPlayerService) playerService, shopService));
         messageService.registerListener(new RequestLoadItemsAlienPayloadListener(inventoryMenu));
         messageService.registerListener(new RequestLoadItemsEggPayloadListener(inventoryMenu));
         messageService.registerListener(new InteractIncubatorSlotPayloadListener(incubatorSlotMenu, autoIncubatorSlotMenu));
