@@ -405,7 +405,8 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
         hudService.registerDataProvider("rebirth", SimulatorPlayer::getRebirth);
         hudService.registerDataProvider("top", simulatorPlayer ->
                 leaderboardService.getLeaderboard("lb-money0")
-                        .map(leaderboard -> "#" + (leaderboard.getPlayerRank(simulatorPlayer.getId()) + 1))
+                        .map(leaderboard -> leaderboard.getPlayerRank(simulatorPlayer.getId()))
+                        .map(place -> place == -1 ? "#?" : "#" + (place + 1))
                         .orElse("#?")
         );
         hudService.registerDataProvider(StatisticsKey.PLAYTIME, simulatorPlayer ->
