@@ -86,11 +86,13 @@ import dev.matswuuu.simulator.alien.requirement.listener.MergeAlienGuideRequirem
 import dev.matswuuu.simulator.alien.requirement.listener.MineOreGuideRequirementListener;
 import dev.matswuuu.simulator.alien.requirement.listener.PlaceEggGuideRequirementListener;
 import dev.matswuuu.simulator.alien.requirement.listener.RecycleOreGuideRequirementListener;
+import dev.matswuuu.simulator.alien.shop.handler.CountableItemShopHandler;
 import dev.matswuuu.simulator.alien.shop.handler.EggShopHandler;
 import dev.matswuuu.simulator.alien.shop.handler.OrePickaxeHandler;
 import dev.matswuuu.simulator.battlepass.BattlePassRequirementContext;
 import dev.matswuuu.simulator.game.GameObject;
 import dev.matswuuu.simulator.game.persistent.GameObjectDocument;
+import dev.matswuuu.simulator.awakening.AwakeningProtectionCatalyst;
 import dev.matswuuu.simulator.game.resource.GameResource;
 import dev.matswuuu.simulator.glossary.GlossaryCategory;
 import dev.matswuuu.simulator.guide.GuideRequirementContext;
@@ -112,6 +114,7 @@ import ru.cristalix.core.database.nosql.mongo.MongoDatabase;
 import tools.jackson.databind.ObjectMapper;
 
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
 public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
@@ -353,6 +356,16 @@ public class AlienSimulatorModule extends SimulatorModule<AlienConfigModule> {
 
         shopService.registerShopHandler(new EggShopHandler((AlienSimulatorPlayerService) playerService, gameObjectService));
         shopService.registerShopHandler(new OrePickaxeHandler(oreService, gameObjectService));
+        shopService.registerShopHandler(new CountableItemShopHandler(
+                (AlienSimulatorPlayerService) playerService,
+                gameObjectService,
+                Set.of(
+                        GameResource.class,
+                        EvolutionCleanser.class,
+                        EvolutionSelector.class,
+                        AwakeningProtectionCatalyst.class
+                )
+        ));
         guideService.registerStageHandler(new OwnedPickaxeGuideStageHandler(guideService, requirementService, shopService));
         glossaryService.registerDetailsProvider(new EggShopDetailsProvider(gameObjectService, configModule.getShopConfig(), worldService));
         glossaryService.addCategory(GlossaryCategory.PET);
