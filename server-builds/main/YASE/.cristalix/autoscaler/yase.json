@@ -7,7 +7,7 @@
   "multiarena": {
     "enabled": true,
     "games": ["mtsw-simulator-event-prod"],
-    "arenasPerHost": 10,
+    "arenasPerHost": 7,
     "maxGameMinutes": 20
   },
 

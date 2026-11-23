@@ -190,7 +190,7 @@ public class IncubatorAlienInfoMenu extends AbstractMenu {
         this.locked = alien.isLocked();
         lockButton
                 .setButtonColorInstant(locked ? ButtonColor.PURPLE : ButtonColor.BLUE)
-                .setText(locked ? "Unlock" : "Lock");
+                .setText(locked ? "Разблокировать" : "Заблокировать");
 
         setHeader(slotDisplayName);
     }
